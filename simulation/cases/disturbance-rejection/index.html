@@ -128,6 +128,7 @@ svg text { font-family: var(--mono); fill: var(--ink); }
 .btn:hover { border-color: var(--accent); }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .sub-head { font: 600 14px var(--sans); margin: 20px 0 6px; }
+aside .sub-head { font: 600 12px var(--sans); margin: 14px 0 4px; color: var(--muted); }
 .note { color: var(--muted); font-size: 13px; }
 .note p, .note ul { max-width: 95ch; }
 .note p { margin: 0 0 8px; }
@@ -158,7 +159,8 @@ table.res td.bad .v { color: var(--bad); }
     <p>A stage held in place by a digital position controller, while a milling cutter pushes on it, and the same
       stage following a path. Three drives are compared: a linear motor, and a BLDC motor with a coupling and a ball
       screw, read at the motor or at the stage. Two controllers can be chosen: a single loop from the position error
-      to the force, or a cascade of a position loop around a velocity loop. The page tunes the controller of each
+      to the force, or a cascade of a position loop around a velocity loop. Both can drive the motor through a current
+      loop, as in a Copley drive. The page tunes the controller of each
       case with the same robustness rules, and shows how much the stage moves. The encoder resolution rounds every
       measured position. All transfer functions are in discrete time, at the loop rate.</p>
   </header>
@@ -227,6 +229,40 @@ table.res td.bad .v { color: var(--bad); }
           <input id="msDb" type="number" step="0.5" min="1" value="6"></div>
         <div class="field"><label for="spreadPct">Resonance spread <small>± %, the margins must hold over it</small></label>
           <input id="spreadPct" type="number" step="5" min="0" max="50" value="15"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Current loop</legend>
+        <div class="cases">
+          <label class="check"><input id="iloop" type="checkbox" checked>
+            <span>Current loop
+              <small>A PI loop makes the motor current, as in the Copley drives. Off: the controller output is the force itself.</small></span></label>
+          <label class="check"><input id="iDelay" type="checkbox" checked>
+            <span>One sample of computation delay
+              <small>The voltage reaches the motor one current sample later. Usual in digital drives; not confirmed for Copley.</small></span></label>
+        </div>
+        <div class="field"><label for="fcl">Current loop rate <small>Hz, Copley Xenus Plus: 16000</small></label>
+          <input id="fcl" type="number" step="1000" min="100" value="16000"></div>
+        <div class="field"><label for="vbus">DC bus voltage <small>V, about 325 at 230 VAC</small></label>
+          <input id="vbus" type="number" step="10" min="1" value="325"></div>
+        <p class="sub-head">Linear motor coil, MAXWELL MK21</p>
+        <div class="field"><label for="Kf">Force constant <small>N/A rms, MK21: 92.5</small></label>
+          <input id="Kf" type="number" step="1" min="0.01" value="92.5"></div>
+        <div class="field"><label for="Rll">Resistance at 25 °C <small>Ω line to line, MK21: 13.8</small></label>
+          <input id="Rll" type="number" step="0.1" min="0.001" value="13.8"></div>
+        <div class="field"><label for="RllHot">Resistance, hot <small>Ω line to line, MK21 at 120 °C: 19.0</small></label>
+          <input id="RllHot" type="number" step="0.1" min="0.001" value="19.0"></div>
+        <div class="field"><label for="LllmH">Inductance <small>mH line to line, MK21: 64.0</small></label>
+          <input id="LllmH" type="number" step="1" min="0.001" value="64.0"></div>
+        <p class="sub-head">BLDC motor of the ball screw</p>
+        <div class="field"><label for="Kt">Torque constant <small>N·m/A rms. Placeholder: the MK21 coil, 92.5 N/A · 5 mm/2π</small></label>
+          <input id="Kt" type="number" step="0.001" min="0.00001" value="0.0736"></div>
+        <div class="field"><label for="RllBs">Resistance at 25 °C <small>Ω line to line. Placeholder: MK21</small></label>
+          <input id="RllBs" type="number" step="0.1" min="0.001" value="13.8"></div>
+        <div class="field"><label for="RllBsHot">Resistance, hot <small>Ω line to line. Placeholder: MK21</small></label>
+          <input id="RllBsHot" type="number" step="0.1" min="0.001" value="19.0"></div>
+        <div class="field"><label for="LllBsmH">Inductance <small>mH line to line. Placeholder: MK21</small></label>
+          <input id="LllBsmH" type="number" step="1" min="0.001" value="64.0"></div>
+        <div class="derived" id="coilText"></div>
       </fieldset>
       <fieldset>
         <legend>Ball-screw servo</legend>
@@ -308,6 +344,24 @@ table.res td.bad .v { color: var(--bad); }
           L = c<sub>y</sub>·G + c<sub>x</sub>·G<sub>motor</sub>, and the robustness rules apply to this L. The
           controller chart shows L/G, the controller as the measured position sees it. For the linear motor and the
           collocated ball screw both signals come from one encoder.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="h-il" id="ilPanel">
+        <h2 id="h-il">Current loop <span>current i over the current command, at the current loop rate</span></h2>
+        <div class="legend" id="ilLegend"></div>
+        <div class="two">
+          <div class="chart-box"><p class="chart-title">Closed current loop |i/i<sub>cmd</sub>|, dB</p>
+            <svg id="cIm" class="chart" viewBox="0 0 440 240"></svg></div>
+          <div class="chart-box"><p class="chart-title">Closed current loop, phase °</p>
+            <svg id="cIp" class="chart" viewBox="0 0 440 240"></svg></div>
+        </div>
+        <p class="chart-sub" id="ilText"></p>
+        <p class="note">The current loop is a PI controller, as in the Copley drives: the current error times Cp,
+          plus the sum of the error times Ci, gives the voltage (the PWM duty). It runs at its own rate, faster than the
+          position and velocity loops; the force command is held between their samples. Ci/Cp = R/L, so the PI zero
+          sits on the pole of the coil. Cp is the highest gain where the loop meets the same robustness rules as the
+          other loops, with the coil cold (25 °C) and hot. The ball-screw cases use the MK21 coil as a placeholder:
+          there is no data sheet for their BLDC motor yet.</p>
       </section>
 
       <section class="panel" aria-labelledby="h-cl">
@@ -392,6 +446,8 @@ table.res td.bad .v { color: var(--bad); }
       <section class="panel" aria-labelledby="h-path">
         <h2 id="h-path">Following a path <span>no cutting force, encoder rounding on</span></h2>
         <div class="legend" data-legend="cases"></div>
+        <div class="legend"><span><i></i>solid: true error at the stage</span>
+          <span><i class="dash"></i>dashed: error the controller measures, rounded to encoder counts</span></div>
         <div class="two">
           <div class="chart-box"><p class="chart-title">Contour error on the circle, µm</p>
             <svg id="cCircle" class="chart" viewBox="0 0 440 260"></svg>
@@ -508,8 +564,8 @@ table.res td.bad .v { color: var(--bad); }
           <li>Velocity loop, PI: e<sub>v</sub> = v<sub>cmd</sub> − v<sub>m</sub>, u<sub>v</sub> = Vp·e<sub>v</sub> +
             Vi·Σ T·e<sub>v</sub> + Vcff·v<sub>cmd</sub>. Vcff passes the speed command straight to the force,
             around the PI.</li>
-          <li>Output filter: a two-pole Butterworth low pass on u<sub>v</sub>. Its output is the motor force u.
-            There is no current loop: the force follows u at once.</li>
+          <li>Output filter: a two-pole Butterworth low pass on u<sub>v</sub>. Its output is the force command u.
+            With the current loop off, the force follows u at once. With it on, see "Current loop" below.</li>
         </ul>
         <p>Tuning: Vp makes the velocity loop gain 1 at f<sub>v</sub>. Vi = Vp·2π·f<sub>v</sub>/6, the filter sits
           at 8·f<sub>v</sub> (at most 0.4·f<sub>s</sub>), f<sub>p</sub> = f<sub>v</sub>/3, Pp = 2π·f<sub>p</sub>,
@@ -526,6 +582,25 @@ table.res td.bad .v { color: var(--bad); }
           and Vcff = 0 are used. Then the integrator adds a force of about m<sub>tot</sub>·(Vi/Vp)·v, and the position
           loop must push it back. Vcff is in the loop, so it is part of the tuning. A drive may not accept a negative
           Vcff: check this with the maker.</p>
+        <p><b>Current loop.</b> The controller output u is then a force command. The current command is
+          i<sub>cmd</sub> = u/Kf, held over the sample of the outer loops. The current loop runs N times in each such
+          sample (N = current loop rate / loop rate, 4 at 16 kHz and 4 kHz). It is a PI controller, as in the Copley
+          drives (CME User Guide 16-01157, §12.1): e = i<sub>cmd</sub> − i, v = Cp·e + Ci·Σ T<sub>c</sub>·e, with
+          T<sub>c</sub> the current sample time. With the delay box on, v reaches the coil one current sample later. The
+          coil is one equivalent phase, with the current i in A rms: L·di/dt = v − R·i − (Kf/3)·v<sub>motor</sub>, force
+          = Kf·i, with R and L half of the line-to-line values. The last term is the back EMF; over three phases it takes
+          exactly the mechanical power Kf·i·v<sub>motor</sub>. For the ball screw, Kf = Kt/r in linear terms. Tuning:
+          Ci/Cp = R/L (the PI zero sits on the coil pole). Cp makes the loop gain 1 at f<sub>i</sub>, the highest bandwidth
+          where the current loop meets the same rules as the other loops, with R at 25 °C and hot; the coil is held still
+          for this. CME calculates its starting values from the same motor data, but its formula is not published. The
+          current loop over one outer sample is then one exact linear step, with the back EMF and the mechanics in it. The
+          outer loops are tuned on it, on the plant family with the coil cold and hot. The time simulations run each
+          current sample. The power in the charts is then the force Kf·i times the speed, summed with the trapezoid rule
+          inside each part of a sample, so its mean is no longer exact. The voltage is not limited: the table shows the
+          peak line-to-line voltage, √6 times the phase voltage, against the bus.</p>
+        <p><b>Measured error.</b> The path charts also show the error that the controller measures: the path minus the
+          rounded position it reads, and on the circle the radius from the two rounded positions. For the collocated ball
+          screw that is the motor encoder, which does not see the deflection of the springs.</p>
         <p><b>Encoder resolution.</b> In every time simulation, each measured position is rounded to a whole number
           of counts. The derived velocity can then only take steps of one count per sample: resolution × loop rate.
           The frequency charts leave the rounding out; it acts like noise.</p>
@@ -570,8 +645,9 @@ table.res td.bad .v { color: var(--bad); }
             the small forces of this page, and it can lose contact when the force changes sign. A preloaded nut is
             stiffer.</li>
           <li>The force is one pure sine plus a mean. A real cut has harmonics of the tooth frequency.</li>
-          <li>No sensor noise except the rounding of the encoder, no force or torque limit on the motor, no current
-            loop.</li>
+          <li>No sensor noise except the rounding of the encoder, no force or torque limit on the motor, no voltage
+            limit, no PWM ripple, no current sensor filter. The Copley units for Cp and Ci are not used: the page gives
+            them in V/A and V/(A·s).</li>
           <li>The motor encoder of the ball screw has the same resolution, in linear terms at the stage, as the linear
             encoder.</li>
           <li>The vibration charts use a cut that does not react to the motion. The chatter chart uses a cut that
@@ -610,13 +686,20 @@ function params() {
   p.circD = parseFloat($("circD").value) / 1000;            // m
   p.circF = parseFloat($("circF").value) / 60000;           // m/s
   p.lineV = parseFloat($("lineV").value) / 60000;           // m/s
+  p.iloop = $("iloop").checked;
+  p.iDelay = $("iDelay").checked;
+  for (const id of ["fcl", "vbus", "Kf", "Rll", "RllHot", "Kt", "RllBs", "RllBsHot"]) p[id] = parseFloat($(id).value);
+  p.Lll = parseFloat($("LllmH").value) / 1000;              // H
+  p.LllBs = parseFloat($("LllBsmH").value) / 1000;          // H
   return p;
 }
 function valid(p) {
   return p.Famp >= 0 && Number.isFinite(p.Fmean) && p.teeth >= 1 && p.rpm > 0 && p.m > 0 && p.fs >= 100 &&
     p.pitch > 0 && p.kc > 0 && p.d > 0 && p.L > 0 && p.Jr > 0 && p.zeta >= 0 &&
     p.droot > 0 && p.droot <= p.d && p.xnut > 0 && p.xnut <= p.L && p.knut > 0 && p.kbear > 0 && p.zetaA >= 0 &&
-    p.msDb > 0 && p.spread >= 0 && p.spread < 1 && p.q >= 0 && p.circD > 0 && p.circF > 0 && p.lineV > 0;
+    p.msDb > 0 && p.spread >= 0 && p.spread < 1 && p.q >= 0 && p.circD > 0 && p.circF > 0 && p.lineV > 0 &&
+    p.fcl > 0 && p.vbus > 0 && p.Kf > 0 && p.Rll > 0 && p.RllHot > 0 && p.Lll > 0 && p.Kt > 0 && p.RllBs > 0 &&
+    p.RllBsHot > 0 && p.LllBs > 0;
 }
 const chosen = () => M.CASES.filter((id) => $(`case-${id}`).checked);
 
@@ -637,8 +720,8 @@ const hz = (f) => f >= 1000 ? `${sig(f / 1000)} kHz` : `${sig(f)} Hz`;
 
 // Which plant of the family: each stiffness scale as a shift of its resonance.
 const shift = (k) => { const d = Math.round((Math.sqrt(k) - 1) * 100); return d === 0 ? "nominal" : `${d > 0 ? "+" : "−"}${Math.abs(d)} %`; };
-const spreadText = (at) => !at || (at.sc === 1 && at.sa === 1) ? "nominal plant"
-  : `coupling mode ${shift(at.sc)}, axial mode ${shift(at.sa)}`;
+const spreadText = (at) => (!at || (at.sc === 1 && at.sa === 1) ? "nominal plant"
+  : `coupling mode ${shift(at.sc)}, axial mode ${shift(at.sa)}`) + (at && at.hot ? ", coil hot" : "");
 const RULE = { Ms: "sensitivity peak", PM: "phase margin", GM: "gain margin", unstable: "stability" };
 // The rules that break 2 % above f_b, with the first plant that breaks each.
 function limitText(t) {
@@ -918,9 +1001,9 @@ function diagram(p) {
   line([[286, 76], [286, yM - 12]]);
   text(296, 86, "m_tot·a[k]", { fill: "var(--muted)", "font-size": 10.5 });
   line([[297, yM], [318, yM]]);
-  box(320, yM - 22, 76, 44, "ZOH", "hold");
+  box(320, yM - 22, 76, 44, p.iloop ? "I loop" : "ZOH", p.iloop ? `PI, ${hz(M.currentRate(p).fcl)}` : "hold");
   line([[396, yM], [534, yM]]);
-  text(404, yM - 8, "motor force u(t)", { fill: "var(--muted)" });
+  text(404, yM - 8, p.iloop ? "force Kf·i(t)" : "motor force u(t)", { fill: "var(--muted)" });
 
   // Physical part.
   line([[630, 22], [630, yM - 28]]);
@@ -984,9 +1067,9 @@ function diagramCascade(p, t) {
   line([[366, yM], [382, yM]]);
   box(384, yM - 22, 62, 44, "LP", "filter");
   line([[446, yM], [458, yM]]);
-  box(460, yM - 20, 56, 40, "ZOH", "hold");
+  box(460, yM - 20, 56, 40, p.iloop ? "I loop" : "ZOH", p.iloop ? `PI ${sig(M.currentRate(p).fcl / 1000)} kHz` : "hold");
   line([[516, yM], [578, yM]]);
-  text(526, yM - 8, "u(t)", { fill: "var(--muted)" });
+  text(526, yM - 8, p.iloop ? "Kf·i(t)" : "u(t)", { fill: "var(--muted)" });
 
   // Physical part.
   line([[660, 22], [660, yM - 24]]);
@@ -1171,7 +1254,8 @@ function cached(key, fn) {
   return cache.get(key);
 }
 const tuneKey = (p, id) => JSON.stringify([id, p.ctrl, p.ctrl === "cascade" ? p.ffExact : 0, p.m, p.fs, p.pm, p.msDb, p.gmMinDb,
-  ...(id === "linear" ? [] : [p.pitch, p.kc, p.d, p.L, p.Jr, p.zeta, p.droot, p.xnut, p.knut, p.kbear, p.zetaA, p.spread])]);
+  ...(id === "linear" ? [] : [p.pitch, p.kc, p.d, p.L, p.Jr, p.zeta, p.droot, p.xnut, p.knut, p.kbear, p.zetaA, p.spread]),
+  p.iloop, ...(p.iloop ? [p.fcl, p.iDelay, ...(id === "linear" ? [p.Kf, p.Rll, p.RllHot, p.Lll] : [p.Kt, p.RllBs, p.RllBsHot, p.LllBs])] : [])]);
 
 const um = 1e6;
 // Any error must reach the status line. Otherwise the page keeps saying
@@ -1217,6 +1301,16 @@ function run() {
     ? `Derived velocity in steps of ${sig(p.q * p.fs * 1000)} mm/s. Motor encoder ${sig(p.pitch / 1000 / p.q)} counts/rev.`
     : "No rounding.";
   legends(cases);
+  $("ilPanel").hidden = !p.iloop;
+  {
+    const cr = M.currentRate(p), cl = M.coil(p, "linear"), cb = M.coil(p, "colloc");
+    $("coilText").textContent = p.iloop
+      ? `${cr.N} current samples per sample, current loop at ${hz(cr.fcl)}` +
+        (Math.abs(cr.fcl - p.fcl) > 1e-6 ? ` (rounded to a whole multiple of the loop rate)` : "") +
+        `. Coil time constant L/R: linear ${sig(cl.L / cl.R * 1000)} ms, ball screw ${sig(cb.L / cb.R * 1000)} ms. ` +
+        `Ball screw at the screw: ${sig(cb.Kf)} N/A.`
+      : "Off: the force follows the controller output at once.";
+  }
 
   // Tune each case. A case that cannot be tuned, or is unstable, is shown in
   // the table but not in the time and sweep charts.
@@ -1273,8 +1367,22 @@ function run() {
     ["Gain K", (id) => T[id] && [sig(T[id].K), "N/(m·s)"]],
     ["Feedforward", (id) => T[id] && [`${sig(T[id].mTot)} kg`, "m_tot·a, the mass line at the motor"]],
   ];
+  const IL = (id) => T[id] && T[id].current;
+  const ilRows = p.iloop ? [
+    ["Current loop", (id) => IL(id) && [`f_i ${hz(IL(id).fb)}`,
+      `loop gain 1 at f_i; −3 dB ${Number.isFinite(IL(id).f3db) ? "at " + hz(IL(id).f3db) : "above half the current rate"}. ` +
+      `Cp ${sig(IL(id).Cp)} V/A, Ci ${sig(IL(id).Ci)} V/(A·s)`]],
+    ["Current loop margins", (id) => IL(id) && [`${IL(id).worst.msDb.toFixed(1)} dB`,
+      `worst sensitivity peak, coil cold and hot; phase margin ${IL(id).worst.pmDeg.toFixed(1)}°, gain margin ` +
+      `${Number.isFinite(IL(id).worst.gmDb) ? IL(id).worst.gmDb.toFixed(1) + " dB" : "none"}`,
+      IL(id).robust ? "ok" : "warn"]],
+    ["Peak current and voltage", (id) => EN[id] && [`${sig(EN[id].iPeak)} A rms`,
+      `when the cut starts; line-to-line voltage peak ${sig(EN[id].vllPeak)} V of ${sig(p.vbus)} V bus`,
+      EN[id].vllPeak > p.vbus ? "bad" : EN[id].vllPeak > 0.8 * p.vbus ? "warn" : "ok"]],
+  ] : [];
   table([
     ...gains,
+    ...ilRows,
     ["Limited by", (id) => T[id] && limitText(T[id])],
     ["Sensitivity peak", (id) => T[id] && [`${T[id].worst.msDb.toFixed(1)} dB`,
       `worst of ${T[id].family} plant${T[id].family > 1 ? "s" : ""} (${spreadText(T[id].worst.msAt)}), at ${hz(T[id].worst.fMs)}`,
@@ -1297,9 +1405,9 @@ function run() {
       `when the cut starts, mean included${id === "linear" ? "" : `, ${torque(id, EN[id].uPeak)}`}`]],
     ["Controller power", (id) => SS[id] && [`${sig(SS[id].pPeak)} W`, `peak |u·v|, mean ${sig(SS[id].pMean)} W`]],
     ["Contour error, circle", (id) => CT[id] && [`${sig(CT[id].lo * um)} to ${sig(CT[id].hi * um)} µm`,
-      `rms ${sig(CT[id].rms * um)} µm, Ø${sig(p.circD * 1000)} mm at ${sig(p.circF * 60000)} mm/min${CT[id].turn < 1 ? `, ${Math.round(CT[id].turn * 100)} % of a turn` : ""}`]],
+      `measured ${sig(CT[id].meas.lo * um)} to ${sig(CT[id].meas.hi * um)} µm; rms ${sig(CT[id].rms * um)} µm, Ø${sig(p.circD * 1000)} mm at ${sig(p.circF * 60000)} mm/min${CT[id].turn < 1 ? `, ${Math.round(CT[id].turn * 100)} % of a turn` : ""}`]],
     ["Following error, line", (id) => LT[id] && [`${sig(LT[id].lo * um)} to ${sig(LT[id].hi * um)} µm`,
-      `rms ${sig(LT[id].rms * um)} µm, mean ${sig(LT[id].mean * um)} µm, at ${sig(p.lineV * 60000)} mm/min`]],
+      `measured ${sig(LT[id].meas.lo * um)} to ${sig(LT[id].meas.hi * um)} µm; rms ${sig(LT[id].rms * um)} µm, mean ${sig(LT[id].mean * um)} µm, at ${sig(p.lineV * 60000)} mm/min`]],
     ["Chatter-free depth, any speed", (id) => CH[id] && (ref
       ? [`${sig(CH[id].floor / ref.floor)} ×`, `the collocated ball screw. −1/min Re G = ${sig(CH[id].floor / um)} N/µm at ${hz(CH[id].fMin)}`]
       : [`${sig(CH[id].floor / um)} N/µm`, `−1/min Re G at ${hz(CH[id].fMin)}. No collocated reference.`])],
@@ -1371,6 +1479,39 @@ function run() {
       series: [...stab.map((id) => ({ pts: FD[id].map((r) => [r.f, 1 / r.Y / um]), color: CASE[id].color, label: CASE[id].name,
         fmt: (v) => `${sig(v)} N/µm` })),
         { ...massRef, pts: fd0.map((r) => [r.f, 1 / r.mass / um]), fmt: (v) => `${sig(v)} N/µm` }] });
+  }
+
+  // Current loop charts. Cases with the same coil have the same current
+  // loop: each loop is drawn once, named after all its cases.
+  if (p.iloop) {
+    const groups = new Map();
+    for (const id of tuned.filter((i) => T[i].current)) {
+      const c = T[id].current, key = `${c.Cp}|${c.Ci}`;
+      if (!groups.has(key)) groups.set(key, { c, ids: [] });
+      groups.get(key).ids.push(id);
+    }
+    const G = [...groups.values()].map((g) => ({ ...g, data: M.currentData(p, g.c),
+      name: g.ids.length === M.CASES.length ? "All three cases (same coil)" : g.ids.map((id) => CASE[id].name).join(" and "),
+      color: CASE[g.ids[0]].color }));
+    const fi = G.map((g, i) => ({ x: g.c.fb, label: "f_i", color: g.color, row: i }));
+    chart($("cIm"), { xLog: true, xLabel: "frequency, Hz", yLabel: "dB", xTip: hz, vlines: fi,
+      hlines: [{ y: 0 }, { y: -3, label: "−3 dB" }],
+      series: G.map((g) => ({ pts: g.data.map((r) => [r.f, 20 * Math.log10(r.T)]), color: g.color, label: g.name,
+        fmt: (v) => `${v.toFixed(2)} dB` })) });
+    chart($("cIp"), { xLog: true, xLabel: "frequency, Hz", yLabel: "phase °", xTip: hz, vlines: fi, yTicks: "phase",
+      yFmt: (v) => String(v), hlines: [{ y: 0 }],
+      series: G.map((g) => ({ pts: g.data.map((r) => [r.f, r.Tph * 180 / Math.PI]), color: g.color, label: g.name,
+        fmt: (v) => `${v.toFixed(1)}°` })) });
+    $("ilLegend").replaceChildren(...G.map((g) => {
+      const sp = document.createElement("span"), i = document.createElement("i");
+      i.style.borderColor = g.color;
+      sp.append(i, g.name);
+      return sp;
+    }));
+    $("ilText").textContent = G.map((g) => `${g.name}: f_i ${hz(g.c.fb)}, −3 dB ` +
+      `${Number.isFinite(g.c.f3db) ? "at " + hz(g.c.f3db) : "above half the current rate"}, Cp ${sig(g.c.Cp)} V/A, ` +
+      `Ci ${sig(g.c.Ci)} V/(A·s), worst sensitivity peak ${g.c.worst.msDb.toFixed(1)} dB, phase margin ` +
+      `${g.c.worst.pmDeg.toFixed(1)}°.`).join(" ");
   }
 
   // Time plots. The start trace is thinned to min and max per bucket, so the
@@ -1492,20 +1633,27 @@ function run() {
   const countLines = qU > 0 ? [{ y: qU, label: "+1 count" }, { y: -qU, label: "−1 count" }, { y: 0 }] : [{ y: 0 }];
   chart($("cCircle"), { xLabel: "angle on the circle, °", yLabel: "µm", xRange: [0, 360], xTicks: 4,
     xTip: (v) => `${v.toFixed(1)}°`, xFmt: (v) => String(Math.round(v)), hlines: countLines,
-    series: live.map((id) => ({ pts: CT[id].pts.map(([a, e]) => [a, e * um]), color: CASE[id].color, width: 1.2,
-      label: CASE[id].name, fmt: (v) => `${sig(v)} µm` })) });
+    series: [
+      ...live.map((id) => ({ pts: CT[id].meas.pts.map(([a, e]) => [a, e * um]), color: CASE[id].color, width: 1, dash: true,
+        opacity: 0.7, label: `${CASE[id].name}, measured`, fmt: (v) => `${sig(v)} µm` })),
+      ...live.map((id) => ({ pts: CT[id].pts.map(([a, e]) => [a, e * um]), color: CASE[id].color, width: 1.5,
+        label: `${CASE[id].name}, true`, fmt: (v) => `${sig(v)} µm` }))] });
   $("circleText").textContent = live.length ? `Radius ${sig(p.circD * 500)} mm, ${sig(p.circF * 60000)} mm/min: ` +
     `one turn takes ${sig(CT[live[0]].tTurn)} s, centripetal acceleration ${sig(p.circF ** 2 / (p.circD / 2))} m/s². ` +
-    live.map((id) => `${CASE[id].name}: ${sig(CT[id].lo * um)} to ${sig(CT[id].hi * um)} µm`).join(", ") + "." +
+    live.map((id) => `${CASE[id].name}: ${sig(CT[id].lo * um)} to ${sig(CT[id].hi * um)} µm, measured ` +
+      `${sig(CT[id].meas.lo * um)} to ${sig(CT[id].meas.hi * um)} µm`).join(", ") + "." +
     (live.some((id) => CT[id].turn < 1) ? " The feed is so slow that only part of the turn is simulated." : "") : "";
   polar(p, live, CT);
   chart($("cLine"), { xLabel: "time at constant speed, ms", yLabel: "µm", xTip: (v) => `${v.toFixed(2)} ms`,
     hlines: countLines,
-    series: live.map((id) => ({ pts: LT[id].pts.map(([tt, e]) => [tt * 1000, e * um]), color: CASE[id].color, width: 1.2,
-      label: CASE[id].name, fmt: (v) => `${sig(v)} µm` })) });
+    series: [
+      ...live.map((id) => ({ pts: LT[id].meas.pts.map(([tt, e]) => [tt * 1000, e * um]), color: CASE[id].color, width: 1, dash: true,
+        opacity: 0.7, label: `${CASE[id].name}, measured`, fmt: (v) => `${sig(v)} µm` })),
+      ...live.map((id) => ({ pts: LT[id].pts.map(([tt, e]) => [tt * 1000, e * um]), color: CASE[id].color, width: 1.5,
+        label: `${CASE[id].name}, true`, fmt: (v) => `${sig(v)} µm` }))] });
   $("lineText").textContent = live.length ? `At ${sig(p.lineV * 60000)} mm/min the encoder gives one count every ` +
     (p.q > 0 ? `${sig(p.q / p.lineV * 1000)} ms (${sig(p.q / p.lineV * p.fs)} samples). ` : "– (no rounding). ") +
-    live.map((id) => `${CASE[id].name}: rms ${sig(LT[id].rms * um)} µm`).join(", ") + "." : "";
+    live.map((id) => `${CASE[id].name}: rms ${sig(LT[id].rms * um)} µm, measured ${sig(LT[id].meas.rms * um)} µm`).join(", ") + "." : "";
 
   // Speed charts. They redraw on their own when the zoom changes.
   speedData = { p, live, CT, LT };
@@ -1575,8 +1723,9 @@ $("vZoom").addEventListener("click", () => {
 });
 $("vPan").addEventListener("input", drawSpeeds);
 
-for (const id of [...ids, "spreadPct", "rpmLo", "rpmHi", "qUm", "circD", "circF", "lineV"]) $(id).addEventListener("input", schedule);
-for (const id of ["ctrl-single", "ctrl-cascade", "ffExact"]) $(id).addEventListener("change", update);
+for (const id of [...ids, "spreadPct", "rpmLo", "rpmHi", "qUm", "circD", "circF", "lineV", "fcl", "vbus", "Kf", "Rll", "RllHot",
+  "LllmH", "Kt", "RllBs", "RllBsHot", "LllBsmH"]) $(id).addEventListener("input", schedule);
+for (const id of ["ctrl-single", "ctrl-cascade", "ffExact", "iloop", "iDelay"]) $(id).addEventListener("change", update);
 for (const id of M.CASES) $(`case-${id}`).addEventListener("change", update);
 update();
 </script>
