@@ -228,3 +228,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-11-30 | [New drive search: drives from stock in Europe, without the peak current rule](2026-11-30_drives-from-stock-in-europe.md) | engineering, purchasing |  |
 | 2026-11-30 | [Wide drive search: about 120 makers, and what still needs a browser](2026-11-30_wide-drive-search-all-makers.md) | engineering, purchasing |  |
 | 2026-11-30 | [Lower speed targets allow a low DC bus. Low-voltage drives checked](2026-11-30_low-voltage-drives-for-slower-targets.md) | engineering, purchasing |  |
+| 2026-11-30 | [Can we build our own servo drive for the MK21? A feasibility study](2026-11-30_self-built-drive-feasibility.md) | engineering, hardware, firmware, purchasing |  |

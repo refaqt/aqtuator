@@ -161,6 +161,30 @@ package MotorDriveRequirements {
         attribute allParametersReachableByScript : Boolean;  // every setup parameter can be read and written over that link
     }
 
+    part selfBuiltRnDDrive : MotorDrive {
+        doc /*
+         * Our own R&D drive, as planned on 2026-11-30: a TI LAUNCHXL-F28P65X
+         * controller, an Infineon EVAL-M1-IM523 power board and our own
+         * carrier board. It is for R&D only and is never sold. See
+         * docs/log/2026-11-30_self-built-drive-feasibility.md and
+         * docs/decisions/2026-11-30_self-built-drive-for-r-and-d.md.
+         *
+         * Only values that the makers' documents confirm are set here.
+         * Everything that depends on our own firmware is left unset until
+         * it is built and measured.
+         */
+        attribute :>> busVoltage = 325;              // V DC on 230 VAC; the board allows at most 360 V (IM523 user manual, Table 2)
+        attribute :>> hasEtherCAT = true;            // EtherCAT slave controller in the TMS320F28P650DK9 (data sheet, p. 4)
+        attribute :>> readsBissC = true;             // TI TIDM-1010 library: 32 bit, CRC x^6+x+1, up to 10 MHz
+        // CE and STO: an R&D drive has neither (DRV-11, DRV-12 fail).
+        attribute :>> declaresLowVoltageDirective = false;
+        attribute :>> declaresEmcDirective = false;
+        attribute :>> declaresRohsDirective = false;
+        attribute :>> stoSafetyIntegrityLevel = 0;
+        attribute :>> stoPerformanceLevel = 0;
+        attribute :>> stoCertifiedByTestingBody = false;
+    }
+
     // ---------------------------------------------------------------------
     // Hard requirements. A drive that fails one of these is rejected.
     // ---------------------------------------------------------------------
