@@ -105,7 +105,7 @@ Kyros, Delta ASDA-D3, Faulhaber MC 5010, Nanotec C5-E.
 
 ## Decisions Made
 
-No decision. Two choices are open for Niels:
+No decision. Three choices are open for Niels:
 
 - Set the acceleration for rapid moves. It decides between 60 V and about 80 to 150 V.
 - Decide whether to change STG-09 (3 m/s), STG-12 (100 W) and DRV-04 (320 to 600 V) to the new
