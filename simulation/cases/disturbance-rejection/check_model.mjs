@@ -44,7 +44,8 @@
 //     of the circle and on the line; with rounding, it still averages to it.
 // 23. The measured error (from the rounded position the controller reads) is
 //     the true error plus at most half a count, where the controller reads
-//     the stage; it equals the true error without rounding.
+//     the stage; it equals the true error without rounding. The errors kept
+//     at every sample for the zoomed charts have the same extremes.
 // Current loop (checks 1 to 3 also run with it on, except the mean power):
 // 24. The current loop meets the robustness rules at 25 °C and hot, its
 //     gain is 1 at f_i, 2 % above f_i a rule breaks, and the closed loop is 1
@@ -429,6 +430,21 @@ for (const ctrl of ["single", "cascade"]) for (const id of ["linear", "noncolloc
     `current loop: circle ${(b.c.meas.lo * 1e6).toFixed(3)} to ${(b.c.meas.hi * 1e6).toFixed(3)} µm ` +
     `(true ${(b.c.lo * 1e6).toFixed(3)} to ${(b.c.hi * 1e6).toFixed(3)}), line ${(b.l.meas.lo * 1e6).toFixed(3)} to ` +
     `${(b.l.meas.hi * 1e6).toFixed(3)} µm (true ${(b.l.lo * 1e6).toFixed(3)} to ${(b.l.hi * 1e6).toFixed(3)})`);
+}
+
+// The errors at every sample, for the zoomed charts, hold the same extremes
+// as the error statistics (within 32-bit rounding).
+for (const ctrl of ["single", "cascade"]) {
+  const p = { ...M.DEFAULTS, ctrl, q: 1e-7 };
+  const t = M.tune(p, "linear");
+  const c = M.circleTest(p, t, 0.05, 0.05), l = M.lineTest(p, t, 0.01 / 60);
+  const ext = (a) => [Math.min(...a), Math.max(...a)];
+  const ok = (r, s) => { const [lo, hi] = ext(r.err), [mlo, mhi] = ext(r.meas), tol = 1e-6 * s.peak + 1e-15;
+    return !r.cut && Math.abs(lo - s.lo) < tol && Math.abs(hi - s.hi) < tol &&
+      Math.abs(mlo - s.meas.lo) < tol && Math.abs(mhi - s.meas.hi) < tol; };
+  check(ok(c.zoom, c) && ok(l.zoom, l) && c.zoom.T === 1 / p.fs,
+    `${ctrl} linear: errors at every sample, circle ${c.zoom.err.length} and line ${l.zoom.err.length} samples, ` +
+    `same extremes as the statistics`);
 }
 
 // The current loop on its own.

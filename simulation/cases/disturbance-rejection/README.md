@@ -208,6 +208,8 @@ force in the same sample. The hold lag of half a sample is in the plant.
   loop has settled. Line: the error is r − x at the stage, over at least 50 ms and 30 encoder counts.
   Both use the stage position at the samples. A very slow feed on a large circle is cut at 1.5
   million samples.
+  Two more charts zoom in on 100 samples of each error (25 ms at 4000 Hz), with a dot at each
+  sample; a slider moves the window. Every sample is kept, up to 400 000 samples per run.
 - **Speed on the circle and the line.** Three charts show the measured and the actual speed: X
   and Y of the circle, each on its own, and the line. The measured speed is (y_q[k] − y_q[k−1])/T
   from the rounded encoder position: the motor encoder for the cascade (the speed its velocity loop

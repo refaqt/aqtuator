@@ -460,6 +460,24 @@ table.res td.bad .v { color: var(--bad); }
         <div class="chart-box" style="margin-top:16px"><p class="chart-title">Following error on a straight line at constant speed, µm</p>
           <svg id="cLine" class="chart" viewBox="0 0 880 260"></svg>
           <p class="chart-sub" id="lineText"></p></div>
+        <h3 class="sub-head">The errors, zoomed in on 100 samples</h3>
+        <div class="legend"><span><i></i>solid, with dots at the samples: true error at the stage</span>
+          <span><i class="dash"></i>dashed: error the controller measures</span></div>
+        <div class="range-row">
+          <label for="ePan">Window start</label>
+          <input id="ePan" type="range" min="0" max="1000" step="1" value="0" style="width:220px">
+          <span id="eWin" class="status"></span>
+        </div>
+        <div class="two">
+          <div class="chart-box"><p class="chart-title">Contour error on the circle, 100 samples, µm</p>
+            <svg id="cCircleZ" class="chart" viewBox="0 0 440 260"></svg></div>
+          <div class="chart-box"><p class="chart-title">Following error on the straight line, 100 samples, µm</p>
+            <svg id="cLineZ" class="chart" viewBox="0 0 440 260"></svg></div>
+        </div>
+        <p class="note">The charts above thin a long run to fit the width, so single samples are hard to see. These
+          charts show 100 samples in a row, with a dot at each sample. The slider moves the window through the run:
+          the circle chart starts at the beginning of the turn of the contour error chart, the line chart where the
+          speed is constant.</p>
         <h3 class="sub-head">Measured and actual speed</h3>
         <div class="legend"><span><i></i>solid, with dots at the samples when zoomed: measured</span>
           <span><i class="dash"></i>dashed: actual</span></div>
@@ -1656,8 +1674,9 @@ function run() {
     live.map((id) => `${CASE[id].name}: rms ${sig(LT[id].rms * um)} µm, measured ${sig(LT[id].meas.rms * um)} µm`).join(", ") + "." : "";
 
   // Speed charts. They redraw on their own when the zoom changes.
-  speedData = { p, live, CT, LT };
+  speedData = { p, live, CT, LT, countLines };
   drawSpeeds();
+  drawErrZoom();
 
   status.textContent = `Updated in ${Math.round(performance.now() - t0)} ms.`;
 }
@@ -1716,6 +1735,41 @@ function drawSpeeds() {
     `Circle ${span(vx[id0])}, line ${span(vl[id0])}.` : "";
   $("vPan").disabled = !zoomed;
 }
+// Zoomed error charts: ZOOM samples of the true error (solid, with dots)
+// and the measured error (dashed) per case, from the ePan slider position.
+function drawErrZoom() {
+  if (!speedData) return;
+  const { live, CT, LT, countLines } = speedData;
+  const fmt = (v) => `${sig(v)} µm`;
+  const win = (rec) => {
+    const n = rec.err.length;
+    if (n <= ZOOM) return [0, n];
+    const i0 = Math.round(parseFloat($("ePan").value) / 1000 * (n - ZOOM));
+    return [i0, i0 + ZOOM];
+  };
+  const draw = (svg, R, xLabel) => {
+    let xr = null;
+    const series = [];
+    for (const key of ["meas", "err"]) for (const id of live) {
+      const rec = R[id].zoom, [i0, i1] = win(rec), T = rec.T * 1000;
+      xr ??= [i0 * T, (i1 - 1) * T];
+      const pts = [];
+      for (let i = i0; i < i1; i++) pts.push([i * T, rec[key][i] * um]);
+      series.push(key === "meas"
+        ? { pts, color: CASE[id].color, width: 1, dash: true, opacity: 0.7, label: `${CASE[id].name}, measured`, fmt }
+        : { pts, color: CASE[id].color, width: 1.5, label: `${CASE[id].name}, true`, fmt, dots: pts });
+    }
+    chart(svg, { xLabel, yLabel: "µm", xRange: xr ?? undefined, xTip: (v) => `${v.toFixed(2)} ms`, hlines: countLines, series });
+  };
+  draw($("cCircleZ"), CT, "time from the start of the turn, ms");
+  draw($("cLineZ"), LT, "time at constant speed, ms");
+  const span = (rec) => { const [i0, i1] = win(rec), T = rec.T * 1000; return `${sig(i0 * T)} to ${sig((i1 - 1) * T)} ms of ${sig(rec.err.length * T)} ms`; };
+  const id0 = live[0];
+  $("eWin").textContent = id0 ? `Circle ${span(CT[id0].zoom)}, line ${span(LT[id0].zoom)}.` +
+    (live.some((id) => CT[id].zoom.cut || LT[id].zoom.cut) ? ` Only the first ${sig(4e5 / speedData.p.fs)} s are kept.` : "") : "";
+}
+$("ePan").addEventListener("input", drawErrZoom);
+
 $("vZoom").addEventListener("click", () => {
   zoomed = !zoomed;
   $("vZoom").textContent = zoomed ? "Show the whole run" : `Zoom to ${ZOOM} samples`;

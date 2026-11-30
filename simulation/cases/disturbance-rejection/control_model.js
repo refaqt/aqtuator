@@ -1557,6 +1557,14 @@ function speedRecord(meas, act, T) {
   return { meas: m, act: a, T, cut: n < meas.length, measStats: stats(meas), actStats: stats(act), errStats: stats(d) };
 }
 
+// Errors at every sample of a window, for the zoomed error charts: err the
+// true error, meas the error the controller measures (m), T the sample time.
+// Kept as 32-bit numbers, at most MAX_SPEED_SAMPLES of them.
+function errorRecord(err, meas, T) {
+  const n = Math.min(err.length, MAX_SPEED_SAMPLES);
+  return { err: Float32Array.from(err.subarray(0, n)), meas: Float32Array.from(meas.subarray(0, n)), T, cut: n < err.length };
+}
+
 // Circle test: two equal stages, X and Y, follow a circle of diameter D (m)
 // at feed F (m/s):
 //
@@ -1605,7 +1613,7 @@ function circleTest(p, tuned, D, F) {
     errM[i] = Math.hypot(X.ym[i] + R, Y.ym[i]) - R;
   }
   return { pts: thinMinMax(ang, err), ...stats(err), meas: { pts: thinMinMax(ang, errM), ...stats(errM) },
-    turn: win / kTurn, R, tTurn: turnS / F,
+    turn: win / kTurn, R, tTurn: turnS / F, zoom: errorRecord(err, errM, T),
     speed: { x: speedRecord(X.vm, X.va, T), y: speedRecord(Y.vm, Y.va, T) } };
 }
 
@@ -1631,7 +1639,8 @@ function lineTest(p, tuned, V) {
         t[i] = i * T; err[i] = r - xs; errM[i] = r - sense.y; vMeas[i] = v; vAct[i] = sense.v;
       }
     } });
-  return { pts: thinMinMax(t, err), ...stats(err), meas: { pts: thinMinMax(t, errM), ...stats(errM) }, len: win * T, speed: speedRecord(vMeas, vAct, T) };
+  return { pts: thinMinMax(t, err), ...stats(err), meas: { pts: thinMinMax(t, errM), ...stats(errM) }, len: win * T, speed: speedRecord(vMeas, vAct, T),
+    zoom: errorRecord(err, errM, T) };
 }
 
 // A plain script, not a module. Browsers refuse to load a module for a page
@@ -1643,5 +1652,5 @@ globalThis.ControlModel = {
   controllerAt, loopAt, complianceAt, forceRatioAt, sampledSteadyAt, sineComplianceAt, lobePoint, lobes, chatter, tune, margins, spectralRadius,
   plantFamily, robustness, velocityLoopFor, cascadeFor, feedforward, ctrlRow, ctrlStep, massLine, butterLP, CASCADE,
   logspace, toothFreq, frequencyData, simulate, settleSamples, steadyState, steadyAmplitude,
-  entrySamples, entryTrace, steadyTrace, sweep, ramp, speedMeter, speedRecord, thinMinMax, circleTest, lineTest, RAMP,
+  entrySamples, entryTrace, steadyTrace, sweep, ramp, speedMeter, speedRecord, errorRecord, thinMinMax, circleTest, lineTest, RAMP,
 };
