@@ -449,7 +449,7 @@ table.res td.bad .v { color: var(--bad); }
         <div class="legend"><span><i></i>solid: true error at the stage</span>
           <span><i class="dash"></i>dashed: error the controller measures, rounded to encoder counts</span></div>
         <div class="range-row">
-          <button id="eZoom" class="btn" type="button">Zoom to 100 samples</button>
+          <button id="eZoom" class="btn" type="button">Show the whole run</button>
           <label for="ePan">Window start</label>
           <input id="ePan" type="range" min="0" max="1000" step="1" value="0" style="width:220px">
           <span id="eWin" class="status"></span>
@@ -466,9 +466,9 @@ table.res td.bad .v { color: var(--bad); }
         <div class="chart-box" style="margin-top:16px"><p class="chart-title">Following error on a straight line at constant speed, µm</p>
           <svg id="cLine" class="chart" viewBox="0 0 880 260"></svg>
           <p class="chart-sub" id="lineText"></p></div>
-        <p class="note">A long run is thinned to fit the width, so single samples are hard to see. The button zooms
-          the contour error and the following error in on 100 samples in a row, with a dot at each sample on the true
-          error, and back to the whole run. The slider moves the window through the run: the circle chart starts at
+        <p class="note">A long run is thinned to fit the width, so single samples are hard to see. The charts start
+          zoomed in on 20 samples in a row, with a dot at each sample on the true error. The button shows the whole
+          run and zooms back in. The slider moves the window through the run: the circle chart starts at
           the beginning of the turn, the line chart where the speed is constant. The chart around the circle always
           shows the whole turn.</p>
         <h3 class="sub-head">Measured and actual position</h3>
@@ -495,7 +495,7 @@ table.res td.bad .v { color: var(--bad); }
           its position loop, rounded to whole encoder counts: the stage encoder, or the motor encoder for the
           collocated ball screw. The actual position is the true position of the stage at the samples. Zoomed in, the
           measured position moves in steps of one count, and the actual position moves smoothly through them. The
-          charts start zoomed in on 100 samples; the button shows the whole run, and the slider moves the window
+          charts start zoomed in on 20 samples; the button shows the whole run, and the slider moves the window
           through it. They use the same windows as the speed charts below.</p>
         <h3 class="sub-head">Measured and actual speed</h3>
         <div class="legend"><span><i></i>solid, with dots at the samples when zoomed: measured</span>
@@ -522,7 +522,7 @@ table.res td.bad .v { color: var(--bad); }
           speed in its velocity loop, from the motor encoder. The single loop does not use a speed; for it the chart
           shows the same difference of the encoder it reads for position. The actual speed is the true speed of the
           stage at the samples. With rounding, the measured speed can only change in whole counts per sample: at a
-          slow feed it is 0 for most samples and very high in a few. The charts start zoomed in on 100 samples. The
+          slow feed it is 0 for most samples and very high in a few. The charts start zoomed in on 20 samples. The
           button shows the whole run; the slider moves the window through it. The circle charts start at the
           beginning of the turn of the contour error chart; the line chart starts where the speed is constant.</p>
         <p class="note">Two equal stages, X and Y, each with the drive and the controller of its case, follow a circle.
@@ -1691,9 +1691,9 @@ function run() {
 // Path charts that zoom: errors (key e), positions (pos) and speeds (v).
 // Each group has a button that toggles between the whole run and ZOOM
 // samples, and a slider for the window start. zoom[key] is the state.
-const ZOOM = 100;
+const ZOOM = 20;
 let pathData = null;
-const zoom = { e: false, pos: true, v: true };
+const zoom = { e: true, pos: true, v: true };
 function zoomWindow(key, n) {
   if (!zoom[key] || n <= ZOOM) return [0, n];
   const i0 = Math.round(parseFloat($(`${key}Pan`).value) / 1000 * (n - ZOOM));
