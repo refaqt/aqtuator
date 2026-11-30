@@ -223,3 +223,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-11-25 | [Water cooling of the compact stage motor at rated current](2026-11-25_forcer-cooling-thermal-study.md) | simulation, engineering, purchasing |  |
 | 2026-11-26 | [HIWIN E2 lubrication units leak when mounted vertically: ask about grease and maintenance](2026-11-26_e2-lubrication-unit-vertical-use-and-maintenance.md) | engineering, purchasing |  |
 | 2026-11-26 | [Agents now read about a quarter of the text at the start of a task](2026-11-26_agents-read-less-at-start.md) | software |  |
+| 2026-11-27 | [Disturbance Rejection page: cascade controller, feedforward and encoder resolution](2026-11-27_disturbance-rejection-cascade.md) | engineering, simulation, software |  |
