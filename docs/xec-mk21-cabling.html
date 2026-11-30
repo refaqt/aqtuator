@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}</style>
+<title>MK21 to Copley XEC Cabling</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column of a wiring dossier; figures break wider and scroll on their own. */
+:root{
+  --bg:#f6f7f8; --panel:#ffffff; --fg:#1b2127; --muted:#5b6670; --line:#cfd6dc;
+  --accent:#1f6f8b;           /* cable blue, used for links and headings marks */
+  --kbox:#2e7d4f;             /* Copley sells it */
+  --ksep:#b26a00;             /* already on the motor or the encoder */
+  --own:#8a3ffc;              /* we buy elsewhere or make */
+  --warn:#b42318;
+  --wire-u:#7a4a2a; --wire-v:#222; --wire-w:#7d7d7d; --wire-pe:#3d9a3d;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171b; --panel:#1a2126; --fg:#e4e9ed; --muted:#9aa7b1; --line:#33404a;
+  --accent:#5fb3d1; --kbox:#5cc28a; --ksep:#f0a43a; --own:#b28cff; --warn:#ff7a6e;
+  --wire-u:#c08a5e; --wire-v:#d8d8d8; --wire-w:#9a9a9a; --wire-pe:#6cc26c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171b; --panel:#1a2126; --fg:#e4e9ed; --muted:#9aa7b1; --line:#33404a;
+  --accent:#5fb3d1; --kbox:#5cc28a; --ksep:#f0a43a; --own:#b28cff; --warn:#ff7a6e;
+  --wire-u:#c08a5e; --wire-v:#d8d8d8; --wire-w:#9a9a9a; --wire-pe:#6cc26c; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--font-head);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:30px;font-weight:600}
+h2{font-size:21px;font-weight:600;padding-top:6px;border-top:2px solid var(--line)}
+h3{font-size:16px;font-weight:600}
+p{margin:0;max-width:68ch}
+.lead{color:var(--muted);max-width:70ch}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code,.mono{font-family:var(--font-mono);font-size:.92em}
+.answer{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.answer ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:2px solid currentColor}
+.sw.kbox{color:var(--kbox)} .sw.ksep{color:var(--ksep)} .sw.own{color:var(--own)}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto}
+.fig svg{display:block;min-width:760px;width:100%;height:auto}
+.cap{font-size:13px;color:var(--muted)}
+svg text{font-family:var(--font-body);fill:var(--fg)}
+svg .small{font-size:11px;fill:var(--muted)}
+svg .mono{font-family:var(--font-mono);font-size:11px}
+svg .box{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+svg .drive{fill:var(--bg);stroke:var(--fg);stroke-width:1.5}
+svg .kbox{stroke:var(--kbox);fill:none;stroke-width:2.5}
+svg .ksep{stroke:var(--ksep);fill:none;stroke-width:2.5}
+svg .own{stroke:var(--own);fill:none;stroke-width:2.5}
+svg .own-dash{stroke:var(--own);fill:none;stroke-width:2.5;stroke-dasharray:6 4}
+svg .cable{stroke:var(--fg);fill:none;stroke-width:3}
+svg .cable-thin{stroke:var(--fg);fill:none;stroke-width:1.5}
+svg .ptc{stroke:var(--warn);fill:none;stroke-width:2}
+svg .tk{fill:var(--kbox)} svg .ts{fill:var(--ksep)} svg .to{fill:var(--own)} svg .tw{fill:var(--warn)}
+.tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--font-head);font-weight:600;font-size:13px;letter-spacing:.03em;color:var(--muted);text-transform:uppercase}
+tr:last-child td{border-bottom:none}
+.pill{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.pill.kbox{color:var(--kbox)} .pill.ksep{color:var(--ksep)} .pill.own{color:var(--own)} .pill.warn{color:var(--warn)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.opt.best{border-color:var(--kbox);border-width:2px}
+.opt ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.tag{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.opt.best .tag{color:var(--kbox)}
+.links{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.note{font-size:13px;color:var(--muted);max-width:75ch}
+td.num{font-variant-numeric:tabular-nums;font-family:var(--font-mono);font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header style="display:flex;flex-direction:column;gap:8px">
+  <h1>MK21 to Copley XEC Cabling</h1>
+  <p class="lead">All electronics, cables and plugs the AQTUATOR CS stage needs to connect the MAXWELL MK21 motor (with its standard D-sub plug), the RSF AK MC 15 B encoder and the LAMOTION ABS encoder to a Copley Xenus Plus Compact XEC-230-09. It shows what Copley sells, what comes on the motor and the encoders, and what we must buy or make. Status: 30 November 2026, from the Copley XEC datasheet 16-01435 Rev 04, the Xenus Plus Compact User Guide 16-01552 Rev 02, the RSF and LAMOTION data sheets and the Saho Robot wiring sheet of the MK21.</p>
+</header>
+
+<section>
+  <h2>Short answer</h2>
+  <div class="answer">
+    <ul>
+      <li><b>Order the drive with two Copley kits:</b> the connector kit <code>XEC-CK</code> (all mating plugs) and the serial cable kit <code>SER-CK</code> (for the setup software CME). The drive does not come with plugs. Copley writes "Don't forget to order a Serial Cable Kit".</li>
+      <li><b>We make two cables and one small adapter.</b> (1) A motor cable: a D-sub 9W4 socket that takes the MK21 plug, a shielded 4 × 1 mm² cable to the Copley motor plug J2, and a shielded pair for the temperature sensor. (2) A feedback cable: a 15-pin D-sub socket for the RSF plug, to the 26-pin high-density plug for J5. (3) A short adapter from that 15-pin socket to the 9-pin LAMOTION plug, so either encoder fits the same cable.</li>
+      <li><b>The drive reads the MK21 temperature sensor directly.</b> Input IN11 on J5 pin 7 is made for PTC sensors to BS 4999 (1650 Ω and 3990 Ω points), the same values as the MK21. The two PTC wires leave the motor cable at the drive and go into the J5 plug. No relay is needed.</li>
+      <li><b>No extra brake resistor is needed.</b> The XEC has one inside (60 Ω, 20 W).</li>
+      <li><b>Around the drive we still need:</b> a 24 V DC supply, a mains fuse, a mains (EMI) filter and a surge protection device. Copley calls the filter and the surge device mandatory. For the first bench test the safety input J4 can be bridged with the jumpers in the kit.</li>
+    </ul>
+  </div>
+  <div class="legend" aria-label="Colour legend">
+    <span><i class="sw kbox"></i>Copley sells it (XEC-CK, SER-CK, network cable)</span>
+    <span><i class="sw ksep"></i>Already on the motor or the encoder</span>
+    <span><i class="sw own"></i>We buy elsewhere or make it</span>
+    <span style="color:var(--warn)"><i class="sw" style="color:var(--warn)"></i>Motor temperature (PTC) wires</span>
+  </div>
+</section>
+
+<section>
+  <h2>The whole set-up</h2>
+  <div class="fig">
+  <svg viewBox="0 0 960 600" role="img" aria-labelledby="f1t">
+    <title id="f1t">Wiring overview: Copley XEC drive with its connectors J1 to J8, the MK21 motor cable with the PTC branch, the feedback cable for the RSF encoder, the LAMOTION adapter, and the mains, 24 V, safety, setup and EtherCAT connections</title>
+    <!-- Drive -->
+    <rect class="drive" x="360" y="40" width="200" height="520" rx="6"/>
+    <text x="460" y="66" text-anchor="middle" style="font-weight:600">Copley XEC-230-09</text>
+    <text x="460" y="82" text-anchor="middle" class="small">connectors simplified</text>
+
+    <rect x="378" y="100" width="164" height="38" rx="3" class="box"/><rect x="378" y="100" width="164" height="38" rx="3" class="kbox"/>
+    <text x="388" y="116" class="mono">J1  mains</text><text x="388" y="131" class="small">Wago 5-pole, 5.08 mm</text>
+    <rect x="378" y="146" width="164" height="38" rx="3" class="box"/><rect x="378" y="146" width="164" height="38" rx="3" class="kbox"/>
+    <text x="388" y="162" class="mono">J3  +24 V, brake</text><text x="388" y="177" class="small">Wago 4-pole, 3.5 mm</text>
+    <rect x="378" y="192" width="164" height="38" rx="3" class="box"/><rect x="378" y="192" width="164" height="38" rx="3" class="kbox"/>
+    <text x="388" y="208" class="mono">J4  STO safety</text><text x="388" y="223" class="small">D-sub 9 male plug</text>
+    <rect x="378" y="238" width="164" height="38" rx="3" class="box"/><rect x="378" y="238" width="164" height="38" rx="3" class="kbox"/>
+    <text x="388" y="254" class="mono">J8  RS-232</text><text x="388" y="269" class="small">RJ-11, for CME setup</text>
+    <rect x="378" y="284" width="164" height="38" rx="3" class="box"/><rect x="378" y="284" width="164" height="38" rx="3" class="kbox"/>
+    <text x="388" y="300" class="mono">J7  EtherCAT</text><text x="388" y="315" class="small">2 × RJ-45, IN and OUT</text>
+    <rect x="378" y="330" width="164" height="38" rx="3" class="box"/><rect x="378" y="330" width="164" height="38" rx="3" class="kbox"/>
+    <text x="388" y="346" class="mono">J6  control, I/O</text><text x="388" y="361" class="small">HD-44, not needed now</text>
+    <rect x="378" y="390" width="164" height="44" rx="3" class="box"/><rect x="378" y="390" width="164" height="44" rx="3" class="kbox"/>
+    <text x="388" y="408" class="mono">J5  feedback</text><text x="388" y="424" class="small">HD-26, encoder + PTC</text>
+    <rect x="378" y="470" width="164" height="44" rx="3" class="box"/><rect x="378" y="470" width="164" height="44" rx="3" class="kbox"/>
+    <text x="388" y="488" class="mono">J2  motor</text><text x="388" y="504" class="small">Wago 4-pole, 5.08 mm</text>
+
+    <!-- Left side -->
+    <rect x="20" y="96" width="180" height="62" rx="4" class="box"/><rect x="20" y="96" width="180" height="62" rx="4" class="own"/>
+    <text x="30" y="114">230 VAC, 1 phase</text><text x="30" y="130" class="small">fuse → surge device →</text><text x="30" y="145" class="small">EMI filter</text>
+    <path class="cable" d="M200 120 H378"/>
+    <text x="215" y="112" class="small">L, N, PE</text>
+    <rect x="20" y="170" width="180" height="40" rx="4" class="box"/><rect x="20" y="170" width="180" height="40" rx="4" class="own"/>
+    <text x="30" y="188">24 VDC supply</text><text x="30" y="203" class="small">SELV/PELV, 18 W max load</text>
+    <path class="cable-thin" d="M200 190 H300 V165 H378"/>
+    <rect x="20" y="222" width="180" height="40" rx="4" class="box"/>
+    <text x="30" y="240">STO</text><text x="30" y="255" class="small">bench: kit jumpers</text>
+    <path class="cable-thin" d="M200 242 H300 V211 H378"/>
+    <rect x="20" y="274" width="180" height="40" rx="4" class="box"/><rect x="20" y="274" width="180" height="40" rx="4" class="own"/>
+    <text x="30" y="292">Laptop with CME</text><text x="30" y="307" class="small">+ USB to RS-232 adapter</text>
+    <path class="cable-thin" d="M200 294 H310 V257 H378"/>
+    <text x="214" y="286" class="small">SER-CK</text>
+    <rect x="20" y="326" width="180" height="40" rx="4" class="box"/><rect x="20" y="326" width="180" height="40" rx="4" class="own"/>
+    <text x="30" y="344">EtherCAT master</text><text x="30" y="359" class="small">PC or controller</text>
+    <path class="cable-thin" d="M200 346 H345 V303 H378"/>
+    <text x="214" y="338" class="small">XEC-NC-10 or Cat 5e</text>
+
+    <!-- MK21 -->
+    <rect x="770" y="460" width="170" height="92" rx="6" class="box"/><rect x="770" y="460" width="170" height="92" rx="6" class="ksep"/>
+    <text x="780" y="482" style="font-weight:600">MAXWELL MK21</text>
+    <text x="780" y="499" class="small">cable ends in a D-sub</text>
+    <text x="780" y="514" class="small">9W4 male: U V W PE</text>
+    <text x="780" y="529" class="small" style="fill:var(--warn)">+ PTC on pins 1, 2</text>
+    <path class="cable" d="M770 492 H738"/>
+    <rect x="678" y="478" width="60" height="28" rx="3" class="box"/><rect x="678" y="478" width="60" height="28" rx="3" class="own"/>
+    <text x="684" y="496" class="mono">9W4 f</text>
+    <path class="own" d="M678 492 H542"/>
+    <text x="568" y="484" class="to" style="font-size:12px">motor cable</text>
+    <text x="568" y="524" class="small">4 × 1 mm², shielded</text>
+    <!-- PTC branch -->
+    <path class="ptc" d="M660 492 V424 H542"/>
+    <circle cx="660" cy="492" r="4" style="fill:var(--warn)"/>
+    <text x="568" y="442" class="tw" style="font-size:12px">PTC pair to</text>
+    <text x="568" y="457" class="tw" style="font-size:12px">J5 pins 7, 25</text>
+
+    <!-- RSF -->
+    <rect x="770" y="300" width="170" height="78" rx="6" class="box"/><rect x="770" y="300" width="170" height="78" rx="6" class="ksep"/>
+    <text x="780" y="322" style="font-weight:600">RSF AK MC 15 B</text>
+    <text x="780" y="340" class="small">BiSS C, 0.5 m cable,</text>
+    <text x="780" y="355" class="small">15-pin D-sub male</text>
+    <path class="cable-thin" d="M770 340 H738"/>
+    <rect x="678" y="326" width="60" height="28" rx="3" class="box"/><rect x="678" y="326" width="60" height="28" rx="3" class="own"/>
+    <text x="684" y="344" class="mono">DA-15 f</text>
+    <path class="own" d="M678 340 H666 V404 H542"/>
+    <text x="568" y="396" class="to" style="font-size:12px">feedback cable</text>
+
+    <!-- Lamotion -->
+    <rect x="770" y="160" width="170" height="92" rx="6" class="box"/><rect x="770" y="160" width="170" height="92" rx="6" class="ksep"/>
+    <text x="780" y="182" style="font-weight:600">LAMOTION ABS</text>
+    <text x="780" y="200" class="small">BiSS-C, 3 m cable,</text>
+    <text x="780" y="215" class="small">9-pin D-sub male</text>
+    <text x="780" y="232" class="small">(instead of the RSF)</text>
+    <path class="cable-thin" d="M770 206 H738"/>
+    <rect x="678" y="192" width="60" height="28" rx="3" class="box"/><rect x="678" y="192" width="60" height="28" rx="3" class="own-dash"/>
+    <text x="684" y="210" class="mono">DE-9 f</text>
+    <path class="own-dash" d="M708 220 V326"/>
+    <text x="716" y="270" class="to" style="font-size:12px">our adapter</text>
+    <text x="716" y="285" class="small">DE-9 f → DA-15 m</text>
+
+    <!-- notes -->
+    <text x="20" y="420" class="small">Brake resistor: inside the drive</text>
+    <text x="20" y="435" class="small">(60 Ω, 20 W). No external one needed.</text>
+    <text x="20" y="460" class="small">The MK21 has no holding brake:</text>
+    <text x="20" y="475" class="small">J3 pins 2 and 3 stay empty.</text>
+    <text x="20" y="500" class="small">Shields of motor and feedback cables:</text>
+    <text x="20" y="515" class="small">connect at both ends (drive frame</text>
+    <text x="20" y="530" class="small">ground and shield screw; plug housing).</text>
+  </svg>
+  </div>
+  <p class="cap">Figure 1. Drawn from the XEC datasheet 16-01435 Rev 04 (connectors PDF pages 22 and 23, wiring page 24, accessories page 30). Real connector positions on the drive differ; see the drawing on PDF page 22.</p>
+</section>
+
+<section>
+  <h2>Motor cable: MK21 plug to J2</h2>
+  <p>The MK21 cable ends in a mixed D-sub plug, <b>D-sub 9W4, male</b>: 4 large power contacts and 5 small signal contacts. Its largest size is 52 × 54.5 × 16.7 mm. We make a cable with the matching <b>9W4 female</b> socket. The four power wires go into the Copley J2 plug. The two PTC wires go to the J5 plug.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Signal</th><th>MK21 plug pin</th><th>Goes to</th><th>Drive pin</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td>Phase U</td><td class="num">A1</td><td>J2</td><td class="num">4</td><td>Mot U</td></tr>
+      <tr><td>Phase V</td><td class="num">A2</td><td>J2</td><td class="num">3</td><td>Mot V</td></tr>
+      <tr><td>Phase W</td><td class="num">A3</td><td>J2</td><td class="num">2</td><td>Mot W. <b>J2 counts W, V, U from pin 2 to 4</b>, the other way round. Check each wire.</td></tr>
+      <tr><td>Earth (PE)</td><td class="num">A4</td><td>J2</td><td class="num">1</td><td>Frame ground</td></tr>
+      <tr><td style="color:var(--warn)">PTC</td><td class="num">1</td><td>J5</td><td class="num">7</td><td>Motemp IN11. 4.99 kΩ pull-up to +5 V</td></tr>
+      <tr><td style="color:var(--warn)">PTC</td><td class="num">2</td><td>J5</td><td class="num">25</td><td>Signal ground. A PTC has no polarity</td></tr>
+      <tr><td>Not used</td><td class="num">3, 4, 5</td><td>–</td><td>–</td><td>Empty in the MK21 (no Hall sensor)</td></tr>
+      <tr><td>Shield</td><td>plug housing</td><td>drive</td><td>J2-1, shield screw</td><td>Connect at both ends</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">MK21 pins from the Saho Robot wiring sheet of 16 December 2025. Saho Robot asks for 4 cores of 1 mm², shielded, for the motor. J2 pins from the XEC datasheet, PDF page 22. The J2 plug takes 0.25 to 1.5 mm² wire with ferrules; for 1 mm² use Wago ferrule 216-223 (PDF page 24). Copley asks for twisted, shielded motor wires for CE (PDF page 18).</p>
+  <p class="note"><b>Cable choice.</b> A servo motor cable with 4 × 1 mm² plus one extra shielded pair (often sold for a holding brake) carries the PTC in the same jacket. Two separate shielded cables also work. Keep the PTC pair in its own shield: it comes out of the motor coil, which sits at the bus voltage.</p>
+</section>
+
+<section>
+  <h2>Feedback cable: RSF plug to J5</h2>
+  <p>The RSF head has a 0.5 m cable with a standard <b>15-pin D-sub plug</b>. The drive feedback socket J5 is a <b>26-pin high-density D-sub</b>. The kit XEC-CK has the matching J5 plug (male, solder cups). We solder a shielded cable between a 15-pin D-sub socket (female) and that J5 plug. The PTC pair from the motor cable goes into the same J5 plug.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Signal</th><th>RSF plug pin</th><th>RSF wire colour</th><th>J5 pin</th><th>J5 name</th></tr></thead>
+    <tbody>
+      <tr><td>Clock + (MA+)</td><td class="num">8</td><td>violet</td><td class="num">9</td><td>Enc X</td></tr>
+      <tr><td>Clock − (MA−)</td><td class="num">15</td><td>yellow</td><td class="num">8</td><td>Enc /X</td></tr>
+      <tr><td>Data + (SLO+)</td><td class="num">5</td><td>grey</td><td class="num">15</td><td>Enc S</td></tr>
+      <tr><td>Data − (SLO−)</td><td class="num">13</td><td>pink</td><td class="num">14</td><td>Enc /S</td></tr>
+      <tr><td>Supply (UP)</td><td class="num">4</td><td>brown/green</td><td class="num">6</td><td>+5V Out1</td></tr>
+      <tr><td>Sense supply</td><td class="num">12</td><td>blue</td><td class="num">17</td><td>+5V Out1 (the drive has no sense input; this doubles the supply wire)</td></tr>
+      <tr><td>0 V</td><td class="num">2</td><td>white/green</td><td class="num">5</td><td>Signal Gnd</td></tr>
+      <tr><td>Sense 0 V</td><td class="num">10</td><td>white</td><td class="num">16</td><td>Signal Gnd (doubles the 0 V wire)</td></tr>
+      <tr><td style="color:var(--warn)">Motor PTC</td><td>from the motor cable</td><td>–</td><td class="num">7, 25</td><td>Motemp IN11, Signal Gnd</td></tr>
+      <tr><td>Shield</td><td>plug housing</td><td>braid</td><td>hood, pin 1</td><td>Frame Gnd</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">RSF pins from the MC 15 catalogue, page 03 (BiSS C, 15-pin D-sub). RSF connects the sense wires to the supply wires inside the head, so joining them at the drive is allowed. J5 pins from the XEC datasheet, PDF pages 17 and 23. Saho Robot asks for 0.2 mm² twisted pairs with a shield for an encoder cable. Put MA+/MA−, SLO+/SLO−, UP/0 V and the two sense wires each on one twisted pair. The RSF head takes 3.6 to 14 V (100 mA at 5 V), and J5 gives 5 V up to 500 mA.</p>
+</section>
+
+<section>
+  <h2>LAMOTION adapter: 9-pin plug to the 15-pin socket</h2>
+  <p>The LAMOTION ABS head (AL32B050-30MUL) has a 3 m cable with a <b>9-pin D-sub plug, male</b>. A short adapter lets it use the same feedback cable as the RSF head: a 9-pin D-sub socket (female) on one side, a 15-pin D-sub plug (male) on the other. Only one encoder can be on J5 at a time.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Signal</th><th>LAMOTION plug pin</th><th>LAMOTION wire colour</th><th>Adapter 15-pin pin</th><th>Ends on J5 pin</th></tr></thead>
+    <tbody>
+      <tr><td>Clock + (MA+)</td><td class="num">2</td><td>grey</td><td class="num">8</td><td class="num">9</td></tr>
+      <tr><td>Clock − (MA−)</td><td class="num">3</td><td>violet</td><td class="num">15</td><td class="num">8</td></tr>
+      <tr><td>Data + (SLO+)</td><td class="num">6</td><td>brown</td><td class="num">5</td><td class="num">15</td></tr>
+      <tr><td>Data − (SLO−)</td><td class="num">7</td><td>green</td><td class="num">13</td><td class="num">14</td></tr>
+      <tr><td>5 V</td><td class="num">4, 5</td><td>red</td><td class="num">4, 12</td><td class="num">6, 17</td></tr>
+      <tr><td>0 V</td><td class="num">8, 9</td><td>black, white</td><td class="num">2, 10</td><td class="num">5, 16</td></tr>
+      <tr><td>Shield</td><td>plug housing</td><td>both shields</td><td>hood to hood</td><td>hood, pin 1</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">LAMOTION pins from the ABS read head data sheet V1.44, page 06 ("-M" wiring, D-SUB male). Wire colours are the Chinese names in that table: 红 red, 黑/白 black/white, 灰 grey, 紫 violet, 茶 brown, 绿 green.</p>
+  <p class="note"><b>Check the supply voltage.</b> The LAMOTION head needs 5 V ± 10 % and up to 350 mA, so at least 4.5 V at the head. Its 3 m cable plus our feedback cable drop some voltage. Measure between pins 4 and 8 of the LAMOTION plug with the head running. If it is below 4.5 V, use thicker supply wires or a shorter cable.</p>
+</section>
+
+<section>
+  <h2>Shopping list</h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Item</th><th>Part</th><th>From</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td>Servo drive</td><td><code>XEC-230-09</code></td><td><span class="pill kbox">Copley (Eltrex)</span></td><td>3 A continuous, 9 A peak. Offered by Eltrex on 18 November. Same connectors on the -12 and -15</td></tr>
+      <tr><td>Connector kit</td><td><code>XEC-CK</code></td><td><span class="pill kbox">Copley</span></td><td>Plugs for J1, J2, J3 (Wago, with strain reliefs and 2 opening tools), J4 (D-sub 9 with 4 jumpers for the STO bridge), J5 (HD-26, solder cups, metal hood), J6 (HD-44). PDF page 30</td></tr>
+      <tr><td>Serial cable kit</td><td><code>SER-CK</code></td><td><span class="pill kbox">Copley</span></td><td>RJ-11 cable and an adapter to a 9-pin D-sub COM port. Needed for CME</td></tr>
+      <tr><td>USB to RS-232 adapter</td><td>9-pin D-sub male</td><td><span class="pill own">electronics shop</span></td><td>Only if the laptop has no COM port</td></tr>
+      <tr><td>EtherCAT cable</td><td><code>XEC-NC-10</code> (3 m) or <code>XEC-NC-01</code> (0.3 m)</td><td><span class="pill kbox">Copley</span></td><td>Or any shielded Cat 5e Ethernet cable</td></tr>
+      <tr><td>Motor socket</td><td>D-sub 9W4, female, 4 power + 5 signal contacts, metal hood for a cable of about 9 mm</td><td><span class="pill own">electronics shop</span></td><td>Takes the MK21 plug. Check that it is rated for the bus voltage (see below)</td></tr>
+      <tr><td>Motor cable</td><td>4 × 1 mm², shielded, plus one shielded pair for the PTC</td><td><span class="pill own">electronics shop</span></td><td>Length: still to decide. Bend radius of the MK21 cable itself: 69 mm</td></tr>
+      <tr><td>Ferrules</td><td>Wago 216-223 (1 mm²); 216-204 (1.5 mm²) for mains</td><td><span class="pill own">electronics shop</span></td><td>For J1, J2 and J3</td></tr>
+      <tr><td>Feedback socket</td><td>15-pin standard D-sub, female, solder cups, metal hood</td><td><span class="pill own">electronics shop</span></td><td>Takes the RSF plug, or the LAMOTION adapter</td></tr>
+      <tr><td>Feedback cable</td><td>Shielded, 4 twisted pairs, 0.2 mm² or more</td><td><span class="pill own">electronics shop</span></td><td>J5 plug comes from XEC-CK</td></tr>
+      <tr><td>LAMOTION adapter</td><td>9-pin D-sub female + 15-pin D-sub male, metal hoods, short shielded cable</td><td><span class="pill own">electronics shop</span></td><td>Only when the LAMOTION head is used</td></tr>
+      <tr><td>24 VDC supply</td><td>20 to 32 V; 7.5 W typical, 18 W at most</td><td><span class="pill own">we choose</span></td><td>Must be SELV or PELV when STO is used (PDF page 2)</td></tr>
+      <tr><td>Mains fuse</td><td>Class CC, 600 VAC (Ferraz-Shawmut ATDR, Littelfuse CCMR, Bussmann LP-CC)</td><td><span class="pill own">electronics shop</span></td><td>Type from the User Guide page 72. The current rating is not given: check with Copley. Mains current of the -09: 4.7 A rms at most on 1 phase</td></tr>
+      <tr><td>Mains (EMI) filter</td><td>not named by Copley</td><td><span class="pill own">we choose</span></td><td>Mandatory for EMC (User Guide page 72). Size it for 4.7 A rms</td></tr>
+      <tr><td>Surge protection device</td><td>not named by Copley</td><td><span class="pill own">we choose</span></td><td>Required to limit the mains to overvoltage category II. Or an isolation transformer instead</td></tr>
+      <tr><td>Already on the parts</td><td>MK21 cable with 9W4 plug; RSF 0.5 m cable with 15-pin plug; LAMOTION 3 m cable with 9-pin plug</td><td><span class="pill ksep">on the part</span></td><td>RSF: confirm the ID number of the 0.5 m cable before ordering</td></tr>
+      <tr><td>External brake resistor</td><td>not needed</td><td>–</td><td>60 Ω, 20 W inside the drive (PDF page 2)</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>Still to check</h2>
+  <ul class="links">
+    <li><b>Voltage rating of the 9W4 socket.</b> The motor contacts see the drive bus: about 325 V DC at 230 VAC, and up to 390 V DC while braking. Choose a 9W4 socket and contacts rated for this, and for 2.0 A rms continuous and 5.9 A rms peak (MK21).</li>
+    <li><b>MK21 cable diameter.</b> The Saho Robot sheet says 9.3 mm, the MAXWELL data sheet 6.8 ± 1 mm, and our log of 20 October 8.3 mm. This sets the hood of the 9W4 socket.</li>
+    <li><b>BiSS-C clock frequency and bits.</b> The XEC datasheet does not give them. RSF allows up to 5 or 10 MHz; LAMOTION 250 kHz to 10 MHz. Already in our questions to Copley.</li>
+    <li><b>Cable lengths</b> from the stage to the cabinet are not set yet.</li>
+    <li><b>Both encoders at once.</b> J6 has a second encoder port that accepts BiSS on paper (with its own 5 V, 500 mA). Ask Copley whether the XEC can read a second BiSS-C encoder there before you plan on it.</li>
+    <li><b>STO for the machine.</b> The jumpers are only for the bench. In the customer machine J4 needs a safety relay or a safety controller. See the <a href="compact-stage-ce-assessment.md">CE assessment</a>.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Where to see the real parts</h2>
+  <ul class="links">
+    <li>Copley XEC datasheet 16-01435 Rev 04: J1 to J4 on PDF page 22, J5 to J8 on page 23, plug and ferrule part numbers on page 24, BiSS wiring on page 17, motor wiring on page 18, ordering and accessories on page 30. In the parts library: refaqt/stoq, <code>modules/copley/docs/datasheets/</code>.</li>
+    <li>Copley Xenus Plus Compact User Guide 16-01552 Rev 02, page 72: mains fuse, EMI filter and surge device.</li>
+    <li>RSF MC 15 catalogue, page 03: pin layout of the 15-pin D-sub. In refaqt/stoq, <code>modules/rsf/docs/datasheets/</code>.</li>
+    <li>LAMOTION ABS read head data sheet V1.44, page 06: pin layout of the 9-pin D-sub. In refaqt/stoq, <code>modules/lamotion/docs/datasheets/</code>.</li>
+    <li>Saho Robot MK21 wiring sheet, 16 December 2025: <code>docs/documentation/maxwell-mk21-motor-wiring-2025-12-16.xls</code>.</li>
+    <li>MK21 temperature sensor values: refaqt/stoq, <code>modules/maxwell/modules/mk2-mover/docs/mk21-thermal-sensor.md</code>.</li>
+  </ul>
+</section>
+
+</div>
+</body>
+</html>
