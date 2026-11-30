@@ -1543,13 +1543,14 @@ function speedMeter(tuned, T) {
   return (sense) => { const v = (sense[key] - prev) / T; prev = sense[key]; return v; };
 }
 
-// The longest speed record that is kept, in samples. The page zooms into it,
-// so it keeps every sample, as 32-bit numbers.
+// The longest record that is kept, in samples. The page zooms into it, so it
+// keeps every sample, as 32-bit numbers.
 const MAX_SPEED_SAMPLES = 4e5;
 
-// Speeds over a window: meas and act at every sample (m/s), T the sample
-// time, and the statistics of meas, act and meas − act.
-function speedRecord(meas, act, T) {
+// A measured and an actual trace over a window, for the speed and position
+// charts: meas and act at every sample (m/s or m), T the sample time, and
+// the statistics of meas, act and meas − act.
+function traceRecord(meas, act, T) {
   const n = Math.min(meas.length, MAX_SPEED_SAMPLES);
   const m = Float32Array.from(meas.subarray(0, n)), a = Float32Array.from(act.subarray(0, n));
   const d = new Float64Array(meas.length);
@@ -1558,11 +1559,13 @@ function speedRecord(meas, act, T) {
 }
 
 // Errors at every sample of a window, for the zoomed error charts: err the
-// true error, meas the error the controller measures (m), T the sample time.
-// Kept as 32-bit numbers, at most MAX_SPEED_SAMPLES of them.
-function errorRecord(err, meas, T) {
+// true error, meas the error the controller measures (m), T the sample time,
+// and x (optional) the x value of each sample, for example the angle on the
+// circle. Kept as 32-bit numbers, at most MAX_SPEED_SAMPLES of them.
+function errorRecord(err, meas, T, x) {
   const n = Math.min(err.length, MAX_SPEED_SAMPLES);
-  return { err: Float32Array.from(err.subarray(0, n)), meas: Float32Array.from(meas.subarray(0, n)), T, cut: n < err.length };
+  return { err: Float32Array.from(err.subarray(0, n)), meas: Float32Array.from(meas.subarray(0, n)), T, cut: n < err.length,
+    x: x ? Float32Array.from(x.subarray(0, n)) : null };
 }
 
 // Circle test: two equal stages, X and Y, follow a circle of diameter D (m)
@@ -1576,7 +1579,9 @@ function errorRecord(err, meas, T) {
 // collocated ball screw), so the error the controller sees. It is shown over one full
 // turn, from the first whole turn after the ramp and the settle time. The
 // speeds of X and Y are kept too, at every sample of the window: measured
-// (see speedMeter) and actual (the true stage speed). See speedRecord.
+// (see speedMeter) and actual (the true stage speed). So are the positions
+// of X and Y: measured (the rounded position the controller reads) and
+// actual (the stage). See traceRecord.
 function circleTest(p, tuned, D, F) {
   const R = D / 2, T = 1 / p.fs, prof = ramp(F);
   const settle = settleSamples(p, tuned);
@@ -1613,15 +1618,17 @@ function circleTest(p, tuned, D, F) {
     errM[i] = Math.hypot(X.ym[i] + R, Y.ym[i]) - R;
   }
   return { pts: thinMinMax(ang, err), ...stats(err), meas: { pts: thinMinMax(ang, errM), ...stats(errM) },
-    turn: win / kTurn, R, tTurn: turnS / F, zoom: errorRecord(err, errM, T),
-    speed: { x: speedRecord(X.vm, X.va, T), y: speedRecord(Y.vm, Y.va, T) } };
+    turn: win / kTurn, R, tTurn: turnS / F, zoom: errorRecord(err, errM, T, ang),
+    speed: { x: traceRecord(X.vm, X.va, T), y: traceRecord(Y.vm, Y.va, T) },
+    pos: { x: traceRecord(X.ym, X.pos, T), y: traceRecord(Y.ym, Y.pos, T) } };
 }
 
 // Straight line at constant speed V (m/s): the following error r − x at the
 // stage, at the samples (meas: r − y_m, the rounded position the controller
 // reads), over a window after the ramp and the settle time.
 // The window holds at least 30 encoder counts and 50 ms, at most 2 s. The
-// speed along the line is shown too: measured (see speedMeter) and actual.
+// speed and the position along the line are kept too: measured (see
+// speedMeter; the rounded position the controller reads) and actual.
 function lineTest(p, tuned, V) {
   const T = 1 / p.fs, prof = ramp(V), q = p.q ?? 0;
   const kStart = Math.ceil(RAMP / T) + settleSamples(p, tuned);
@@ -1629,6 +1636,7 @@ function lineTest(p, tuned, V) {
   const win = Math.min(Math.ceil(len / T), MAX_SAMPLES - kStart);
   const t = new Float64Array(win), err = new Float64Array(win), errM = new Float64Array(win);
   const vMeas = new Float64Array(win), vAct = new Float64Array(win);
+  const xMeas = new Float64Array(win), xAct = new Float64Array(win);
   const meter = speedMeter(tuned, T);
   simulate(p, tuned, { samples: kStart + win, Fmean: 0, Famp: 0,
     ref: (k) => { const g = prof(k * T); return { r: g.s, v: g.v, a: g.a }; },
@@ -1637,10 +1645,11 @@ function lineTest(p, tuned, V) {
       if (k >= kStart) {
         const i = k - kStart;
         t[i] = i * T; err[i] = r - xs; errM[i] = r - sense.y; vMeas[i] = v; vAct[i] = sense.v;
+        xMeas[i] = sense.y; xAct[i] = xs;
       }
     } });
-  return { pts: thinMinMax(t, err), ...stats(err), meas: { pts: thinMinMax(t, errM), ...stats(errM) }, len: win * T, speed: speedRecord(vMeas, vAct, T),
-    zoom: errorRecord(err, errM, T) };
+  return { pts: thinMinMax(t, err), ...stats(err), meas: { pts: thinMinMax(t, errM), ...stats(errM) }, len: win * T, speed: traceRecord(vMeas, vAct, T),
+    pos: traceRecord(xMeas, xAct, T), zoom: errorRecord(err, errM, T) };
 }
 
 // A plain script, not a module. Browsers refuse to load a module for a page
@@ -1652,5 +1661,5 @@ globalThis.ControlModel = {
   controllerAt, loopAt, complianceAt, forceRatioAt, sampledSteadyAt, sineComplianceAt, lobePoint, lobes, chatter, tune, margins, spectralRadius,
   plantFamily, robustness, velocityLoopFor, cascadeFor, feedforward, ctrlRow, ctrlStep, massLine, butterLP, CASCADE,
   logspace, toothFreq, frequencyData, simulate, settleSamples, steadyState, steadyAmplitude,
-  entrySamples, entryTrace, steadyTrace, sweep, ramp, speedMeter, speedRecord, errorRecord, thinMinMax, circleTest, lineTest, RAMP,
+  entrySamples, entryTrace, steadyTrace, sweep, ramp, speedMeter, traceRecord, errorRecord, thinMinMax, circleTest, lineTest, RAMP,
 };

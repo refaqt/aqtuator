@@ -46,6 +46,8 @@
 //     the true error plus at most half a count, where the controller reads
 //     the stage; it equals the true error without rounding. The errors kept
 //     at every sample for the zoomed charts have the same extremes.
+//     The measured position is the actual position rounded to whole counts,
+//     where the controller reads the stage; equal without rounding.
 // Current loop (checks 1 to 3 also run with it on, except the mean power):
 // 24. The current loop meets the robustness rules at 25 °C and hot, its
 //     gain is 1 at f_i, 2 % above f_i a rule breaks, and the closed loop is 1
@@ -445,6 +447,25 @@ for (const ctrl of ["single", "cascade"]) {
   check(ok(c.zoom, c) && ok(l.zoom, l) && c.zoom.T === 1 / p.fs,
     `${ctrl} linear: errors at every sample, circle ${c.zoom.err.length} and line ${l.zoom.err.length} samples, ` +
     `same extremes as the statistics`);
+}
+
+// The measured position against the actual position, on X and Y of the
+// circle and on the line, for the drives whose controller reads the stage.
+for (const ctrl of ["single", "cascade"]) for (const id of ["linear", "noncolloc"]) {
+  const res = {};
+  for (const q of [0, 1e-7]) {
+    const p = { ...M.DEFAULTS, ctrl, q };
+    const t = M.tune(p, id);
+    const c = M.circleTest(p, t, 0.05, 0.05);
+    res[q] = [c.pos.x, c.pos.y, M.lineTest(p, t, 0.01 / 60).pos];
+  }
+  // 32-bit storage: allow a few ulp at 50 mm.
+  const ulp = 1e-8;
+  const rounded = (r) => r.meas.every((m, i) => Math.abs(m - Math.round(m / 1e-7) * 1e-7) < ulp &&
+    Math.abs(m - r.act[i]) <= 0.5e-7 + ulp);
+  check(res[0].every((r) => r.errStats.peak < 1e-12) && res[1e-7].every((r) => r.errStats.peak <= 0.5e-7 + 1e-12 && rounded(r)),
+    `${ctrl} ${id}: measured position equal to the actual without rounding; rounding 0.1 µm: measured − actual at most ` +
+    res[1e-7].map((r) => `${(r.errStats.peak * 1e6).toFixed(3)}`).join(", ") + " µm (X, Y, line), whole counts");
 }
 
 // The current loop on its own.

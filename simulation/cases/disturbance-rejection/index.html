@@ -448,6 +448,12 @@ table.res td.bad .v { color: var(--bad); }
         <div class="legend" data-legend="cases"></div>
         <div class="legend"><span><i></i>solid: true error at the stage</span>
           <span><i class="dash"></i>dashed: error the controller measures, rounded to encoder counts</span></div>
+        <div class="range-row">
+          <button id="eZoom" class="btn" type="button">Zoom to 100 samples</button>
+          <label for="ePan">Window start</label>
+          <input id="ePan" type="range" min="0" max="1000" step="1" value="0" style="width:220px">
+          <span id="eWin" class="status"></span>
+        </div>
         <div class="two">
           <div class="chart-box"><p class="chart-title">Contour error on the circle, µm</p>
             <svg id="cCircle" class="chart" viewBox="0 0 440 260"></svg>
@@ -460,24 +466,37 @@ table.res td.bad .v { color: var(--bad); }
         <div class="chart-box" style="margin-top:16px"><p class="chart-title">Following error on a straight line at constant speed, µm</p>
           <svg id="cLine" class="chart" viewBox="0 0 880 260"></svg>
           <p class="chart-sub" id="lineText"></p></div>
-        <h3 class="sub-head">The errors, zoomed in on 100 samples</h3>
-        <div class="legend"><span><i></i>solid, with dots at the samples: true error at the stage</span>
-          <span><i class="dash"></i>dashed: error the controller measures</span></div>
+        <p class="note">A long run is thinned to fit the width, so single samples are hard to see. The button zooms
+          the contour error and the following error in on 100 samples in a row, with a dot at each sample on the true
+          error, and back to the whole run. The slider moves the window through the run: the circle chart starts at
+          the beginning of the turn, the line chart where the speed is constant. The chart around the circle always
+          shows the whole turn.</p>
+        <h3 class="sub-head">Measured and actual position</h3>
+        <div class="legend"><span><i></i>solid, with dots at the samples when zoomed: measured, rounded to encoder counts</span>
+          <span><i class="dash"></i>dashed: actual</span></div>
         <div class="range-row">
-          <label for="ePan">Window start</label>
-          <input id="ePan" type="range" min="0" max="1000" step="1" value="0" style="width:220px">
-          <span id="eWin" class="status"></span>
+          <button id="posZoom" class="btn" type="button">Show the whole run</button>
+          <label for="posPan">Window start</label>
+          <input id="posPan" type="range" min="0" max="1000" step="1" value="0" style="width:220px">
+          <span id="posWin" class="status"></span>
         </div>
         <div class="two">
-          <div class="chart-box"><p class="chart-title">Contour error on the circle, 100 samples, µm</p>
-            <svg id="cCircleZ" class="chart" viewBox="0 0 440 260"></svg></div>
-          <div class="chart-box"><p class="chart-title">Following error on the straight line, 100 samples, µm</p>
-            <svg id="cLineZ" class="chart" viewBox="0 0 440 260"></svg></div>
+          <div class="chart-box"><p class="chart-title">Position of X on the circle, mm</p>
+            <svg id="cCirclePX" class="chart" viewBox="0 0 440 260"></svg>
+            <p class="chart-sub" id="circlePXText"></p></div>
+          <div class="chart-box"><p class="chart-title">Position of Y on the circle, mm</p>
+            <svg id="cCirclePY" class="chart" viewBox="0 0 440 260"></svg>
+            <p class="chart-sub" id="circlePYText"></p></div>
         </div>
-        <p class="note">The charts above thin a long run to fit the width, so single samples are hard to see. These
-          charts show 100 samples in a row, with a dot at each sample. The slider moves the window through the run:
-          the circle chart starts at the beginning of the turn of the contour error chart, the line chart where the
-          speed is constant.</p>
+        <div class="chart-box" style="margin-top:16px"><p class="chart-title">Position on the straight line, µm</p>
+          <svg id="cLineP" class="chart" viewBox="0 0 880 260"></svg>
+          <p class="chart-sub" id="linePText"></p></div>
+        <p class="note"><b>Measured and actual position.</b> The measured position is what the controller reads for
+          its position loop, rounded to whole encoder counts: the stage encoder, or the motor encoder for the
+          collocated ball screw. The actual position is the true position of the stage at the samples. Zoomed in, the
+          measured position moves in steps of one count, and the actual position moves smoothly through them. The
+          charts start zoomed in on 100 samples; the button shows the whole run, and the slider moves the window
+          through it. They use the same windows as the speed charts below.</p>
         <h3 class="sub-head">Measured and actual speed</h3>
         <div class="legend"><span><i></i>solid, with dots at the samples when zoomed: measured</span>
           <span><i class="dash"></i>dashed: actual</span></div>
@@ -1649,133 +1668,169 @@ function run() {
   // Path charts.
   const qU = p.q * um;
   const countLines = qU > 0 ? [{ y: qU, label: "+1 count" }, { y: -qU, label: "−1 count" }, { y: 0 }] : [{ y: 0 }];
-  chart($("cCircle"), { xLabel: "angle on the circle, °", yLabel: "µm", xRange: [0, 360], xTicks: 4,
-    xTip: (v) => `${v.toFixed(1)}°`, xFmt: (v) => String(Math.round(v)), hlines: countLines,
-    series: [
-      ...live.map((id) => ({ pts: CT[id].meas.pts.map(([a, e]) => [a, e * um]), color: CASE[id].color, width: 1, dash: true,
-        opacity: 0.7, label: `${CASE[id].name}, measured`, fmt: (v) => `${sig(v)} µm` })),
-      ...live.map((id) => ({ pts: CT[id].pts.map(([a, e]) => [a, e * um]), color: CASE[id].color, width: 1.5,
-        label: `${CASE[id].name}, true`, fmt: (v) => `${sig(v)} µm` }))] });
   $("circleText").textContent = live.length ? `Radius ${sig(p.circD * 500)} mm, ${sig(p.circF * 60000)} mm/min: ` +
     `one turn takes ${sig(CT[live[0]].tTurn)} s, centripetal acceleration ${sig(p.circF ** 2 / (p.circD / 2))} m/s². ` +
     live.map((id) => `${CASE[id].name}: ${sig(CT[id].lo * um)} to ${sig(CT[id].hi * um)} µm, measured ` +
       `${sig(CT[id].meas.lo * um)} to ${sig(CT[id].meas.hi * um)} µm`).join(", ") + "." +
     (live.some((id) => CT[id].turn < 1) ? " The feed is so slow that only part of the turn is simulated." : "") : "";
   polar(p, live, CT);
-  chart($("cLine"), { xLabel: "time at constant speed, ms", yLabel: "µm", xTip: (v) => `${v.toFixed(2)} ms`,
-    hlines: countLines,
-    series: [
-      ...live.map((id) => ({ pts: LT[id].meas.pts.map(([tt, e]) => [tt * 1000, e * um]), color: CASE[id].color, width: 1, dash: true,
-        opacity: 0.7, label: `${CASE[id].name}, measured`, fmt: (v) => `${sig(v)} µm` })),
-      ...live.map((id) => ({ pts: LT[id].pts.map(([tt, e]) => [tt * 1000, e * um]), color: CASE[id].color, width: 1.5,
-        label: `${CASE[id].name}, true`, fmt: (v) => `${sig(v)} µm` }))] });
   $("lineText").textContent = live.length ? `At ${sig(p.lineV * 60000)} mm/min the encoder gives one count every ` +
     (p.q > 0 ? `${sig(p.q / p.lineV * 1000)} ms (${sig(p.q / p.lineV * p.fs)} samples). ` : "– (no rounding). ") +
     live.map((id) => `${CASE[id].name}: rms ${sig(LT[id].rms * um)} µm, measured ${sig(LT[id].meas.rms * um)} µm`).join(", ") + "." : "";
 
-  // Speed charts. They redraw on their own when the zoom changes.
-  speedData = { p, live, CT, LT, countLines };
+  // Error, position and speed charts. They redraw on their own when the
+  // zoom changes.
+  pathData = { p, live, CT, LT, countLines };
+  drawErrors();
+  drawPositions();
   drawSpeeds();
-  drawErrZoom();
 
   status.textContent = `Updated in ${Math.round(performance.now() - t0)} ms.`;
 }
 
-// Speed charts: measured (solid, thin, faded) and actual (dashed) per case,
-// over a window of the run. All measured traces first, so that no noisy
-// trace hides an actual one. Zoomed: ZOOM samples from the slider position.
+// Path charts that zoom: errors (key e), positions (pos) and speeds (v).
+// Each group has a button that toggles between the whole run and ZOOM
+// samples, and a slider for the window start. zoom[key] is the state.
 const ZOOM = 100;
-let speedData = null, zoomed = true;
-function speedWindow(rec) {
-  const n = rec.meas.length;
-  if (!zoomed || n <= ZOOM) return [0, n];
-  const i0 = Math.round(parseFloat($("vPan").value) / 1000 * (n - ZOOM));
+let pathData = null;
+const zoom = { e: false, pos: true, v: true };
+function zoomWindow(key, n) {
+  if (!zoom[key] || n <= ZOOM) return [0, n];
+  const i0 = Math.round(parseFloat($(`${key}Pan`).value) / 1000 * (n - ZOOM));
   return [i0, i0 + ZOOM];
 }
-function drawSpeeds() {
-  if (!speedData) return;
-  const { p, live, CT, LT } = speedData;
-  const mmMin = 60000, spd = (v) => `${sig(v)} mm/min`;
-  const trace = (rec, key, i0, i1) => {
+const span = (key, n, T) => { const [i0, i1] = zoomWindow(key, n); T *= 1000; return `${sig(i0 * T)} to ${sig((i1 - 1) * T)} ms of ${sig(n * T)} ms`; };
+const zoomHead = (key) => zoom[key] ? `${ZOOM} samples (${sig(ZOOM / pathData.p.fs * 1000)} ms). ` : "Whole run. ";
+// Fixed decimals for a y axis that may span much less than its values, for
+// example a few µm at 25 mm: d decimals for the ticks, d + 1 for hovering.
+function decimals(series) {
+  let lo = Infinity, hi = -Infinity;
+  for (const s of series) for (const [, y] of s.pts) if (Number.isFinite(y)) { if (y < lo) lo = y; if (y > hi) hi = y; }
+  const step = (hi - lo) / 5 || Math.abs(hi) / 5 || 1;
+  return Math.min(7, Math.max(0, Math.ceil(-Math.log10(step))));
+}
+
+// Measured (solid, thin, faded, dots when zoomed) and actual (dashed) per
+// case, over the window of group key. All measured traces first, so that no
+// noisy trace hides an actual one. scale: from the record unit to the chart
+// unit. fixed: tick labels with fixed decimals (for positions); these can be
+// long, so the y axis then has no unit (the chart title gives it).
+function pairChart(svg, key, recs, o) {
+  const { live } = pathData;
+  const trace = (rec, k, i0, i1) => {
     const t = new Float64Array(i1 - i0), v = new Float64Array(i1 - i0);
-    for (let i = i0; i < i1; i++) { t[i - i0] = i * rec.T * 1000; v[i - i0] = rec[key][i] * mmMin; }
+    for (let i = i0; i < i1; i++) { t[i - i0] = i * rec.T * 1000; v[i - i0] = rec[k][i] * o.scale; }
     return i1 - i0 > 1500 ? M.thinMinMax(t, v) : Array.from(t, (tt, j) => [tt, v[j]]);
   };
-  const draw = (svg, recs, xLabel, hlines) => {
-    let win = null;
+  let win = null;
+  const series = [];
+  for (const k of ["meas", "act"]) for (const id of live) {
+    const rec = recs[id];
+    const [i0, i1] = zoomWindow(key, rec.meas.length);
+    win ??= [i0 * rec.T * 1000, (i1 - 1) * rec.T * 1000];
+    const pts = trace(rec, k, i0, i1);
+    series.push(k === "meas"
+      ? { pts, color: CASE[id].color, width: 1, opacity: 0.5, label: `${CASE[id].name}, measured`, dots: zoom[key] ? pts : null }
+      : { pts, color: CASE[id].color, width: 2, dash: true, label: `${CASE[id].name}, actual` });
+  }
+  const d = o.fixed ? decimals(series) : null;
+  const fmt = o.fixed ? (v) => `${v.toFixed(d + 1)} ${o.unit}` : (v) => `${sig(v)} ${o.unit}`;
+  for (const s of series) s.fmt = fmt;
+  chart(svg, { xLabel: o.xLabel, yLabel: o.fixed ? undefined : o.unit, xRange: win ?? undefined, xTip: (v) => `${v.toFixed(2)} ms`, hlines: o.hlines,
+    yFmt: o.fixed ? (v) => v.toFixed(d) : undefined, series });
+}
+const pick = (R, f) => Object.fromEntries(pathData.live.map((id) => [id, f(R[id])]));
+const turnLabel = "time from the start of the turn, ms", lineLabel = "time at constant speed, ms";
+
+// Error charts: the true error (solid, dots when zoomed) and the measured
+// error (dashed) per case. The whole run uses the thinned points; zoomed,
+// every sample of the window. The circle has the angle on its x axis.
+function drawErrors() {
+  if (!pathData) return;
+  const { live, CT, LT, countLines } = pathData;
+  const fmt = (v) => `${sig(v)} µm`;
+  const draw = (svg, R, o) => {
+    let xr = null;
     const series = [];
-    for (const key of ["meas", "act"]) for (const id of live) {
-      const rec = recs[id];
-      const [i0, i1] = speedWindow(rec);
-      win ??= [i0 * rec.T * 1000, (i1 - 1) * rec.T * 1000];
-      const pts = trace(rec, key, i0, i1);
-      series.push(key === "meas"
-        ? { pts, color: CASE[id].color, width: 1, opacity: 0.5, label: `${CASE[id].name}, measured`, fmt: spd,
-            dots: zoomed ? pts : null }
-        : { pts, color: CASE[id].color, width: 2, dash: true, label: `${CASE[id].name}, actual`, fmt: spd });
+    for (const k of ["meas", "err"]) for (const id of live) {
+      let pts;
+      if (zoom.e) {
+        const rec = R[id].zoom, [i0, i1] = zoomWindow("e", rec.err.length), T = rec.T * 1000;
+        pts = [];
+        for (let i = i0; i < i1; i++) pts.push([rec.x ? rec.x[i] : i * T, rec[k][i] * um]);
+        xr ??= pts.length ? [pts[0][0], pts[pts.length - 1][0]] : null;
+      } else {
+        pts = (k === "meas" ? R[id].meas.pts : R[id].pts).map(([x, e]) => [o.x(x), e * um]);
+      }
+      series.push(k === "meas"
+        ? { pts, color: CASE[id].color, width: 1, dash: true, opacity: 0.7, label: `${CASE[id].name}, measured`, fmt }
+        : { pts, color: CASE[id].color, width: 1.5, label: `${CASE[id].name}, true`, fmt, dots: zoom.e ? pts : null });
     }
-    chart(svg, { xLabel, yLabel: "mm/min", xRange: win ?? undefined, xTip: (v) => `${v.toFixed(2)} ms`, hlines, series });
+    chart(svg, { xLabel: o.xLabel, yLabel: "µm", xRange: zoom.e ? xr ?? undefined : o.xRange, xTicks: o.xTicks,
+      xTip: o.xTip, xFmt: o.xFmt, hlines: countLines, series });
   };
+  draw($("cCircle"), CT, { xLabel: "angle on the circle, °", x: (a) => a, xRange: zoom.e ? undefined : [0, 360], xTicks: zoom.e ? undefined : 4,
+    xTip: (v) => `${v.toFixed(zoom.e ? 3 : 1)}°`, xFmt: zoom.e ? undefined : (v) => String(Math.round(v)) });
+  draw($("cLine"), LT, { xLabel: lineLabel, x: (tt) => tt * 1000, xTip: (v) => `${v.toFixed(2)} ms` });
+  const id0 = live[0];
+  $("eWin").textContent = id0 ? zoomHead("e") + `Circle ${span("e", CT[id0].zoom.err.length, CT[id0].zoom.T)}, ` +
+    `line ${span("e", LT[id0].zoom.err.length, LT[id0].zoom.T)}.` +
+    (zoom.e && live.some((id) => CT[id].zoom.cut || LT[id].zoom.cut) ? ` Only the first ${sig(4e5 / pathData.p.fs)} s are kept.` : "") : "";
+}
+
+// Position charts: measured and actual. Circle in mm, line in µm.
+function drawPositions() {
+  if (!pathData) return;
+  const { p, live, CT, LT } = pathData;
+  const px = pick(CT, (r) => r.pos.x), py = pick(CT, (r) => r.pos.y), pl = pick(LT, (r) => r.pos);
+  pairChart($("cCirclePX"), "pos", px, { xLabel: turnLabel, unit: "mm", scale: 1000, fixed: true });
+  pairChart($("cCirclePY"), "pos", py, { xLabel: turnLabel, unit: "mm", scale: 1000, fixed: true });
+  pairChart($("cLineP"), "pos", pl, { xLabel: lineLabel, unit: "µm", scale: um, fixed: true });
+  const counts = p.q > 0 ? `One count is ${sig(p.q * um)} µm. ` : "No rounding. ";
+  const errText = (recs) => counts + live.map((id) => {
+    const e = recs[id].errStats;
+    return `${CASE[id].name}: measured − actual rms ${sig(e.rms * um)}, peak ${sig(e.peak * um)} µm`;
+  }).join(". ") + (live.some((id) => recs[id].cut) ? `. Only the first ${sig(4e5 / p.fs)} s are kept for the chart.` : ".");
+  $("circlePXText").textContent = live.length ? errText(px) : "";
+  $("circlePYText").textContent = live.length ? errText(py) : "";
+  $("linePText").textContent = live.length ? errText(pl) : "";
+  const id0 = live[0];
+  $("posWin").textContent = id0 ? zoomHead("pos") + `Circle ${span("pos", px[id0].meas.length, px[id0].T)}, ` +
+    `line ${span("pos", pl[id0].meas.length, pl[id0].T)}.` : "";
+}
+
+// Speed charts: measured and actual, in mm/min.
+function drawSpeeds() {
+  if (!pathData) return;
+  const { p, live, CT, LT } = pathData;
+  const mmMin = 60000;
+  const vx = pick(CT, (r) => r.speed.x), vy = pick(CT, (r) => r.speed.y), vl = pick(LT, (r) => r.speed);
+  pairChart($("cCircleVX"), "v", vx, { xLabel: turnLabel, unit: "mm/min", scale: mmMin, hlines: [{ y: 0 }] });
+  pairChart($("cCircleVY"), "v", vy, { xLabel: turnLabel, unit: "mm/min", scale: mmMin, hlines: [{ y: 0 }] });
+  pairChart($("cLineV"), "v", vl, { xLabel: lineLabel, unit: "mm/min", scale: mmMin, hlines: [{ y: p.lineV * mmMin, label: "speed" }] });
   const counts = p.q > 0 ? `One count per sample is ${sig(p.q * p.fs * mmMin)} mm/min. ` : "No rounding. ";
   const errText = (recs) => counts + live.map((id) => {
     const e = recs[id].errStats;
     return `${CASE[id].name}: measured − actual rms ${sig(e.rms * mmMin)}, peak ${sig(e.peak * mmMin)} mm/min`;
   }).join(". ") + (live.some((id) => recs[id].cut) ? `. Only the first ${sig(4e5 / p.fs)} s are kept for the chart.` : ".");
-  const pick = (R, f) => Object.fromEntries(live.map((id) => [id, f(R[id].speed)]));
-  const vx = pick(CT, (s) => s.x), vy = pick(CT, (s) => s.y), vl = pick(LT, (s) => s);
-  draw($("cCircleVX"), vx, "time from the start of the turn, ms", [{ y: 0 }]);
-  draw($("cCircleVY"), vy, "time from the start of the turn, ms", [{ y: 0 }]);
-  draw($("cLineV"), vl, "time at constant speed, ms", [{ y: p.lineV * mmMin, label: "speed" }]);
   $("circleVXText").textContent = live.length ? `Feed ${sig(p.circF * mmMin)} mm/min. ` + errText(vx) : "";
   $("circleVYText").textContent = live.length ? errText(vy) : "";
   $("lineVText").textContent = live.length ? `Speed ${sig(p.lineV * mmMin)} mm/min. ` + errText(vl) : "";
-  const span = (R) => { const [i0, i1] = speedWindow(R); const T = R.T * 1000; return `${sig(i0 * T)} to ${sig((i1 - 1) * T)} ms of ${sig(R.meas.length * T)} ms`; };
   const id0 = live[0];
-  $("vWin").textContent = id0 ? (zoomed ? `${ZOOM} samples (${sig(ZOOM / p.fs * 1000)} ms). ` : "Whole run. ") +
-    `Circle ${span(vx[id0])}, line ${span(vl[id0])}.` : "";
-  $("vPan").disabled = !zoomed;
+  $("vWin").textContent = id0 ? zoomHead("v") + `Circle ${span("v", vx[id0].meas.length, vx[id0].T)}, ` +
+    `line ${span("v", vl[id0].meas.length, vl[id0].T)}.` : "";
 }
-// Zoomed error charts: ZOOM samples of the true error (solid, with dots)
-// and the measured error (dashed) per case, from the ePan slider position.
-function drawErrZoom() {
-  if (!speedData) return;
-  const { live, CT, LT, countLines } = speedData;
-  const fmt = (v) => `${sig(v)} µm`;
-  const win = (rec) => {
-    const n = rec.err.length;
-    if (n <= ZOOM) return [0, n];
-    const i0 = Math.round(parseFloat($("ePan").value) / 1000 * (n - ZOOM));
-    return [i0, i0 + ZOOM];
-  };
-  const draw = (svg, R, xLabel) => {
-    let xr = null;
-    const series = [];
-    for (const key of ["meas", "err"]) for (const id of live) {
-      const rec = R[id].zoom, [i0, i1] = win(rec), T = rec.T * 1000;
-      xr ??= [i0 * T, (i1 - 1) * T];
-      const pts = [];
-      for (let i = i0; i < i1; i++) pts.push([i * T, rec[key][i] * um]);
-      series.push(key === "meas"
-        ? { pts, color: CASE[id].color, width: 1, dash: true, opacity: 0.7, label: `${CASE[id].name}, measured`, fmt }
-        : { pts, color: CASE[id].color, width: 1.5, label: `${CASE[id].name}, true`, fmt, dots: pts });
-    }
-    chart(svg, { xLabel, yLabel: "µm", xRange: xr ?? undefined, xTip: (v) => `${v.toFixed(2)} ms`, hlines: countLines, series });
-  };
-  draw($("cCircleZ"), CT, "time from the start of the turn, ms");
-  draw($("cLineZ"), LT, "time at constant speed, ms");
-  const span = (rec) => { const [i0, i1] = win(rec), T = rec.T * 1000; return `${sig(i0 * T)} to ${sig((i1 - 1) * T)} ms of ${sig(rec.err.length * T)} ms`; };
-  const id0 = live[0];
-  $("eWin").textContent = id0 ? `Circle ${span(CT[id0].zoom)}, line ${span(LT[id0].zoom)}.` +
-    (live.some((id) => CT[id].zoom.cut || LT[id].zoom.cut) ? ` Only the first ${sig(4e5 / speedData.p.fs)} s are kept.` : "") : "";
-}
-$("ePan").addEventListener("input", drawErrZoom);
 
-$("vZoom").addEventListener("click", () => {
-  zoomed = !zoomed;
-  $("vZoom").textContent = zoomed ? "Show the whole run" : `Zoom to ${ZOOM} samples`;
-  drawSpeeds();
-});
-$("vPan").addEventListener("input", drawSpeeds);
+for (const [key, draw] of [["e", drawErrors], ["pos", drawPositions], ["v", drawSpeeds]]) {
+  const btn = $(`${key}Zoom`), pan = $(`${key}Pan`);
+  const label = () => {
+    btn.textContent = zoom[key] ? "Show the whole run" : `Zoom to ${ZOOM} samples`;
+    pan.disabled = !zoom[key];
+  };
+  label();
+  btn.addEventListener("click", () => { zoom[key] = !zoom[key]; label(); draw(); });
+  pan.addEventListener("input", draw);
+}
 
 for (const id of [...ids, "spreadPct", "rpmLo", "rpmHi", "qUm", "circD", "circF", "lineV", "fcl", "vbus", "Kf", "Rll", "RllHot",
   "LllmH", "Kt", "RllBs", "RllBsHot", "LllBsmH"]) $(id).addEventListener("input", schedule);
