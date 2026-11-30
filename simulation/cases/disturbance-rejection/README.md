@@ -19,6 +19,10 @@ Two controllers can be chosen:
   encoder position, a low-pass output filter, and the feedforward Vff, Aff and Vcff. The structure
   follows the Copley Controls drive manuals (sources below).
 
+Both controllers can drive the motor through a **current loop**: a PI controller at 16 kHz, as in
+the Copley Xenus Plus, with the MAXWELL MK21 coil as default (see "Current loop" below). The current
+loop is tuned automatically, with the same robustness rules.
+
 For each case the page tunes the controller with the same robustness rules (see below), and shows
 the open loop, the sensitivity, the compliance, the stiffness, the vibration of the stage, the
 force and power the controller must deliver, the depth of cut where chatter starts, the contour
@@ -73,6 +77,12 @@ Logs: [2026-09-28](../../../docs/log/2026-09-28_cutting-force-rejection.md),
 | Circle diameter | 50 mm | Two equal stages, X and Y |
 | Feed on the circle | 3000 mm/min | |
 | Speed on a straight line | 1 mm/min | At 0.1 µm and 4000 Hz, one count every 24 samples |
+| Current loop | on | Off: the controller output is the force itself, as before. The model file default is off, so the checks and the hard turning page see no current loop unless they ask for it |
+| Current loop rate | 16000 Hz | Copley Xenus Plus. Rounded to a whole multiple of the loop rate |
+| Computation delay | one current sample | On by default, with a switch. Not confirmed for Copley |
+| DC bus voltage | 325 V | 230 VAC mains |
+| Linear motor: force constant, R at 25 °C, R hot, L | 92.5 N/A rms, 13.8 Ω, 19.0 Ω, 64.0 mH | MAXWELL MK21, line to line, R hot at 120 °C |
+| BLDC: torque constant, R at 25 °C, R hot, L | 0.0736 N·m/A rms, 13.8 Ω, 19.0 Ω, 64.0 mH | **Placeholder**: the MK21 coil, with Kt = 92.5 N/A · 5 mm/2π. There is no data sheet for the BLDC yet |
 
 The defaults are an SFU1605 screw with a BK12 fixed support at the motor end and a supported far
 end. The page has no computation delay: the controller applies the new
@@ -164,6 +174,30 @@ force in the same sample. The hold lag of half a sample is in the plant.
   it with the position loop off: the exact values follow a ramp to 50 mm/s within 10 nm, the
   standard ones fall 15 µm behind. Vcff is inside the loop, so it is part of the tuning. Whether a
   real drive accepts a negative Vcff is **not confirmed**.
+- **Current loop.** The controller output u is then a force command, i_cmd = u/Kf, held over the
+  sample of the outer loops. The current loop runs N = f_cl/f_s times per sample (4 at the page
+  defaults).
+  - Coil, one equivalent phase, current i in A rms: L·di/dt = v − R·i − (Kf/3)·v_motor, force Kf·i,
+    with R = R_LL/2 and L = L_LL/2. Over three phases the back EMF takes exactly the mechanical power
+    Kf·i·v. For the MK21, Ke = 53.4 V/(m/s) line to line gives 3 · 53.4/√3 = 92.5 N/A, the same as
+    Kf. For the ball screw, Kf = Kt/r in linear terms, and the back EMF uses the motor speed.
+  - Controller, as Copley: e = i_cmd − i, v = Cp·e + Ci·Σ T_c·e. With the delay, v reaches the coil
+    one current sample later. The voltage is not limited.
+  - Tuning: Ci/Cp = R/L, so the PI zero sits on the coil pole. Cp makes the loop gain 1 at f_i.
+    f_i is the highest bandwidth where the loop meets rules 1 to 4, with R at 25 °C and hot, on the
+    coil held still. At the defaults: f_i = 1.16 kHz (−3 dB at 2.92 kHz), Cp = 230 V/A,
+    Ci = 49 600 V/(A·s), with the delay. Without it: about 2.6 kHz. CME calls 1.2 kHz ± 200 Hz
+    typical; the Xenus Plus guide gives "> 2 kHz".
+  - Lifting: the current loop over one outer sample, with i_cmd held, is one exact linear step
+    (`liftedStep`), with the mechanics and the back EMF in it. The outer loops, their tuning, the
+    compliance and the chatter all use it. The plant family doubles: every plant with the coil cold
+    and hot.
+  - Time simulation: each current sample is simulated. The power is then Kf·i times the speed,
+    summed with the trapezoid rule, so its mean is no longer exact. The table shows the peak
+    current and the peak line-to-line voltage (√6 times the phase voltage) against the bus.
+- **Measured error.** The circle and the line also give the error the controller measures: r − y_m
+  on the line, and on the circle the radius from the two rounded positions it reads. The charts show
+  it dashed. For the collocated ball screw y_m is the motor encoder, which does not see the springs.
 - **Encoder resolution.** In every time simulation each measured position is rounded to a whole
   number of counts, q·round(x/q). The derived velocity can only change in steps of q·f_s (1 mm/s at
   the defaults). The frequency charts leave the rounding out.
@@ -237,8 +271,48 @@ alone on all plants, that the feedforward solves its equation, that with the pos
 exact feedforward follows a ramp and the standard one does not, that without rounding both
 controllers follow the circle and the line (the collocated ball screw within its spring deflection
 a_c·((m_s + m)/k_c + m/k_a)), and that with 0.1 µm rounding all errors stay within three counts.
+The per-case checks also run with the current loop on (all but the mean power). For the current loop
+it checks the rules on the coil cold and hot, that the loop gain is 1 at f_i and a rule breaks 2 %
+above it, that the closed loop is 1 at low frequency, that the lifted plant equals a run of the
+current loop sample by sample, that a very fast current loop without delay gives back the ideal
+force, that the delay lowers the bandwidth, and that the energy into the coil equals the copper
+loss, the magnetic energy and the mechanical work. The measured error equals the true error without
+rounding, and stays within the rounding of it with rounding.
 
 ## What it shows
+
+### With the current loop, at the page defaults (4 kHz, 20 kg, 0.1 µm)
+
+| Case | Controller | Bandwidth, current loop off → on | Lowest stiffness, N/µm | Chatter floor, N/µm | Peak when the cut starts, µm | Peak current, A rms | Peak line-to-line voltage, V |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Linear motor | single loop | f_b 115 → 62 Hz | 3.99 → 1.17 | 12.1 → 3.57 | 11.5 → 38.0 | 0.86 | 36 |
+| Linear motor | cascade | f_v 271 → 197 Hz | 21.3 → 11.0 | 96 → 52 | 2.3 → 3.7 | 1.42 | 242 |
+| Ball screw, collocated | single loop | f_b 35.6 → 34.1 Hz | 1.32 → 1.21 | 3.55 → 3.45 | 34.0 → 37.1 | 0.84 | 25 |
+| Ball screw, collocated | cascade | f_v 20.0 → 19.3 Hz | 0.38 → 0.36 | 2.79 → 2.58 | 88 → 94 | 0.71 | 17 |
+| Ball screw, non-collocated | single loop | f_b 30.0 → 29.9 Hz | 0.95 → 0.95 | 3.64 → 3.50 | 46.0 → 46.3 | 0.83 | 27 |
+| Ball screw, non-collocated | cascade | f_v 21.1 → 20.2 Hz | 0.43 → 0.39 | 3.20 → 2.88 | 77 → 85 | 0.71 | 17 |
+
+Current loop with the one-sample delay. The ball-screw rows use the placeholder coil.
+
+- **The current loop costs the linear motor about half its stiffness.** Its loops are limited by
+  lag alone. The current loop adds about 0.4 outer samples of lag (3.8° at 100 Hz), on top of the
+  half sample of the hold. So the single loop falls from 115 to 62 Hz, about 0.5/(0.5 + 0.42) of
+  its old value. The lowest stiffness and the chatter floor fall by a factor 2 to 3.
+- **The ball screw hardly changes** (3 to 10 %). Its resonances set the limit, and they are far
+  below the current loop.
+- **Without the delay** the current loop reaches about 2.6 kHz, and the linear single loop 92 Hz.
+  Whether the Copley drive has this delay is not confirmed; a measured current loop Bode plot would
+  settle it.
+- **The cascade of the linear motor asks 242 V of the 325 V bus**, mostly to follow encoder noise:
+  the derived velocity jumps one count per sample, and Vp turns that into force. The voltage is not
+  limited in the model. A lower output filter would reduce it.
+- **The measured error is larger than the true error** on the linear motor and the non-collocated
+  case: it holds the rounding, ±half a count on the line. For the collocated ball screw the true
+  contour error is about +0.05 to +0.09 µm, while the controller measures about −0.08 to +0.08 µm.
+  The springs give way, and the motor encoder does not see it.
+
+Check against the maker before you trust these numbers: the delay, the coil of the BLDC, and the
+current loop tuning of a real drive.
 
 ### The two controllers, at 10 kHz (encoder 0.1 µm)
 
@@ -394,6 +468,23 @@ Not confirmed in these documents: that the derived velocity is exactly the chang
 type of the default 200 Hz filter, whether the output filter comes before or after Vcff is added,
 and whether Vcff can be negative.
 
+## Sources for the current loop
+
+Read on 2026-11-30, from `modules/stoq/modules/copley/docs/datasheets/` and
+`modules/stoq/modules/maxwell/docs/datasheets/` (the stoq submodule).
+
+| Point | Source | What it says |
+| --- | --- | --- |
+| Controller type | CME User Guide 16-01157 Rev05, §12.1.3, §12.1.7, §12.1.8; Xenus Plus User Guide 16-01344 Rev08, §2.2.4 | PI: Cp on the current error, Ci on the sum of the error. The output sets the PWM duty. A limiter comes before the sum |
+| Loop rates | XEC data sheet 16-01435 Rev04, "Digital control"; Xenus Plus User Guide §3.4 | Current loop 16 kHz (62.5 µs), velocity and position loops 4 kHz (250 µs) |
+| PWM and bus | Xenus Plus User Guide p. 69; XEC data sheet | 16 kHz centre-weighted PWM, space vector. "Changes in bus or mains voltage do not affect bandwidth" |
+| Bandwidth | CME §12.1.1 step 10; Xenus Plus §3.4 | "Typical bandwidth value is 1.2kHz ± 200 Hz"; small signal bandwidth "> 2 kHz (tuning and load impedance dependent)" |
+| Motor data | CME §6.1.3 and §6.1.5 | Resistance and inductance line to line are "used for calculating the initial current loop tuning values". The formula is not published |
+| MK21 coil | MAXWELL MK2 iron core linear motor data sheet | Kf 92.5 N/A rms; R 13.8 Ω at 25 °C and 19.0 Ω at 120 °C, line to line; L 64.0 mH line to line; τe 4.6 ms; Ke 53.4 V rms/(m/s) line to line |
+
+Not confirmed: the computation delay, the formula of CME "Calculate", and the units of Cp and Ci.
+The page uses V/A and V/(A·s).
+
 ## Sources for the axial stiffness
 
 Checked on 2026-09-28.
@@ -429,14 +520,16 @@ look better than it is.
   preloaded nut is stiffer.
 - One damping ratio per spring. Each is exact only when the other spring is rigid.
 - The force is one sine plus a mean. A real cut also has harmonics of the tooth frequency.
-- No sensor noise apart from the encoder rounding, no force or torque limit on the motor, no current
-  loop.
+- No sensor noise apart from the encoder rounding, no force or torque limit on the motor, no voltage
+  limit in the current loop, no PWM ripple, no current sensor filter. The current loop is tuned on the
+  coil held still; the outer loops see the back EMF.
+- The ball-screw coil is a placeholder (the MK21 coil). The BLDC has no data sheet yet.
 - The motor encoder of the ball screw has the same resolution, in linear terms, as the linear
   encoder. For a 5 mm pitch and 0.1 µm this is 50 000 counts per revolution.
 - The tuning ignores the encoder noise. The cascade ratios are fixed; a real drive is tuned with its
   own filters, often with a lower output filter (the Xenus Plus default is 200 Hz).
-- The cascade runs both loops at the loop rate of the page. The Copley Xenus Plus runs its velocity
-  and position loops at 4 kHz and its current loop at 16 kHz.
+- The cascade runs both loops at the loop rate of the page, like the Copley Xenus Plus (4 kHz). The
+  current loop runs at its own rate.
 - The structure follows the Copley manuals, but Copley's own units for the gains (for example
   Vff 16384 = 100 %) are not used. The page gives the gains in SI units.
 - The vibration charts use a cut that does not react to the motion. The chatter chart uses a cut

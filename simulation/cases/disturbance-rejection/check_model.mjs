@@ -42,6 +42,19 @@
 // 21. With 0.1 µm rounding, all errors stay within three counts.
 // 22. Without rounding, the measured speed equals the actual speed on X and Y
 //     of the circle and on the line; with rounding, it still averages to it.
+// 23. The measured error (from the rounded position the controller reads) is
+//     the true error plus at most half a count, where the controller reads
+//     the stage; it equals the true error without rounding.
+// Current loop (checks 1 to 3 also run with it on, except the mean power):
+// 24. The current loop meets the robustness rules at 25 °C and hot, its
+//     gain is 1 at f_i, 2 % above f_i a rule breaks, and the closed loop is 1
+//     at low frequency.
+// 25. The lifted plant equals a step-by-step run of the current loop.
+// 26. With a very fast current loop without delay, the outer loops come back
+//     to the ideal force.
+// 27. Without the computation delay the current loop is faster.
+// 28. The back EMF takes exactly the mechanical power: the coil sees
+//     v·i = R·i² + L·i·di/dt + (Kf/3)·v_motor·i per phase.
 
 // The model is a plain script (see its end), so it hands over one object.
 import "./control_model.js";
@@ -54,10 +67,10 @@ const check = (ok, text) => {
 };
 const near = (got, want, tol) => Math.abs(got / want - 1) <= tol;
 
-for (const ctrl of ["single", "cascade"]) for (const id of M.CASES) {
-  const p = { ...M.DEFAULTS, ctrl };
+for (const iloop of [false, true]) for (const ctrl of ["single", "cascade"]) for (const id of M.CASES) {
+  const p = { ...M.DEFAULTS, ctrl, iloop };
   const t = M.tune(p, id);
-  const tag = `${ctrl} ${id}`;
+  const tag = `${ctrl} ${id}${iloop ? ", current loop" : ""}`;
 
   check(t.stable, `${tag}: stable, largest closed-loop pole |z| = ${t.rho.toFixed(5)}`);
   if (ctrl === "single") {
@@ -80,7 +93,7 @@ for (const ctrl of ["single", "cascade"]) for (const id of M.CASES) {
     `${tag}: over ${t.family} plants, worst sensitivity peak ${w.msDb.toFixed(2)} dB, phase margin ` +
     `${w.pmDeg.toFixed(1)}°, gain margin ${w.gmDb.toFixed(1)} dB, largest pole |z| ${w.rho.toFixed(5)}`);
   check(t.limit.length > 0, `${tag}: ${ctrl === "single" ? "f_b" : "f_v"} ${(t.fv ?? t.fb).toFixed(1)} Hz is the highest, 2 % above it breaks ` +
-    t.limit.map((b) => `${b.loop ? "velocity loop " : ""}${b.rule} (coupling × ${b.sc.toFixed(3)}, axial × ${b.sa.toFixed(3)})`).join(", "));
+    t.limit.map((b) => `${b.loop ? "velocity loop " : ""}${b.rule} (coupling × ${b.sc.toFixed(3)}, axial × ${b.sa.toFixed(3)}${b.hot ? ", coil hot" : ""})`).join(", "));
 
   const n = 3 * M.settleSamples(p, t);
   const r = M.simulate(p, t, { samples: n, Famp: 0, window: n - 10 });
@@ -109,8 +122,10 @@ for (const ctrl of ["single", "cascade"]) for (const id of M.CASES) {
   }
 
   // The mean controller power, against the exact sampled steady state. Also
-  // above half the loop rate, where only the sampled solution holds.
-  for (const f of [t.fb / 5, t.fb, 2 * t.fb, 0.37 * p.fs, 1.3 * p.fs]) {
+  // above half the loop rate, where only the sampled solution holds. With the
+  // current loop the force changes within a sample, so the sampled solution
+  // (force command × motion) is not exact: checked below in another way.
+  if (!iloop) for (const f of [t.fb / 5, t.fb, 2 * t.fb, 0.37 * p.fs, 1.3 * p.fs]) {
     const q = { ...p, rpm: f * 60 / p.teeth };
     const st = M.steadyState(q, t);
     const ex = M.sampledSteadyAt(f, q, t);
@@ -394,6 +409,105 @@ for (const ctrl of ["single", "cascade"]) for (const id of M.CASES) {
     `Y ${(a.y.errStats.peak * 60000).toFixed(3)}, line ${(a.l.errStats.peak * 60000).toExponential(1)} mm/min; ` +
     `rounding 0.1 µm: rms of measured − actual X ${(b.x.errStats.rms * 60000).toFixed(1)}, Y ${(b.y.errStats.rms * 60000).toFixed(1)} mm/min, ` +
     `line mean measured ${(b.l.measStats.mean * 60000).toFixed(3)}, actual ${(b.l.actStats.mean * 60000).toFixed(3)} mm/min`);
+}
+
+// The measured error against the true error, on the circle and the line.
+for (const ctrl of ["single", "cascade"]) for (const id of ["linear", "noncolloc"]) {
+  const res = {};
+  for (const q of [0, 1e-7]) {
+    const p = { ...M.DEFAULTS, ctrl, q, iloop: q > 0 };
+    const t = M.tune(p, id);
+    res[q] = { c: M.circleTest(p, t, 0.05, 0.05), l: M.lineTest(p, t, 0.01 / 60) };
+  }
+  const a = res[0], b = res[1e-7];
+  const same = Math.abs(a.c.meas.lo - a.c.lo) < 1e-12 && Math.abs(a.c.meas.hi - a.c.hi) < 1e-12 &&
+    Math.abs(a.l.meas.lo - a.l.lo) < 1e-12 && Math.abs(a.l.meas.hi - a.l.hi) < 1e-12;
+  // Rounding each axis by at most q/2 moves the radius by at most q/√2.
+  const within = b.c.meas.hi <= b.c.hi + 1e-7 / Math.SQRT2 + 1e-12 && b.c.meas.lo >= b.c.lo - 1e-7 / Math.SQRT2 - 1e-12 &&
+    b.l.meas.hi <= b.l.hi + 0.5e-7 + 1e-12 && b.l.meas.lo >= b.l.lo - 0.5e-7 - 1e-12;
+  check(same && within, `${ctrl} ${id}: measured error, no rounding equal to the true error; rounding 0.1 µm with the ` +
+    `current loop: circle ${(b.c.meas.lo * 1e6).toFixed(3)} to ${(b.c.meas.hi * 1e6).toFixed(3)} µm ` +
+    `(true ${(b.c.lo * 1e6).toFixed(3)} to ${(b.c.hi * 1e6).toFixed(3)}), line ${(b.l.meas.lo * 1e6).toFixed(3)} to ` +
+    `${(b.l.meas.hi * 1e6).toFixed(3)} µm (true ${(b.l.lo * 1e6).toFixed(3)} to ${(b.l.hi * 1e6).toFixed(3)})`);
+}
+
+// The current loop on its own.
+for (const iDelay of [true, false]) for (const id of ["linear", "colloc"]) {
+  const p = { ...M.DEFAULTS, iloop: true, iDelay };
+  const c = M.currentTuning(p, id), pc = { ...p, fs: c.fcl };
+  const w = c.worst, tag = `current loop ${id}${iDelay ? ", delay" : ", no delay"}`;
+  check(c.robust && w.msDb <= p.msDb + 0.01 && w.pmDeg >= p.pm - 0.01 && w.gmDb >= p.gmMinDb - 0.01 && w.rho < 1 && c.limit.length > 0,
+    `${tag}: f_i ${c.fb.toFixed(0)} Hz, Cp ${c.Cp.toFixed(1)} V/A, Ci ${c.Ci.toFixed(0)} V/(A·s), over R 25 °C and hot: ` +
+    `sensitivity peak ${w.msDb.toFixed(2)} dB, phase margin ${w.pmDeg.toFixed(1)}°, gain margin ${w.gmDb.toFixed(1)} dB, ` +
+    `|z| ${w.rho.toFixed(4)}; 2 % above f_i breaks ${c.limit.map((b) => b.rule + (b.hot ? " hot" : "")).join(", ")}`);
+  const g1 = M.cabs(M.loopAt(c.fb, pc, c).h), lo = M.currentClosedAt(1, pc, c);
+  check(near(g1, 1, 1e-6) && Math.abs(lo[0] - 1) < 1e-4 && Math.abs(lo[1]) < 1e-3 && near(c.Ci / c.Cp, c.coil.R / c.coil.L, 1e-12),
+    `${tag}: loop gain at f_i ${g1.toFixed(6)}, closed loop at 1 Hz ${lo[0].toFixed(6)} ${lo[1] >= 0 ? "+" : "−"} ` +
+    `${Math.abs(lo[1]).toExponential(1)}j, Ci/Cp = R/L; −3 dB at ${Number.isFinite(c.f3db) ? c.f3db.toFixed(0) + " Hz" : "above fcl/2"}`);
+}
+{
+  const a = M.currentTuning({ ...M.DEFAULTS, iloop: true, iDelay: true }, "linear");
+  const b = M.currentTuning({ ...M.DEFAULTS, iloop: true, iDelay: false }, "linear");
+  check(b.fb > 1.5 * a.fb, `current loop: without the delay f_i ${b.fb.toFixed(0)} Hz, with it ${a.fb.toFixed(0)} Hz ` +
+    `(CME typical bandwidth: 1.2 kHz ± 200 Hz)`);
+}
+
+// The lifted plant at the outer rate against a run of the current loop, one
+// current sample at a time, with a force command and a sine force.
+for (const id of M.CASES) {
+  const p = { ...M.DEFAULTS, iloop: true };
+  const pl = M.plantFor(p, id), T = 1 / p.fs, w = 2 * Math.PI * 1234;
+  const L = M.liftedStep(pl, T, w);
+  const S = M.stepMatrices(pl.em, pl.Tc, w), ne = pl.em.n;
+  let worst = 0, scale = 0;
+  let z = Array.from({ length: pl.n }, (_, i) => 1e-6 * Math.sin(1 + 3 * i));
+  for (let k = 0; k < 20; k++) {
+    const u = 30 * Math.cos(0.7 * k), t0 = k * T, Fm = 20, Fa = 40;
+    const want = L.Phi.map((row, i) => row.reduce((s, v, j) => s + v * z[j], 0) + L.Gu[i] * u + L.Gf[i] * Fm +
+      Fa * (L.Ss[i] * Math.sin(w * t0) + L.Sc[i] * Math.cos(w * t0)));
+    let x = z.slice(0, ne);
+    const cs = z.slice(ne);
+    for (let j = 0; j < pl.N; j++) {
+      const v = M.currentStep(pl.ct, cs, x[pl.ii], u / pl.Kf), tj = t0 + j * pl.Tc;
+      x = x.map((_, i) => S.Phi[i].reduce((s, a, jj) => s + a * x[jj], 0) + S.Gu[i] * v + S.Gf[i] * Fm +
+        Fa * (S.Ss[i] * Math.sin(w * tj) + S.Sc[i] * Math.cos(w * tj)));
+    }
+    const got = [...x, ...cs];
+    for (let i = 0; i < got.length; i++) { worst = Math.max(worst, Math.abs(got[i] - want[i])); scale = Math.max(scale, Math.abs(want[i])); }
+    z = got;
+  }
+  check(worst <= 1e-9 * scale, `${id}: lifted plant equals the current loop run sample by sample, worst difference ` +
+    `${(worst / scale).toExponential(2)} of the largest state`);
+}
+
+// A very fast current loop without delay gives back the ideal force.
+for (const ctrl of ["single", "cascade"]) {
+  const p = { ...M.DEFAULTS, ctrl };
+  const a = M.tune(p, "linear"), b = M.tune({ ...p, iloop: true, iDelay: false, fcl: 256 * p.fs }, "linear");
+  check(near(b.fb, a.fb, 0.03), `${ctrl} linear: current loop at ${256 * p.fs / 1000} kHz without delay, bandwidth ` +
+    `${b.fb.toFixed(1)} Hz, ideal force ${a.fb.toFixed(1)} Hz`);
+}
+
+// The back EMF takes the mechanical power. Run the coil and the stage over a
+// ramp: the energy into the coil, Σ 3·v·i·Tc, equals the copper loss plus the
+// magnetic energy plus the mechanical work Σ Kf·i·Δx, here on the linear motor.
+{
+  const p = { ...M.DEFAULTS, iloop: true, ctrl: "cascade" };
+  const t = M.tune(p, "linear"), pl = t.plant, co = pl.ct.coil, h = pl.Tc / 50;
+  const S = M.stepMatrices(pl.em, h, 0);
+  let x = new Array(pl.em.n).fill(0), Ein = 0, Ecu = 0, Wm = 0;
+  for (let k = 0; k < 4000; k++) {
+    const v = 50 * Math.sin(2 * Math.PI * 30 * k * h) + 20;
+    const nx = x.map((_, i) => S.Phi[i].reduce((s, a, j) => s + a * x[j], 0) + S.Gu[i] * v);
+    const im = (x[pl.ii] + nx[pl.ii]) / 2;
+    Ein += 3 * v * im * h;
+    Ecu += 3 * co.R * im * im * h;
+    Wm += co.Kf * im * (nx[pl.im] - x[pl.im]);
+    x = nx;
+  }
+  const Emag = 1.5 * co.L * x[pl.ii] ** 2;
+  check(Math.abs(Ein - Ecu - Emag - Wm) < 1e-3 * Math.abs(Ein), `linear motor coil: energy in ${Ein.toPrecision(5)} J = ` +
+    `copper ${Ecu.toPrecision(5)} + magnetic ${Emag.toPrecision(3)} + mechanical ${Wm.toPrecision(5)} J`);
 }
 
 if (failed) {

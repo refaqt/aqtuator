@@ -79,6 +79,23 @@
 // stable closed loop. The rules must hold on a family of plants: each
 // resonance moved ±15 % in frequency, with the same controller. Each case is
 // tuned on its own plant with these rules.
+//
+// Current loop (p.iloop). The controller output is then a force command
+// u = Kf·i_cmd. A PI current loop, as in the Copley drives, makes the current
+// at its own rate fcl (16 kHz), N = fcl/fs times per sample of the outer
+// loops. One equivalent phase, current i in A rms:
+//
+//   L·di/dt = v − R·i − (Kf/3)·v_motor,   force = Kf·i
+//   R = R_LL/2, L = L_LL/2. Three phases: 3·(Kf/3)·v·i = Kf·i·v, so the back
+//   EMF takes exactly the mechanical power.
+//
+//   e = i_cmd − i,  I += Tc·e,  v_cmd = Cp·e + Ci·I   (applied one current
+//   sample later with p.iDelay)
+//
+// Ci/Cp = R/L (the PI zero sits on the coil pole). Cp comes from the same
+// robustness rules, on the coil alone, at R hot and cold. The inner loop over
+// N current samples, with i_cmd held, is one exact linear map at the outer
+// rate (liftedStep), so the outer loops, their tuning and all charts see it.
 
 const DEFAULTS = {
   Famp: 50,        // N, amplitude (peak) of the sine part of the cutting force
@@ -105,6 +122,20 @@ const DEFAULTS = {
   ctrl: "single",  // "single": single-loop controller, "cascade": position PID around a velocity PI
   ffExact: true,   // cascade only: exact feedforward (Vcff < 0) or standard (Aff = m/Vp, Vcff = 0)
   q: 0,            // m, encoder resolution, linear equivalent. 0: no quantisation
+  // Current loop (see currentTuning and liftedStep). Off: the controller
+  // output is the motor force itself, as before.
+  iloop: false,    // true: a PI current loop makes the force from a current command
+  fcl: 16000,      // Hz, current loop rate, Copley Xenus Plus: 16 kHz (62.5 µs)
+  iDelay: true,    // one sample of computation delay in the current loop (not confirmed for Copley)
+  Kf: 92.5,        // N/A rms, force constant of the linear motor, MAXWELL MK21
+  Rll: 13.8,       // Ω, coil resistance line to line at 25 °C, MK21
+  RllHot: 19.0,    // Ω, the same at 120 °C, MK21 (the tuning must hold for both)
+  Lll: 0.064,      // H, coil inductance line to line, MK21
+  Kt: null,        // N·m/A rms, torque constant of the BLDC. null: Kf·pitch/2π (the MK21 coil as a placeholder)
+  RllBs: 13.8,     // Ω, BLDC resistance line to line at 25 °C. Placeholder: MK21 coil
+  RllBsHot: 19.0,  // Ω, BLDC resistance at the hot limit. Placeholder: MK21 coil
+  LllBs: 0.064,    // H, BLDC inductance line to line. Placeholder: MK21 coil
+  vbus: 325,       // V, DC bus of the drive (230 VAC mains)
 };
 
 // Fixed shape of the cascade controller. Only the two bandwidths f_v and f_p
@@ -257,7 +288,7 @@ function mechanics(p, sc = 1, sa = 1) {
 // Continuous plant of one case. Indices into the state:
 //   im  motor position (the motor force works on it), iv its speed,
 //   is  stage position, iy measured position.
-function plantFor(p, id, sc = 1, sa = 1) {
+function mechPlantFor(p, id, sc = 1, sa = 1) {
   if (id === "linear") {
     return { id, n: 2, sc: 1, sa: 1, A: [[0, 1], [0, 0]], Bu: [0, 1 / p.m], Bd: [0, 1 / p.m],
       im: 0, iv: 1, is: 0, iy: 0 };
@@ -277,6 +308,177 @@ function plantFor(p, id, sc = 1, sa = 1) {
     im: 0, iv: 1, is: 4, iy: id === "colloc" ? 0 : 4 };
 }
 
+// ---------------------------------------------------------------------------
+// Current loop.
+// ---------------------------------------------------------------------------
+
+// Current samples per sample of the outer loops, and the current sample time.
+// The rate is rounded to a whole multiple of fs.
+function currentRate(p) {
+  const N = Math.max(1, Math.round((p.fcl ?? 16000) / p.fs));
+  return { N, Tc: 1 / (p.fs * N), fcl: N * p.fs };
+}
+
+// The motor coil of one case, one equivalent phase (see the top of the file).
+// Kf in N/A rms at the motor force, in linear terms: Kt/r for the ball screw.
+function coil(p, id) {
+  const d = DEFAULTS;
+  if (id === "linear") {
+    const Rll = p.Rll ?? d.Rll;
+    return { Kf: p.Kf ?? d.Kf, R: Rll / 2, Rhot: (p.RllHot ?? Rll) / 2, L: (p.Lll ?? d.Lll) / 2 };
+  }
+  const r = p.pitch / 1000 / (2 * Math.PI);
+  const Kt = p.Kt ?? (p.Kf ?? d.Kf) * r;
+  const Rll = p.RllBs ?? d.RllBs;
+  return { Kf: Kt / r, Kt, R: Rll / 2, Rhot: (p.RllBsHot ?? Rll) / 2, L: (p.LllBs ?? d.LllBs) / 2 };
+}
+
+// The coil alone, held still, at the current rate: i[k+1] = a·i[k] + b·v[k]
+// with v held over the sample. The current loop is tuned on it.
+function coilPlant(R, L, Tc, hot = false) {
+  const a = Math.exp(-R * Tc / L);
+  return { id: "coil", n: 1, R, L, a, b: (1 - a) / R, sc: 1, sa: 1, hot };
+}
+
+// One current sample of the PI current loop. cs: [I, v_delayed], changed in
+// place. i: the measured current, icmd: the command. Returns the voltage
+// applied over this sample.
+function currentStep(t, cs, i, icmd) {
+  const e = icmd - i, I = cs[0] + t.Tc * e;
+  cs[0] = I;
+  const v = t.Cp * e + t.Ci * I;
+  if (!t.delay) return v;
+  const out = cs[1];
+  cs[1] = v;
+  return out;
+}
+
+// The current loop for a bandwidth fi: Ci = Cp·R/L, and Cp makes the loop
+// gain 1 at fi (about 2π·fi·L). p.fs is the current rate here.
+function currentLoopFor(fi, p, co, pl) {
+  const t = { kind: "current", plant: pl, fb: fi, Cp: 1, Ci: co.R / co.L, Tc: 1 / p.fs, delay: p.iDelay ?? true };
+  const g = 1 / cabs(loopAt(fi, p, t).h);
+  t.Cp *= g;
+  t.Ci *= g;
+  return t;
+}
+
+// Tune the current loop of one case: the highest bandwidth that meets the
+// robustness rules on the coil at 25 °C and at its hot resistance. Cached.
+const currentCache = new Map();
+function currentTuning(p, id) {
+  const co = coil(p, id), cr = currentRate(p);
+  const key = JSON.stringify([co, cr.N, p.fs, p.iDelay ?? true, p.msDb, p.pm, p.gmMinDb]);
+  if (currentCache.has(key)) return currentCache.get(key);
+  if (currentCache.size > 50) currentCache.clear();
+  const pc = { ...p, fs: cr.fcl };
+  const family = [coilPlant(co.R, co.L, cr.Tc)];
+  if (co.Rhot !== co.R) family.push(coilPlant(co.Rhot, co.L, cr.Tc, true));
+  const t = searchBandwidth(pc, (fi) => currentLoopFor(fi, pc, co, family[0]), family,
+    logspace(cr.fcl * 1e-4, cr.fcl * 0.3, 60), true);
+  t.coil = co;
+  t.N = cr.N;
+  t.fcl = cr.fcl;
+  t.f3db = currentBandwidth(pc, t);
+  currentCache.set(key, t);
+  return t;
+}
+
+// Closed current loop i/i_cmd = L/(1 + L), with L the loop at the coil.
+function currentClosedAt(f, pc, t) {
+  const h = loopAt(f, pc, t).h;
+  return cdiv(h, cadd([1, 0], h));
+}
+
+// Where the closed current loop first falls to −3 dB.
+function currentBandwidth(pc, t) {
+  const f = logspace(1, pc.fs / 2 * 0.999, 800);
+  const lo = (x) => cabs(currentClosedAt(x, pc, t)) - Math.SQRT1_2;
+  for (let i = 1; i < f.length; i++) {
+    if (lo(f[i]) < 0) {
+      let a = f[i - 1], b = f[i];
+      for (let k = 0; k < 50; k++) { const c = Math.sqrt(a * b); if (lo(c) < 0) b = c; else a = c; }
+      return Math.sqrt(a * b);
+    }
+  }
+  return NaN;
+}
+
+// Gain and phase of the closed current loop, for the chart.
+function currentData(p, t, n = 400) {
+  const pc = { ...p, fs: t.fcl };
+  const f = logspace(10, t.fcl / 2 * 0.98, n);
+  let prev = 0;
+  return f.map((fi) => {
+    const h = currentClosedAt(fi, pc, t);
+    let ph = carg(h);
+    ph += 2 * Math.PI * Math.round((prev - ph) / (2 * Math.PI));
+    prev = ph;
+    return { f: fi, T: cabs(h), Tph: ph };
+  });
+}
+
+// The plant of one case. Without the current loop: the mechanics, with the
+// motor force as input. With it: the mechanics, the coil current and the
+// current controller, at the outer rate (see liftedStep). hot: the coil at
+// its hot resistance. The state then is [mechanics, i, I, v_delayed]; the
+// indices of the mechanics stay the same, ii is the current.
+function plantFor(p, id, sc = 1, sa = 1, hot = false) {
+  const mp = mechPlantFor(p, id, sc, sa);
+  if (!p.iloop) return mp;
+  const ct = currentTuning(p, id), co = ct.coil;
+  const R = hot ? co.Rhot : co.R, L = co.L, n0 = mp.n;
+  const A = mp.A.map((row, i) => [...row, mp.Bu[i] * co.Kf]);
+  const cur = new Array(n0 + 1).fill(0);
+  cur[mp.iv] = -co.Kf / 3 / L;
+  cur[n0] = -R / L;
+  A.push(cur);
+  const em = { id: "em", n: n0 + 1, A, Bu: [...new Array(n0).fill(0), 1 / L], Bd: [...mp.Bd, 0] };
+  const { A: _a, Bu: _b, Bd: _d, ...rest } = mp;
+  return { ...rest, lift: true, hot, n: n0 + 1 + (ct.delay ? 2 : 1), em, ct, ii: n0, Kf: co.Kf, N: ct.N, Tc: ct.Tc };
+}
+
+// The plant with the closed current loop over a step h (a whole number m of
+// current samples), with the force command u = Kf·i_cmd held:
+//
+//   z[k+1] = Φ·z + Gu·u + Gf·F_mean + F_amp·(Ss·sin ωt0 + Sc·cos ωt0)
+//
+// the same form as stepMatrices. One current sample is a linear map of the
+// state z = [x, i, I, v_delayed] (built from currentStep, so the time
+// simulation and this map cannot differ). The sine starts each current
+// sample j at t0 + j·Tc: sin(ω(t0 + jTc)) = sin ωt0·cos ωjTc + cos ωt0·sin ωjTc.
+function liftedStep(pl, h, w = 0) {
+  const m = Math.round(h / pl.Tc);
+  if (m < 1 || Math.abs(m * pl.Tc - h) > 1e-9 * h) throw new Error("the step is not a whole number of current samples");
+  const S = stepMatrices(pl.em, pl.Tc, w), ne = pl.em.n, nz = pl.n;
+  const one = (z, icmd, fm, sn, cs) => {
+    const c = z.slice(ne), v = currentStep(pl.ct, c, z[pl.ii], icmd);
+    const out = new Array(nz).fill(0);
+    for (let i = 0; i < ne; i++) {
+      let s = S.Gu[i] * v + S.Gf[i] * fm + S.Ss[i] * sn + S.Sc[i] * cs;
+      for (let j = 0; j < ne; j++) s += S.Phi[i][j] * z[j];
+      out[i] = s;
+    }
+    for (let i = 0; i < c.length; i++) out[ne + i] = c[i];
+    return out;
+  };
+  const z0 = new Array(nz).fill(0);
+  const cols = eye(nz).map((e) => one(e, 0, 0, 0, 0));
+  const Az = zeros(nz).map((row, i) => row.map((_, j) => cols[j][i]));
+  const Bz = one(z0, 1, 0, 0, 0), Fz = one(z0, 0, 1, 0, 0), Ys = one(z0, 0, 0, 1, 0), Yc = one(z0, 0, 0, 0, 1);
+  const mv = (M, x) => M.map((row) => row.reduce((s, v, j) => s + v * x[j], 0));
+  let Phi = eye(nz), Gu = z0.slice(), Gf = z0.slice(), Ss = z0.slice(), Sc = z0.slice();
+  for (let j = 0; j < m; j++) {
+    const cj = Math.cos(w * j * pl.Tc), sj = Math.sin(w * j * pl.Tc);
+    Phi = matmul(Az, Phi);
+    Gu = mv(Az, Gu).map((v, i) => v + Bz[i]);
+    Gf = mv(Az, Gf).map((v, i) => v + Fz[i]);
+    Ss = mv(Az, Ss).map((v, i) => v + Ys[i] * cj - Yc[i] * sj);
+    Sc = mv(Az, Sc).map((v, i) => v + Ys[i] * sj + Yc[i] * cj);
+  }
+  return { Phi, Gu: Gu.map((v) => v / pl.Kf), Gf, Ss, Sc };
+}
+
 // Exact step of length h, with the controller force u and the mean force
 // constant, and a sine force F_amp·sin(ω t) on the stage:
 //
@@ -285,6 +487,7 @@ function plantFor(p, id, sc = 1, sa = 1) {
 // One matrix exponential of the plant with the two inputs and a sine
 // generator (s' = ω c, c' = −ω s) added as states.
 function stepMatrices(pl, h, w = 0) {
+  if (pl.lift) return liftedStep(pl, h, w);
   const n = pl.n, N = n + 4;
   const M = zeros(N);
   for (let i = 0; i < n; i++) {
@@ -440,6 +643,15 @@ function ctrlRow(f, p, t) {
 // single loop this is C·G_mu. c is the controller seen from the measured
 // position, L/G_mu (for the single loop C itself, with its phase).
 function loopAt(f, p, tuned) {
+  if (tuned.kind === "current") {
+    // The current loop at the coil, p.fs being the current rate here:
+    // L = C(z)·z^−d·b/(z − a), C = Cp + Ci·Tc·z/(z − 1), d = 1 with the delay.
+    const pl = tuned.plant, th = 2 * Math.PI * f / p.fs, z = [Math.cos(th), Math.sin(th)];
+    const g = cdiv([pl.b, 0], [z[0] - pl.a, z[1]]);
+    let c = cadd([tuned.Cp, 0], cmul([tuned.Ci * tuned.Tc, 0], cdiv(z, [z[0] - 1, z[1]])));
+    if (tuned.delay) c = cdiv(c, z);
+    return { h: cmul(g, c), g: { mu: g }, c: { h: c }, r: { cy: c, cx: [0, 0] } };
+  }
   const g = plantResp(f, p, tuned.plant);
   if (tuned.kind !== "cascade") {
     const c = controllerAt(f, p, tuned);
@@ -510,6 +722,10 @@ function sampledSteadyAt(f, p, tuned) {
 // held force of complianceAt adds half a sample of lag, which moves the real
 // part. The chatter limit needs the true phase, so it uses this one.
 function sineComplianceAt(f, p, tuned) {
+  // With the current loop the plant has no single continuous A: take the
+  // exact steady state at the samples, with the sine lifted through the
+  // current samples.
+  if (tuned.plant.lift) return sampledSteadyAt(f, { ...p, Famp: 1 }, tuned).X;
   const pl = tuned.plant, T = 1 / p.fs, d = discrete(pl, T), w = 2 * Math.PI * f;
   const z = [Math.cos(w * T), Math.sin(w * T)];
   const Mg = pl.A.map((row, i) => row.map((v, j) => (i === j ? [-v, w] : [-v, 0])));
@@ -746,11 +962,13 @@ function tune(p, id = "linear") {
   if ((p.ctrl ?? "single") !== "cascade") {
     const t = searchBandwidth(p, (fb) => controllerFor(fb, p, pl), family, logspace(p.fs * 1e-4, p.fs * 0.2, 60));
     t.id = id;
+    if (pl.lift) t.current = pl.ct;
     return t;
   }
   const build = (fv) => cascadeFor(velocityLoopFor(fv, p, pl), fv / CASCADE.nP, p, pl);
   const t = searchBandwidth(p, build, family, logspace(p.fs * 1e-4, p.fs * 0.2, 60));
   t.id = id;
+  if (pl.lift) t.current = pl.ct;
   // The velocity loop alone, nominal plant.
   const v = { ...t, stage: "vel", fb: t.fv };
   t.vel = { ...margins(p, v), rho: spectralRadius(p, v) };
@@ -761,13 +979,19 @@ function tune(p, id = "linear") {
 // screw the same drive with each resonance moved by ± spread in frequency.
 // A frequency changes with √k, so the stiffness scales by (1 ± spread)².
 // Coupling and axial spring move on their own: 3 × 3 = 9 plants.
+// With the current loop each of these plants is there twice: the coil at
+// 25 °C and at its hot resistance.
 function plantFamily(p, id) {
   const nominal = plantFor(p, id);
   const d = p.spread ?? 0.15;
-  if (id === "linear" || !(d > 0)) return [nominal];
-  const scales = [1, (1 - d) ** 2, (1 + d) ** 2];
+  const scales = id === "linear" || !(d > 0) ? [1] : [1, (1 - d) ** 2, (1 + d) ** 2];
+  const hots = p.iloop && nominal.ct.coil.Rhot !== nominal.ct.coil.R ? [false, true] : [false];
   const out = [];
-  for (const sc of scales) for (const sa of scales) out.push(sc === 1 && sa === 1 ? nominal : plantFor(p, id, sc, sa));
+  for (const hot of hots) {
+    for (const sc of scales) {
+      for (const sa of scales) out.push(sc === 1 && sa === 1 && !hot ? nominal : plantFor(p, id, sc, sa, hot));
+    }
+  }
   return out;
 }
 
@@ -790,7 +1014,7 @@ function robustness(p, tuned, family, fine = true) {
     const t = { ...tuned, plant: pl };
     const m = fine ? margins(p, t, 1000) : margins(p, t, 260, 16, p.fs * 1e-7);
     const rho = spectralRadius(p, t);
-    const at = { sc: pl.sc, sa: pl.sa };
+    const at = { sc: pl.sc, sa: pl.sa, hot: !!pl.hot };
     if (m.ms > w.ms) Object.assign(w, { ms: m.ms, fMs: m.fMs, msAt: at });
     if (m.pmDeg < w.pmDeg) Object.assign(w, { pmDeg: m.pmDeg, fc: m.fc, pmAt: at });
     if (m.gm < w.gm) Object.assign(w, { gm: m.gm, f180: m.f180, gmAt: at });
@@ -899,7 +1123,7 @@ function margins(p, tuned, nGrid = 2000, iters = 40, fLo = tuned.fb / 1000) {
 // ---------------------------------------------------------------------------
 
 // Number of controller states.
-const ctrlSize = (t) => (t.kind === "cascade" ? 6 : 2 * t.sections.length);
+const ctrlSize = (t) => (t.kind === "cascade" ? 6 : t.kind === "current" ? (t.delay ? 2 : 1) : 2 * t.sections.length);
 
 // One sample of the controller. cs: the controller state, changed in place.
 // ym: measured position, xm: measured motor position (the same sensor for the
@@ -961,6 +1185,12 @@ function ctrlStep(p, t, cs, ym, xm, ref) {
 // One sample of the closed loop without the cutting force and without a
 // reference. The state is the plant state, then the controller state.
 function closedLoopStep(p, tuned, state) {
+  if (tuned.kind === "current") {
+    // The current loop on the coil: state [i, I, v_delayed].
+    const pl = tuned.plant, cs = state.slice(1);
+    const v = currentStep(tuned, cs, state[0], 0);
+    return [pl.a * state[0] + pl.b * v, ...cs];
+  }
   const pl = tuned.plant, n = pl.n, d = discrete(pl, 1 / p.fs);
   const x = state.slice(0, n), cs = state.slice(n);
   const u = ctrlStep(p, tuned, cs, x[pl.iy], x[pl.im], null);
@@ -1096,25 +1326,36 @@ function advance(S, x, u, Fmean, Famp, w, t0, out) {
 //   q:      encoder resolution in m (default p.q). Every measured position is
 //           rounded to a whole number of counts. 0: no rounding.
 //   track:  keep the reference r at every sample (with record 'all').
+//   sub:    parts per sample in the window. With the current loop it is
+//           rounded up to a whole number of parts per current sample; the
+//           result gives the sub that was used.
 //   each:   a function (k, x_stage, u, r, sense) called at every sample.
 //           sense: {y, m, v}: the measured position (rounded) and the
 //           measured motor position (rounded) that the controller gets,
 //           and the true speed of the stage.
 function simulate(p, tuned, opts = {}) {
-  const pl = tuned.plant, n = pl.n, T = 1 / p.fs;
+  const pl = tuned.plant, T = 1 / p.fs;
   const w = 2 * Math.PI * toothFreq(p);
   const Fmean = opts.Fmean ?? p.Fmean, Famp = opts.Famp ?? p.Famp;
   const N = opts.samples;
-  const sub = opts.sub ?? 1;
   const from = opts.window ?? N;
-  const full = stepCached(pl, T, w), part = stepCached(pl, T / sub, w);
+  // With the current loop, the plant here is the mechanics and the coil (em),
+  // and the current loop runs Ni times per sample. Each current sample is cut
+  // into subIn parts in the window, so a sample has sub = Ni·subIn parts.
+  const lift = !!pl.lift, S = lift ? pl.em : pl, n = S.n;
+  const Ni = lift ? pl.N : 1, h = T / Ni;
+  const subIn = Math.max(1, Math.ceil((opts.sub ?? 1) / Ni)), sub = Ni * subIn;
+  const full = stepCached(S, h, w), part = stepCached(S, h / subIn, w);
   const cs = new Array(ctrlSize(tuned)).fill(0);
+  const ccs = lift ? [0, 0] : null;
+  // The force on the motor side: the command u, or Kf·i with the current loop.
+  const force = (u, xx) => (lift ? pl.Kf * xx[pl.ii] : u);
   const q = opts.q ?? p.q ?? 0;
   const meas = q > 0 ? (v) => q * Math.round(v / q) : (v) => v;
   const ref = opts.ref ?? null;
   let x = new Array(n).fill(0), y = new Array(n).fill(0);
   let lo = Infinity, hi = -Infinity, peak = 0;
-  let uLo = Infinity, uHi = -Infinity, uPeak = 0, pPeak = 0, work = 0;
+  let uLo = Infinity, uHi = -Infinity, uPeak = 0, pPeak = 0, work = 0, iPeak = 0, vPeak = 0;
   const xs = opts.record === "all" ? new Float64Array(N + 1) : null;
   const us = opts.record === "all" ? new Float64Array(N) : null;
   const fine = opts.fine ? [] : null;
@@ -1128,38 +1369,52 @@ function simulate(p, tuned, opts = {}) {
     if (rs) rs[k] = rk ? rk.r : 0;
     if (opts.each) opts.each(k, x[pl.is], u, rk ? rk.r : 0, { y: yq, m: mq, v: x[pl.is + 1] });
     if (Math.abs(u) > uPeak) uPeak = Math.abs(u);
-    const t0 = k * T, xm0 = x[pl.im];
+    const t0 = k * T;
     if (k >= from) {
       if (u < uLo) uLo = u;
       if (u > uHi) uHi = u;
-      if (Math.abs(u * x[pl.iv]) > pPeak) pPeak = Math.abs(u * x[pl.iv]);
+      if (Math.abs(force(u, x) * x[pl.iv]) > pPeak) pPeak = Math.abs(force(u, x) * x[pl.iv]);
       if (x[pl.is] < lo) lo = x[pl.is];
       if (x[pl.is] > hi) hi = x[pl.is];
-      // Step through the sample in sub parts: the stage moves on between
-      // samples and the peak can fall there. u stays constant, but the speed
-      // changes, so the power does too.
-      for (let j = 1; j <= sub; j++) {
-        advance(part, x, u, Fmean, Famp, w, t0 + T * (j - 1) / sub, y);
-        [x, y] = [y, x];
-        const xj = x[pl.is], vj = x[pl.iv];
-        if (xj < lo) lo = xj;
-        if (xj > hi) hi = xj;
-        if (Math.abs(u * vj) > pPeak) pPeak = Math.abs(u * vj);
-        if (fine) fine.push([t0 + T * j / sub, xj, u, vj]);
+    }
+    for (let j = 0; j < Ni; j++) {
+      // The current loop: the voltage over this current sample.
+      const drive = lift ? currentStep(pl.ct, ccs, x[pl.ii], u / pl.Kf) : u;
+      if (lift) {
+        if (Math.abs(drive) > vPeak) vPeak = Math.abs(drive);
+        if (Math.abs(x[pl.ii]) > iPeak) iPeak = Math.abs(x[pl.ii]);
       }
-      // u is constant over the sample, so its work is exactly u · Δx.
-      work += u * (x[pl.im] - xm0);
-    } else {
-      advance(full, x, u, Fmean, Famp, w, t0, y);
-      [x, y] = [y, x];
+      const tj = t0 + j * h;
+      if (k >= from) {
+        // Step through the sample in sub parts: the stage moves on between
+        // samples and the peak can fall there. u stays constant, but the
+        // speed changes, so the power does too.
+        for (let l = 1; l <= subIn; l++) {
+          const f0 = force(u, x), xm0 = x[pl.im];
+          advance(part, x, drive, Fmean, Famp, w, tj + h * (l - 1) / subIn, y);
+          [x, y] = [y, x];
+          const xj = x[pl.is], vj = x[pl.iv], f1 = force(u, x);
+          if (xj < lo) lo = xj;
+          if (xj > hi) hi = xj;
+          if (Math.abs(f1 * vj) > pPeak) pPeak = Math.abs(f1 * vj);
+          if (fine) fine.push([tj + h * l / subIn, xj, u, vj]);
+          // Without the current loop u is constant over the sample, so its
+          // work is exactly u·Δx. With it, the force changes: trapezoid.
+          work += (lift ? (f0 + f1) / 2 : u) * (x[pl.im] - xm0);
+        }
+      } else {
+        advance(full, x, drive, Fmean, Famp, w, tj, y);
+        [x, y] = [y, x];
+      }
     }
     if (!Number.isFinite(x[pl.is])) break;
     if (Math.abs(x[pl.is]) > peak) peak = Math.abs(x[pl.is]);
   }
   if (xs) xs[N] = x[pl.is];
   const tWin = Math.max(0, N - from) * T;
-  return { xs, us, rs, fine, lo, hi, amp: (hi - lo) / 2, peak, T,
-    uAmp: (uHi - uLo) / 2, uPeak, pPeak, pMean: tWin > 0 ? work / tWin : NaN };
+  return { xs, us, rs, fine, lo, hi, amp: (hi - lo) / 2, peak, T, sub,
+    uAmp: (uHi - uLo) / 2, uPeak, pPeak, pMean: tWin > 0 ? work / tWin : NaN,
+    iPeak, vPeak, vllPeak: Math.sqrt(6) * vPeak };
 }
 
 // Samples until the start transient has died out. The slowest closed-loop pole
@@ -1178,6 +1433,8 @@ function settleSamples(p, tuned) {
 //   amp    vibration amplitude of the stage (half of peak to peak), m
 //   uAmp   controller force amplitude (half of peak to peak), N
 //   pPeak  peak controller power |u·v|, W
+//   iPeak, vllPeak  with the current loop: peak current (A rms, one phase)
+//          and peak line-to-line voltage (√6 · the phase voltage), V
 //   pMean  mean controller power, W. Negative: the controller takes energy
 //          out. In the steady state it takes out exactly what the cutting
 //          force puts in.
@@ -1188,7 +1445,7 @@ function steadyState(p, tuned) {
   const win = Math.max(8, Math.round(periods / ft * p.fs));
   const sub = Math.min(64, Math.max(4, Math.ceil(8 * ft / p.fs)));
   const r = simulate(p, tuned, { samples: settle + win, window: settle, sub, Fmean: 0 });
-  return { amp: r.amp, uAmp: r.uAmp, pPeak: r.pPeak, pMean: r.pMean };
+  return { amp: r.amp, uAmp: r.uAmp, pPeak: r.pPeak, pMean: r.pMean, iPeak: r.iPeak, vllPeak: r.vllPeak };
 }
 
 // Steady-state amplitude of the vibration (half of peak to peak), in m.
@@ -1210,7 +1467,7 @@ function steadyTrace(p, tuned, periods = 4) {
   const sub = Math.min(64, Math.max(4, Math.ceil(24 * ft / p.fs)));
   const r = simulate(p, tuned, { samples: settle + win, window: settle, sub, fine: true });
   const t0 = settle / p.fs;
-  return { points: r.fine.map(([t, x, u, v]) => [t - t0, x, u, v]), sub, amp: r.amp, mid: (r.hi + r.lo) / 2,
+  return { points: r.fine.map(([t, x, u, v]) => [t - t0, x, u, v]), sub: r.sub, amp: r.amp, mid: (r.hi + r.lo) / 2,
     uAmp: r.uAmp, pPeak: r.pPeak, pMean: r.pMean, t0 };
 }
 
@@ -1306,7 +1563,9 @@ function speedRecord(meas, act, T) {
 //   x = R·(cos θ − 1),  y = R·sin θ,  θ = s(t)/R,  centre (−R, 0)
 //
 // Each axis is one simulation with its own profile. The contour error is the
-// radius of the stage path minus R, at the samples. It is shown over one full
+// radius of the stage path minus R, at the samples. meas: the same from the
+// rounded positions the controller reads (the motor encoder for the
+// collocated ball screw), so the error the controller sees. It is shown over one full
 // turn, from the first whole turn after the ramp and the settle time. The
 // speeds of X and Y are kept too, at every sample of the window: measured
 // (see speedMeter) and actual (the true stage speed). See speedRecord.
@@ -1328,28 +1587,31 @@ function circleTest(p, tuned, D, F) {
       : { r: R * sn, v: R * c * w, a: R * (-sn * w * w + c * al) };
   };
   const run = (which) => {
-    const out = new Float64Array(win), vm = new Float64Array(win), va = new Float64Array(win);
+    const out = new Float64Array(win), ym = new Float64Array(win), vm = new Float64Array(win), va = new Float64Array(win);
     const meter = speedMeter(tuned, T);
     simulate(p, tuned, { samples: N, Fmean: 0, Famp: 0, ref: axis(which),
       each: (k, xs, u, r, sense) => {
         const v = meter(sense);
-        if (k >= kStart) { out[k - kStart] = xs; vm[k - kStart] = v; va[k - kStart] = sense.v; }
+        if (k >= kStart) { const i = k - kStart; out[i] = xs; ym[i] = sense.y; vm[i] = v; va[i] = sense.v; }
       } });
-    return { pos: out, vm, va };
+    return { pos: out, ym, vm, va };
   };
   const X = run("x"), Y = run("y");
-  const ang = new Float64Array(win), err = new Float64Array(win);
+  const ang = new Float64Array(win), err = new Float64Array(win), errM = new Float64Array(win);
   for (let i = 0; i < win; i++) {
     const g = prof((kStart + i) * T);
     ang[i] = (g.s / R - 2 * Math.PI * n0) * 180 / Math.PI;
     err[i] = Math.hypot(X.pos[i] + R, Y.pos[i]) - R;
+    errM[i] = Math.hypot(X.ym[i] + R, Y.ym[i]) - R;
   }
-  return { pts: thinMinMax(ang, err), ...stats(err), turn: win / kTurn, R, tTurn: turnS / F,
+  return { pts: thinMinMax(ang, err), ...stats(err), meas: { pts: thinMinMax(ang, errM), ...stats(errM) },
+    turn: win / kTurn, R, tTurn: turnS / F,
     speed: { x: speedRecord(X.vm, X.va, T), y: speedRecord(Y.vm, Y.va, T) } };
 }
 
 // Straight line at constant speed V (m/s): the following error r − x at the
-// stage, at the samples, over a window after the ramp and the settle time.
+// stage, at the samples (meas: r − y_m, the rounded position the controller
+// reads), over a window after the ramp and the settle time.
 // The window holds at least 30 encoder counts and 50 ms, at most 2 s. The
 // speed along the line is shown too: measured (see speedMeter) and actual.
 function lineTest(p, tuned, V) {
@@ -1357,7 +1619,7 @@ function lineTest(p, tuned, V) {
   const kStart = Math.ceil(RAMP / T) + settleSamples(p, tuned);
   const len = Math.min(2, Math.max(0.05, q > 0 ? 30 * q / V : 0));
   const win = Math.min(Math.ceil(len / T), MAX_SAMPLES - kStart);
-  const t = new Float64Array(win), err = new Float64Array(win);
+  const t = new Float64Array(win), err = new Float64Array(win), errM = new Float64Array(win);
   const vMeas = new Float64Array(win), vAct = new Float64Array(win);
   const meter = speedMeter(tuned, T);
   simulate(p, tuned, { samples: kStart + win, Fmean: 0, Famp: 0,
@@ -1366,17 +1628,18 @@ function lineTest(p, tuned, V) {
       const v = meter(sense);
       if (k >= kStart) {
         const i = k - kStart;
-        t[i] = i * T; err[i] = r - xs; vMeas[i] = v; vAct[i] = sense.v;
+        t[i] = i * T; err[i] = r - xs; errM[i] = r - sense.y; vMeas[i] = v; vAct[i] = sense.v;
       }
     } });
-  return { pts: thinMinMax(t, err), ...stats(err), len: win * T, speed: speedRecord(vMeas, vAct, T) };
+  return { pts: thinMinMax(t, err), ...stats(err), meas: { pts: thinMinMax(t, errM), ...stats(errM) }, len: win * T, speed: speedRecord(vMeas, vAct, T) };
 }
 
 // A plain script, not a module. Browsers refuse to load a module for a page
 // opened straight from disk (file://), so the page would never calculate.
 // The page and the checks both read the functions from this one object.
 globalThis.ControlModel = {
-  DEFAULTS, CASES, cabs, carg, cmul, cdiv, cadd, csub, csolve, expm, mechanics, plantFor, stepMatrices, plantResp, sections, plantAt,
+  DEFAULTS, CASES, cabs, carg, cmul, cdiv, cadd, csub, csolve, expm, mechanics, plantFor, mechPlantFor, stepMatrices,
+  currentRate, coil, coilPlant, currentStep, currentLoopFor, currentTuning, currentClosedAt, currentBandwidth, currentData, liftedStep, plantResp, sections, plantAt,
   controllerAt, loopAt, complianceAt, forceRatioAt, sampledSteadyAt, sineComplianceAt, lobePoint, lobes, chatter, tune, margins, spectralRadius,
   plantFamily, robustness, velocityLoopFor, cascadeFor, feedforward, ctrlRow, ctrlStep, massLine, butterLP, CASCADE,
   logspace, toothFreq, frequencyData, simulate, settleSamples, steadyState, steadyAmplitude,
