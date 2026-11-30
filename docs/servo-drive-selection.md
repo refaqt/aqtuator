@@ -5,7 +5,7 @@ requirements. It is an overview. The research is in the log entries and decision
 each row and in [Sources](#sources). If a number here differs from a log entry, the log entry and the
 maker's own manual win. Tell us, and we fix this page.
 
-Last updated: 2026-11-25. Prices were seen on 2026-09-29 and many are asking prices. The quoted
+Last updated: 2026-11-30. Prices were seen on 2026-09-29 and many are asking prices. The quoted
 prices of 2026-10-30 and 2026-11-18 are in the
 [log of 2026-11-25](log/2026-11-25_kollmorgen-too-small-answer-and-drive-comparison.md).
 
@@ -76,7 +76,10 @@ Buying rules that are not in the SysML file (they change with each search):
 
 - About 500 euro per axis for drive and converter, earlier 800 euro.
 - New units only. A used unit is fine only if a seller has a large stock of identical units.
-- No drive that we build ourselves.
+- No drive that we build ourselves, for the drive that goes with a stage we sell. Since
+  2026-11-30 an R&D drive of our own is allowed. See the
+  [decision record](decisions/2026-11-30_self-built-drive-for-r-and-d.md) and the
+  [feasibility study](log/2026-11-30_self-built-drive-feasibility.md).
 - Free filters in the loop are wanted. This is the same wish as DRV-P1.
 - No Israeli suppliers. The searches of 2026-09-29 already left them out, but the Servotronix drive
   was chosen without applying the rule. On 2026-10-06 the team confirmed the rule and rejected
@@ -162,7 +165,8 @@ The two ACS drives are different: they need an ACS master controller. All are li
 
 ## Controllers with their own software, and build-it-yourself routes
 
-These do not fit one of the rules: we use LinuxCNC as the master, and we do not build our own drive.
+These do not fit one of the rules: we use LinuxCNC as the master, and we do not build our own drive
+for a stage we sell. An R&D drive of our own is allowed since 2026-11-30.
 
 | Brand | Model | Datasheet | Supply | Current | Loop and filters | Price | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -176,6 +180,7 @@ These do not fit one of the rules: we use LinuxCNC as the master, and we do not 
 | STMBL (open source) | v4.3 | [GitHub](https://github.com/rene-dev/stmbl) | 30 to 350 VDC | 17 A continuous (wiki) | 5 kHz position loop, open code | 250 euro | No EtherCAT (Mesa, step/dir or analog), no STO. Dropped: "we will not build our own drive yet" |
 | Copley | Xenus XSL-230-18, used, with our own STM32 or C2000 board | [Data sheet](https://www.artisantg.com/info/Copley_Controls_Corp_XSL_230_40_Datasheet_2017315103716.pdf) | 100 to 240 VAC | 4.2 / 12.7 A | Current mode at 15 kHz. We write the position loop | USD 305 to 405 used | Dropped for the same reason. No STO. Used parts only |
 | Texas Instruments | TIEVM-MTR-HVINV | [Tool page](https://www.ti.com/tool/TIEVM-MTR-HVINV) | 165 to 265 VAC | 3 A | Own firmware | USD 186 | Not recommended: months of work, no isolation, no STO |
+| Our own (R&D) | TI LAUNCHXL-F28P65X + Infineon EVAL-M1-IM523 + our carrier board | [Feasibility study](log/2026-11-30_self-built-drive-feasibility.md) | 230 VAC, about 325 V. Board bus at most 360 V | Module 17 A. Overcurrent trip 10.1 A peak | Our own firmware. EtherCAT CiA 402 and BiSS-C from TI libraries | About € 230 for the three ready boards. Rest not priced | R&D only (2026-11-30): fails DRV-11 and DRV-12. Safe stop from a Pilz PNOZ s5 and contactors. Both ready boards out of stock at DigiKey |
 
 ## Also checked and left out
 
