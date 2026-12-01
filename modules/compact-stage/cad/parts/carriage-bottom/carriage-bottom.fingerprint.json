@@ -2750,10 +2750,6 @@
     "read_head_cable_y": 124.0,
     "read_head_slot_depth": 5.0,
     "read_head_slot_w": 6.0,
-    "readhead_cbore_d": 6.5,
-    "readhead_cbore_depth": 3.4,
-    "readhead_hole_d": 3.6,
-    "readhead_hole_inset": 3.1,
     "roller_d": 10.0,
     "roller_l": 20.0,
     "screw_recess_depth": 0.3,
@@ -2770,6 +2766,6 @@
   "saved": true,
   "schema": 1,
   "sources": {
-    "carriage-bottom.FCStd": "20043f30205708cd03e03924f27392b6c24dadb30422d7ec17dc3b939152bf22"
+    "carriage-bottom.FCStd": "ee2b7a0e3bb8c22f8e1f5004b342059c6665a8b3428afddc13da09b00b05872f"
   }
 }

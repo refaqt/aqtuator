@@ -202,10 +202,10 @@
       "area": 0.0,
       "bbox": [
         3.0,
-        1.02916,
+        1.0,
         3.5,
         207.0,
-        8.97084,
+        9.0,
         3.5
       ],
       "closed": true,
@@ -361,6 +361,6 @@
   "saved": true,
   "schema": 1,
   "sources": {
-    "sealing-strip-clamp.FCStd": "068f3939df468d54c8865a0d2038de3e63ba1e5c5417f24c69fe88518521a989"
+    "sealing-strip-clamp.FCStd": "4fa3e33ee37d7ead8b23f5eae91a0265fa788588640cbab6625380728097edfb"
   }
 }
