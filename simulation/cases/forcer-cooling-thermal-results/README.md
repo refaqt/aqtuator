@@ -25,6 +25,8 @@ so they need a connection.
   larger). Parts can be switched off to look inside. Click a point to read its values.
 - **Inputs and assumptions**, each with its source.
 - **Temperatures, cooling block, pump and flow, warm-up, thermal growth.**
+- **If the water stops:** pump failure, a weak pump, a warm room, the highest current without water,
+  and the warm-up until the coil sensor stops the motor. The 3D view can show these cases.
 - **Unknown inputs:** how much each one changes the coil and the cooling block.
 - **Proof** and **What can be wrong.**
 
@@ -36,9 +38,11 @@ so they need a connection.
 | `page.js` | The page logic. A plain script, not a module, so the page also works from disk |
 | `thermal_data.js` | All results, inputs, pumps, materials and checks |
 | `thermal_fields.js` | A light surface mesh of each part with the temperature and the growth |
+| `thermal_scenarios.js` | The cases without water (pump failure): numbers, warm-up, and the temperature on the 3D points |
 | `check_data.mjs` | Checks the data. The publish workflow runs it before each deploy |
 
-The two data files are made by `export_web.py` in the study folder. Do not edit them by hand.
+`thermal_data.js` and `thermal_fields.js` are made by `export_web.py`, `thermal_scenarios.js` by
+`export_scenarios.py`, both in the study folder. Do not edit them by hand.
 
 ## Make the data again
 
