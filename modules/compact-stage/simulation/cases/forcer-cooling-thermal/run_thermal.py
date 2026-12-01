@@ -546,18 +546,29 @@ class Model:
         zero = lambda s: np.zeros(len(s))
         x = None
         converged = False
-        for it in range(30):
+        # With no flow the model is linear in the loss: coil = a + b P. The
+        # loss is 1.5 I^2 (r25 + s (coil - 25)). Two solves give a and b, then
+        # the loss follows directly; repeat until a solve confirms it.
+        k = 1.5 * cur ** 2
+        s_r = (mo["r_ll_120"] - mo["r_ll_25"]) / 95.0
+        pts = []
+        for it in range(6):
             x = solve(np.concatenate([self.loads(p, zero, P), np.zeros(len(keep))]), x0=x)
-            t_coil = self.body_T(x[:self.n], fi).max()
-            P_new = 1.5 * cur ** 2 * (mo["r_ll_25"] + (mo["r_ll_120"] - mo["r_ll_25"]) * (t_coil - 25.0) / 95.0)
-            change = abs(P_new - P) * mo["rth"]
+            t_coil = float(self.body_T(x[:self.n], fi).max())
+            P_new = k * (mo["r_ll_25"] + s_r * (t_coil - 25.0))
             if os.environ.get("THERMAL_VERBOSE"):
-                log("  still water, repeat %d: coil %.2f C, loss %.2f W" % (it + 1, t_coil, P_new))
-            # the loss grows with the coil temperature: a mild under-relaxation keeps it stable
-            P = P + 0.8 * (P_new - P)
-            if change < tol:
+                log("  still water, solve %d: loss %.2f W gives coil %.2f C" % (it + 1, P, t_coil))
+            if abs(P_new - P) * mo["rth"] < tol:
                 converged = True
                 break
+            pts.append((P, t_coil))
+            if len(pts) >= 2:
+                (P1, T1), (P2, T2) = pts[-2], pts[-1]
+                bb = (T2 - T1) / (P2 - P1)
+                aa = T1 - bb * P1
+                P = k * (mo["r_ll_25"] + s_r * (aa - 25.0)) / (1.0 - k * s_r * bb)
+            else:
+                P = P_new
         x = solve(np.concatenate([self.loads(p, zero, P), np.zeros(len(keep))]), x0=x)
         T = x[:self.n]
         tw = self.still_tw(x, edges, keep, p["t_in"])
