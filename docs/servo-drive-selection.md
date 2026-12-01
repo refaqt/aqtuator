@@ -11,6 +11,16 @@ prices of 2026-10-30 and 2026-11-18 are in the
 
 ## Short answer
 
+- **New requirements (2026-12-01).** The forces, speeds and the bus voltage now come from the
+  machining cases. The top speed is 10 m/min, not 3 m/s. The drive needs a DC bus of 60 V to
+  600 V (was 320 V to 600 V) and 4.0 A rms peak (was 5.9 A rms). DRV-10 also passes when the
+  drive records at the loop rate, exports the data and takes our own current setpoint. DRV-14
+  (velocity and acceleration feedforward) is new. The verdicts in the tables below were made
+  against the old requirements. **No drive is checked for DRV-14 yet.** Low-voltage drives that
+  failed only DRV-04 may now pass. See the
+  [decision](decisions/2026-12-01_stage-targets-from-machining-cases.md) and the
+  [log](log/2026-12-01_motor-and-drive-requirements-from-machining-cases.md).
+
 - **Candidates:** the Kollmorgen **AKD-x00306** (first generation, EtherCAT version) and the Copley
   **Xenus Plus XEL-230-18** (EtherCAT version). Both met all ten hard requirements of that date in the makers'
   manuals, including the Bode plot tuning tool (DRV-10). Their prices are not confirmed. See the
@@ -52,25 +62,29 @@ That file is the source. This table is a copy for reading.
 | Short name | Requirement | Kind |
 | --- | --- | --- |
 | DRV-01 | At least 2.0 A rms continuous | Hard |
-| DRV-02 | At least 5.9 A rms for at least 1 s | Hard |
+| DRV-02 | At least 4.0 A rms for at least 1 s (370 N). Until 2026-12-01: 5.9 A rms | Hard |
 | DRV-03 | A settable peak current limit and a thermal model of the motor. Set its continuous current to **1.96 A rms**, not 2.0 A | Hard |
-| DRV-04 | A DC bus of 320 V to 600 V. A drive on 230 VAC single phase has about 325 V | Hard |
+| DRV-04 | A DC bus of 60 V to 600 V. A drive on 230 VAC single phase has about 325 V. Until 2026-12-01: 320 V to 600 V | Hard |
 | DRV-05 | Runs a linear synchronous motor with a 30 mm electrical period, and finds the commutation angle without Hall sensors | Hard |
 | DRV-06 | Reads the motor thermal sensor (three PTC in series, trip between 1 650 Ω and 3 990 Ω, 30 V at most), or stops on an input | Hard |
 | DRV-07 | EtherCAT with the CiA 402 drive profile (the master is a PC with LinuxCNC) | Hard |
 | DRV-08 | Reads the stage encoder directly, with no converter box. Today: the RSF AK MC 15 B, BiSS C unidirectional, 0.1 µm step. The drive must read BiSS-C and the full position word. Before 2026-11-04 this row said 1 Vpp at up to 150 kHz, and most drives below were checked against that old encoder | Hard |
 | DRV-09 | Position loop at 4 kHz or faster (250 µs or shorter), read in the maker's manual | Hard |
-| DRV-10 | The maker's setup software has a tuning function that measures the axis and shows Bode plots (gain and phase against frequency) of the transfer function | Hard |
+| DRV-10 | Frequency response, one of two ways: (a) the maker's setup software measures the axis and shows Bode plots (gain and phase against frequency), or (b) the drive records current setpoint, measured current and position at the loop rate (at least 4 kHz), we can export the data, and the drive takes our own current setpoint signal (sweep, noise, any signal). Way (b) added 2026-12-01 | Hard |
 | DRV-11 | CE mark with an EU Declaration of Conformity: Low Voltage, EMC and RoHS directives. Note the EMC category (C2 or C3) | Hard |
 | DRV-12 | Safe Torque Off (STO), certified by a testing body, at least SIL 2 and PL d | Hard |
 | DRV-13 | Stops the motor on a following error, on an encoder fault and at software position limits | Hard |
+| DRV-14 | Velocity feedforward and acceleration feedforward, each with a gain we set. Added 2026-12-01 | Hard |
 | DRV-P1 | Our own filters in the loop, best as a free second order filter (a biquad) | Preferred |
 | DRV-P2 | A published block diagram of the control loop | Preferred |
 | DRV-P3 | A position loop faster than 4 kHz. 8 kHz or more is clearly better | Preferred |
 | DRV-P4 | STO at SIL 3 and PL e | Preferred |
 | DRV-P5 | Safe Stop 1, a brake output and dynamic braking | Preferred |
 | DRV-P6 | Settings locked with a password: speed limit, peak current, overspeed trip, software position limits. Not yet checked for the drives below | Preferred |
-| DRV-P7 | Set up and test the drive with our own script on a PC, with every setup parameter reachable. Best over the EtherCAT cable (CoE objects or Ethernet over EtherCAT), else an Ethernet service port or a serial port with a documented protocol. Added 2026-11-25 | Preferred |
+| DRV-P7 | Control the drive from our own script on a laptop: every setup parameter, enable and disable, setpoints, live values and recordings. Best with a maker-published Python library or an open protocol over USB or Ethernet; else the EtherCAT cable (CoE objects or Ethernet over EtherCAT), an Ethernet service port or a serial port with a documented protocol. Added 2026-11-25, widened 2026-12-01 | Preferred |
+| DRV-P8 | Raw data at the loop rate and our own current setpoint (way (b) of DRV-10), also when the drive has a Bode tool. Added 2026-12-01 | Preferred |
+| DRV-P9 | At least 5.9 A rms for 1 s: the full MK21 peak of 512 N. This was DRV-02 until 2026-12-01 | Preferred |
+| DRV-P10 | A DC bus of 120 V or more: every machining case at full corner acceleration. Added 2026-12-01 | Preferred |
 
 Buying rules that are not in the SysML file (they change with each search):
 
@@ -151,7 +165,10 @@ These drives came from the searches. None is chosen. The last column says why.
 
 ## Low voltage drives, and drives that need their own master
 
-DRV-04 needs a bus of at least 320 V. Most drives below work from a low voltage supply, so they fail.
+Until 2026-12-01, DRV-04 needed a bus of at least 320 V, so the drives below failed. Since then it
+needs 60 V. Drives below 60 V still fail. A drive between 60 V and 600 V must be checked again
+against all hard requirements, including the new DRV-14. Most drives below also fail on other
+points, given in the notes.
 The two ACS drives are different: they need an ACS master controller. All are listed for completeness.
 
 | Brand | Model | Datasheet | Bus voltage | Notes |

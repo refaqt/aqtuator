@@ -65,9 +65,9 @@ measured values. An error value of "5 µm" means "within ± 5 µm".
 | STG-05 Straightness and flatness | ± 2 µm |
 | STG-06 Roll, pitch and yaw | ± 20 µrad |
 | STG-07, STG-08 Repeatability | ± 0.1 µm from one direction, ± 0.3 µm from both directions |
-| STG-09 Speed | at least 3 m/s |
-| STG-10, STG-11 Force | at least 180 N continuous, 500 N peak |
-| STG-12 Output power | at least 100 W |
+| STG-09 Speed | at least 10 m/min (about 0.167 m/s). Until 2026-12-01: 3 m/s |
+| STG-10, STG-11 Force | at least 180 N continuous up to 6 m/min, 160 N peak up to 10 m/min with a 60 V drive. More with a higher drive voltage, up to 512 N. Until 2026-12-01: 500 N peak |
+| STG-12 Output power | at least 25 W. Until 2026-12-01: 100 W |
 | STG-13 Sideways load | at least 500 N at the centre of the carriage |
 | STG-14 Screw hole grid | a pitch of 20, 40 or 80 mm at each mechanical interface |
 | STG-15 End stops | stop the carriage with the largest payload at top speed, with the motor still pushing |
@@ -76,8 +76,10 @@ The current CAD base is 440 × 210 × 40 mm (`base_l`, `base_w`, `base_h` in
 [`cad/params/default.csv`](cad/params/default.csv)). The encoder scale has a measuring length of
 230 mm.
 
-STG-15 limits the speed today: with no payload the end stops allow about 2.3 m/s, not 3 m/s. The
-[CE assessment](../../docs/compact-stage-ce-assessment.md) has a table of the speed limit to set in
+The values of STG-09 to STG-12 come from the machining cases of 2026-12-01: see the
+[decision](../../docs/decisions/2026-12-01_stage-targets-from-machining-cases.md). At 10 m/min the end
+stops (STG-15) are no longer the limit. A drive can still run the carriage faster, so the
+[CE assessment](../../docs/compact-stage-ce-assessment.md) keeps a table of the speed limit to set in
 the drive for each payload.
 
 ## How the stage works
@@ -154,7 +156,7 @@ modules/compact-stage/
 ├── okh.toml               manifest (Open Know-How format): name, version, licence, parts, outside interfaces
 ├── architecture/          SysML models: requirements, parts and the interfaces between parts
 │   ├── compact-stage.sysml    the stage: STG-01 to STG-15, parts, one interface per pair of parts that touch
-│   ├── motor-drive.sysml      the servo drive: DRV-01 to DRV-13 (hard), DRV-P1 to DRV-P7 (preferred)
+│   ├── motor-drive.sysml      the servo drive: DRV-01 to DRV-14 (hard), DRV-P1 to DRV-P10 (preferred)
 │   └── linear-encoder.sysml   the linear encoder: ENC-01 to ENC-11
 ├── bom/bom.csv            bill of materials of the bought parts
 ├── cad/                   FreeCAD 1.1 models (stored with Git LFS)
