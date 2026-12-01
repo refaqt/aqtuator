@@ -496,12 +496,82 @@ class Model:
         e, v = edges.copy(), tw.copy()
         return lambda s: v[np.clip(np.searchsorted(e, s) - 1, 0, len(v) - 1)]
 
-    def steady(self, p, solve=None, T_init=None, tol=1e-2):
+    def still_water(self, p, nb=400):
+        """No flow: the still water of each piece of the path as one extra
+        unknown, tied to its walls by the film (h A). Returns the augmented
+        matrix [[K, -B], [-B^T, G]], the pieces that touch a wall, and B."""
+        edges = np.linspace(0, self.s_total * 1.0001, nb + 1)
+        rows, cols, vals = [], [], []
+        for w in self.wet:
+            fc = self.faces[w["body"]]
+            for zone, h in (("channel", p["h_channel"]), ("passage", p["h_passage"])):
+                sel = w["zone"] == zone
+                if not sel.any():
+                    continue
+                idx = w["faces"][sel]
+                b = np.clip(np.searchsorted(edges, w["s"][sel]) - 1, 0, nb - 1)
+                tri = fc["tri"][idx] + self.offset[w["body"]]
+                rows.append(tri.ravel())
+                cols.append(np.repeat(b, tri.shape[1]))
+                vals.append(((h * 1e-6 * fc["area"][idx])[:, None] * fem.TRI_V[None]).ravel())
+        B = sp.coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
+                          shape=(self.n, nb)).tocsr()
+        G = np.asarray(B.sum(axis=0)).ravel()
+        keep = np.where(G > 0)[0]
+        B = B[:, keep]
+        A = sp.bmat([[self.matrix(p), -B], [-B.T, sp.diags(G[keep])]]).tocsr()
+        return A, edges, keep
+
+    def still_tw(self, x, edges, keep, t_in):
+        """Water temperature of every piece from the augmented solution."""
+        nb = len(edges) - 1
+        tw = np.full(nb, np.nan)
+        tw[keep] = x[self.n:]
+        last = t_in
+        for b in range(nb):                       # pieces without a wall: as the piece before
+            if np.isnan(tw[b]):
+                tw[b] = last
+            last = tw[b]
+        return tw
+
+    def steady_still(self, p, tol=1e-3):
+        """Steady state with no flow: one linear solve per update of the
+        copper loss (the loss rises with the coil temperature)."""
+        mo = self.cfg["motor"]
+        A, edges, keep = self.still_water(p)
+        solve = fem.solver(A)
+        cur = p.get("current", mo["current"])
+        P = 1.5 * cur ** 2 * mo["r_ll_25"]
+        fi = self.index["forcer"]
+        zero = lambda s: np.zeros(len(s))
+        x = None
+        converged = False
+        for it in range(30):
+            x = solve(np.concatenate([self.loads(p, zero, P), np.zeros(len(keep))]), x0=x)
+            t_coil = self.body_T(x[:self.n], fi).max()
+            P_new = 1.5 * cur ** 2 * (mo["r_ll_25"] + (mo["r_ll_120"] - mo["r_ll_25"]) * (t_coil - 25.0) / 95.0)
+            change = abs(P_new - P) * mo["rth"]
+            if os.environ.get("THERMAL_VERBOSE"):
+                log("  still water, repeat %d: coil %.2f C, loss %.2f W" % (it + 1, t_coil, P_new))
+            # the loss grows with the coil temperature: a mild under-relaxation keeps it stable
+            P = P + 0.8 * (P_new - P)
+            if change < tol:
+                converged = True
+                break
+        x = solve(np.concatenate([self.loads(p, zero, P), np.zeros(len(keep))]), x0=x)
+        T = x[:self.n]
+        tw = self.still_tw(x, edges, keep, p["t_in"])
+        return {"T": T, "P": P, "s": edges, "tw": np.concatenate([[p["t_in"]], tw]), "iterations": it + 1,
+                "Tw": self.water_fn(edges, tw), "converged": converged}
+
+    def steady(self, p, solve=None, T_init=None, tol=5e-2):
         """Steady state. The water temperatures and the copper loss are found by
         repeating the solve. At low or no flow a plain repeat moves the water
         only a little each time, so the repeats are combined by Anderson
         acceleration (the best mix of the last few repeats), which converges
         in a few repeats for this nearly linear problem."""
+        if p["flow"] <= 0:
+            return self.steady_still(p)
         cfg = self.cfg
         mo = cfg["motor"]
         if solve is None:
@@ -807,6 +877,13 @@ def transient(model, p, t_end=4 * 3600.0, T0=None, trip_c=None, plan=None):
         T = T0.copy()
     fi = model.index["forcer"]
     edges, tw = model.water_temps(T, p)
+    still = p["flow"] <= 0
+    if still:
+        # no flow: the still water is part of the unknowns (no heat capacity)
+        K, edges, keep = model.still_water(p)
+        C = sp.block_diag([C, sp.csr_matrix((len(keep), len(keep)))]).tocsr()
+        T = np.concatenate([T, tw[keep]])
+        zero = lambda s: np.zeros(len(s))
 
     def loss(T):
         t_coil = model.body_T(T, fi).max()
@@ -830,11 +907,16 @@ def transient(model, p, t_end=4 * 3600.0, T0=None, trip_c=None, plan=None):
         A = (C / dt + K).tocsr()
         solve = fem.solver(A)
         for _ in range(steps):
-            Tw = model.water_fn(edges, tw)
-            b = C @ T / dt + model.loads(p, Tw, P)
+            if still:
+                b = C @ T / dt + np.concatenate([model.loads(p, zero, P), np.zeros(len(keep))])
+            else:
+                b = C @ T / dt + model.loads(p, model.water_fn(edges, tw), P)
             T = solve(b, x0=T)
             t += dt
-            edges, tw = model.water_temps(T, p)
+            if still:
+                tw = model.still_tw(T, edges, keep, p["t_in"])
+            else:
+                edges, tw = model.water_temps(T, p)
             if on and trip_c is not None and model.body_T(T, fi).max() >= trip_c:
                 on, t_trip = False, t
                 log("warm-up: the coil reached %.1f C after %.0f s: motor stopped" % (trip_c, t))
@@ -842,7 +924,7 @@ def transient(model, p, t_end=4 * 3600.0, T0=None, trip_c=None, plan=None):
             record()
         log("warm-up: %.0f s, coil %.2f C" % (t, hist[-1]["forcer_max"]))
     if trip_c is not None:
-        return {"history": hist, "t_trip_s": t_trip, "T_end": T}
+        return {"history": hist, "t_trip_s": t_trip, "T_end": T[:n]}
     return hist
 
 
@@ -912,7 +994,7 @@ def run_scenarios(names, model, cfg, geom, gdir, flow_main):
             # temperature is a + b P. Two solves give a and b for the coil.
             mo = cfg["motor"]
             c0 = []
-            solve = fem.solver(model.matrix(p))
+            solve = fem.solver(model.matrix(p)) if p["flow"] > 0 else None   # no flow: steady() builds its own
             i0 = p.get("current", mo["current"])
             T = None
             for i_try in (i0, 0.8 * i0):
