@@ -220,6 +220,7 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-11-25 | [Kollmorgen said our drives are too small. That is not true. Drives still in the running, with prices](2026-11-25_kollmorgen-too-small-answer-and-drive-comparison.md) | engineering, purchasing |  |
 | 2026-11-25 | [Kollmorgen manuals read: buy the AKD2G, not the AKD. What to buy with it, and what to still ask](2026-11-25_kollmorgen-manuals-accessories-and-open-questions.md) | engineering, purchasing |  |
 | 2026-11-25 | [Second source for the MK21 linear motor: only the HIWIN LMSA21 fits](2026-11-25_second-source-for-the-mk21-linear-motor.md) | engineering, purchasing |  |
+| 2026-11-25 | [Water cooling of the compact stage motor at rated current](2026-11-25_forcer-cooling-thermal-study.md) | simulation, engineering, purchasing |  |
 | 2026-11-26 | [HIWIN E2 lubrication units leak when mounted vertically: ask about grease and maintenance](2026-11-26_e2-lubrication-unit-vertical-use-and-maintenance.md) | engineering, purchasing |  |
 | 2026-11-26 | [Agents now read about a quarter of the text at the start of a task](2026-11-26_agents-read-less-at-start.md) | software |  |
 | 2026-11-27 | [Disturbance Rejection page: cascade controller, feedforward and encoder resolution](2026-11-27_disturbance-rejection-cascade.md) | engineering, simulation, software |  |
@@ -230,4 +231,6 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-11-30 | [Lower speed targets allow a low DC bus. Low-voltage drives checked](2026-11-30_low-voltage-drives-for-slower-targets.md) | engineering, purchasing |  |
 | 2026-11-30 | [Can we build our own servo drive for the MK21? A feasibility study](2026-11-30_self-built-drive-feasibility.md) | engineering, hardware, firmware, purchasing |  |
 | 2026-12-01 | [Disturbance Rejection page: current measurement resolution](2026-12-01_current-measurement-resolution.md) | engineering, simulation, software |  |
+| 2026-12-01 | [Self-built drive: another source for the controller chip, and Citronics](2026-12-01_self-built-drive-controller-supply.md) | engineering, hardware, purchasing |  |
+| 2026-12-01 | [Who sells the lubrication fittings in a supplier PDF](2026-12-01_lubrication-fittings-supplier.md) | engineering, purchasing |  |
 | 2026-12-01 | [Motor and drive requirements set from the machining cases](2026-12-01_motor-and-drive-requirements-from-machining-cases.md) | engineering, purchasing |  |

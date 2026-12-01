@@ -209,7 +209,10 @@ The order matters: each step is tested before the next one starts. No step is es
 - Can Refaqt join the ETG to get the Beckhoff stack, or do we port SOES?
 - Does TI's F28P65x CiA 402 example support CSP mode and distributed clocks?
 - Where else can we buy the LAUNCHXL-F28P65X and the EVAL-M1-IM523 before mid-2027? Is the
-  TI controlCARD of the F28P65x an alternative?
+  TI controlCARD of the F28P65x an alternative? **Answered on 2026-12-01:** yes. The same chip is on
+  the TMDSCNCD28P65X controlCARD, which was in stock. Citronics is not a solution. See the
+  [log of 2026-12-01](2026-12-01_self-built-drive-controller-supply.md). The EVAL-M1-IM523 is
+  still open.
 - How large is the braking energy on the bus, and what brake resistor do we need? The board allows
   at most 360 V.
 - How well is the MK21 PTC insulated from the winding? Ask MAXWELL.
@@ -228,8 +231,9 @@ The order matters: each step is tested before the next one starts. No step is es
 ## Next Steps
 
 1. Niels decides whether to start work package 1.
-2. If yes: order one LAUNCHXL-F28P65X (or a controlCARD) and one BOOSTXL-POSMGR, and apply for ETG
-   membership.
+2. If yes: order one TMDSCNCD28P65X controlCARD with the TMDSHSECDOCK docking station (the
+   LaunchPad is out of stock, see the [log of 2026-12-01](2026-12-01_self-built-drive-controller-supply.md)),
+   one BOOSTXL-POSMGR, and apply for ETG membership.
 
 <details>
 <summary>Sources and remarks</summary>

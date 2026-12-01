@@ -63,7 +63,7 @@ That file is the source. This table is a copy for reading.
 | --- | --- | --- |
 | DRV-01 | At least 2.0 A rms continuous | Hard |
 | DRV-02 | At least 4.0 A rms for at least 1 s (370 N). Until 2026-12-01: 5.9 A rms | Hard |
-| DRV-03 | A settable peak current limit and a thermal model of the motor | Hard |
+| DRV-03 | A settable peak current limit and a thermal model of the motor. Set its continuous current to **1.96 A rms**, not 2.0 A | Hard |
 | DRV-04 | A DC bus of 60 V to 600 V. A drive on 230 VAC single phase has about 325 V. Until 2026-12-01: 320 V to 600 V | Hard |
 | DRV-05 | Runs a linear synchronous motor with a 30 mm electrical period, and finds the commutation angle without Hall sensors | Hard |
 | DRV-06 | Reads the motor thermal sensor (three PTC in series, trip between 1 650 Ω and 3 990 Ω, 30 V at most), or stops on an input | Hard |
@@ -101,7 +101,14 @@ Buying rules that are not in the SysML file (they change with each search):
 
 The motor values behind DRV-01 to DRV-06 come from the MAXWELL data sheet: 181 N at 2.0 A rms
 continuous, 512 N at 5.9 A rms for 1 s, 670 N at 9.8 A rms for 0.5 s, 30 mm pole pitch, 600 V
-maximum bus. The thermal sensor is three PTC thermistors in series. Its values are in the
+maximum bus.
+
+**Drive setting: 1.96 A rms continuous.** 181 N needs 181 / 92.5 = 1.96 A; the data sheet rounds
+it up to 2.0 A. The
+[thermal study](../modules/compact-stage/simulation/results/forcer-cooling-thermal/summary.md)
+puts the coil at 124.7 °C at 2.0 A with 20 °C cooling water, over its 120 °C limit, and at 118.5 °C
+at 1.96 A. So the motor thermal model of the drive (DRV-03) gets 1.96 A as its continuous current.
+A drive must still be able to give 2.0 A (DRV-01). The thermal sensor is three PTC thermistors in series. Its values are in the
 [MK21 thermal sensor page](../modules/stoq/modules/maxwell/modules/mk2-mover/docs/mk21-thermal-sensor.md).
 
 ## How to read the tables
@@ -197,7 +204,7 @@ for a stage we sell. An R&D drive of our own is allowed since 2026-11-30.
 | STMBL (open source) | v4.3 | [GitHub](https://github.com/rene-dev/stmbl) | 30 to 350 VDC | 17 A continuous (wiki) | 5 kHz position loop, open code | 250 euro | No EtherCAT (Mesa, step/dir or analog), no STO. Dropped: "we will not build our own drive yet" |
 | Copley | Xenus XSL-230-18, used, with our own STM32 or C2000 board | [Data sheet](https://www.artisantg.com/info/Copley_Controls_Corp_XSL_230_40_Datasheet_2017315103716.pdf) | 100 to 240 VAC | 4.2 / 12.7 A | Current mode at 15 kHz. We write the position loop | USD 305 to 405 used | Dropped for the same reason. No STO. Used parts only |
 | Texas Instruments | TIEVM-MTR-HVINV | [Tool page](https://www.ti.com/tool/TIEVM-MTR-HVINV) | 165 to 265 VAC | 3 A | Own firmware | USD 186 | Not recommended: months of work, no isolation, no STO |
-| Our own (R&D) | TI LAUNCHXL-F28P65X + Infineon EVAL-M1-IM523 + our carrier board | [Feasibility study](log/2026-11-30_self-built-drive-feasibility.md) | 230 VAC, about 325 V. Board bus at most 360 V | Module 17 A. Overcurrent trip 10.1 A peak | Our own firmware. EtherCAT CiA 402 and BiSS-C from TI libraries | About € 230 for the three ready boards. Rest not priced | R&D only (2026-11-30): fails DRV-11 and DRV-12. Safe stop from a Pilz PNOZ s5 and contactors. Both ready boards out of stock at DigiKey |
+| Our own (R&D) | TI LAUNCHXL-F28P65X + Infineon EVAL-M1-IM523 + our carrier board | [Feasibility study](log/2026-11-30_self-built-drive-feasibility.md) | 230 VAC, about 325 V. Board bus at most 360 V | Module 17 A. Overcurrent trip 10.1 A peak | Our own firmware. EtherCAT CiA 402 and BiSS-C from TI libraries | About € 230 for the three ready boards. Rest not priced | R&D only (2026-11-30): fails DRV-11 and DRV-12. Safe stop from a Pilz PNOZ s5 and contactors. LaunchPad and power board out of stock at DigiKey. The same chip is on the TMDSCNCD28P65X controlCARD, in stock on 2026-12-01 ([log](log/2026-12-01_self-built-drive-controller-supply.md)) |
 
 ## Also checked and left out
 
