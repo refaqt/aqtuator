@@ -237,3 +237,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-01 | [Can the compact stage take guides that are 4 mm higher?](2026-12-01_higher-guide-blocks-check.md) | engineering, cad, purchasing |  |
 | 2026-12-01 | [The bottom carriage holds the RSF or the Lamotion read head](2026-12-01_carriage-holds-rsf-or-lamotion-head.md) | cad, engineering |  |
 | 2026-12-01 | [Drive search under the relaxed requirements, with stock in Europe](2026-12-01_drive-search-relaxed-requirements-from-stock.md) | engineering, purchasing |  |
+| 2026-12-01 | [Asian linear motors with their own drives](2026-12-01_asian-linear-motor-and-drive-pairs.md) | engineering, purchasing |  |
