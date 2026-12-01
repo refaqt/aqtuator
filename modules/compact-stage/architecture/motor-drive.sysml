@@ -164,7 +164,9 @@ package MotorDriveRequirements {
     part selfBuiltRnDDrive : MotorDrive {
         doc /*
          * Our own R&D drive, as planned on 2026-11-30: a TI LAUNCHXL-F28P65X
-         * controller, an Infineon EVAL-M1-IM523 power board and our own
+         * controller (or, since it is out of stock, the same chip on the
+         * TMDSCNCD28P65X controlCARD; see
+         * docs/log/2026-12-01_self-built-drive-controller-supply.md), an Infineon EVAL-M1-IM523 power board and our own
          * carrier board. It is for R&D only and is never sold. See
          * docs/log/2026-11-30_self-built-drive-feasibility.md and
          * docs/decisions/2026-11-30_self-built-drive-for-r-and-d.md.
