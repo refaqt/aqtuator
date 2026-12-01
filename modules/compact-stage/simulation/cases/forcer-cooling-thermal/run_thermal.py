@@ -498,43 +498,57 @@ class Model:
 
     def steady(self, p, solve=None, T_init=None, tol=1e-2):
         """Steady state. The water temperatures and the copper loss are found by
-        repeating the solve. At low or no flow each repeat moves the water only
-        a little, so the update is relaxed with the Aitken (Irons-Tuck) factor,
-        which makes it converge in a few repeats."""
+        repeating the solve. At low or no flow a plain repeat moves the water
+        only a little each time, so the repeats are combined by Anderson
+        acceleration (the best mix of the last few repeats), which converges
+        in a few repeats for this nearly linear problem."""
         cfg = self.cfg
         mo = cfg["motor"]
         if solve is None:
             solve = fem.solver(self.matrix(p))
         nb = 400
         edges = np.linspace(0, self.s_total * 1.0001, nb + 1)
-        tw = np.full(nb, p["t_in"])
-        T = T_init
         cur = p.get("current", mo["current"])
-        P = 1.5 * cur ** 2 * mo["r_ll_25"]
         fi = self.index["forcer"]
-        omega, r_old = 1.0, None
-        converged = False
-        for it in range(60):
-            T = solve(self.loads(p, self.water_fn(edges, tw), P), x0=T)
+        rth = mo["rth"]
+        T = T_init
+
+        def g(x):
+            """One repeat: water temperatures and loss in, new ones out.
+            x = [tw (nb values, K), rth * P (K)]."""
+            nonlocal T
+            T = solve(self.loads(p, self.water_fn(edges, x[:nb]), x[nb] / rth), x0=T)
             _, tw_new = self.water_temps(T, p, nb)
             t_coil = self.body_T(T, fi).max()
             P_new = 1.5 * cur ** 2 * (mo["r_ll_25"] + (mo["r_ll_120"] - mo["r_ll_25"]) * (t_coil - 25.0) / 95.0)
-            r = tw_new - tw
-            change = max(np.abs(r).max(), abs(P_new - P) * 0.87)
-            if r_old is not None:
-                dr = r - r_old
-                if dr @ dr > 1e-20:
-                    omega = float(np.clip(-omega * (r_old @ dr) / (dr @ dr), 0.05, 2.0))
+            return np.concatenate([tw_new, [rth * P_new]])
+        x = np.concatenate([np.full(nb, p["t_in"]), [rth * 1.5 * cur ** 2 * mo["r_ll_25"]]])
+        X, G = [], []
+        converged = False
+        for it in range(40):
+            gx = g(x)
+            f = gx - x
+            change = float(np.abs(f).max())
             if os.environ.get("THERMAL_VERBOSE"):
-                log("  repeat %d: water change %.3g K, loss %.2f W, relaxation %.2f" % (it + 1, change, P_new, omega))
-            tw = tw + omega * r
-            r_old = r
-            P = P_new
+                log("  repeat %d: change %.3g K, loss %.2f W" % (it + 1, change, gx[nb] / rth))
             if change < tol and it > 1:
+                x = gx
                 converged = True
                 break
+            X.append(x.copy())
+            G.append(gx.copy())
+            X, G = X[-12:], G[-12:]
+            if len(X) > 1:
+                F = np.array([gg - xx for gg, xx in zip(G, X)])
+                dF = (F[1:] - F[:-1]).T
+                dG = (np.array(G[1:]) - np.array(G[:-1])).T
+                gamma, *_ = np.linalg.lstsq(dF, f, rcond=None)
+                x = gx - dG @ gamma
+            else:
+                x = gx
         if not converged:
             log("WARNING: steady state did not converge in %d repeats (last change %.3g K)" % (it + 1, change))
+        tw, P = x[:nb], x[nb] / rth
         Tw = self.water_fn(edges, tw)
         T = solve(self.loads(p, Tw, P), x0=T)
         return {"T": T, "P": P, "s": edges, "tw": np.concatenate([[p["t_in"]], tw]), "iterations": it + 1,
