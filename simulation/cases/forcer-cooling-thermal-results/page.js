@@ -628,8 +628,8 @@
         x.cooling_block_head_max !== null && x.cooling_block_head_max !== undefined ? C(x.cooling_block_head_max) : "—", C(x.bodies.base.mean),
         `${fmt(bal.water, 0)} / ${fmt(bal.table + bal.table_gap, 0)} / ${fmt(bal.conv + bal.rad, 0)} W`];
     });
-    table("case-table", ["Case", "Water", "Current", "Coil, hottest (full / simple model)", "Carriage-bottom, hottest", "Cooling block, hottest",
-      "Block head at the fittings", "Base, mean", "Heat out: water / table / air"], rows, [2, 3, 4, 5, 6, 7, 8]);
+    table("case-table", ["Case", "Water", "Current", "Coil max<br><small>full / simple</small>", "Carriage-bottom max", "Block max",
+      "Block head<br><small>at the fittings</small>", "Base mean", "Heat out<br><small>water / table / air</small>"], rows, [2, 3, 4, 5, 6, 7, 8]);
 
     // the pump stops
     if (ptc && ptc.history) {
@@ -647,7 +647,7 @@
       $("stop-text").textContent = `Start: the cooled steady state at ${fmt(ptc.params.current, 2)} A. At t = 0 the water stops. ` +
         (ptc.t_trip_s !== null ? `The coil reaches ${coilLim} °C after ${fmt(ptc.t_trip_s / 60, 1)} min (dashed line); the motor stops and the parts cool down. ` : "") +
         `Highest values: carriage-bottom ${C(ptc.peak.carriage_bottom)}, cooling block ${C(ptc.peak.cooling_block)}.`;
-    } else $("stop-text").textContent = "This case has not been run in the full model yet.";
+    } else { $("plot-stop").style.display = "none"; $("stop-text").textContent = "This case has not been run in the full model yet."; }
 
     // low flow
     const fs = SC.lumped ? SC.lumped.flow_sweep : null;
