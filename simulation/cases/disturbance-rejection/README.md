@@ -80,6 +80,8 @@ Logs: [2026-09-28](../../../docs/log/2026-09-28_cutting-force-rejection.md),
 | Current loop | on | Off: the controller output is the force itself, as before. The model file default is off, so the checks and the hard turning page see no current loop unless they ask for it |
 | Current loop rate | 16000 Hz | Copley Xenus Plus. Rounded to a whole multiple of the loop rate |
 | Computation delay | one current sample | On by default, with a switch. Not confirmed for Copley |
+| Current measurement range | ±9 A | Full span 18 A. A larger current reads as ±9 A |
+| Current measurement resolution | 12 bits | Over the full span: one step is 18 A / 4096 = 4.39 mA. 0: no rounding. The model file has the same defaults; they only act with the current loop on |
 | DC bus voltage | 325 V | 230 VAC mains |
 | Linear motor: force constant, R at 25 °C, R hot, L | 92.5 N/A rms, 13.8 Ω, 19.0 Ω, 64.0 mH | MAXWELL MK21, line to line, R hot at 120 °C |
 | BLDC: torque constant, R at 25 °C, R hot, L | 0.0736 N·m/A rms, 13.8 Ω, 19.0 Ω, 64.0 mH | **Placeholder**: the MK21 coil, with Kt = 92.5 N/A · 5 mm/2π. There is no data sheet for the BLDC yet |
@@ -201,6 +203,11 @@ force in the same sample. The hold lag of half a sample is in the plant.
 - **Encoder resolution.** In every time simulation each measured position is rounded to a whole
   number of counts, q·round(x/q). The derived velocity can only change in steps of q·f_s (1 mm/s at
   the defaults). The frequency charts leave the rounding out.
+- **Current resolution.** With the current loop, the current that the PI current loop reads is
+  rounded in every time simulation: q_i·round(i/q_i), with q_i = 2·range/2^bits (18 A / 4096 =
+  4.39 mA at the defaults), and clipped at ±range. The step acts on the model current (A rms, one
+  equivalent phase), not on the instantaneous phase current. The tuning and the frequency charts
+  leave the rounding out; it acts like noise.
 - **Circle and straight line.** No cutting force. The speed ramps up over 0.1 s,
   v = V·(1 − cos(πt/t_r))/2, then stays constant. The profile gives r, v and a at each sample, like a
   trajectory generator. Circle: x = R·(cos θ − 1), y = R·sin θ, one simulation per axis, two equal
@@ -300,7 +307,21 @@ rounding, and stays within the rounding of it with rounding.
 | Ball screw, non-collocated | single loop | f_b 30.0 → 29.9 Hz | 0.95 → 0.95 | 3.64 → 3.50 | 46.0 → 46.3 | 0.83 | 27 |
 | Ball screw, non-collocated | cascade | f_v 21.1 → 20.2 Hz | 0.43 → 0.39 | 3.20 → 2.88 | 77 → 85 | 0.71 | 17 |
 
-Current loop with the one-sample delay. The ball-screw rows use the placeholder coil.
+Current loop with the one-sample delay. The ball-screw rows use the placeholder coil. The table
+was made with the exact current, before the current resolution was added. The stiffness and the
+chatter floor do not depend on it.
+
+**Current resolution, ±9 A over 12 bits (4.39 mA), cascade, measured on the page:**
+
+| Case | Vibration amplitude, µm, exact → 12 bits | Line error rms, µm, exact → 12 bits | Circle error rms, µm, exact → 12 bits |
+| --- | --- | --- | --- |
+| Linear motor | 0.769 → 0.788 | 0.0237 → 0.0239 | 0.0182 → 0.0185 |
+| Ball screw, collocated | 0.550 → 0.554 | 0.0041 → 0.0135 | 0.0701 → 0.0761 |
+| Ball screw, non-collocated | 0.550 → 0.553 | 0.0048 → 0.0164 | 0.0060 → 0.0251 |
+
+The vibration under the cutting force hardly changes. On the slow line and the circle the ball
+screw error grows three to four times, but it stays far below one encoder count (0.1 µm). At 4 bits
+(1.1 A steps) the errors grow to several µm.
 
 - **The current loop costs the linear motor about half its stiffness.** Its loops are limited by
   lag alone. The current loop adds about 0.4 outer samples of lag (3.8° at 100 Hz), on top of the

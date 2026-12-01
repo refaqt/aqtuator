@@ -242,6 +242,10 @@ table.res td.bad .v { color: var(--bad); }
         </div>
         <div class="field"><label for="fcl">Current loop rate <small>Hz, Copley Xenus Plus: 16000</small></label>
           <input id="fcl" type="number" step="1000" min="100" value="16000"></div>
+        <div class="field"><label for="iRange">Current measurement range <small>± A, full span twice this. Default 9</small></label>
+          <input id="iRange" type="number" step="1" min="0.001" value="9"></div>
+        <div class="field"><label for="iBits">Current measurement resolution <small>bits over the full span. 0: no rounding. Default 12</small></label>
+          <input id="iBits" type="number" step="1" min="0" max="32" value="12"></div>
         <div class="field"><label for="vbus">DC bus voltage <small>V, about 325 at 230 VAC</small></label>
           <input id="vbus" type="number" step="10" min="1" value="325"></div>
         <p class="sub-head">Linear motor coil, MAXWELL MK21</p>
@@ -641,6 +645,10 @@ table.res td.bad .v { color: var(--bad); }
         <p><b>Encoder resolution.</b> In every time simulation, each measured position is rounded to a whole number
           of counts. The derived velocity can then only take steps of one count per sample: resolution × loop rate.
           The frequency charts leave the rounding out; it acts like noise.</p>
+        <p><b>Current resolution.</b> With the current loop, the current that the PI current loop reads is rounded
+          in every time simulation. The range ±9 A spans 18 A; over 12 bits one step is 18 A / 4096 = 4.4 mA. A current
+          beyond the range reads as ±9 A. The step acts on the model current (A rms, one equivalent phase). The tuning and
+          the frequency charts leave the rounding out.</p>
         <p><b>Why f<sub>b</sub> follows the loop rate and not the mass.</b> The controller shape is fixed, so the
           sensitivity peak of the continuous loop is the same at any bandwidth. The sampling lag adds to it, and that
           lag grows with f<sub>b</sub>/f<sub>s</sub>. So for the linear motor the 6 dB limit is reached at about
@@ -725,7 +733,7 @@ function params() {
   p.lineV = parseFloat($("lineV").value) / 60000;           // m/s
   p.iloop = $("iloop").checked;
   p.iDelay = $("iDelay").checked;
-  for (const id of ["fcl", "vbus", "Kf", "Rll", "RllHot", "Kt", "RllBs", "RllBsHot"]) p[id] = parseFloat($(id).value);
+  for (const id of ["fcl", "iRange", "iBits", "vbus", "Kf", "Rll", "RllHot", "Kt", "RllBs", "RllBsHot"]) p[id] = parseFloat($(id).value);
   p.Lll = parseFloat($("LllmH").value) / 1000;              // H
   p.LllBs = parseFloat($("LllBsmH").value) / 1000;          // H
   return p;
@@ -735,7 +743,7 @@ function valid(p) {
     p.pitch > 0 && p.kc > 0 && p.d > 0 && p.L > 0 && p.Jr > 0 && p.zeta >= 0 &&
     p.droot > 0 && p.droot <= p.d && p.xnut > 0 && p.xnut <= p.L && p.knut > 0 && p.kbear > 0 && p.zetaA >= 0 &&
     p.msDb > 0 && p.spread >= 0 && p.spread < 1 && p.q >= 0 && p.circD > 0 && p.circF > 0 && p.lineV > 0 &&
-    p.fcl > 0 && p.vbus > 0 && p.Kf > 0 && p.Rll > 0 && p.RllHot > 0 && p.Lll > 0 && p.Kt > 0 && p.RllBs > 0 &&
+    p.fcl > 0 && p.iRange > 0 && Number.isInteger(p.iBits) && p.iBits >= 0 && p.iBits <= 32 && p.vbus > 0 && p.Kf > 0 && p.Rll > 0 && p.RllHot > 0 && p.Lll > 0 && p.Kt > 0 && p.RllBs > 0 &&
     p.RllBsHot > 0 && p.LllBs > 0;
 }
 const chosen = () => M.CASES.filter((id) => $(`case-${id}`).checked);
@@ -1345,7 +1353,10 @@ function run() {
       ? `${cr.N} current samples per sample, current loop at ${hz(cr.fcl)}` +
         (Math.abs(cr.fcl - p.fcl) > 1e-6 ? ` (rounded to a whole multiple of the loop rate)` : "") +
         `. Coil time constant L/R: linear ${sig(cl.L / cl.R * 1000)} ms, ball screw ${sig(cb.L / cb.R * 1000)} ms. ` +
-        `Ball screw at the screw: ${sig(cb.Kf)} N/A.`
+        `Ball screw at the screw: ${sig(cb.Kf)} N/A. ` +
+        (M.currentStepSize(p) > 0
+          ? `Current measured in steps of ${sig(M.currentStepSize(p) * 1000)} mA (±${sig(p.iRange)} A over ${p.iBits} bits), clipped at ±${sig(p.iRange)} A.`
+          : "Current measured exactly (no rounding).")
       : "Off: the force follows the controller output at once.";
   }
 
@@ -1382,7 +1393,7 @@ function run() {
   // Path tests, no cutting force.
   const CT = {}, LT = {};
   for (const id of live) {
-    const key = `${tuneKey(p, id)}|${p.q}`;
+    const key = `${tuneKey(p, id)}|${p.q}|${p.iRange}|${p.iBits}`;
     CT[id] = cached(`circle|${key}|${p.circD}|${p.circF}`, () => M.circleTest(p, T[id], p.circD, p.circF));
     LT[id] = cached(`line|${key}|${p.lineV}`, () => M.lineTest(p, T[id], p.lineV));
   }
@@ -1609,7 +1620,7 @@ function run() {
   // Sweep.
   const SW = {};
   for (const id of live) {
-    SW[id] = cached(`${tuneKey(p, id)}|${p.Famp}|${p.teeth}|${p.q}|${lo}|${hi}`, () => M.sweep(p, T[id], lo, hi, 100));
+    SW[id] = cached(`${tuneKey(p, id)}|${p.Famp}|${p.teeth}|${p.q}|${p.iRange}|${p.iBits}|${lo}|${hi}`, () => M.sweep(p, T[id], lo, hi, 100));
   }
   const rpmAt = (f) => f * 60 / p.teeth;
   const sv = [...live.map((id, i) => ({ x: rpmAt(T[id].fb), label: casc ? "tooth = f_p" : "tooth = f_b", color: CASE[id].color, row: i })),
@@ -1832,7 +1843,7 @@ for (const [key, draw] of [["e", drawErrors], ["pos", drawPositions], ["v", draw
   pan.addEventListener("input", draw);
 }
 
-for (const id of [...ids, "spreadPct", "rpmLo", "rpmHi", "qUm", "circD", "circF", "lineV", "fcl", "vbus", "Kf", "Rll", "RllHot",
+for (const id of [...ids, "spreadPct", "rpmLo", "rpmHi", "qUm", "circD", "circF", "lineV", "fcl", "iRange", "iBits", "vbus", "Kf", "Rll", "RllHot",
   "LllmH", "Kt", "RllBs", "RllBsHot", "LllBsmH"]) $(id).addEventListener("input", schedule);
 for (const id of ["ctrl-single", "ctrl-cascade", "ffExact", "iloop", "iDelay"]) $(id).addEventListener("change", update);
 for (const id of M.CASES) $(`case-${id}`).addEventListener("change", update);
