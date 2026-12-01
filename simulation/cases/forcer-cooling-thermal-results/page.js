@@ -602,10 +602,11 @@
         `This is well below the heat deflection temperature of every SLA resin in the list (from ${lowHdt} °C).`}
         ${ptc && ptc.peak ? ` If the coil sensor stops the motor, the block reaches only ${C(ptc.peak.cooling_block)}: it does not get near the limit.` : ""}</p>`);
     }
-    L.push(`<p><b>Simple model and full model.</b> The simple model (three nodes) gives the right size of the coil temperature and of the
-      carriage <i>average</i>. It cannot show local hot spots: without water, the part of the motor face under the water channel no
-      longer gives its heat to the water, and the carriage and the block above it get much hotter than the carriage average.
-      Use the simple model to choose cases; use the full model for the parts.</p>`);
+    const fitc = SC.lumped && SC.lumped.fitted ? SC.lumped.fitted.fit_cases || [] : [];
+    L.push(`<p><b>Simple model and full model.</b> The simple model has three nodes: coil, carriage and base. ${fitc.length > 1 ?
+      "It is fitted to two cases of the full model: the main case with water and the case with the pump stopped. Fitted to the cooled case alone, it put the heat on the wrong paths and came out about 30 K too cool without water." :
+      "It is fitted to the cooled main case only, so it is far too cool without water."}
+      It gives averages, not hot spots: use it to choose cases and to see trends, and the full model for the parts.</p>`);
     $("nowater-text").innerHTML = `<div class="note warn">${L.join("")}</div>`;
 
     // case table
@@ -682,11 +683,19 @@
         [n, fmt(G[k], 1) + " / " + (GS ? fmt(GS[k], 1) : "—") + " " + u, fmt(g1[k], 1) + " / " + fmt(g2[k], 1) + " " + u]);
       rw.push(["Motor air gap, mean change", fmt(G.air_gap_change_um.mean, 0) + " / " + (GS ? fmt(GS.air_gap_change_um.mean, 0) : "—") + " µm",
         fmt(g1.air_gap_change_um.mean, 0) + " / " + fmt(g2.air_gap_change_um.mean, 0) + " µm"]);
+      const side = (g) => Math.max(...Object.values(g.block_loads_N || {}).map((v) => Math.max(-v.Fy_neg, v.Fy_pos)));
+      rw.push(["Largest extra side load on a guide block", fmt(side(G), 0) + " / " + (GS ? fmt(side(GS), 0) : "—") + " N",
+        fmt(side(g1), 0) + " / " + fmt(side(g2), 0) + " N"]);
       rw.push(["Thermal stress in the cooling block, highest", G.cooling_block_vm_MPa ? fmt(G.cooling_block_vm_MPa.max, 2) + " MPa" : "—",
         fmt(g1.cooling_block_vm_MPa.max, 2) + " / " + fmt(g2.cooling_block_vm_MPa.max, 2) + " MPa"]);
       $("nowater-growth").innerHTML = `<h3>Thermal growth without water</h3><p class="muted">Forcer tied to carriage-bottom / forcer slides on its screws.
         The water case is the main case of this page (2.0 A).</p><div class="tablewrap"><table id="nowater-growth-table"></table></div>`;
       table("nowater-growth-table", ["Result", "Water flows (main case)", "Pump stopped"], rw, [1, 2]);
+      $("nowater-growth").innerHTML += `<p>Without water the carriage runs about ${fmt(dead.bodies.carriage_bottom.mean - dead.bodies.base.mean, 0)} K warmer than the base.
+        It grows wider than the base and pushes the rails apart; the preloaded guide blocks take this as a side load (static rating C0 = 8 790 N,
+        HIWIN). The stress in the printed block assumes it is bonded to its pocket; screws and O-rings let it slide a little, so the real
+        stress is lower. For comparison: Grey V5 breaks at 62 MPa, Tough 2000 V2 at 40.4 MPa, both at room temperature (Formlabs data sheets);
+        near the HDT the strength is much lower and not given.</p>`;
     }
 
     const fit = SC.lumped ? SC.lumped.fitted : null;
