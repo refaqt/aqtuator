@@ -595,7 +595,15 @@
       L.push(`<p><b>The coil.</b> Without water the hottest coil point settles at ${C(dead.coil_max)}${dead.coil_max > coilLim ? `, over its ${coilLim} °C limit` : ""}.
         The heat has to go through the guide blocks and the air gap into the base, then into the machine table and the air.
         ${ptc && ptc.t_trip_s !== null ? `The PTC sensor in the coil reaches ${coilLim} °C about ${fmt(ptc.t_trip_s / 60, 1)} min after the pump stops.` : ""}
-        The drive must read this sensor and stop the motor; its current model alone cannot see a failed pump.</p>`);
+        The drive must read this sensor and stop the motor (hard requirement DRV-06); its current model alone cannot see a failed pump.</p>`);
+      L.push(`<p><b>What the coil sensor does and does not cover.</b></p><ul>
+        <li>With the sensor wired and working, a pump failure at full current ends in a stop after a few minutes, before the parts get hot.</li>
+        ${der && der.current_max ? `<li>Below ${fmt(der.current_max, 2)} A (${fmt(der.force_max_N, 0)} N) the coil never reaches ${coilLim} °C without water, so the sensor never trips.
+          The stage then runs on with the cooling block up to ${C(der.bodies.cooling_block.max)} and the block head at ${C(der.cooling_block_head_max)}.</li>` : ""}
+        <li>The trip point of ${coilLim} °C comes from the sensor name (SNM120) and is not confirmed by MAXWELL. It is the same as the coil limit: there is no margin.</li>
+        ${cool ? `<li>With water, at ${fmt(cur, 2)} A the coil already sits at ${C(cool.coil_max)}, ${fmt(coilLim - cool.coil_max, 1)} K under the trip point. Warmer water can trip the drive in normal work.</li>` : ""}
+        <li>The model gives the hottest point of the winding. If the sensor sits in a cooler spot, it trips later and the parts get warmer before the stop.</li>
+        <li>A trip stops the axis in the middle of a job. A flow switch or a temperature sensor on the water return would warn before the coil sensor stops the motor.</li></ul>`);
       L.push(`<p><b>The printed cooling block.</b> With the pump stopped and the motor running on, its hottest point reaches ${C(tb)}
         (${where(dead.bodies.cooling_block)}). ${tb >= lowHdt ? `This is at or over the heat deflection temperature of the SLA resins in the list (from ${lowHdt} °C): a block that stays this hot for a long time can deform permanently.` :
         tb >= lowHdt - 20 ? `This is below the heat deflection temperature of every SLA resin in the list (from ${lowHdt} °C), but with little margin. Resins creep below their HDT, so long hours at this temperature can still deform the block.` :

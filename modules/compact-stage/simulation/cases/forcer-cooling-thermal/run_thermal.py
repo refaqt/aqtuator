@@ -1006,7 +1006,8 @@ def run_scenarios(names, model, cfg, geom, gdir, flow_main):
             p0 = params(cfg, flow_main, **kw)
             r0 = model.steady(p0)
             res["start"] = model.summary(r0, p0)
-            plan = [(10.0, 90), (60.0, 45), (300.0, max(0, int((d.get("t_end_s", 7200.0) - 3600.0) / 300.0)))]
+            # 20 s steps to 5 min (the coil sensor trips in this time), 60 s to 20 min, then 300 s
+            plan = [(20.0, 15), (60.0, 15), (300.0, max(0, int((d.get("t_end_s", 7200.0) - 1200.0) / 300.0)))]
             tr = transient(model, p, T0=r0["T"], trip_c=trip, plan=plan)
             res["t_trip_s"] = tr["t_trip_s"]
             res["history"] = tr["history"]
