@@ -6,16 +6,16 @@
       "area": 2791.11,
       "bbox": [
         194.9,
-        18.0,
+        18.1,
         26.5,
         248.0,
-        32.8,
+        32.9,
         40.0
       ],
       "closed": true,
       "com": [
         229.261,
-        25.5089,
+        25.6089,
         33.2493
       ],
       "counts": {
@@ -31,7 +31,7 @@
       "volume": 7010.7
     },
     "Assembly": {
-      "area": 925034.0,
+      "area": 925072.0,
       "bbox": [
         0.0,
         0.0,
@@ -43,8 +43,8 @@
       "closed": true,
       "com": [
         219.903,
-        104.835,
-        24.8386
+        104.838,
+        24.8377
       ],
       "counts": {
         "edges": 8916,
@@ -56,7 +56,7 @@
       "label": "compact-stage",
       "type": "Assembly::AssemblyObject",
       "valid": true,
-      "volume": 3050120.0
+      "volume": 3050020.0
     },
     "EGR15U418H": {
       "area": 25746.3,
@@ -479,7 +479,7 @@
       "volume": 1396820.0
     },
     "carriage_bottom001": {
-      "area": 118898.0,
+      "area": 118936.0,
       "bbox": [
         130.0,
         1.0,
@@ -490,9 +490,9 @@
       ],
       "closed": true,
       "com": [
-        225.903,
-        105.384,
-        40.324
+        225.902,
+        105.405,
+        40.3219
       ],
       "counts": {
         "edges": 1170,
@@ -504,7 +504,7 @@
       "label": "carriage_bottom",
       "type": "App::Link",
       "valid": true,
-      "volume": 441536.0
+      "volume": 441426.0
     },
     "carriage_top": {
       "area": 109751.0,
@@ -669,7 +669,7 @@
         "solids": 1,
         "verts": 20
       },
-      "label": "M2.5x6-Screw004",
+      "label": "M2.5x6-Screw005",
       "type": "Part::FeaturePython",
       "valid": true,
       "volume": 35.2924
@@ -1733,6 +1733,6 @@
   "saved": true,
   "schema": 1,
   "sources": {
-    "compact-stage.FCStd": "4a06e891707b72078f3b2e90dfafa11d2c07f24ce18da0be157fd72208ae632a"
+    "compact-stage.FCStd": "3ed9d3f163d49da59b299b630fd7eb1a7c8f86eb7121f35149c4be3a1fbc4e5f"
   }
 }
