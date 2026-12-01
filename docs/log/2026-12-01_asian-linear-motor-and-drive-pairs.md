@@ -34,10 +34,39 @@ with an 86 mm wide mover.
   and the catalogue says "contact us" for safety standards with linear motors.
 - **Two Asian drives are worth asking about for our present motor:**
   - **Leadshine EL8-EC030L:** STO SIL 3 / PL e certified by TÜV SÜD for the EL8 series
-    (certificate Z10 077217 0034 Rev. 00). Most other points are open, because the manual link
-    is broken.
-  - **Inovance SV680N-INT:** BiSS-C up to 32 bits and feedforward, both confirmed in the user
-    guide. A Belgian shop (actintime.be) lists it. The STO testing body is open.
+    (certificate Z10 077217 0034 Rev. 00). The manual for the linear version is not public.
+    The manual of the rotary EL8-EC…F (V2.01) has velocity and torque feedforward gains
+    (P01.10, P01.12) and the CiA 402 objects 0x60B1 and 0x60B2. That makes DRV-14 likely,
+    but it is not confirmed for the linear version.
+  - **Inovance SV680N-INT:** read again in the evening of 2026-12-01 (see the update below).
+    Most hard points now pass in Inovance's own guides. Still open: the position loop rate
+    (DRV-09), the STO testing body (DRV-12) and the EU Declaration of Conformity (DRV-11).
+    The Belgian shop actintime.be lists it.
+
+### Update: Inovance and Leadshine documents read
+
+**Inovance SV680N-INT**, from the SV680N-INT User Guide EN B00 (data code PS00021314), the
+SV680N Safety Guide EN A00 (19011489) and the SV680-INT Communication Guide EN. The two guides
+were downloaded from actintime.be on 2026-12-01; the Inovance EU download page does not list
+SV680 documents.
+
+| Requirement | Result | Source |
+| --- | --- | --- |
+| DRV-05 linear motor, no Hall sensors | Pass | User guide p. 204 (magnetic pole auto-tuning); the communication guide names linear motors |
+| DRV-06 PTC | Pass. Trips between 1.8 and 3.85 kΩ, inside the MK21 band (≤ 1,650 Ω below, ≥ 3,990 Ω above the trip temperature) | User guide §6.10.3.1, p. 134 |
+| DRV-07 EtherCAT CiA 402 | Pass. CSP, DC sync mode | Communication guide p. 64 and 70 |
+| DRV-08 BiSS-C 32 + 2 bits, CRC | Pass. Data length up to 32 bits; the status bits are set apart (H00.44, "generally 2-bit"); CRC mode; error bit alarm | User guide p. 185, 189, 195 |
+| DRV-10 frequency response | Pass (helper reading, open and closed loop) | User guide p. 293 to 295 |
+| DRV-13 fault stops | Pass. Software position limit, position deviation too large, encoder alarms (740.x) | User guide §12.3 p. 464, p. 195, p. 269 |
+| DRV-14 feedforward | Pass. Speed and torque feedforward from 0x60B1 / 0x60B2, with gains | User guide p. 270 to 272; communication guide p. 70 |
+| DRV-09 position loop rate | NC. Not stated in any of the three guides | — |
+| DRV-11 CE | NC. The safety guide lists the Low Voltage, EMC and Machinery directives with their standards; the declaration itself was not seen | Safety guide §1.3 |
+| DRV-12 STO | NC. SIL 3, SILCL 3, PL e, Cat. 3 for the safety models (code ending in S). No testing body or certificate is named | Safety guide §1.3, p. 15 |
+
+**Leadshine EL8:** only the rotary manual (EL8-EC…F, V2.01, leadshine.com) and the EL8-L data
+sheet D250211 could be read. The data sheet gives the EL8-EC030L at 3.0 A rms and names BiSS-C
+for the linear motor scale. The BiSS-C bit limit, phasing without Hall sensors, the PTC input,
+the loop rate and a Bode tool remain NC for the linear version.
 
 ### Motor and drive pairs
 
@@ -81,8 +110,8 @@ None.
    and CRC, find the phase without Hall sensors, read a PTC, run the position loop at 4 kHz or
    faster, have velocity and acceleration feedforward, and a Bode plot or a loop-rate recorder?
    Does the TÜV SÜD certificate cover the linear version?
-2. **Inovance:** the STO testing body, the PTC trip level, the position loop period, the currents
-   in rms, and whether "32 bits" includes the 2 status bits.
+2. **Inovance:** the STO testing body and certificate number, the position loop period in CSP
+   mode, the EU Declaration of Conformity, and the currents of the SV680NS2R8I in rms.
 3. **HIWIN:** is the E2 drive a HIWIN or a Mega-Fabs design? The E2 manual (BiSS-C frame, loop
    rate, STO certificate).
 4. **Sanyo Denki:** STO for linear motors, CiA 402 CSP, feedforward, the loop rate, and a PTC
@@ -115,8 +144,8 @@ EL8-L brochure; Estun ED3L bus linear drive manual V1.01; RS Automation CSD7 cat
 HIWIN LMSA21 values were read on a distributor page; the 2026-11-25 log has the HIWIN sources.
 
 Needs a browser: HIWIN E2 manual, EtherCAT manual and Thunder manual
-(motioncontrolsystems.hiwin.com does not resolve here); Leadshine EL8-L / EL8-EC manual; Inovance
-SV680-INT hardware guide PS00015494 and safety guide PS00009768; Delta ASDA-A3-E manual; Sanyo
+(motioncontrolsystems.hiwin.com does not resolve here); Leadshine EL8-L manual (linear version);
+Inovance SV680-INT hardware guide PS00015494; Delta ASDA-A3-E manual; Sanyo
 Denki manuals M0020418, M0020420, M0020415 and M0020416; Nikki Denso tau-LINEAR catalogue; LS
 Electric linear catalogue pages 6 to 12 and 26; Panasonic partner catalogues; Yaskawa SGLF2 page
 (pole pitch, thermal protector); Mitsubishi MR-J5 linear encoder list; Chieftek LM_en.pdf p. 35
