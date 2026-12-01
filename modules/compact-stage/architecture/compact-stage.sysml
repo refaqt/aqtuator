@@ -1140,38 +1140,63 @@ package CompactStage {
 
         requirement def <'STG-09'> MaxSpeed {
             doc /*
-             * The carriage reaches at least 3 m/s.
+             * The carriage reaches at least 10 m/min (about 0.167 m/s).
+             *
+             * Source: the machining cases in the sheet "System model", read
+             * on 2026-12-01. Feeds go up to 5.87 m/min and rapid moves to
+             * 5 m/min; Niels set 10 m/min for rapid moves on 2026-11-30.
+             * Until 2026-12-01 this said 3 m/s.
              *
              * The drive requirements in motor-drive.sysml use this speed.
-             * The encoder frequency (DRV-08) and the bus voltage (DRV-04)
-             * follow from it.
+             * The encoder check (DRV-08, ENC-03) and the bus voltage
+             * (DRV-04) follow from it.
              */
             subject stage : CompactStage;
-            require constraint { stage.maxSpeed >= 3 [m/s] }
+            require constraint { stage.maxSpeed >= 0.167 [m/s] }
         }
 
         requirement def <'STG-10'> ContinuousForce {
             doc /*
              * The stage pushes the carriage with at least 180 N without a
-             * time limit.
+             * time limit, at speeds up to 6 m/min.
+             *
+             * 180 N is close to the limit of the MAXWELL MK21 (181 N). The
+             * worst machining case, stainless steel roughing, needs 227.7 N.
+             * Niels accepted the shortfall on 2026-12-01: we lower the depth
+             * of cut. With the lowest bus of DRV-04 (60 V) and a hot coil,
+             * 180 N holds up to about 6 m/min; at 10 m/min it needs 65 V.
              */
             subject stage : CompactStage;
             require constraint { stage.continuousForce >= 180 [N] }
         }
 
         requirement def <'STG-11'> PeakForce {
-            doc /* The stage pushes the carriage with at least 500 N at its peak. */
+            doc /*
+             * The stage pushes the carriage with at least 160 N at its peak,
+             * up to 10 m/min, with a drive at the lowest bus of DRV-04
+             * (60 V) and a hot coil (164 N by hand calculation).
+             *
+             * The peak force grows with the bus voltage: about 36 N per
+             * 10 V, up to 512 N (the MK21 peak, at about 160 V). The
+             * machining cases ask up to 363.6 N (19 kg at 19.1 m/s² in a
+             * corner); 120 V or more meets them all (DRV-P10). With 160 N,
+             * aluminium cuts and rapid moves run at about half the corner
+             * acceleration of the sheet. Niels accepted this on 2026-12-01.
+             * Until then this said 500 N.
+             */
             subject stage : CompactStage;
-            require constraint { stage.peakForce >= 500 [N] }
+            require constraint { stage.peakForce >= 160 [N] }
         }
 
         requirement def <'STG-12'> OutputPower {
             doc /*
-             * The stage gives at least 100 W of mechanical output power:
-             * driving force times speed.
+             * The stage gives at least 25 W of mechanical output power:
+             * driving force times speed. This is the peak force of STG-11
+             * at the top speed of STG-09: 164 N at 0.167 m/s is about 27 W.
+             * Until 2026-12-01 this said 100 W.
              */
             subject stage : CompactStage;
-            require constraint { stage.maxOutputPower >= 100 [W] }
+            require constraint { stage.maxOutputPower >= 25 [W] }
         }
 
         // --- Load and interfaces ----------------------------------------------
@@ -1215,10 +1240,12 @@ package CompactStage {
              *
              * Today two TA17-7 per end give 18 J in an emergency. The moving
              * mass without payload is about 4.2 kg (estimate from the CAD;
-             * weigh it). With no payload this allows a speed limit of about
-             * 2.3 m/s, not 3 m/s. The table "Largest payload against the
-             * speed limit" in docs/compact-stage-ce-assessment.md gives the
-             * speed limit to set and lock in the drive for each payload.
+             * weigh it). At the top speed of 10 m/min (since 2026-12-01) the
+             * carriage with 20 kg of payload brings only about 0.3 J, so the
+             * motor push decides. A drive can still run the carriage faster:
+             * the table "Largest payload against the speed limit" in
+             * docs/compact-stage-ce-assessment.md gives the speed limit to
+             * set and lock in the drive for each payload.
              */
             subject stage : CompactStage;
             require constraint {

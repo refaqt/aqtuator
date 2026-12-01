@@ -230,3 +230,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-11-30 | [Lower speed targets allow a low DC bus. Low-voltage drives checked](2026-11-30_low-voltage-drives-for-slower-targets.md) | engineering, purchasing |  |
 | 2026-11-30 | [Can we build our own servo drive for the MK21? A feasibility study](2026-11-30_self-built-drive-feasibility.md) | engineering, hardware, firmware, purchasing |  |
 | 2026-12-01 | [Disturbance Rejection page: current measurement resolution](2026-12-01_current-measurement-resolution.md) | engineering, simulation, software |  |
+| 2026-12-01 | [Motor and drive requirements set from the machining cases](2026-12-01_motor-and-drive-requirements-from-machining-cases.md) | engineering, purchasing |  |

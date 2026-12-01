@@ -47,3 +47,4 @@ Template: [`.agents/templates/adr.md`](../../.agents/templates/adr.md).
 | 2026-11-26 | [The agent entry files come from the shared kit](2026-11-26_shared-agent-files-come-from-the-kit.md) |
 | 2026-11-27 | [The cascade controller offers exact and standard feedforward](2026-11-27_feedforward-of-the-cascade-controller.md) |
 | 2026-11-30 | [We may build our own servo drive for R&D, not for sale](2026-11-30_self-built-drive-for-r-and-d.md) |
+| 2026-12-01 | [The stage speed, force and drive voltage come from the machining cases](2026-12-01_stage-targets-from-machining-cases.md) |
