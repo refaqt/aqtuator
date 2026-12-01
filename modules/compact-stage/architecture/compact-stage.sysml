@@ -366,50 +366,56 @@ package CompactStage {
         attribute statorPitch : LengthValue = 180 [mm];
     }
 
-    port def ReadheadMountInterface_v2 {
+    port def ReadheadMountInterface_v3 {
         doc /*
          * The read head of the linear encoder screws to the bottom of
          * carriage-bottom. It hangs in a pocket on the side of the second
          * rail, with its scanning face towards the side wall of the base.
-         * The 13.5 mm side face of the head touches the ceiling of the
-         * pocket. The cable leaves the head towards the end of the base
-         * (-X), the way the pocket leaves room for it.
+         * A side face of the head touches the ceiling of the pocket. The
+         * cable leaves the head towards the end of the base (-X), the way
+         * the pocket leaves room for it.
          *
-         * The pocket is 16 mm deep and the head is 13.5 mm, so the head
-         * sits 2.5 mm inside the carriage. It stays 1 mm away from the
-         * base and 4 mm away from the second rail. The pocket is 38 mm
-         * long, and the head is 36 mm long and centred in it: 1 mm of
-         * space at each end.
+         * Version 3: the same carriage takes two heads. Both have two M3
+         * holes 26 mm apart, 1 mm off-centre along the head and 3 mm from
+         * the scanning face:
          *
-         * Two M3 screws go down through the carriage into the head. The
-         * two holes of the head are M3 threads through its full 13.5 mm.
-         * Each hole in the carriage has a counterbore on its top face.
-         * The screw passes 8.1 mm of carriage, so an M3 x 16 screw has
-         * about 7.9 mm of thread in the head. RSF allows at most 1.2 Nm
-         * (AK MC 15 mounting instructions, page 9). The parts library
-         * reads at least 4 mm of thread from page 10; that page is a
-         * drawing and was not checked again here.
+         * - RSF AK MC 15 B (in the stage now): 36 x 13.5 x 14.8 mm, M3
+         *   thread through the head, at least 4 mm of thread, at most
+         *   1.2 Nm, gap 0.55 +/- 0.25 mm (RSF AK MC 15 mounting
+         *   instructions, pages 9 and 10).
+         * - Lamotion ABS: 36 x 16.5 x 18.4 mm, M3 through holes, screw at
+         *   least 8 mm into the head, 0.7 to 0.9 Nm, gap 0.8 +/- 0.15 mm
+         *   (Lamotion ABS datasheet V1.44, page 9). It fits the pocket and
+         *   reaches 0.5 mm below the underside of the carriage.
          *
-         * The holes are 26 mm apart, as in the head (RSF drawing
-         * D1158017-04). Their axes are 3.0 mm from the step face of the
-         * carriage at x = 17 mm (Sketch031 readhead_hole_inset). In the
-         * head they are 3 mm from the scanning face, so the scanning face
-         * is flush with the step face. That gives the gap of
-         * ScaleReadInterface_v2. Along the travel, the midpoint of the
-         * holes is 1 mm from the middle of the pocket, because the holes
-         * are 4 mm and 6 mm from the two ends of the head. The holes are
-         * 3.4 mm, so the head can move 0.2 mm each way: set the gap with
-         * the 0.55 mm gap foil that comes with the head before you
-         * tighten the screws.
+         * The two holes in the carriage are 26 mm apart. Their axes are
+         * 3.1 mm from the step face of the carriage at x = 17 mm
+         * (Params.readhead_hole_inset): halfway between the 3.0 mm the RSF
+         * head needs and the 3.2 mm the Lamotion head needs. The holes are
+         * 3.6 mm (Params.readhead_hole_d, ISO 273 coarse), so the head can
+         * move 0.3 mm each way across the gap. The gap you can set:
+         * RSF 0.35 to 0.95 mm, Lamotion 0.40 to 1.00 mm. Set it with the
+         * gap foil of the head before you tighten the screws. Along the
+         * travel, the midpoint of the holes is 1 mm from the middle of
+         * the pocket.
+         *
+         * Each hole has a 6.5 x 3.4 mm counterbore on the top face
+         * (Params.readhead_cbore_d, Params.readhead_cbore_depth). It takes
+         * the head of an ISO 4762 M3 screw, also when the screw sits
+         * 0.3 mm off-centre. The screw passes 8.1 mm of carriage. Use
+         * M3 x 18 screws for both heads: 9.9 mm of thread in the head.
+         * Tighten to 0.8 Nm, inside the limits of both heads.
          *
          * In the CAD, the frame IF_readhead_mount sits on the ceiling of
          * the pocket, midway between the two holes. Z points down, into
          * the head. X runs along the travel, towards the start of the
-         * carriage. It joins the frame IF_mount_top of the head, with the
-         * joint turned 180 degrees about Z, so the cable points to -X.
+         * carriage. It joins the frame IF_mount_top of the RSF head, with
+         * the joint turned 180 degrees about Z, so the cable points to -X.
          */
         attribute holePitch : LengthValue = 26 [mm];
         attribute screwCount : Natural = 2;
+        attribute holeInset : LengthValue = 3.1 [mm];
+        attribute holeDiameter : LengthValue = 3.6 [mm];
     }
 
     port def ScaleMountInterface_v2 {
@@ -662,7 +668,7 @@ package CompactStage {
         port blockBStartMount : BlockMountInterface_v1;
         port blockBEndMount : BlockMountInterface_v1;
         port forcerMount : ForcerMountInterface_v1;
-        port readheadMount : ReadheadMountInterface_v2;
+        port readheadMount : ReadheadMountInterface_v3;
         port damperAStartMount : DamperMountInterface_v1;
         port damperBStartMount : DamperMountInterface_v1;
         port damperAEndMount : DamperMountInterface_v1;
@@ -702,7 +708,7 @@ package CompactStage {
          * cable out of the end and a 15-pin D-sub connector. Bought:
          * stoq:rsf/mc15-readhead#AK-MC15-B-0.5M-SUBD15. The stage has one.
          */
-        port carriageMount : ~ReadheadMountInterface_v2;
+        port carriageMount : ~ReadheadMountInterface_v3;
         port scaleRead : ~ScaleReadInterface_v2;
     }
 

@@ -96,3 +96,7 @@ motor_cable_dip_start,5,deg,design,docs/decisions/2026-11-09_cooling-block-to-th
 motor_cable_dip_angle,45,deg,design,docs/decisions/2026-11-09_cooling-block-to-the-edge-with-festo-fittings.md,Part of the bend (from where the bend is parallel to Y) that is motor_cable_dip deeper
 read_head_slot_w,6,mm,design,carriage-bottom Sketch030,Width of the read head cable slot
 read_head_slot_depth,5,mm,design,carriage-bottom Pocket019,Depth of the read head cable slot
+readhead_hole_inset,3.1,mm,design,docs/log/2026-12-01_carriage-holds-rsf-or-lamotion-head.md,Distance from the step face of carriage-bottom (x = 17 mm) to the axes of the two read head screw holes. Halfway between the RSF head (3.0 mm for a 0.55 mm gap) and the Lamotion head (3.2 mm for a 0.8 mm gap)
+readhead_hole_d,3.6,mm,standard,ISO 273 coarse for M3,Clearance hole for the two M3 read head screws. Gives 0.3 mm of play each way: each head reaches its own gap with 0.2 mm left to set it with the gap foil
+readhead_cbore_d,6.5,mm,standard,counterbore for ISO 4762 M3 (head 5.5 mm),Counterbore of the read head screw holes on the top face of carriage-bottom. Leaves room for the screw head to move the 0.3 mm of play
+readhead_cbore_depth,3.4,mm,design,docs/log/2026-10-27_rsf-encoder-in-the-compact-stage.md,Depth of the counterbore. Leaves 8.1 mm of carriage under the screw head: an M3 x 18 screw then has 9.9 mm of thread in the head
