@@ -646,7 +646,8 @@ class Model:
             Tb = self.body_T(T, i)
             te = Tb[self.tets[i]] @ fem.TET_V
             out["bodies"][nm] = {"min": float(Tb.min()), "max": float(Tb.max()),
-                                 "mean": float((te * self.vol[i]).sum() / self.vol[i].sum())}
+                                 "mean": float((te * self.vol[i]).sum() / self.vol[i].sum()),
+                                 "max_at_mm": self.xyz[i][int(Tb.argmax())].round(2).tolist()}
         fi = self.index["forcer"]
         out["coil_max"] = out["bodies"]["forcer"]["max"]
         out["coil_mean"] = out["bodies"]["forcer"]["mean"]
