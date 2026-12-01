@@ -497,32 +497,48 @@ class Model:
         return lambda s: v[np.clip(np.searchsorted(e, s) - 1, 0, len(v) - 1)]
 
     def steady(self, p, solve=None, T_init=None, tol=1e-2):
+        """Steady state. The water temperatures and the copper loss are found by
+        repeating the solve. At low or no flow each repeat moves the water only
+        a little, so the update is relaxed with the Aitken (Irons-Tuck) factor,
+        which makes it converge in a few repeats."""
         cfg = self.cfg
         mo = cfg["motor"]
         if solve is None:
             solve = fem.solver(self.matrix(p))
-        edges = np.array([0.0, self.s_total * 1.0001])
-        tw = np.array([p["t_in"]])
+        nb = 400
+        edges = np.linspace(0, self.s_total * 1.0001, nb + 1)
+        tw = np.full(nb, p["t_in"])
         T = T_init
         cur = p.get("current", mo["current"])
         P = 1.5 * cur ** 2 * mo["r_ll_25"]
-        for it in range(100):
+        fi = self.index["forcer"]
+        omega, r_old = 1.0, None
+        converged = False
+        for it in range(60):
             T = solve(self.loads(p, self.water_fn(edges, tw), P), x0=T)
-            e2, tw_new = self.water_temps(T, p)
-            fi = self.index["forcer"]
-            Tf = T[self.offset[fi]:self.offset[fi] + len(self.xyz[fi])]
-            t_coil = Tf.max()
-            r = mo["r_ll_25"] + (mo["r_ll_120"] - mo["r_ll_25"]) * (t_coil - 25.0) / 95.0
-            P_new = 1.5 * cur ** 2 * r
-            old = tw[np.clip(np.searchsorted(edges, 0.5 * (e2[1:] + e2[:-1])) - 1, 0, len(tw) - 1)]
-            change = max(np.abs(old - tw_new).max(), abs(P_new - P) * 0.87)
-            edges, tw, P = e2, tw_new, P_new
+            _, tw_new = self.water_temps(T, p, nb)
+            t_coil = self.body_T(T, fi).max()
+            P_new = 1.5 * cur ** 2 * (mo["r_ll_25"] + (mo["r_ll_120"] - mo["r_ll_25"]) * (t_coil - 25.0) / 95.0)
+            r = tw_new - tw
+            change = max(np.abs(r).max(), abs(P_new - P) * 0.87)
+            if r_old is not None:
+                dr = r - r_old
+                if dr @ dr > 1e-20:
+                    omega = float(np.clip(-omega * (r_old @ dr) / (dr @ dr), 0.05, 2.0))
+            if os.environ.get("THERMAL_VERBOSE"):
+                log("  repeat %d: water change %.3g K, loss %.2f W, relaxation %.2f" % (it + 1, change, P_new, omega))
+            tw = tw + omega * r
+            r_old = r
+            P = P_new
             if change < tol and it > 1:
+                converged = True
                 break
+        if not converged:
+            log("WARNING: steady state did not converge in %d repeats (last change %.3g K)" % (it + 1, change))
         Tw = self.water_fn(edges, tw)
         T = solve(self.loads(p, Tw, P), x0=T)
         return {"T": T, "P": P, "s": edges, "tw": np.concatenate([[p["t_in"]], tw]), "iterations": it + 1,
-                "Tw": Tw}
+                "Tw": Tw, "converged": converged}
 
     # -- results ------------------------------------------------------------
     def body_T(self, T, i):
@@ -548,6 +564,7 @@ class Model:
         out["water_rise"] = float(res["tw"][-1] - p["t_in"])
         out["coil_minus_water_in"] = out["coil_max"] - p["t_in"]
         out["iterations"] = res["iterations"]
+        out["converged"] = res.get("converged", True)
         # heat balance
         bal = {}
         _, q = self.water_heat(T, p, res["Tw"])
