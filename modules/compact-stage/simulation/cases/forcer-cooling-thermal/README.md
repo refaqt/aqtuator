@@ -65,6 +65,56 @@ processes at the same time (`THERMAL_PROCS` sets how many). The calibration is k
 command is the mesh check: the main case on a finer mesh of base, carriage-bottom, forcer, cooling
 block and water. `export_web.py` writes the data of the page.
 
+## Scenarios: rerun with other inputs
+
+`scenarios.toml` holds named situations: the pump stops, the pump is weak, a warm room, a lower
+current. Each scenario changes only a few inputs of `case.toml`. To study a new situation, copy a
+`[[scenario]]` block, give it a new name and change the values. The file lists every key.
+
+First the simple network model (seconds, plain Python with numpy, no FreeCAD). It is fitted to two
+cases of the full model: the main case (water flows) and the no-flow case named `fit_no_flow` in
+`scenarios.toml`. Run that case in the full model first. `--check` compares the network with the
+other cases of the full model. It gives averages, not hot spots:
+
+```bash
+python modules/compact-stage/simulation/cases/forcer-cooling-thermal/lumped.py --check
+```
+
+Then the full model, only for the scenarios you name (after `build_geometry.py`; about 15 minutes
+for a steady scenario, longer for a warm-up or with `growth = true`):
+
+```bash
+THERMAL_SCENARIO=cooled,pump-dead-motor-runs freecadcmd modules/compact-stage/simulation/cases/forcer-cooling-thermal/run_thermal.py
+```
+
+In PowerShell, set the variable first: `$env:THERMAL_SCENARIO = "cooled,pump-dead-motor-runs"`,
+then run `freecadcmd` on the next line.
+
+Then the data of the results page (section "If the water stops", and the 3D view):
+
+```bash
+freecadcmd modules/compact-stage/simulation/cases/forcer-cooling-thermal/export_scenarios.py
+```
+
+```bash
+node simulation/cases/forcer-cooling-thermal-results/check_data.mjs
+```
+
+Results: `results/forcer-cooling-thermal/scenarios/` (`lumped.json` and one
+`thermal_<scenario>.json` per scenario). The answer for a stopped pump is in
+[`scenarios/summary.md`](../../results/forcer-cooling-thermal/scenarios/summary.md).
+
+**Time.** On four cores: a steady scenario with water about 10 minutes, without water about 15
+minutes, the warm-up after the pump stops about 40 minutes, `growth = true` adds about 10 minutes.
+`THERMAL_VERBOSE=1` logs each repeat of the solve. `THERMAL_NO_GROWTH=1` skips the growth solve
+and keeps the growth of the last run.
+
+**Water at low or no flow.** Along the path, each piece of water takes up the heat from its walls
+and leaves at that temperature; the repeats of the solve are combined by Anderson acceleration.
+With no flow, the still water of each piece is one extra unknown in the linear system, tied to its
+walls by the film: it takes no heat away, but carries heat across the channel. Its heat capacity
+(3 ml, about 12 J/K) is left out of the warm-up.
+
 ## Files
 
 | File | What it does |
@@ -76,6 +126,9 @@ block and water. `export_web.py` writes the data of the page.
 | `fem.py` | Element code: heat conduction, films, joints, elasticity |
 | `hydraulics.py` | Pressure loss, film coefficient, pump operating point |
 | `run_thermal.py` | The heat and growth model, sweeps, warm-up; writes `thermal.json` |
+| `scenarios.toml` | Named situations (pump stopped, weak pump, …): the inputs each one changes |
+| `lumped.py` | Simple network model of the scenarios, fitted to the full model; runs without FreeCAD |
+| `export_scenarios.py` | Data of the scenarios for the results page (`thermal_scenarios.js`) |
 | `export_web.py` | Data of the results page |
 
 ## How the model works

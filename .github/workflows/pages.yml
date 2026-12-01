@@ -74,7 +74,8 @@ jobs:
           cp simulation/cases/forcer-cooling-thermal-results/index.html \
              simulation/cases/forcer-cooling-thermal-results/page.js \
              simulation/cases/forcer-cooling-thermal-results/thermal_data.js \
-             simulation/cases/forcer-cooling-thermal-results/thermal_fields.js _site/thermal/
+             simulation/cases/forcer-cooling-thermal-results/thermal_fields.js \
+             simulation/cases/forcer-cooling-thermal-results/thermal_scenarios.js _site/thermal/
           # The hard turning page loads the model of the disturbance rejection
           # page from its folder. On the site both files sit next to the page.
           cp simulation/cases/hard-turning-stability/index.html \
@@ -94,7 +95,7 @@ jobs:
             grep -q "$f?v=$v" _site/crash/index.html
           done
           grep -q "damper_model.js?v=$v" _site/damper/index.html
-          for f in thermal_data.js thermal_fields.js page.js; do
+          for f in thermal_data.js thermal_fields.js thermal_scenarios.js page.js; do
             sed -i "s#src=\"./$f\"#src=\"./$f?v=$v\"#" _site/thermal/index.html
             grep -q "$f?v=$v" _site/thermal/index.html
           done

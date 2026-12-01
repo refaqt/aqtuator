@@ -222,3 +222,32 @@ relief_bar = 3.0
 cooling_w = 0.0
 price_eur = "about 100 for the pump head, motor extra (shop page, not confirmed)"
 source = "https://www.fluidotech.it/site/assets/files/1302/po_brass70-400_en_datasheet.pdf"
+
+[lumped]
+# The simple network model (lumped.py). Part volumes in mm3, from
+# exports/geom/geometry.json written by build_geometry.py (2026-12-01), so that
+# lumped.py runs without FreeCAD. Update them when the CAD changes.
+[lumped.volume_mm3]
+base = 1399623.3
+carriage_bottom = 445194.7
+carriage_top = 421400.7
+cooling_block = 8663.5
+track = 297216.0
+rail_1 = 78375.0
+rail_2 = 78375.0
+block_1 = 12762.8
+block_2 = 12762.8
+block_3 = 12762.8
+block_4 = 12762.8
+[lumped.material]
+base = "al7075"
+carriage_bottom = "al7075"
+carriage_top = "al7075"
+cooling_block = "resin"
+track = "track"
+rail_1 = "steel"
+rail_2 = "steel"
+block_1 = "steel"
+block_2 = "steel"
+block_3 = "steel"
+block_4 = "steel"
