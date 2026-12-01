@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ctx = { window: {} };
 vm.createContext(ctx);
-for (const f of ["thermal_data.js", "thermal_fields.js"]) {
+for (const f of ["thermal_data.js", "thermal_fields.js", "thermal_scenarios.js"]) {
   vm.runInContext(fs.readFileSync(path.join(here, f), "utf8"), ctx, { filename: f });
 }
 // The page script must at least parse.
@@ -55,6 +55,24 @@ check(Buffer.from(F.kind, "base64").length === n && Buffer.from(F.body, "base64"
 const tris = new Uint32Array(Uint8Array.from(Buffer.from(F.tris, "base64")).buffer);
 check(tris.length % 3 === 0 && tris.every((t) => t < n), `${tris.length / 3} triangles, all point to existing points`);
 check(F.bodies.reduce((a, b) => a + b.n, 0) === n, "parts add up to all points");
+
+// cases without water (thermal_scenarios.js)
+const SC = ctx.window.THERMAL_SCENARIOS;
+check(SC && SC.scenarios.length > 0, `scenario data present (${SC ? SC.scenarios.length : 0} cases)`);
+for (const s of SC.scenarios) {
+  if (s.balance) check(Math.abs(s.balance.error_pct) < 0.5, `${s.name}: energy balance ${s.balance.error_pct.toFixed(4)} %`);
+  if (s.balance && s.params.flow === 0) check(Math.abs(s.balance.water) < 0.01 * s.P_loss_W, `${s.name}: no flow, so the water takes no heat (${s.balance.water.toFixed(3)} W)`);
+  if (s.converged !== undefined) check(s.converged, `${s.name}: steady state converged`);
+  if (s.kind === "pump-stops") {
+    check(s.history.length > 20 && s.history.every((x, i) => i === 0 || x.t > s.history[i - 1].t), `${s.name}: warm-up history, time rising`);
+    check(s.t_trip_s === null || s.history.some((x) => x.forcer_max >= SC.limits.coil_c - 0.5), `${s.name}: the coil reaches the trip temperature`);
+  }
+}
+const sc = (n) => SC.scenarios.find((x) => x.name === n);
+if (sc("cooled") && sc("pump-dead-motor-runs")) check(sc("pump-dead-motor-runs").coil_max > sc("cooled").coil_max, "no water gives a hotter coil than water");
+if (sc("cooled-2.0A")) check(Math.abs(sc("cooled-2.0A").coil_max - M.coil_max) < 0.1, `the 2.0 A scenario repeats the main case (${sc("cooled-2.0A").coil_max.toFixed(2)} against ${M.coil_max.toFixed(2)} °C)`);
+for (const [k, q] of Object.entries(SC.fields || {})) check(qLen(q) === n, `3D field of ${k}: one value per point`);
+check(SC.lumped && SC.lumped.check && SC.lumped.check.hand_formula_error_K < 1e-6, "simple model: hand formula test");
 
 if (failed) {
   console.log(`\n${failed} check(s) failed`);

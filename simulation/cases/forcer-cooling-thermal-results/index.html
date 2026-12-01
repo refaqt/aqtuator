@@ -144,7 +144,7 @@ ol li, ul li { margin: 3px 0; }
 
 <div class="picker">
   <nav>
-    <a href="#answers">Short answers</a><a href="#model">The model</a><a href="#view">3D view</a>
+    <a href="#answers">Short answers</a><a href="#nowater">If the water stops</a><a href="#model">The model</a><a href="#view">3D view</a>
     <a href="#inputs">Inputs</a><a href="#temps">Temperatures</a><a href="#block">Cooling block</a>
     <a href="#pump">Pump and flow</a><a href="#warm">Warm-up</a><a href="#growth">Thermal growth</a>
     <a href="#spread">Unknown inputs</a><a href="#proof">Proof</a><a href="#doubt">What can be wrong</a>
@@ -161,6 +161,24 @@ ol li, ul li { margin: 3px 0; }
   <div id="answers-text"></div>
 </section>
 
+<section id="nowater">
+  <h2>If the water stops: pump failure and other cases</h2>
+  <p class="sub" id="nowater-sub"></p>
+  <div class="tiles" id="nowater-tiles"></div>
+  <div id="nowater-text"></div>
+  <h3>All cases</h3>
+  <p class="muted">Steady state: the end temperatures after a long time. Full model: the finite element model of this page.
+  Simple model: three nodes (coil, carriage, base), fitted to the main case of the full model; it gives averages only.</p>
+  <div class="tablewrap"><table id="case-table"></table></div>
+  <div class="grid2">
+    <div><h3>The pump stops at t = 0</h3><div id="plot-stop" class="plot tall"></div><p class="muted" id="stop-text"></p></div>
+    <div><h3>Less flow: where the stage gets into trouble</h3><div id="plot-lowflow" class="plot tall"></div><p class="muted" id="lowflow-text"></p></div>
+  </div>
+  <h3>The printed cooling block without water</h3>
+  <div class="tablewrap"><table id="nowater-mat-table"></table></div>
+  <div id="nowater-growth"></div>
+  <details><summary>How the cases are made, and how to add one</summary><div id="nowater-how"></div></details>
+</section>
 <section id="model">
   <h2>The model, and how it was built</h2>
   <div class="grid2">
@@ -185,6 +203,7 @@ ol li, ul li { margin: 3px 0; }
       <button data-m="T" aria-pressed="true">Temperature</button>
       <button data-m="u" aria-pressed="false">Thermal growth</button>
     </span>
+    <label>Case: <select id="case3d"><option value="main">water flows, 2.0 A (main case)</option></select></label>
     <label>Base on the table: <select id="support"><option value="free">free to grow (main case)</option><option value="clamped">bottom clamped</option></select></label>
     <label>Colour range: <select id="range"><option value="stage">stage parts, without the forcer</option><option value="all">all parts switched on</option></select></label>
     <label>Growth drawn <input type="range" id="scale" min="0" max="4" step="0.05" value="2.7"> × <span id="scale-v"></span></label>
@@ -278,6 +297,7 @@ ol li, ul li { margin: 3px 0; }
 </div>
 <script src="./thermal_data.js"></script>
 <script src="./thermal_fields.js"></script>
+<script src="./thermal_scenarios.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>

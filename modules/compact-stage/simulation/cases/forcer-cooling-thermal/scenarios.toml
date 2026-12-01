@@ -30,6 +30,17 @@
 #   emissivity   of the open faces
 #   growth       true: also solve the thermal growth (full model only, slow)
 
+# Temperature limits the results are judged against. The printing materials are
+# in print_materials.toml.
+[limits]
+coil_c = 120.0                # MAXWELL MK2 data sheet: highest coil temperature; PTC SNM120 (not confirmed by MAXWELL)
+fitting_c = 50.0              # Festo NPQH-D-M5-Q4-P10 (578334) data sheet: water up to 0.6 MPa at 0 to 50 C
+fitting_source = "https://ftp.festo.com/public/PNEUMATIC/SOFTWARE_SERVICE/DataSheet/EN_GB/578334.pdf"
+hose_c = 60.0                 # Festo PUN-H-4X0,75 (197383): 10 bar at -35 to 60 C (stoq parts table)
+hose_source = "https://www.festo.com/be/nl/a/197383/"
+boil_c = 100.0                # water boils (at 1 bar): pressure in the closed print
+# NBR O-rings: no data sheet in the repository; the limit is not confirmed.
+
 # Drive setting of the continuous current (DRV-03, motor-drive.sysml).
 [defaults]
 current = 1.96

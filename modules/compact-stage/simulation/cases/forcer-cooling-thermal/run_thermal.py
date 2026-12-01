@@ -986,12 +986,22 @@ def run_scenarios(names, model, cfg, geom, gdir, flow_main):
         trip = d.get("trip_c")
         log("scenario %s (%s): flow %.3f l/min, %s" % (name, kind, flow, kw))
         res = {"name": name, "description": d.get("description", ""), "kind": kind, "inputs": d, "params": p}
+        out_json = os.path.join(out_dir, "thermal_%s.json" % name)
         if kind == "steady":
             r = model.steady(p)
             res.update(model.summary(r, p))
             res["over_trip_K"] = res["coil_max"] - trip if trip is not None else None
-            if d.get("growth"):
+            # the temperature field, for the 3D view of the results page (not committed)
+            np.savez_compressed(os.path.join(ROOT, "simulation", "results", CASE, "exports",
+                                             "scenario_%s.npz" % name), T=r["T"])
+            if d.get("growth") and not os.environ.get("THERMAL_NO_GROWTH"):
                 res["growth"] = scenario_growth(cfg, geom, gdir, model, r["T"], cfg["air"]["t_air"])
+            elif d.get("growth") and os.path.exists(out_json):
+                # THERMAL_NO_GROWTH: keep the growth of the last full run
+                with open(out_json) as fh:
+                    old = json.load(fh)
+                if "growth" in old:
+                    res["growth"] = old["growth"]
         elif kind == "pump-stops":
             p0 = params(cfg, flow_main, **kw)
             r0 = model.steady(p0)
@@ -1028,7 +1038,7 @@ def run_scenarios(names, model, cfg, geom, gdir, flow_main):
             log("%s: coil %.2f C, carriage-bottom max %.2f C, cooling block max %.2f C, balance %.3f %%" % (
                 name, res["coil_max"], res["bodies"]["carriage_bottom"]["max"],
                 res["bodies"]["cooling_block"]["max"], res["balance"]["error_pct"]))
-        with open(os.path.join(out_dir, "thermal_%s.json" % name), "w") as f:
+        with open(out_json, "w") as f:
             json.dump(res, f, indent=1)
         log("wrote scenarios/thermal_%s.json" % name)
 

@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Forcer cooling results page. Plain script (no module), so the page also works
-// when it is opened straight from disk. Data: thermal_data.js and thermal_fields.js.
+// when it is opened straight from disk. Data: thermal_data.js, thermal_fields.js and
+// thermal_scenarios.js (the cases without water; optional).
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -512,6 +513,197 @@
     $("doubt-list").innerHTML = L.map((x) => `<li>${x}</li>`).join("");
   }
 
+
+  // ---------------------------------------------------------------- if the water stops
+  const SC = window.THERMAL_SCENARIOS || null;
+  const SCN = (name) => (SC ? SC.scenarios.find((x) => x.name === name) : null);
+  const LMS = (name) => (SC && SC.lumped ? (SC.lumped.scenarios || []).find((x) => x.name === name) : null);
+  const CASE_LABEL = {
+    "cooled": "Water flows, 1.96 A", "cooled-2.0A": "Water flows, 2.0 A (main case)",
+    "pump-dead-motor-runs": "Pump stopped, motor keeps 1.96 A", "pump-dead-ptc-trips": "Pump stops, coil sensor stops the motor",
+    "pump-weak": "Weak pump, 0.05 l/min", "pump-dead-worst": "Pump stopped, warm room, poor joints",
+    "pump-dead-derated": "No water: highest current for 120 °C",
+  };
+  const label = (s) => CASE_LABEL[s.name] || s.name;
+  function marginCls(m) { return m >= 20 ? "ok" : m >= 5 ? "warn" : "bad"; }
+  function where(b) {
+    const p = b && b.max_at_mm;
+    return p ? `at x ${fmt(p[0], 0)}, y ${fmt(p[1], 0)}, z ${fmt(p[2], 1)} mm` : "";
+  }
+  function nowater() {
+    if (!SC || !SC.scenarios.length) {
+      $("nowater-sub").textContent = "The scenario data (thermal_scenarios.js) did not load, or no scenario has been run.";
+      return;
+    }
+    const LIM = SC.limits || {};
+    const dead = SCN("pump-dead-motor-runs"), ptc = SCN("pump-dead-ptc-trips"), weak = SCN("pump-weak");
+    const worst = SCN("pump-dead-worst"), der = SCN("pump-dead-derated"), cool = SCN("cooled");
+    const cur = (SC.defaults && SC.defaults.current) || cfg.motor.current;
+    const coilLim = LIM.coil_c || tMax;
+    const blockOf = (x) => x.bodies.cooling_block.max;
+    const hdtGrey = mainMat.hdt_045;
+    const t = [];
+    if (dead) {
+      const over = dead.coil_max - coilLim;
+      t.push(tile(over > 0 ? "bad" : marginCls(-over), "Coil, pump stopped", C(dead.coil_max),
+        over > 0 ? `${fmt(over, 0)} K over the limit` : `${fmt(-over, 0)} K below the limit`,
+        `Motor keeps ${fmt(cur, 2)} A and nothing stops it. Limit ${coilLim} °C (MAXWELL data sheet). With water: ${cool ? C(cool.coil_max) : "—"}.`));
+    }
+    if (ptc) {
+      t.push(tile(ptc.t_trip_s !== null ? "warn" : "bad", "Time until the coil sensor stops the motor",
+        ptc.t_trip_s !== null ? fmt(ptc.t_trip_s / 60, 1) + " min" : "never", "after the pump stops",
+        `From the cooled steady state at ${fmt(cur, 2)} A. Only the PTC sensor in the coil sees this: the drive's own current model (i²t) does not know that the water stopped.`));
+    }
+    if (dead) {
+      const tb = blockOf(dead), m = hdtGrey - tb;
+      t.push(tile(marginCls(m), "Printed cooling block, pump stopped", C(tb),
+        m >= 0 ? `${fmt(m, 0)} K below the HDT of Grey V5` : `${fmt(-m, 0)} K over the HDT of Grey V5`,
+        `Hottest point ${where(dead.bodies.cooling_block)}. Limit: heat deflection temperature at 0.45 MPa, ${hdtGrey} °C (Formlabs data sheet). Other materials in the table below.`));
+      if (dead.cooling_block_head_max !== null && dead.cooling_block_head_max !== undefined && LIM.fitting_c) {
+        const mf = LIM.fitting_c - dead.cooling_block_head_max;
+        t.push(tile(marginCls(mf), "Block head at the water fittings", C(dead.cooling_block_head_max),
+          mf >= 0 ? `${fmt(mf, 0)} K below the fitting limit` : `${fmt(-mf, 0)} K over the fitting limit`,
+          `Festo NPQH fittings: water up to ${LIM.fitting_c} °C (<a href="${LIM.fitting_source}">data sheet 578334</a>). PUN-H hose: up to ${LIM.hose_c} °C.`));
+      }
+      t.push(tile("", "Carriage-bottom, pump stopped", C(dead.bodies.carriage_bottom.max), `mean ${C(dead.bodies.carriage_bottom.mean)}`,
+        `Hottest point ${where(dead.bodies.carriage_bottom)}. With water: hottest ${cool ? C(cool.bodies.carriage_bottom.max) : "—"}.`));
+    }
+    if (worst) {
+      const tb = blockOf(worst), m = hdtGrey - tb;
+      t.push(tile(marginCls(m), "Cooling block, worst case", C(tb), `coil ${C(worst.coil_max)}`,
+        `No water, room at ${C(worst.params.t_air, 0)}, poor contact to the table (${worst.inputs.table} W/(m² K)) and through the balls (${worst.inputs.balls} W/(m² K)).`));
+    }
+    if (der && der.current_max) {
+      t.push(tile("", "Highest continuous current without water", fmt(der.current_max, 2) + " A",
+        `${fmt(der.force_max_N, 0)} N continuous`, `Keeps the coil at ${coilLim} °C with no water at all (the drive setting is ${fmt(cur, 2)} A).`));
+    }
+    if (weak) {
+      const over = weak.coil_max - coilLim;
+      t.push(tile(over > 0 ? "bad" : marginCls(-over), "Coil, weak pump", C(weak.coil_max), `${fmt(weak.params.flow, 2)} l/min per axis`,
+        `For example a blocked filter. Cooling block ${C(blockOf(weak))}.`));
+    }
+    $("nowater-tiles").innerHTML = t.join("");
+    $("nowater-sub").innerHTML = `What happens when the water stops, for example because the pump fails? These cases use the same model as the
+      rest of the page; each one changes a few inputs (file <code>scenarios.toml</code>). The motor current is the drive setting,
+      ${fmt(cur, 2)} A rms, unless a case says otherwise.`;
+
+    // what it means
+    const L = [];
+    if (dead) {
+      const tb = blockOf(dead);
+      const lowHdt = Math.min(...D.materials.filter((m) => m.process === "SLA").map((m) => m.hdt_045));
+      L.push(`<p><b>The coil.</b> Without water the hottest coil point settles at ${C(dead.coil_max)}${dead.coil_max > coilLim ? `, over its ${coilLim} °C limit` : ""}.
+        The heat has to go through the guide blocks and the air gap into the base, then into the machine table and the air.
+        ${ptc && ptc.t_trip_s !== null ? `The PTC sensor in the coil reaches ${coilLim} °C about ${fmt(ptc.t_trip_s / 60, 1)} min after the pump stops.` : ""}
+        The drive must read this sensor and stop the motor; its current model alone cannot see a failed pump.</p>`);
+      L.push(`<p><b>The printed cooling block.</b> With the pump stopped and the motor running on, its hottest point reaches ${C(tb)}
+        (${where(dead.bodies.cooling_block)}). ${tb >= lowHdt ? `This is at or over the heat deflection temperature of the SLA resins in the list (from ${lowHdt} °C): a block that stays this hot for a long time can deform permanently.` :
+        tb >= lowHdt - 20 ? `This is below the heat deflection temperature of every SLA resin in the list (from ${lowHdt} °C), but with little margin. Resins creep below their HDT, so long hours at this temperature can still deform the block.` :
+        `This is well below the heat deflection temperature of every SLA resin in the list (from ${lowHdt} °C).`}
+        ${ptc && ptc.peak ? ` If the coil sensor stops the motor, the block reaches only ${C(ptc.peak.cooling_block)}: it does not get near the limit.` : ""}</p>`);
+    }
+    L.push(`<p><b>Simple model and full model.</b> The simple model (three nodes) gives the right size of the coil temperature and of the
+      carriage <i>average</i>. It cannot show local hot spots: without water, the part of the motor face under the water channel no
+      longer gives its heat to the water, and the carriage and the block above it get much hotter than the carriage average.
+      Use the simple model to choose cases; use the full model for the parts.</p>`);
+    $("nowater-text").innerHTML = `<div class="note warn">${L.join("")}</div>`;
+
+    // case table
+    const order = ["cooled-2.0A", "cooled", "pump-weak", "pump-dead-motor-runs", "pump-dead-worst", "pump-dead-derated", "pump-dead-ptc-trips"];
+    const list = SC.scenarios.slice().sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+    const rows = list.map((x) => {
+      const lm = LMS(x.name);
+      const flow = x.params.flow;
+      const flowTxt = flow > 0 ? fmt(flow, 2) + " l/min" : "none";
+      if (x.kind === "pump-stops") {
+        const pk = x.peak || {};
+        return [esc(label(x)) + "<br><small>highest values during the warm-up</small>", "stops at t = 0", fmt(x.params.current, 2) + " A",
+          `${C(pk.forcer)} / ${lm && lm.peak ? C(lm.peak.coil) : "—"}`, C(pk.carriage_bottom), C(pk.cooling_block), "—", C(pk.base),
+          x.t_trip_s !== null ? `motor stops after ${fmt(x.t_trip_s / 60, 1)} min` : "—"];
+      }
+      const bal = x.balance;
+      const curr = x.kind === "derate" ? x.current_max : x.params.current;
+      return [esc(label(x)), flowTxt, fmt(curr, 2) + " A",
+        `${C(x.coil_max)} / ${lm ? C(lm.coil) : "—"}`, C(x.bodies.carriage_bottom.max), C(x.bodies.cooling_block.max),
+        x.cooling_block_head_max !== null && x.cooling_block_head_max !== undefined ? C(x.cooling_block_head_max) : "—", C(x.bodies.base.mean),
+        `${fmt(bal.water, 0)} / ${fmt(bal.table + bal.table_gap, 0)} / ${fmt(bal.conv + bal.rad, 0)} W`];
+    });
+    table("case-table", ["Case", "Water", "Current", "Coil, hottest (full / simple model)", "Carriage-bottom, hottest", "Cooling block, hottest",
+      "Block head at the fittings", "Base, mean", "Heat out: water / table / air"], rows, [2, 3, 4, 5, 6, 7, 8]);
+
+    // the pump stops
+    if (ptc && ptc.history) {
+      const h = ptc.history, tm = h.map((x) => x.t / 60);
+      const tr = [["forcer_max", "coil, hottest", S("--bad")], ["cooling_block_max", "cooling block, hottest", S("--s2")],
+        ["carriage_bottom_max", "carriage-bottom, hottest", S("--s1")], ["base_mean", "base, mean", S("--s4")]]
+        .map(([k, n, c]) => ({ x: tm, y: h.map((x) => x[k]), mode: "lines", name: n, line: { color: c, width: 2 } }));
+      const lm = LMS("pump-dead-ptc-trips");
+      if (lm && lm.history) tr.push({ x: lm.history.t.map((v) => v / 60), y: lm.history.coil, mode: "lines", name: "coil, simple model",
+        line: { color: S("--bad"), width: 1.5, dash: "dot" } });
+      const shapes = ptc.t_trip_s !== null ? [{ type: "line", x0: ptc.t_trip_s / 60, x1: ptc.t_trip_s / 60, yref: "paper", y0: 0, y1: 1,
+        line: { color: S("--muted"), dash: "dash", width: 1 } }] : [];
+      plot("plot-stop", tr, { xaxis: { title: "time after the pump stops (min)", gridcolor: S("--grid") },
+        yaxis: { title: "°C", gridcolor: S("--grid") }, shapes });
+      $("stop-text").textContent = `Start: the cooled steady state at ${fmt(ptc.params.current, 2)} A. At t = 0 the water stops. ` +
+        (ptc.t_trip_s !== null ? `The coil reaches ${coilLim} °C after ${fmt(ptc.t_trip_s / 60, 1)} min (dashed line); the motor stops and the parts cool down. ` : "") +
+        `Highest values: carriage-bottom ${C(ptc.peak.carriage_bottom)}, cooling block ${C(ptc.peak.cooling_block)}.`;
+    } else $("stop-text").textContent = "This case has not been run in the full model yet.";
+
+    // low flow
+    const fs = SC.lumped ? SC.lumped.flow_sweep : null;
+    const steadyAt20 = SC.scenarios.filter((x) => x.kind === "steady" && Math.abs(x.params.t_air - tAir) < 1e-6 &&
+      Math.abs(x.params.current - cur) < 1e-6 && !x.inputs.table);
+    const tr2 = [];
+    if (fs) {
+      tr2.push({ x: fs.map((r) => r.flow), y: fs.map((r) => r.coil), mode: "lines", name: "coil, simple model", line: { color: S("--bad"), width: 2, dash: "dot" } });
+      tr2.push({ x: fs.map((r) => r.flow), y: fs.map((r) => r.carriage), mode: "lines", name: "carriage mean, simple model", line: { color: S("--s1"), width: 2, dash: "dot" } });
+    }
+    const sp = steadyAt20.slice().sort((a, b) => a.params.flow - b.params.flow);
+    tr2.push({ x: sp.map((x) => x.params.flow), y: sp.map((x) => x.coil_max), mode: "markers+lines", name: "coil, full model", marker: { size: 9, color: S("--bad") }, line: { color: S("--bad") } });
+    tr2.push({ x: sp.map((x) => x.params.flow), y: sp.map((x) => x.bodies.cooling_block.max), mode: "markers+lines", name: "cooling block hottest, full model", marker: { size: 9, color: S("--s2") }, line: { color: S("--s2") } });
+    tr2.push({ x: [0, Math.max(0.6, ...sp.map((x) => x.params.flow))], y: [coilLim, coilLim], mode: "lines", name: `coil limit ${coilLim} °C`, line: { color: S("--muted"), dash: "dash", width: 1 } });
+    plot("plot-lowflow", tr2, { xaxis: { title: "water flow per axis (l/min)", gridcolor: S("--grid") }, yaxis: { title: "°C", gridcolor: S("--grid") } });
+    $("lowflow-text").textContent = `${fmt(cur, 2)} A, still air and water in at ${C(tAir, 0)}. Points: full model. Dotted lines: simple model (carriage average, not the hottest point).`;
+
+    // materials
+    const mats = D.materials.slice().sort((a, b) => b.hdt_045 - a.hdt_045);
+    const cases = [dead, worst].filter(Boolean);
+    table("nowater-mat-table", ["Material", "Process", "HDT 0.45 MPa"].concat(cases.map((x) => `Margin: ${esc(label(x).toLowerCase())}`)).concat(["Data sheet"]),
+      mats.map((m) => [esc(m.name), m.process, m.hdt_045 + " °C"].concat(cases.map((x) => {
+        const mg = m.hdt_045 - x.bodies.cooling_block.max;
+        return `${fmt(mg, 0)} K ${badge(marginCls(mg), mg >= 20 ? "fits" : mg >= 5 ? "little margin" : mg >= 0 ? "at the limit" : "too hot")}`;
+      })).concat([`<a href="${m.source}">link</a>`])), [2].concat(cases.map((_, i) => 3 + i)));
+
+    // growth
+    if (dead && dead.growth && G) {
+      const g1 = dead.growth.forcer_tied, g2 = dead.growth.forcer_slides, GS = R.mech_soft_forcer;
+      const rw = [["Lift of the carriage-top face", "top_lift_um", "µm"], ["Flatness change of the top face", "top_flatness_um", "µm"],
+        ["Read head against the scale", "read_head_minus_scale_um", "µm"]].map(([n, k, u]) =>
+        [n, fmt(G[k], 1) + " / " + (GS ? fmt(GS[k], 1) : "—") + " " + u, fmt(g1[k], 1) + " / " + fmt(g2[k], 1) + " " + u]);
+      rw.push(["Motor air gap, mean change", fmt(G.air_gap_change_um.mean, 0) + " / " + (GS ? fmt(GS.air_gap_change_um.mean, 0) : "—") + " µm",
+        fmt(g1.air_gap_change_um.mean, 0) + " / " + fmt(g2.air_gap_change_um.mean, 0) + " µm"]);
+      rw.push(["Thermal stress in the cooling block, highest", G.cooling_block_vm_MPa ? fmt(G.cooling_block_vm_MPa.max, 2) + " MPa" : "—",
+        fmt(g1.cooling_block_vm_MPa.max, 2) + " / " + fmt(g2.cooling_block_vm_MPa.max, 2) + " MPa"]);
+      $("nowater-growth").innerHTML = `<h3>Thermal growth without water</h3><p class="muted">Forcer tied to carriage-bottom / forcer slides on its screws.
+        The water case is the main case of this page (2.0 A).</p><div class="tablewrap"><table id="nowater-growth-table"></table></div>`;
+      table("nowater-growth-table", ["Result", "Water flows (main case)", "Pump stopped"], rw, [1, 2]);
+    }
+
+    const fit = SC.lumped ? SC.lumped.fitted : null;
+    const chk = SC.lumped && SC.lumped.check ? SC.lumped.check.largest_difference_K : null;
+    $("nowater-how").innerHTML = `<p>Each case is a block in <code>scenarios.toml</code> in the case folder: a name, a kind (steady state,
+      pump stops, or highest current) and the inputs it changes (flow, current, room and water temperature, joints). Copy a block,
+      change the values, then run:</p>
+      <div class="eq">python modules/compact-stage/simulation/cases/forcer-cooling-thermal/lumped.py --check
+THERMAL_SCENARIO=&lt;name&gt; freecadcmd modules/compact-stage/simulation/cases/forcer-cooling-thermal/run_thermal.py
+freecadcmd modules/compact-stage/simulation/cases/forcer-cooling-thermal/export_scenarios.py</div>
+      <p><b>Water with no flow.</b> The still water of each piece of the path is one extra unknown, tied to its walls by the film. It takes
+      no heat away, but it carries heat across the channel. Its heat capacity (3 ml) is left out of the warm-up.</p>
+      <p><b>The simple model</b> has three nodes: coil, carriage (with carriage-top, the guide blocks and the printed block) and base (with
+      the rails and the magnet track). ${fit ? `Fitted values: coil to carriage ${fmt(fit.R_cf, 3)} K/W, carriage to base ${fmt(fit.G_cb, 1)} W/K.` : ""}
+      ${chk ? `Against the ${SC.lumped.check.cases.length} cooled cases of the full model it is within ${fmt(chk.coil, 1)} K for the coil and ${fmt(chk.carriage, 1)} K for the carriage average.` : ""}</p>`;
+  }
+
   // ---------------------------------------------------------------- 3D view
   const V = { mode: "T", support: "free" };
   function colourmap(t) {
@@ -535,7 +727,19 @@
     }
     const x = decode(F.x), y = decode(F.y), z = decode(F.z);
     const n = F.n;
-    V.n = n; V.T = decode(F.T);
+    V.n = n; V.T = decode(F.T); V.Tmain = V.T; V.coilMax = M.coil_max; V.caseName = "main";
+    if (SC && SC.fields) {
+      const sel = $("case3d");
+      Object.keys(SC.fields).forEach((k) => { const o = document.createElement("option"); o.value = k; o.textContent = (CASE_LABEL[k] || k).toLowerCase(); sel.appendChild(o); });
+      sel.addEventListener("change", () => {
+        const k = sel.value;
+        V.caseName = k;
+        V.T = k === "main" ? V.Tmain : decode(SC.fields[k]);
+        V.coilMax = k === "main" ? M.coil_max : SCN(k).coil_max;
+        if (k !== "main" && V.mode === "u") { V.mode = "T"; $("mode").querySelectorAll("button").forEach((q) => q.setAttribute("aria-pressed", q.dataset.m === "T" ? "true" : "false")); }
+        update3d();
+      });
+    } else $("case3d").disabled = true;
     V.u = { free: [decode(F.ux), decode(F.uy), decode(F.uz)], clamped: [decode(F.cux), decode(F.cuy), decode(F.cuz)] };
     V.kind = decodeBytes(F.kind, Uint8Array); V.body = decodeBytes(F.body, Uint8Array);
     V.p0 = new Float32Array(3 * n);
@@ -614,6 +818,7 @@
     const stageOnly = $("range").value === "stage";
     const counts = (i) => { const nm = F.bodies[V.body[i]].name; return nm !== "water" && V.meshes[V.body[i]].visible && !(stageOnly && nm === "forcer"); };
     if (mode === "T") { vals = V.T; for (let i = 0; i < n; i++) if (counts(i)) { lo = Math.min(lo, vals[i]); hi = Math.max(hi, vals[i]); } }
+    if (mode === "u" && V.caseName !== "main") { V.caseName = "main"; V.T = V.Tmain; V.coilMax = M.coil_max; $("case3d").value = "main"; }
     if (mode === "u") { vals = new Float32Array(n); for (let i = 0; i < n; i++) { vals[i] = Math.hypot(u[0][i], u[1][i], u[2][i]); if (counts(i)) hi = Math.max(hi, vals[i]); } lo = 0; }
     if (!isFinite(lo)) { lo = 0; hi = 1; }
     const scale = mode === "u" ? Math.round(Math.pow(10, parseFloat($("scale").value))) : 0;
@@ -642,7 +847,7 @@
     ctx.clearRect(0, 0, cv.width, cv.height);
     if (mode === "T" || mode === "u") {
       for (let xx = 0; xx < cv.width; xx++) { const c = colourmap(xx / (cv.width - 1)); ctx.fillStyle = `rgb(${c.map((q) => Math.round(q * 255)).join(",")})`; ctx.fillRect(xx, 0, 1, cv.height); }
-      $("legend-text").textContent = mode === "T" ? `${C(lo)} to ${C(hi)}${stageOnly ? " (the forcer is hotter: up to " + C(M.coil_max) + ")" : ""}` : `0 to ${fmt(hi, 1)} µm movement, drawn ${fmt(scale)} × larger`;
+      $("legend-text").textContent = mode === "T" ? `${C(lo)} to ${C(hi)}${stageOnly ? " (the forcer is hotter: up to " + C(V.coilMax) + ")" : ""}` : `0 to ${fmt(hi, 1)} µm movement, drawn ${fmt(scale)} × larger`;
       cv.style.display = "";
     } else {
       cv.style.display = "none";
@@ -650,13 +855,13 @@
         Object.keys(KIND_COL).map((k) => [KIND_LABEL[k], KIND_COL[k]]);
       $("legend-text").innerHTML = m.map(([t, c]) => `<span><span class="swatch" style="background:rgb(${c.map((q) => Math.round(q * 255)).join(",")})"></span>${esc(t)}</span>`).join(" &nbsp; ");
     }
-    $("overlay").innerHTML = mode === "T" ? "Temperature at rated current, steady state" : mode === "u" ? `Thermal growth, base ${V.support === "free" ? "free to grow" : "clamped"}` :
+    $("overlay").innerHTML = mode === "T" ? (V.caseName === "main" ? "Temperature at rated current, steady state" : "Temperature: " + esc((CASE_LABEL[V.caseName] || V.caseName).toLowerCase()) + ", steady state") : mode === "u" ? `Thermal growth, base ${V.support === "free" ? "free to grow" : "clamped"}` :
       mode === "bc" ? "Boundary condition of each face" : "Parts of the model";
   }
 
   // ---------------------------------------------------------------- run
   try {
-    answers(); modelText(); inputs(); temps(); block(); pump(); warm(); growth(); sweeps(); proof(); doubt();
+    answers(); nowater(); modelText(); inputs(); temps(); block(); pump(); warm(); growth(); sweeps(); proof(); doubt();
     init3d();
     statusEl.textContent = "Ready";
   } catch (e) { fail(e); }
