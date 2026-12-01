@@ -232,4 +232,6 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-11-30 | [Can we build our own servo drive for the MK21? A feasibility study](2026-11-30_self-built-drive-feasibility.md) | engineering, hardware, firmware, purchasing |  |
 | 2026-12-01 | [Disturbance Rejection page: current measurement resolution](2026-12-01_current-measurement-resolution.md) | engineering, simulation, software |  |
 | 2026-12-01 | [Self-built drive: another source for the controller chip, and Citronics](2026-12-01_self-built-drive-controller-supply.md) | engineering, hardware, purchasing |  |
+| 2026-12-01 | [Who sells the lubrication fittings in a supplier PDF](2026-12-01_lubrication-fittings-supplier.md) | engineering, purchasing |  |
+| 2026-12-01 | [Motor and drive requirements set from the machining cases](2026-12-01_motor-and-drive-requirements-from-machining-cases.md) | engineering, purchasing |  |
 | 2026-12-01 | [Can the compact stage take guides that are 4 mm higher?](2026-12-01_higher-guide-blocks-check.md) | engineering, cad, purchasing |  |

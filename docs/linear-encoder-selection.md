@@ -44,7 +44,7 @@ That file is the source. This table is a copy for reading. Every error value is 
 | --- | --- |
 | ENC-01 | Resolution finer than 0.2 µm |
 | ENC-02 | Accuracy within +/- 5 µm over 200 mm |
-| ENC-03 | Maximum speed above 3 m/s |
+| ENC-03 | Maximum speed above 10 m/min (about 0.167 m/s). Until 2026-12-01: above 3 m/s |
 | ENC-04 | The chosen servo drive reads the output directly. 1 Vpp sine and cosine, BiSS-C, EnDat 2.2 or another serial protocol are all allowed, if the drive reads it. Incremental and absolute are both allowed. Changed on 2026-10-19: before, only 1 Vpp and BiSS-C were allowed |
 | ENC-05 | Periodic error within +/- 0.3 µm |
 | ENC-06 | Reading head less than 15 mm wide |
