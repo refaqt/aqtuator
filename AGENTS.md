@@ -30,6 +30,7 @@ the skills by name.
 | start a task | `docs/mistakes/README.md`, the index only; open a note when its rule matches your task |
 | make a larger change | `docs/architecture.md`, and `docs/decisions/README.md` (the index) |
 | change modules, parts, the BOM, CAD models or variants | `doqs/docs/using-doqs.md`; its table names the one page you need |
+| add, choose or switch a bought part that carries requirements (guide, encoder, motor) | `doqs/docs/requirements-to-cad.md` |
 | finish work before a pull request | run `./doqs.sh pre-pr` (generate, check, save the models) |
 | give a person advice or a document they act on | skill `advice`: `.agents/skills/advice/SKILL.md` |
 | a question touches Belgian or EU law or tax for Refaqt | skill `belgian-cooperative-legal-tax`: `.agents/skills/belgian-cooperative-legal-tax/SKILL.md` |
