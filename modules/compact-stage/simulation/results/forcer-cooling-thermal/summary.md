@@ -11,6 +11,8 @@ and the checks: <https://refaqt.github.io/aqtuator/thermal/> (folder
 Main case: MAXWELL MK21 at 2.0 A rms without a stop, water at 20 °C, 0.59 l/min per axis (the
 recommended pump), still air at 20 °C, base on the machine table.
 
+**Without water** (pump failure), see [`scenarios/summary.md`](scenarios/summary.md).
+
 ## Short answer
 
 - **The coil runs 4.7 K over its limit at the full 2.0 A.** Its hottest point settles at
