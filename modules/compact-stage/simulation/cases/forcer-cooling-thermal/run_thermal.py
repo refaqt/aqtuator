@@ -456,34 +456,73 @@ class Model:
                 np.add.at(q, b, qf)
         return edges, q
 
+    def water_temps(self, T, p, nb=400):
+        """Water temperature along the path, from the wall temperatures T.
+
+        The path is cut into nb pieces. In each piece the water leaves at
+        tw_b = (m c tw_(b-1) + sum h A T_wall) / (m c + sum h A): the heat the
+        water takes up equals the heat from the walls, with the water of the
+        piece at its outlet temperature. This is stable for any flow. With no
+        flow, the water of each piece sits at the mean temperature of its
+        walls and takes no heat; it still carries heat from one wall of the
+        piece to the other. Returns the piece edges and the water temperature
+        of each piece (piecewise constant, len nb)."""
+        edges = np.linspace(0, self.s_total * 1.0001, nb + 1)
+        G = np.zeros(nb)
+        GT = np.zeros(nb)
+        for w in self.wet:
+            fc = self.faces[w["body"]]
+            for zone, h in (("channel", p["h_channel"]), ("passage", p["h_passage"])):
+                sel = w["zone"] == zone
+                if not sel.any():
+                    continue
+                idx = w["faces"][sel]
+                tm = T[fc["tri"][idx] + self.offset[w["body"]]] @ fem.TRI_V
+                g = h * 1e-6 * fc["area"][idx]
+                b = np.clip(np.searchsorted(edges, w["s"][sel]) - 1, 0, nb - 1)
+                np.add.at(G, b, g)
+                np.add.at(GT, b, g * tm)
+        mc = self.cfg["water"]["rho"] * p["flow"] / 60000.0 * self.cfg["water"]["cp"]   # W/K
+        tw = np.zeros(nb)
+        prev = p["t_in"]
+        for b in range(nb):
+            tw[b] = (mc * prev + GT[b]) / (mc + G[b]) if (mc + G[b]) > 0 else prev
+            prev = tw[b]
+        return edges, tw
+
+    @staticmethod
+    def water_fn(edges, tw):
+        """Water temperature at path positions s (piecewise constant)."""
+        e, v = edges.copy(), tw.copy()
+        return lambda s: v[np.clip(np.searchsorted(e, s) - 1, 0, len(v) - 1)]
+
     def steady(self, p, solve=None, T_init=None, tol=1e-2):
         cfg = self.cfg
         mo = cfg["motor"]
-        mdot_c = cfg["water"]["rho"] * p["flow"] / 60000.0 * cfg["water"]["cp"]   # W/K
         if solve is None:
             solve = fem.solver(self.matrix(p))
         edges = np.array([0.0, self.s_total * 1.0001])
-        tw = np.array([p["t_in"], p["t_in"]])
+        tw = np.array([p["t_in"]])
         T = T_init
         cur = p.get("current", mo["current"])
         P = 1.5 * cur ** 2 * mo["r_ll_25"]
-        for it in range(40):
-            Tw = lambda s, e=edges.copy(), v=tw.copy(): np.interp(s, e, v)
-            T = solve(self.loads(p, Tw, P), x0=T)
-            e2, q = self.water_heat(T, p, Tw)
-            tw_new = p["t_in"] + np.concatenate([[0.0], np.cumsum(q)]) / mdot_c
+        for it in range(100):
+            T = solve(self.loads(p, self.water_fn(edges, tw), P), x0=T)
+            e2, tw_new = self.water_temps(T, p)
             fi = self.index["forcer"]
             Tf = T[self.offset[fi]:self.offset[fi] + len(self.xyz[fi])]
             t_coil = Tf.max()
             r = mo["r_ll_25"] + (mo["r_ll_120"] - mo["r_ll_25"]) * (t_coil - 25.0) / 95.0
             P_new = 1.5 * cur ** 2 * r
-            change = max(np.abs(np.interp(e2, edges, tw) - tw_new).max(), abs(P_new - P) * 0.87)
+            old = tw[np.clip(np.searchsorted(edges, 0.5 * (e2[1:] + e2[:-1])) - 1, 0, len(tw) - 1)]
+            change = max(np.abs(old - tw_new).max(), abs(P_new - P) * 0.87)
             edges, tw, P = e2, tw_new, P_new
             if change < tol and it > 1:
                 break
-        Tw = lambda s, e=edges.copy(), v=tw.copy(): np.interp(s, e, v)
+        Tw = self.water_fn(edges, tw)
         T = solve(self.loads(p, Tw, P), x0=T)
-        return {"T": T, "P": P, "s": edges, "tw": tw, "iterations": it + 1, "Tw": Tw}
+        return {"T": T, "P": P, "s": edges, "tw": np.concatenate([[p["t_in"]], tw]), "iterations": it + 1,
+                "Tw": Tw}
 
     # -- results ------------------------------------------------------------
     def body_T(self, T, i):
@@ -708,7 +747,12 @@ def main_flow(cfg):
     return op["q_axes"][0], rec["name"], op
 
 
-def transient(model, p, t_end=4 * 3600.0):
+def transient(model, p, t_end=4 * 3600.0, T0=None, trip_c=None, plan=None):
+    """Warm-up. From a cold start (all at the air temperature), or from the
+    field T0 (for example the cooled steady state, when the pump stops at
+    t = 0). With trip_c, the drive stops the motor (current 0) when the
+    hottest coil point reaches trip_c; the solve goes on to show the heat
+    that soaks into the parts after the stop."""
     cfg = model.cfg
     mats = cfg["materials"]
     n = model.n
@@ -716,22 +760,32 @@ def transient(model, p, t_end=4 * 3600.0):
     for i, mat in enumerate(model.mats):
         if mat == "forcer":
             rc = cfg["motor"]["mass"] / (model.V_forcer * 1e-9) * cfg["motor"]["c_specific"] * 1e-9
+        elif mat == "water":
+            continue
         else:
             rc = mats[mat]["rho"] * mats[mat]["c"] * 1e-9
         Ci = fem.capacity(model.tets[i], model.vol[i], np.full(len(model.tets[i]), rc), model.offset[i], n)
         C = Ci if C is None else C + Ci
     K = model.matrix(p)
     mo = cfg["motor"]
-    mdot_c = cfg["water"]["rho"] * p["flow"] / 60000.0 * cfg["water"]["cp"]
-    T = np.full(n, p["t_air"])
-    T[:] = p["t_in"] if abs(p["t_in"] - p["t_air"]) < 1e-9 else p["t_air"]
-    edges = np.array([0.0, model.s_total * 1.0001])
-    tw = np.array([p["t_in"], p["t_in"]])
-    P = 1.5 * mo["current"] ** 2 * mo["r_ll_25"]
-    plan = [(10.0, 6), (60.0, 9), (240.0, 12), (900.0, int((t_end - 3540.0) / 900.0))]
+    cur = p.get("current", mo["current"])
+    if T0 is None:
+        T = np.full(n, p["t_air"])
+        T[:] = p["t_in"] if abs(p["t_in"] - p["t_air"]) < 1e-9 else p["t_air"]
+    else:
+        T = T0.copy()
+    fi = model.index["forcer"]
+    edges, tw = model.water_temps(T, p)
+
+    def loss(T):
+        t_coil = model.body_T(T, fi).max()
+        return 1.5 * cur ** 2 * (mo["r_ll_25"] + (mo["r_ll_120"] - mo["r_ll_25"]) * (t_coil - 25.0) / 95.0)
+    P = loss(T) if T0 is not None else 1.5 * cur ** 2 * mo["r_ll_25"]
+    if plan is None:
+        plan = [(10.0, 6), (60.0, 9), (240.0, 12), (900.0, int((t_end - 3540.0) / 900.0))]
     t = 0.0
     hist = []
-    fi = model.index["forcer"]
+    on, t_trip = True, None
 
     def record():
         s = {"t": t, "P": P, "water_out": float(tw[-1])}
@@ -745,18 +799,113 @@ def transient(model, p, t_end=4 * 3600.0):
         A = (C / dt + K).tocsr()
         solve = fem.solver(A)
         for _ in range(steps):
-            Tw = lambda s, e=edges.copy(), v=tw.copy(): np.interp(s, e, v)
+            Tw = model.water_fn(edges, tw)
             b = C @ T / dt + model.loads(p, Tw, P)
             T = solve(b, x0=T)
             t += dt
-            e2, q = model.water_heat(T, p, Tw)
-            tw = p["t_in"] + np.concatenate([[0.0], np.cumsum(q)]) / mdot_c
-            edges = e2
-            t_coil = model.body_T(T, fi).max()
-            P = 1.5 * mo["current"] ** 2 * (mo["r_ll_25"] + (mo["r_ll_120"] - mo["r_ll_25"]) * (t_coil - 25.0) / 95.0)
+            edges, tw = model.water_temps(T, p)
+            if on and trip_c is not None and model.body_T(T, fi).max() >= trip_c:
+                on, t_trip = False, t
+                log("warm-up: the coil reached %.1f C after %.0f s: motor stopped" % (trip_c, t))
+            P = loss(T) if on else 0.0
             record()
         log("warm-up: %.0f s, coil %.2f C" % (t, hist[-1]["forcer_max"]))
+    if trip_c is not None:
+        return {"history": hist, "t_trip_s": t_trip, "T_end": T}
     return hist
+
+
+SCENARIO_KEYS = ("current", "t_in", "t_air", "table", "balls", "forcer_face", "metal_bolted", "resin_block",
+                 "emissivity", "h_scale")
+
+
+def scenario_growth(cfg, geom, gdir, model, T, t_ref):
+    """Thermal growth of one scenario, on the coarser growth mesh (as main())."""
+    mech = Model(cfg, geom, gdir, scale={"_default": cfg["mesh"]["mech_scale"], "cooling_block": 1.0,
+                                         "water": 1.0})
+    Tm = np.zeros(mech.n)
+    for i, nm in enumerate(mech.names):
+        j = model.index[nm]
+        Tm[mech.offset[i]:mech.offset[i] + len(mech.xyz[i])] = fem.interp_tet(
+            model.xyz[j], model.tets[j], model.body_T(T, j), mech.xyz[i])
+    out = {}
+    for label, soft in (("forcer_tied", False), ("forcer_slides", True)):
+        u = mechanics(mech, Tm, t_ref, "free", soft_forcer=soft)
+        out[label] = mech_summary(mech, u, Tm, t_ref)
+        log("growth (%s): lift %.1f um, read head %.1f um, block stress %.2f MPa" % (
+            label, out[label]["top_lift_um"], out[label]["read_head_minus_scale_um"],
+            out[label]["cooling_block_vm_MPa"]["max"]))
+    return out
+
+
+def run_scenarios(names, model, cfg, geom, gdir, flow_main):
+    """Run the scenarios of scenarios.toml named in THERMAL_SCENARIO.
+
+    Writes simulation/results/forcer-cooling-thermal/scenarios/thermal_<name>.json."""
+    with open(os.path.join(ROOT, "simulation", "cases", CASE, "scenarios.toml"), "rb") as f:
+        scn = tomllib.load(f)
+    by_name = {s["name"]: s for s in scn["scenario"]}
+    unknown = [n for n in names if n not in by_name]
+    if unknown:
+        raise SystemExit("ERROR: no scenario %s in scenarios.toml (there are: %s)"
+                         % (", ".join(unknown), ", ".join(by_name)))
+    out_dir = os.path.join(ROOT, "simulation", "results", CASE, "scenarios")
+    os.makedirs(out_dir, exist_ok=True)
+    for name in names:
+        d = dict(scn.get("defaults", {}))
+        d.update(by_name[name])
+        kind = d.get("kind", "steady")
+        flow = d.get("flow_lpm", flow_main)
+        kw = {k: d[k] for k in SCENARIO_KEYS if k in d}
+        p = params(cfg, flow, **kw)
+        trip = d.get("trip_c")
+        log("scenario %s (%s): flow %.3f l/min, %s" % (name, kind, flow, kw))
+        res = {"name": name, "description": d.get("description", ""), "kind": kind, "inputs": d, "params": p}
+        if kind == "steady":
+            r = model.steady(p)
+            res.update(model.summary(r, p))
+            res["over_trip_K"] = res["coil_max"] - trip if trip is not None else None
+            if d.get("growth"):
+                res["growth"] = scenario_growth(cfg, geom, gdir, model, r["T"], cfg["air"]["t_air"])
+        elif kind == "pump-stops":
+            p0 = params(cfg, flow_main, **kw)
+            r0 = model.steady(p0)
+            res["start"] = model.summary(r0, p0)
+            plan = [(10.0, 90), (60.0, 45), (300.0, max(0, int((d.get("t_end_s", 7200.0) - 3600.0) / 300.0)))]
+            tr = transient(model, p, T0=r0["T"], trip_c=trip, plan=plan)
+            res["t_trip_s"] = tr["t_trip_s"]
+            res["history"] = tr["history"]
+            res["peak"] = {k[:-4]: max(h[k] for h in tr["history"]) for k in tr["history"][0] if k.endswith("_max")}
+        elif kind == "derate":
+            # With the copper loss held fixed the model is linear: each
+            # temperature is a + b P. Two solves give a and b for the coil.
+            mo = cfg["motor"]
+            c0 = []
+            solve = fem.solver(model.matrix(p))
+            i0 = p.get("current", mo["current"])
+            T = None
+            for i_try in (i0, 0.8 * i0):
+                r = model.steady(dict(p, current=i_try), solve=solve, T_init=T)
+                T = r["T"]
+                c0.append((r["P"], float(model.body_T(T, model.index["forcer"]).max())))
+            (P1, T1), (P2, T2) = c0
+            b = (T2 - T1) / (P2 - P1)
+            P_max = P1 + (trip - T1) / b
+            r_trip = mo["r_ll_25"] + (mo["r_ll_120"] - mo["r_ll_25"]) * (trip - 25.0) / 95.0
+            i_max = math.sqrt(P_max / (1.5 * r_trip))
+            p2 = params(cfg, flow, **dict(kw, current=i_max))
+            r = model.steady(p2, solve=solve)
+            res.update(model.summary(r, p2))
+            res["current_max"] = i_max
+            res["force_max_N"] = i_max * mo["force_constant"]
+            log("derated: %.3f A (%.0f N), coil %.2f C" % (i_max, res["force_max_N"], res["coil_max"]))
+        if "coil_max" in res:
+            log("%s: coil %.2f C, carriage-bottom max %.2f C, cooling block max %.2f C, balance %.3f %%" % (
+                name, res["coil_max"], res["bodies"]["carriage_bottom"]["max"],
+                res["bodies"]["cooling_block"]["max"], res["balance"]["error_pct"]))
+        with open(os.path.join(out_dir, "thermal_%s.json" % name), "w") as f:
+            json.dump(res, f, indent=1)
+        log("wrote scenarios/thermal_%s.json" % name)
 
 
 def main():
@@ -772,6 +921,10 @@ def main():
     flow, pump_name, op = main_flow(cfg)
     model.calibrate_forcer(params(cfg, flow))
     log("main flow %.3f l/min per axis (%s)" % (flow, pump_name))
+    scen = os.environ.get("THERMAL_SCENARIO", "").strip()
+    if scen:
+        run_scenarios([s.strip() for s in scen.split(",") if s.strip()], model, cfg, geom, gdir, flow)
+        return
     t_ref = cfg["air"]["t_air"]
 
     results = {"flow_main": flow, "pump_main": pump_name, "operating_point": op,

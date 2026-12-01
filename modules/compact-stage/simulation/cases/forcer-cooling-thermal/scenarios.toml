@@ -1,0 +1,83 @@
+# SPDX-FileCopyrightText: 2025-2026 Refaqt (BE 0804.145.539) and contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Scenarios of the forcer cooling study. Each scenario changes a few inputs of
+# case.toml. Both models read this file:
+#
+#   python lumped.py                       (simple network model, seconds)
+#   THERMAL_SCENARIO=<name>,<name> freecadcmd run_thermal.py   (full model)
+#
+# To study a new situation, copy a [[scenario]] block, give it a new name and
+# change the values. Keys you leave out keep their case.toml value.
+#
+# Keys of a scenario:
+#   name         short name, used in file names
+#   description  one sentence
+#   kind         "steady"     the end state after a long time
+#                "pump-stops" warm-up: start from the cooled steady state at
+#                             the same current, the flow drops to flow_lpm at t = 0
+#                "derate"     flow as given: the highest continuous current that
+#                             keeps the coil at trip_c
+#   flow_lpm     water flow per axis, l/min. 0 = no flow (pump stopped). Leave it
+#                out for the operating point of the recommended pump.
+#   current      A rms, motor current
+#   trip_c       C, the coil temperature at which the drive stops the motor
+#                (the PTC sensor in the coil). Leave it out: the motor never stops.
+#   t_end_s      s, length of a warm-up
+#   t_in, t_air  C, water at the inlet and room air
+#   table, balls, forcer_face, metal_bolted, resin_block
+#                W/(m2 K), contact conductance of that joint (see case.toml)
+#   emissivity   of the open faces
+#   growth       true: also solve the thermal growth (full model only, slow)
+
+# Drive setting of the continuous current (DRV-03, motor-drive.sysml).
+[defaults]
+current = 1.96
+trip_c = 120.0
+
+[[scenario]]
+name = "cooled"
+description = "Reference: the recommended pump runs, 1.96 A continuous."
+kind = "steady"
+
+[[scenario]]
+name = "cooled-2.0A"
+description = "Check: the main case of the 2026-11-25 study (2.0 A); its coil was 124.7 C."
+kind = "steady"
+current = 2.0
+
+[[scenario]]
+name = "pump-dead-motor-runs"
+description = "The pump has stopped and the motor keeps 1.96 A: nothing stops it."
+kind = "steady"
+flow_lpm = 0.0
+growth = true
+
+[[scenario]]
+name = "pump-dead-ptc-trips"
+description = "The pump stops at t = 0; the drive stops the motor when the coil reaches 120 C."
+kind = "pump-stops"
+flow_lpm = 0.0
+t_end_s = 7200.0
+
+[[scenario]]
+name = "pump-weak"
+description = "The pump is weak or the filter is blocked: 0.05 l/min, 1.96 A, nothing stops it."
+kind = "steady"
+flow_lpm = 0.05
+
+[[scenario]]
+name = "pump-dead-worst"
+description = "No flow, 1.96 A, warm room (30 C), poor contact to the table and through the balls."
+kind = "steady"
+flow_lpm = 0.0
+t_air = 30.0
+t_in = 30.0
+table = 300.0
+balls = 300.0
+
+[[scenario]]
+name = "pump-dead-derated"
+description = "No flow: the highest continuous current that keeps the coil at 120 C."
+kind = "derate"
+flow_lpm = 0.0
