@@ -377,6 +377,10 @@ def run_scenario(net, scn, s, flow_main):
         out["over_trip_K"] = out["coil"] - trip if trip is not None else None
     elif kind == "pump-stops":
         start = dict(c, flow=flow_main)
+        st = net.steady(start)
+        if trip is not None and st["coil"] >= trip:
+            print("note: %s: the start is already at %.1f C, at or over the trip point; the network is too coarse "
+                  "this close to it. Use the full model." % (d["name"], st["coil"]))
         tr = net.transient(start, c, d.get("t_end_s", 7200.0), trip)
         out.update({"t_trip_s": tr["t_trip_s"], "peak": tr["peak"], "history": tr["history"],
                     "start": net.steady(start)})

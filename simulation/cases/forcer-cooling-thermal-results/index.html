@@ -170,7 +170,8 @@ ol li, ul li { margin: 3px 0; }
   <div id="nowater-text"></div>
   <h3>All cases</h3>
   <p class="muted">Steady state: the end temperatures after a long time. Full model: the finite element model of this page.
-  Simple model: three nodes (coil, carriage, base), fitted to the main case of the full model; it gives averages only.</p>
+  Simple model: three nodes (coil, carriage, base), fitted to two cases of the full model (water flows, and pump stopped);
+  it gives averages only.</p>
   <div class="tablewrap"><table id="case-table"></table></div>
   <div class="grid2">
     <div><h3>The pump stops at t = 0</h3><div id="plot-stop" class="plot tall"></div><p class="muted" id="stop-text"></p></div>
@@ -205,7 +206,7 @@ ol li, ul li { margin: 3px 0; }
       <button data-m="T" aria-pressed="true">Temperature</button>
       <button data-m="u" aria-pressed="false">Thermal growth</button>
     </span>
-    <label>Case: <select id="case3d"><option value="main">water flows, 2.0 A (main case)</option></select></label>
+    <label>Case: <select id="case3d"><option value="main">Water flows, 2.0 A (main case)</option></select></label>
     <label>Base on the table: <select id="support"><option value="free">free to grow (main case)</option><option value="clamped">bottom clamped</option></select></label>
     <label>Colour range: <select id="range"><option value="stage">stage parts, without the forcer</option><option value="all">all parts switched on</option></select></label>
     <label>Growth drawn <input type="range" id="scale" min="0" max="4" step="0.05" value="2.7"> × <span id="scale-v"></span></label>

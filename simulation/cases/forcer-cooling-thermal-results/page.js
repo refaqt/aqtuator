@@ -635,7 +635,7 @@
       return [esc(label(x)), flowTxt, fmt(curr, 2) + " A",
         `${C(x.coil_max)} / ${lm ? C(lm.coil) : "—"}`, C(x.bodies.carriage_bottom.max), C(x.bodies.cooling_block.max),
         x.cooling_block_head_max !== null && x.cooling_block_head_max !== undefined ? C(x.cooling_block_head_max) : "—", C(x.bodies.base.mean),
-        `${fmt(bal.water, 0)} / ${fmt(bal.table + bal.table_gap, 0)} / ${fmt(bal.conv + bal.rad, 0)} W`];
+        `${fmt(Math.abs(bal.water) < 0.5 ? 0 : bal.water, 0)} / ${fmt(bal.table + bal.table_gap, 0)} / ${fmt(bal.conv + bal.rad, 0)} W`];
     });
     table("case-table", ["Case", "Water", "Current", "Coil max<br><small>full / simple</small>", "Carriage-bottom max", "Block max",
       "Block head<br><small>at the fittings</small>", "Base mean", "Heat out<br><small>water / table / air</small>"], rows, [2, 3, 4, 5, 6, 7, 8]);
@@ -647,7 +647,7 @@
         ["carriage_bottom_max", "carriage-bottom, hottest", S("--s1")], ["base_mean", "base, mean", S("--s4")]]
         .map(([k, n, c]) => ({ x: tm, y: h.map((x) => x[k]), mode: "lines", name: n, line: { color: c, width: 2 } }));
       const lm = LMS("pump-dead-ptc-trips");
-      if (lm && lm.history) tr.push({ x: lm.history.t.map((v) => v / 60), y: lm.history.coil, mode: "lines", name: "coil, simple model",
+      if (lm && lm.history && lm.start && lm.start.coil < coilLim) tr.push({ x: lm.history.t.map((v) => v / 60), y: lm.history.coil, mode: "lines", name: "coil, simple model",
         line: { color: S("--bad"), width: 1.5, dash: "dot" } });
       const shapes = ptc.t_trip_s !== null ? [{ type: "line", x0: ptc.t_trip_s / 60, x1: ptc.t_trip_s / 60, yref: "paper", y0: 0, y1: 1,
         line: { color: S("--muted"), dash: "dash", width: 1 } }] : [];
@@ -677,7 +677,7 @@
     // materials
     const mats = D.materials.slice().sort((a, b) => b.hdt_045 - a.hdt_045);
     const cases = [dead, worst].filter(Boolean);
-    table("nowater-mat-table", ["Material", "Process", "HDT 0.45 MPa"].concat(cases.map((x) => `Margin: ${esc(label(x).toLowerCase())}`)).concat(["Data sheet"]),
+    table("nowater-mat-table", ["Material", "Process", "HDT 0.45 MPa"].concat(cases.map((x) => `Margin: ${esc(label(x))}`)).concat(["Data sheet"]),
       mats.map((m) => [esc(m.name), m.process, m.hdt_045 + " °C"].concat(cases.map((x) => {
         const mg = m.hdt_045 - x.bodies.cooling_block.max;
         return `${fmt(mg, 0)} K ${badge(marginCls(mg), mg >= 20 ? "fits" : mg >= 5 ? "little margin" : mg >= 0 ? "at the limit" : "too hot")}`;
@@ -747,7 +747,7 @@ freecadcmd modules/compact-stage/simulation/cases/forcer-cooling-thermal/export_
     V.n = n; V.T = decode(F.T); V.Tmain = V.T; V.coilMax = M.coil_max; V.caseName = "main";
     if (SC && SC.fields) {
       const sel = $("case3d");
-      Object.keys(SC.fields).forEach((k) => { const o = document.createElement("option"); o.value = k; o.textContent = (CASE_LABEL[k] || k).toLowerCase(); sel.appendChild(o); });
+      Object.keys(SC.fields).forEach((k) => { const o = document.createElement("option"); o.value = k; o.textContent = CASE_LABEL[k] || k; sel.appendChild(o); });
       sel.addEventListener("change", () => {
         const k = sel.value;
         V.caseName = k;
@@ -872,7 +872,7 @@ freecadcmd modules/compact-stage/simulation/cases/forcer-cooling-thermal/export_
         Object.keys(KIND_COL).map((k) => [KIND_LABEL[k], KIND_COL[k]]);
       $("legend-text").innerHTML = m.map(([t, c]) => `<span><span class="swatch" style="background:rgb(${c.map((q) => Math.round(q * 255)).join(",")})"></span>${esc(t)}</span>`).join(" &nbsp; ");
     }
-    $("overlay").innerHTML = mode === "T" ? (V.caseName === "main" ? "Temperature at rated current, steady state" : "Temperature: " + esc((CASE_LABEL[V.caseName] || V.caseName).toLowerCase()) + ", steady state") : mode === "u" ? `Thermal growth, base ${V.support === "free" ? "free to grow" : "clamped"}` :
+    $("overlay").innerHTML = mode === "T" ? (V.caseName === "main" ? "Temperature at rated current, steady state" : "Temperature, steady state: " + esc(CASE_LABEL[V.caseName] || V.caseName)) : mode === "u" ? `Thermal growth, base ${V.support === "free" ? "free to grow" : "clamped"}` :
       mode === "bc" ? "Boundary condition of each face" : "Parts of the model";
   }
 
