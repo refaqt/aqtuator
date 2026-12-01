@@ -41,6 +41,11 @@ hose_source = "https://www.festo.com/be/nl/a/197383/"
 boil_c = 100.0                # water boils (at 1 bar): pressure in the closed print
 # NBR O-rings: no data sheet in the repository; the limit is not confirmed.
 
+# The simple network model (lumped.py) is fitted to the main case of the full
+# model and to this no-flow case of the full model. Run that case first.
+[lumped]
+fit_no_flow = "pump-dead-motor-runs"
+
 # Drive setting of the continuous current (DRV-03, motor-drive.sysml).
 [defaults]
 current = 1.96

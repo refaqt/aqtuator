@@ -20,6 +20,8 @@ Three nodes, each at one temperature:
 Heat paths:
 
 - coil -> carriage: R_cf (fitted, close to the data sheet 0.87 K/W);
+- coil -> base: G_coil_base (fitted; the forcer bottom across the air gap to
+  the magnet track);
 - carriage -> water: Q = eps m c (T_carriage - T_in), eps = 1 - exp(-UA / m c),
   1/UA = 1/(h A wetted) + R_wall. No flow: no heat into the water;
 - carriage -> base: G_cb (fitted; guide blocks and the air gap over the track);
@@ -28,8 +30,11 @@ Heat paths:
 - carriage and base -> air: still-air convection that grows with
   (dT / dT_ref)^0.25, plus radiation.
 
-The unknown values (R_cf, R_wall, G_cb, R_s, the air film) are fitted to the
-main case of the full model (results/forcer-cooling-thermal/thermal.json).
+The unknown values (R_cf, G_coil_base, R_wall, G_cb, R_s, the air film) are
+fitted to two cases of the full model: its main case (water flows,
+results/forcer-cooling-thermal/thermal.json) and a case with no flow
+(fit_no_flow in scenarios.toml). Fitted to the cooled case alone, the network
+put the heat on the wrong paths and was about 30 K too cool without water.
 --check then compares the network with every case of the full model that
 was not used for the fit.
 
@@ -140,19 +145,20 @@ class Network:
         Tc, Tk, Tb = T
         f = self.fitted
         q_cf = (Tc - Tk) / f["R_cf"]
+        q_cb0 = f.get("G_coil_base", 0.0) * (Tc - Tb)
         q_w = self.water_heat(c, Tk)
         q_ka = self.air_heat(self.A_air_c, Tk, c)
         q_kb = f["G_cb"] * (Tk - Tb)
         q_ba = self.air_heat(self.A_air_b, Tb, c)
         q_bt = self.G_table(c) * (Tb - c["t_air"])
-        return {"coil_to_carriage": q_cf, "water": q_w, "carriage_air": q_ka, "carriage_to_base": q_kb,
-                "base_air": q_ba, "table": q_bt, "loss": P}
+        return {"coil_to_carriage": q_cf, "coil_to_base": q_cb0, "water": q_w, "carriage_air": q_ka,
+                "carriage_to_base": q_kb, "base_air": q_ba, "table": q_bt, "loss": P}
 
     def residual(self, c, T, P):
         q = self.flows(c, T, P)
-        return np.array([P - q["coil_to_carriage"],
+        return np.array([P - q["coil_to_carriage"] - q["coil_to_base"],
                          q["coil_to_carriage"] - q["water"] - q["carriage_air"] - q["carriage_to_base"],
-                         q["carriage_to_base"] - q["base_air"] - q["table"]])
+                         q["carriage_to_base"] + q["coil_to_base"] - q["base_air"] - q["table"]])
 
     def steady(self, c, P_fixed=None):
         T = np.array([c["t_air"] + 80.0, c["t_air"] + 5.0, c["t_air"] + 1.0])
@@ -226,43 +232,71 @@ class Network:
         return lo
 
     # -- fit to the full model ------------------------------------------------
-    def fit(self, full):
-        """Set the unknown values from the main case of the full model."""
-        m = full["main"]
-        p = m["params"]
-        bal = m["balance"]
-        b = m["bodies"]
-        vol = self.cfg["lumped"]["volume_mm3"]
+    def fit(self, full, no_flow=None):
+        """Set the unknown values from the full model.
 
-        def mean(names):
-            return sum(b[n]["mean"] * vol[n] for n in names) / sum(vol[n] for n in names)
-        Tk, Tb, Tc = mean(CARRIAGE), mean(BASE), m["coil_max"]
-        ta, P = p["t_air"], m["P_loss_W"]
-        c = self.case(p["flow"], t_in=p["t_in"], t_air=ta)
+        Two cases: the main case of the full model (water flows) and, when it
+        exists, a full-model case with no flow (no_flow, a scenario result).
+        The two cases send the heat along different paths, so together they
+        fix both the coil-to-carriage and the coil-to-base path. With the main
+        case alone, the coil-to-base path is set to zero; the network then
+        fits the cooled cases but is far too cool without water."""
+        vol = self.cfg["lumped"]["volume_mm3"]
+        cases = [full["main"]] + ([no_flow] if no_flow else [])
+        rows = []
+        for m in cases:
+            b = m["bodies"]
+
+            def mean(names):
+                return sum(b[n]["mean"] * vol[n] for n in names) / sum(vol[n] for n in names)
+            bal = m["balance"]
+            rows.append({"Tc": m["coil_max"], "Tk": mean(CARRIAGE), "Tb": mean(BASE), "P": m["P_loss_W"],
+                         "ta": m["params"]["t_air"], "q_w": bal["water"], "q_air": bal["conv"] + bal["rad"],
+                         "q_tab": bal["table"] + bal["table_gap"], "flow": m["params"]["flow"],
+                         "t_in": m["params"]["t_in"]})
         f = self.fitted
-        f["R_cf"] = (Tc - Tk) / P
-        # air: one film for both nodes, from the total convection and radiation
-        eps = c["emissivity"]
-        h_rad_k = eps * 4 * SIGMA * (0.5 * (Tk + ta) + 273.15) ** 3
-        h_rad_b = eps * 4 * SIGMA * (0.5 * (Tb + ta) + 273.15) ** 3
-        q_air = bal["conv"] + bal["rad"]
-        self.dT_ref = Tk - ta
-        # q_air = (h + h_rad_k) A_k dTk + (h (dTb/dTk)^0.25 + h_rad_b) A_b dTb
-        a = self.A_air_c * (Tk - ta) + self.A_air_b * (Tb - ta) * ((Tb - ta) / (Tk - ta)) ** 0.25
-        f["h_conv_ref"] = (q_air - h_rad_k * self.A_air_c * (Tk - ta) - h_rad_b * self.A_air_b * (Tb - ta)) / a
-        q_ba = self.air_heat(self.A_air_b, Tb, c)
-        q_ka = q_air - q_ba
-        q_w = bal["water"]
-        f["G_cb"] = (P - q_w - q_ka) / (Tk - Tb)
-        g_t = (bal["table"] + bal["table_gap"]) / (Tb - ta)
-        f["R_s"] = max(0.0, 1.0 / (g_t - self.G_gap) - 1.0 / (c["table"] * self.A_table))
-        # water: effectiveness from the heat into the water
+        f["G_coil_base"] = 0.0
+        self.dT_ref = 5.0
+        # air: one film for both nodes, least squares over the cases
+        A, y = [], []
+        for r in rows:
+            c = self.case(r["flow"], t_air=r["ta"])
+            dk, db = r["Tk"] - r["ta"], r["Tb"] - r["ta"]
+            h_rad = lambda T: c["emissivity"] * 4 * SIGMA * (0.5 * (T + r["ta"]) + 273.15) ** 3
+            A.append(self.A_air_c * dk * (dk / self.dT_ref) ** 0.25 + self.A_air_b * db * (abs(db) / self.dT_ref) ** 0.25)
+            y.append(r["q_air"] - h_rad(r["Tk"]) * self.A_air_c * dk - h_rad(r["Tb"]) * self.A_air_b * db)
+        f["h_conv_ref"] = float(np.dot(A, y) / np.dot(A, A))
+        for r in rows:
+            r["q_ba"] = self.air_heat(self.A_air_b, r["Tb"], self.case(r["flow"], t_air=r["ta"]))
+        # coil: P = (Tc - Tk) / R_cf + G_coil_base (Tc - Tb)
+        if len(rows) >= 2:
+            M = np.array([[r["Tc"] - r["Tk"], r["Tc"] - r["Tb"]] for r in rows])
+            g, *_ = np.linalg.lstsq(M, np.array([r["P"] for r in rows]), rcond=None)
+            if g[1] > 0 and g[0] > 0:
+                f["R_cf"], f["G_coil_base"] = 1.0 / g[0], float(g[1])
+            else:
+                f["R_cf"] = float(np.mean([(r["Tc"] - r["Tk"]) / r["P"] for r in rows]))
+        else:
+            f["R_cf"] = (rows[0]["Tc"] - rows[0]["Tk"]) / rows[0]["P"]
+        # carriage -> base: what the base gives off, less what comes straight from the coil
+        num = sum((r["q_tab"] + r["q_ba"] - f["G_coil_base"] * (r["Tc"] - r["Tb"])) * (r["Tk"] - r["Tb"]) for r in rows)
+        f["G_cb"] = num / sum((r["Tk"] - r["Tb"]) ** 2 for r in rows)
+        # table: contact on the strips with a spreading resistance in series
+        rs = []
+        for r in rows:
+            g_t = r["q_tab"] / (r["Tb"] - r["ta"])
+            rs.append(1.0 / (g_t - self.G_gap) - 1.0 / (self.cfg["contact"]["table"] * self.A_table))
+        f["R_s"] = max(0.0, float(np.mean(rs)))
+        # water: effectiveness from the heat into the water (main case)
+        r = rows[0]
+        c = self.case(r["flow"], t_in=r["t_in"], t_air=r["ta"])
         mc = self.cfg["water"]["rho"] * c["flow"] * LPM * self.cfg["water"]["cp"]
-        e = q_w / (mc * (Tk - c["t_in"]))
+        e = r["q_w"] / (mc * (r["Tk"] - c["t_in"]))
         ua = -mc * math.log(1.0 - e)
         f["R_wall"] = 0.0
         f["R_wall"] = max(0.0, 1.0 / ua - 1.0 / self.UA(c))
-        f["T_fit"] = {"coil": Tc, "carriage": Tk, "base": Tb}
+        f["fit_cases"] = ["main case of thermal.json"] + ([no_flow["name"]] if no_flow else [])
+        f["T_fit"] = [{"coil": r["Tc"], "carriage": r["Tk"], "base": r["Tb"]} for r in rows]
         return f
 
 
@@ -288,7 +322,7 @@ def check(net, full):
         return sum(b[n]["mean"] * vol[n] for n in names) / sum(vol[n] for n in names)
     # a two-node test against a hand formula: no water, no air, base on the table
     saved = dict(net.fitted)
-    net.fitted.update({"R_cf": 1.0, "G_cb": 2.0, "R_s": 0.0, "h_conv_ref": 0.0})
+    net.fitted.update({"R_cf": 1.0, "G_cb": 2.0, "G_coil_base": 0.0, "R_s": 0.0, "h_conv_ref": 0.0})
     c = net.case(0.0, emissivity=0.0)
     r = net.steady(c, P_fixed=10.0)
     g_t = net.G_table(c)
@@ -378,9 +412,21 @@ def main():
     a = ap.parse_args()
     cfg, scn, full = load_inputs()
     net = Network(cfg, full)
-    fitted = net.fit(full)
-    print("fitted: R_cf %.3f K/W, G_cb %.2f W/K, R_s %.3f K/W, R_wall %.3f K/W, air film %.2f W/(m2 K) at %.1f K"
-          % (fitted["R_cf"], fitted["G_cb"], fitted["R_s"], fitted["R_wall"], fitted["h_conv_ref"], net.dT_ref))
+    nf = None
+    name = scn.get("lumped", {}).get("fit_no_flow")
+    if name:
+        p = os.path.join(RESULTS, "scenarios", "thermal_%s.json" % name)
+        if os.path.exists(p):
+            with open(p) as f:
+                nf = json.load(f)
+        else:
+            print("WARNING: no full-model result %s yet: fitted to the cooled main case only. "
+                  "Without water this network is far too cool." % os.path.relpath(p))
+    fitted = net.fit(full, nf)
+    print("fitted to %s: R_cf %.3f K/W, coil to base %.2f W/K, carriage to base %.2f W/K, R_s %.3f K/W, "
+          "R_wall %.3f K/W, air film %.2f W/(m2 K) at %.0f K"
+          % (" and ".join(fitted["fit_cases"]), fitted["R_cf"], fitted["G_coil_base"], fitted["G_cb"], fitted["R_s"],
+             fitted["R_wall"], fitted["h_conv_ref"], net.dT_ref))
     print("heat capacity: coil %.0f J/K, carriage %.0f J/K, base %.0f J/K" % (net.C_coil, net.C_carr, net.C_base))
     result = {"fitted": fitted, "capacity_J_per_K": {"coil": net.C_coil, "carriage": net.C_carr, "base": net.C_base}}
     if a.check:
