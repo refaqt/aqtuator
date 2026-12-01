@@ -98,8 +98,10 @@ for (const iloop of [false, true]) for (const ctrl of ["single", "cascade"]) for
   check(t.limit.length > 0, `${tag}: ${ctrl === "single" ? "f_b" : "f_v"} ${(t.fv ?? t.fb).toFixed(1)} Hz is the highest, 2 % above it breaks ` +
     t.limit.map((b) => `${b.loop ? "velocity loop " : ""}${b.rule} (coupling × ${b.sc.toFixed(3)}, axial × ${b.sa.toFixed(3)}${b.hot ? ", coil hot" : ""})`).join(", "));
 
+  // The exact current (iBits 0): the rounded current leaves a small limit
+  // cycle, checked on its own below.
   const n = 3 * M.settleSamples(p, t);
-  const r = M.simulate(p, t, { samples: n, Famp: 0, window: n - 10 });
+  const r = M.simulate(p, t, { samples: n, Famp: 0, window: n - 10, iBits: 0 });
   const rest = Math.max(Math.abs(r.lo), Math.abs(r.hi));
   if (id === "colloc") {
     // The integrator holds the motor still. The stage stays off by what the
@@ -545,6 +547,33 @@ for (const ctrl of ["single", "cascade"]) {
   const Emag = 1.5 * co.L * x[pl.ii] ** 2;
   check(Math.abs(Ein - Ecu - Emag - Wm) < 1e-3 * Math.abs(Ein), `linear motor coil: energy in ${Ein.toPrecision(5)} J = ` +
     `copper ${Ecu.toPrecision(5)} + magnetic ${Emag.toPrecision(3)} + mechanical ${Wm.toPrecision(5)} J`);
+}
+
+// The current measurement: ±9 A over 12 bits gives steps of 18 A/4096. The
+// reading is symmetric for ± currents, clips at ±9 A, and 0 bits is exact.
+{
+  const p = { ...M.DEFAULTS };
+  const qi = M.currentStepSize(p), mi = M.currentMeas(p);
+  const pts = [0.001, 0.0123, -0.0123, 0.5, -0.5, 3.21, 8.999, 9.4, -12];
+  const ok = Math.abs(qi - 18 / 4096) < 1e-15 &&
+    pts.every((i) => Math.abs(mi(i) + mi(-i)) < 1e-15 && Math.abs(mi(i)) <= 9 &&
+      (Math.abs(i) >= 9 ? Math.abs(mi(i)) === 9 : Math.abs(mi(i) - i) <= qi / 2 + 1e-15 &&
+        Math.abs(mi(i) / qi - Math.round(mi(i) / qi)) < 1e-9)) &&
+    M.currentMeas({ ...p, iBits: 0 })(0.0123) === 0.0123;
+  check(ok, `current measurement: step ${(qi * 1000).toFixed(3)} mA, 0.0123 A reads ${mi(0.0123).toFixed(6)} A, ` +
+    `−0.0123 A reads ${mi(-0.0123).toFixed(6)} A, 9.4 A reads ${mi(9.4)} A, −12 A reads ${mi(-12)} A`);
+}
+
+// The rounded current in the steady state: 12 bits stays close to the exact
+// current, 4 bits (1.1 A steps) clearly does not.
+for (const id of ["linear", "colloc"]) {
+  const p = { ...M.DEFAULTS, iloop: true };
+  const t = M.tune(p, id);
+  const amp = (iBits) => M.steadyState({ ...p, iBits }, t).amp;
+  const a0 = amp(0), a12 = amp(12), a4 = amp(4);
+  check(Number.isFinite(a12) && Math.abs(a12 - a0) < 0.2 * a0 + 2e-9 && a4 > 1.2 * a0,
+    `${id}, current loop: vibration amplitude ${(a0 * 1e9).toFixed(2)} nm exact, ${(a12 * 1e9).toFixed(2)} nm at 12 bits, ` +
+    `${(a4 * 1e9).toFixed(2)} nm at 4 bits`);
 }
 
 if (failed) {
