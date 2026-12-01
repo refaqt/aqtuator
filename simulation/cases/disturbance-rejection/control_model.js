@@ -96,6 +96,12 @@
 // robustness rules, on the coil alone, at R hot and cold. The inner loop over
 // N current samples, with i_cmd held, is one exact linear map at the outer
 // rate (liftedStep), so the outer loops, their tuning and all charts see it.
+//
+// The current is measured with steps (p.iRange, p.iBits): the reading is
+// rounded to qi = 2·iRange/2^iBits (the span −iRange to +iRange over 2^iBits
+// counts, 18 A/4096 = 4.39 mA at the defaults) and clipped at ±iRange. Like
+// the encoder resolution, this acts only in the time simulations; the tuning
+// and the frequency charts leave it out (it acts like noise).
 
 const DEFAULTS = {
   Famp: 50,        // N, amplitude (peak) of the sine part of the cutting force
@@ -127,6 +133,8 @@ const DEFAULTS = {
   iloop: false,    // true: a PI current loop makes the force from a current command
   fcl: 16000,      // Hz, current loop rate, Copley Xenus Plus: 16 kHz (62.5 µs)
   iDelay: true,    // one sample of computation delay in the current loop (not confirmed for Copley)
+  iRange: 9,       // A, current measurement range, ±iRange (full span 2·iRange). Model units: A rms
+  iBits: 12,       // bits of the current measurement over the full span. 0: no rounding
   Kf: 92.5,        // N/A rms, force constant of the linear motor, MAXWELL MK21
   Rll: 13.8,       // Ω, coil resistance line to line at 25 °C, MK21
   RllHot: 19.0,    // Ω, the same at 120 °C, MK21 (the tuning must hold for both)
@@ -351,6 +359,18 @@ function currentStep(t, cs, i, icmd) {
   const out = cs[1];
   cs[1] = v;
   return out;
+}
+
+// The measured current: rounded to steps of qi = 2·iRange/2^iBits and
+// clipped at ±iRange. iBits 0 (or iRange 0): the exact current.
+function currentStepSize(p) {
+  const bits = p.iBits ?? 0, range = p.iRange ?? 0;
+  return bits > 0 && range > 0 ? 2 * range / 2 ** bits : 0;
+}
+function currentMeas(p) {
+  const qi = currentStepSize(p), range = p.iRange;
+  if (!(qi > 0)) return (i) => i;
+  return (i) => Math.min(range, Math.max(-range, qi * Math.round(i / qi)));
 }
 
 // The current loop for a bandwidth fi: Ci = Cp·R/L, and Cp makes the loop
@@ -1325,6 +1345,8 @@ function advance(S, x, u, Fmean, Famp, w, t0, out) {
 //           trajectories below), or none: hold still at 0.
 //   q:      encoder resolution in m (default p.q). Every measured position is
 //           rounded to a whole number of counts. 0: no rounding.
+//   iBits:  bits of the current measurement (default p.iBits, see
+//           currentMeas). 0: the exact current.
 //   track:  keep the reference r at every sample (with record 'all').
 //   sub:    parts per sample in the window. With the current loop it is
 //           rounded up to a whole number of parts per current sample; the
@@ -1348,6 +1370,7 @@ function simulate(p, tuned, opts = {}) {
   const full = stepCached(S, h, w), part = stepCached(S, h / subIn, w);
   const cs = new Array(ctrlSize(tuned)).fill(0);
   const ccs = lift ? [0, 0] : null;
+  const imeas = currentMeas(opts.iBits === undefined ? p : { ...p, iBits: opts.iBits });
   // The force on the motor side: the command u, or Kf·i with the current loop.
   const force = (u, xx) => (lift ? pl.Kf * xx[pl.ii] : u);
   const q = opts.q ?? p.q ?? 0;
@@ -1379,7 +1402,7 @@ function simulate(p, tuned, opts = {}) {
     }
     for (let j = 0; j < Ni; j++) {
       // The current loop: the voltage over this current sample.
-      const drive = lift ? currentStep(pl.ct, ccs, x[pl.ii], u / pl.Kf) : u;
+      const drive = lift ? currentStep(pl.ct, ccs, imeas(x[pl.ii]), u / pl.Kf) : u;
       if (lift) {
         if (Math.abs(drive) > vPeak) vPeak = Math.abs(drive);
         if (Math.abs(x[pl.ii]) > iPeak) iPeak = Math.abs(x[pl.ii]);
@@ -1657,7 +1680,7 @@ function lineTest(p, tuned, V) {
 // The page and the checks both read the functions from this one object.
 globalThis.ControlModel = {
   DEFAULTS, CASES, cabs, carg, cmul, cdiv, cadd, csub, csolve, expm, mechanics, plantFor, mechPlantFor, stepMatrices,
-  currentRate, coil, coilPlant, currentStep, currentLoopFor, currentTuning, currentClosedAt, currentBandwidth, currentData, liftedStep, plantResp, sections, plantAt,
+  currentRate, coil, coilPlant, currentStep, currentStepSize, currentMeas, currentLoopFor, currentTuning, currentClosedAt, currentBandwidth, currentData, liftedStep, plantResp, sections, plantAt,
   controllerAt, loopAt, complianceAt, forceRatioAt, sampledSteadyAt, sineComplianceAt, lobePoint, lobes, chatter, tune, margins, spectralRadius,
   plantFamily, robustness, velocityLoopFor, cascadeFor, feedforward, ctrlRow, ctrlStep, massLine, butterLP, CASCADE,
   logspace, toothFreq, frequencyData, simulate, settleSamples, steadyState, steadyAmplitude,

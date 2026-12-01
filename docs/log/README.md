@@ -226,3 +226,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-11-30 | [Disturbance Rejection page: current loop and measured path error](2026-11-30_disturbance-rejection-current-loop.md) | engineering, simulation, software |  |
 | 2026-11-30 | [Cabling for the MK21 and both encoders on the Copley XEC](2026-11-30_copley-xec-cabling-for-mk21-and-encoders.md) | engineering, purchasing |  |
 | 2026-11-30 | [Can we build our own servo drive for the MK21? A feasibility study](2026-11-30_self-built-drive-feasibility.md) | engineering, hardware, firmware, purchasing |  |
+| 2026-12-01 | [Disturbance Rejection page: current measurement resolution](2026-12-01_current-measurement-resolution.md) | engineering, simulation, software |  |
