@@ -16,7 +16,8 @@
 //
 // Links to the rest of the stage:
 //
-// - ENC-03 uses the top speed of the stage (STG-09). Both say 3 m/s.
+// - ENC-03 uses the top speed of the stage (STG-09). Both say 10 m/min
+//   (about 0.167 m/s). Until 2026-12-01 both said 3 m/s.
 // - ENC-04 allows any output that the chosen servo drive reads directly
 //   (DRV-08, EncoderSignal in motor-drive.sysml). For an absolute encoder,
 //   BiSS-C, EnDat 2.2 and other serial protocols are all allowed.
@@ -121,11 +122,14 @@ package LinearEncoderRequirements {
         requirement def <'ENC-03'> MaxSpeed {
             doc /*
              * The encoder keeps reporting the position at speeds above
-             * 3 m/s. Read the speed that holds at the resolution of ENC-01.
-             * A data sheet often gives a lower speed at a finer resolution.
+             * 10 m/min (about 0.167 m/s), the top speed of STG-09. Read the
+             * speed that holds at the resolution of ENC-01. A data sheet
+             * often gives a lower speed at a finer resolution. Until
+             * 2026-12-01 this said 3 m/s; encoders checked before then meet
+             * the new value too.
              */
             subject encoder : EncoderCandidate;
-            require constraint { encoder.maxSpeed > 3 [m/s] }
+            require constraint { encoder.maxSpeed > 0.167 [m/s] }
         }
 
         requirement def <'ENC-04'> OutputSignal {

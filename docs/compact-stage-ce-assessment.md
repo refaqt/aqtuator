@@ -12,6 +12,14 @@ This assessment follows the **Machinery Regulation (EU) 2023/1230**, which appli
 
 ## Short answer
 
+- **Update of 2026-12-01: the declared top speed is now 10 m/min (about 0.167 m/s), not 3 m/s**
+  (STG-09). At that speed the carriage brings little energy: about 0.3 J with 20 kg of payload,
+  far below the 18 J the end stops take. The motor push (about 4.7 J) now decides. The
+  assessment below was written for 3 m/s. It still holds for a drive that can run the carriage
+  faster: the speed limit must be set and locked in the drive. The drive can now also be a
+  low-voltage drive (DRV-04: 60 V or more), which limits the speed and force by itself. See the
+  [decision](decisions/2026-12-01_stage-targets-from-machining-cases.md).
+
 - **Legal route: the stage is "partly completed machinery"** under the Machinery Regulation (EU)
   2023/1230. A customer always builds it into a larger setup. So the stage gets technical
   documentation, a Declaration of Incorporation and assembly instructions, not a CE mark under
@@ -192,7 +200,7 @@ above the speed limit.
 | 15 kg | 1.07 m/s | 1.11 m/s |
 | 20 kg | 0.95 m/s | 0.99 m/s |
 
-- **3 m/s (STG-09) is not possible at any payload with today's dampers.** It needs stronger end
+- **3 m/s (the old STG-09, until 2026-12-01) is not possible at any payload with today's dampers.** It needs stronger end
   stops. The end bumper study shows the TA21-9 and the TA22-10 do not fit the 20.4 mm free height
   today, so a different damper type or a changed base would be needed.
 - **How to use the table.** Take the row at or above the customer's real payload, including
@@ -391,7 +399,8 @@ What we give the customer, in the assembly instructions:
 ## What to do next
 
 1. **Fix the payload and the top speed** (H2). Put the largest payload in `maxPayload` and check
-   STG-15. Either lower STG-09 or plan stronger end stops.
+   STG-15. Either lower STG-09 or plan stronger end stops. Update 2026-12-01: STG-09 is now
+   10 m/min; the payload is still open.
 2. **Measure the stopping distance** after STO and after a braked stop, once the drive is chosen.
    The customer needs it for the guard design.
 3. **Choose the drive with DRV-11 to DRV-13 included.** Ask each maker in the quotation request

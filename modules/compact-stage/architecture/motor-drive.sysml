@@ -10,7 +10,10 @@
 // See docs/mistakes/2026-09-29_loop-rate-from-a-trade-article.md.
 //
 // The research behind these requirements is in docs/log/, in the drive
-// entries from 2026-09-25 and 2026-09-29.
+// entries from 2026-09-25 and 2026-09-29. The forces, speeds and the bus
+// voltage were set again on 2026-12-01 from the machining cases: see
+// docs/log/2026-12-01_motor-and-drive-requirements-from-machining-cases.md
+// and docs/decisions/2026-12-01_stage-targets-from-machining-cases.md.
 package MotorDriveRequirements {
     private import ScalarValues::*;
     private import ISQ::*;
@@ -107,7 +110,8 @@ package MotorDriveRequirements {
          * MC 15 MK steel tape. It is an absolute encoder with a BiSS C
          * unidirectional output (RSF order code BiSS/Cu) and a 0.1 µm
          * measuring step. It is the ReadHead in compact-stage.sysml. The
-         * top speed is 3 m/s (STG-09 in compact-stage.sysml).
+         * top speed is 10 m/min, about 0.167 m/s (STG-09 in
+         * compact-stage.sysml). Until 2026-12-01 it was 3 m/s.
          *
          * Until 2026-11-04 this part still described an older 1 Vpp
          * encoder with a 20 µm grating pitch (150 kHz at 3 m/s). Drive
@@ -116,7 +120,7 @@ package MotorDriveRequirements {
         part :>> encoder {
             attribute :>> signal = EncoderSignal::bissC;
         }
-        attribute :>> maxSpeed = 3 [m/s];
+        attribute :>> maxSpeed = 0.167 [m/s];  // 10 m/min
     }
 
     // ---------------------------------------------------------------------
@@ -148,6 +152,13 @@ package MotorDriveRequirements {
         attribute freeBiquadFilterCount : Natural;
         attribute publishesLoopDiagram : Boolean;
         attribute tuningToolShowsBodePlot : Boolean;         // in the maker's own setup software
+        // Frequency response from our own data (DRV-10 option b, DRV-P8)
+        attribute recordsAtLoopRate : Boolean;               // records current setpoint, measured current and position at the control loop rate
+        attribute exportsRecordedData : Boolean;             // the recording can leave the drive: a file, or read by a script
+        attribute acceptsCustomCurrentSetpoint : Boolean;    // our own current setpoint signal (sweep, noise, any signal) at the loop rate
+        // Feedforward (DRV-14)
+        attribute hasVelocityFeedforward : Boolean;          // with a gain we set
+        attribute hasAccelerationFeedforward : Boolean;      // with a gain we set
         // Safety and CE (DRV-11 to DRV-13, DRV-P4, DRV-P5). Read each value
         // in the maker's Declaration of Conformity, safety certificate or
         // manual. See docs/compact-stage-ce-assessment.md.
@@ -166,6 +177,7 @@ package MotorDriveRequirements {
         attribute locksParametersWithPassword : Boolean;     // speed, current and position limits locked by a password
         attribute hasScriptableSetupLink : Boolean;          // serial, Ethernet service port, or EtherCAT (SDO or EoE)
         attribute allParametersReachableByScript : Boolean;  // every setup parameter can be read and written over that link
+        attribute canCommandAndReadByScript : Boolean;       // a laptop script enables the drive, sends setpoints, reads live values, starts recordings
     }
 
     part selfBuiltRnDDrive : MotorDrive {
@@ -209,6 +221,13 @@ package MotorDriveRequirements {
              *
              * This is what the drive can give. What we set in the drive is
              * 1.96 A rms (see DRV-03).
+             *
+             * The worst machining case (stainless steel roughing) needs
+             * 227.7 N, which is 2.46 A rms. The MK21 cannot give this without
+             * a time limit, so the motor, not the drive, limits the
+             * continuous force. Niels accepted this on 2026-12-01: we lower
+             * the depth of cut instead. A larger drive current brings
+             * nothing here.
              */
             subject drive : MotorDrive;
             require constraint { drive.continuousCurrent >= 2.0 [A] }
@@ -216,15 +235,23 @@ package MotorDriveRequirements {
 
         requirement def <'DRV-02'> PeakCurrent {
             doc /*
-             * The drive gives at least 5.9 A rms for at least 1 s. This is the
-             * peak current of the MK21, which gives 512 N.
+             * The drive gives at least 4.0 A rms for at least 1 s. This gives
+             * 370 N with the MK21. The worst machining case needs 363.6 N
+             * (3.93 A rms): the X axis, 19 kg, 19.1 m/s² in a corner while
+             * roughing aluminium. Source: the sheet "System model", read on
+             * 2026-12-01; see the log entry named at the top of this file.
+             *
+             * A drive with the lowest bus of DRV-04 (60 V) cannot push all of
+             * this current through a hot coil at speed. A drive with a higher
+             * bus can (DRV-P10). The full MK21 peak of 5.9 A rms is now a
+             * preference (DRV-P9). Until 2026-12-01 it was required.
              *
              * Many makers give current as a peak value, not an rms value.
-             * 2.0 A rms is 2.8 A peak. 5.9 A rms is 8.3 A peak. Convert
+             * 2.0 A rms is 2.8 A peak. 4.0 A rms is 5.7 A peak. Convert
              * before you compare.
              */
             subject drive : MotorDrive;
-            require constraint { drive.peakCurrent >= 5.9 [A] }
+            require constraint { drive.peakCurrent >= 4.0 [A] }
         }
 
         requirement def <'DRV-03'> MotorCurrentProtection {
@@ -251,24 +278,41 @@ package MotorDriveRequirements {
         requirement def <'DRV-04'> BusVoltage {
             doc /*
              * The DC bus of the drive (the internal supply voltage) is at
-             * least 320 V and at most 600 V.
+             * least 60 V and at most 600 V. Niels chose 60 V on 2026-12-01.
              *
-             * The lower limit comes from a hand calculation, done in the
-             * same way as in the drive survey of 2026-09-25. The MK21 needs
-             * about 320 V to give 180 N (STG-10) at 3 m/s (STG-09) with a
-             * hot coil (120 °C). It assumes sine commutation and 90 % use of
-             * the bus voltage. The full peak force of 500 N (STG-11) is only
-             * needed at lower speed, while the stage speeds up. 500 N at
-             * 3 m/s would need about 490 V. The upper limit is the highest
-             * voltage the MK21 allows.
+             * At the speeds of the machining cases (10 m/min or less) the
+             * MK21 makes little counter-voltage: at most 9 V. The bus voltage
+             * is used almost fully to push current through the coil. So the
+             * bus sets the peak force: about 36 N more for every 10 V more.
+             * It does not limit the continuous force above 60 V, because the
+             * motor heat already limits that to 181 N.
              *
-             * A drive fed from 230 VAC single phase has about 325 V, so it
-             * just meets this, with no margin when the mains voltage is low.
-             * It then gives 500 N up to about 1.7 m/s. A drive of 48 V or
-             * 80 V does not meet this.
+             * Hand calculation from the MK21 data sheet, coil hot (120 °C),
+             * sine commutation, 90 % use of the bus. Largest force:
+             *
+             *   DC bus   at 6 m/min   at 10 m/min
+             *    60 V      185 N        164 N
+             *    80 V      256 N        235 N
+             *   100 V      328 N        306 N
+             *   120 V      399 N        377 N
+             *   160 V      512 N        512 N (MK21 peak)
+             *
+             * What 60 V costs: the machining cases in steel and titanium are
+             * met in full. Aluminium cuts and rapid moves get about half the
+             * corner acceleration of the sheet (about 10 m/s² instead of 14
+             * to 19 m/s²), so the feed through a 0.5 mm corner drops to about
+             * 70 %. 180 N without a time limit holds up to about 6 m/min
+             * (59 V); at 10 m/min it needs 65 V. A drive with a higher bus
+             * avoids this: see DRV-P10.
+             *
+             * A drive fed from 230 VAC has about 325 V and passes. Below
+             * 60 V the continuous cutting force must drop: about 145 N at
+             * 48 V. The upper limit is the highest voltage the MK21 allows.
+             *
+             * Until 2026-12-01 the lower limit was 320 V, for 180 N at 3 m/s.
              */
             subject drive : MotorDrive;
-            require constraint { drive.busVoltage >= 320 and drive.busVoltage <= 600 }
+            require constraint { drive.busVoltage >= 60 and drive.busVoltage <= 600 }
         }
 
         requirement def <'DRV-05'> LinearMotorCommutation {
@@ -386,27 +430,43 @@ package MotorDriveRequirements {
 
         // --- Tuning --------------------------------------------------------------
 
-        requirement def <'DRV-10'> BodePlotTuning {
+        requirement def <'DRV-10'> FrequencyResponseMeasurement {
             doc /*
-             * The maker's own setup software for the drive has a tuning
-             * function that shows Bode plots of the transfer function: the
-             * gain and the phase against the frequency.
+             * We can measure the frequency response of the axis: the gain
+             * and the phase against the frequency. Either of two ways passes.
              *
-             * The software measures the frequency response on the real
-             * machine. The drive excites the axis itself, for example with
-             * a sine sweep or with noise. The software then shows at least
-             * one loop as a Bode plot: the plant (the mechanics seen from the
-             * current loop), the open loop or the closed loop.
+             * (a) The maker's own setup software has a tuning function that
+             *     measures the frequency response on the real machine and
+             *     shows it as a Bode plot. The drive excites the axis itself,
+             *     for example with a sine sweep or with noise. The software
+             *     shows at least one loop: the plant (the mechanics seen from
+             *     the current loop), the open loop or the closed loop.
+             *
+             * (b) We measure it ourselves. The drive records the current
+             *     setpoint, the measured current and the position at the rate
+             *     of the control loop: at least the position loop rate of
+             *     DRV-09 (4 kHz). We can export the recording, to a file or
+             *     to a script. And the drive accepts our own current setpoint
+             *     signal at that rate: a sine sweep, noise or any other
+             *     signal. Example: a Bode plot of current to position from a
+             *     sweep, from data sampled at 4 kHz when the loop runs at
+             *     4 kHz.
              *
              * A frequency response that the software only uses inside an
-             * automatic tuning step, and never shows, does not pass. A plain
-             * oscilloscope view of the signals over time does not pass.
+             * automatic tuning step, and never shows or exports, does not
+             * pass. An oscilloscope view that records slower than the loop,
+             * or cannot be exported, does not pass.
              *
              * Read this in the maker's own manual for the software or the
-             * drive.
+             * drive. Until 2026-12-01 only way (a) passed.
              */
             subject drive : MotorDrive;
-            require constraint { drive.tuningToolShowsBodePlot }
+            require constraint {
+                drive.tuningToolShowsBodePlot
+                or (drive.recordsAtLoopRate
+                    and drive.exportsRecordedData
+                    and drive.acceptsCustomCurrentSetpoint)
+            }
         }
 
         // --- Safety and CE marking ---------------------------------------------
@@ -443,8 +503,9 @@ package MotorDriveRequirements {
              * least SIL 2 (IEC 61800-5-2) and PL d (EN ISO 13849-1), and a
              * testing body certifies it.
              *
-             * Why: the motor pushes up to 670 N and the carriage moves at up
-             * to 3 m/s. A hand at the end of the travel can be crushed. The
+             * Why: the motor pushes up to 670 N. The carriage moves at up to
+             * 10 m/min (STG-09), and faster when the drive limits are not
+             * set. A hand at the end of the travel can be crushed. The
              * customer stops the machine through STO, from an emergency stop
              * or a door switch. The first estimate of the required level is
              * PL d, and PL e when people often work near the moving carriage.
@@ -481,6 +542,29 @@ package MotorDriveRequirements {
                 drive.stopsOnFollowingError
                 and drive.stopsOnEncoderFault
                 and drive.hasSoftwarePositionLimits
+            }
+        }
+
+        // --- Feedforward ---------------------------------------------------------
+
+        requirement def <'DRV-14'> Feedforward {
+            doc /*
+             * The drive has velocity feedforward and acceleration
+             * feedforward, each with a gain we set. The feedforward comes
+             * from the commanded motion: the drive works it out from the
+             * position setpoints (in cyclic synchronous position mode), or
+             * it takes them from the motion controller (in CiA 402: the
+             * velocity offset and the torque offset).
+             *
+             * Why: with feedforward the controller follows a fast path with a
+             * small position error. The feedback loop then only has to fight
+             * the disturbances, such as the cutting force. See
+             * docs/decisions/2026-11-27_feedforward-of-the-cascade-controller.md.
+             * Added on 2026-12-01.
+             */
+            subject drive : MotorDrive;
+            require constraint {
+                drive.hasVelocityFeedforward and drive.hasAccelerationFeedforward
             }
         }
     }
@@ -577,12 +661,21 @@ package MotorDriveRequirements {
             require constraint { drive.locksParametersWithPassword }
         }
 
-        requirement def <'DRV-P7'> ScriptedSetup {
+        requirement def <'DRV-P7'> ScriptedControl {
             doc /*
-             * We can set up and test the drive with our own script on a PC,
-             * and the script can read and write every setup parameter: gains,
-             * filters, limits, motor and encoder data. The maker's setup
-             * software alone is not enough.
+             * We can set up, run and test the drive with our own script on a
+             * laptop. The script can read and write every setup parameter:
+             * gains, filters, limits, motor and encoder data. It can also
+             * enable and disable the drive, send position, speed or current
+             * setpoints, read live values, and start and read recordings.
+             * The maker's setup software alone is not enough.
+             *
+             * Best: the maker publishes a Python library or an open,
+             * documented protocol, and it works from a laptop over USB or
+             * Ethernet, without the motion controller. Niels liked working
+             * this way with the test drive on the bench: plain Python scripts
+             * around the drive. This does not mean we pick a drive because it
+             * works with that test drive.
              *
              * Any of these links counts, in this order of preference:
              *
@@ -595,13 +688,54 @@ package MotorDriveRequirements {
              *
              * Why: we want to repeat tuning and frequency sweeps the same
              * way on every stage, and keep the steps in a script under
-             * version control. Added on 2026-11-25.
+             * version control. Added on 2026-11-25. Widened on 2026-12-01
+             * from setup only to control and recordings.
              */
             subject drive : MotorDrive;
             require constraint {
                 drive.hasScriptableSetupLink
                 and drive.allParametersReachableByScript
+                and drive.canCommandAndReadByScript
             }
+        }
+
+        requirement def <'DRV-P8'> RawLoopData {
+            doc /*
+             * Way (b) of DRV-10 also works when the drive has a Bode plot
+             * tool (way (a)): we can export the raw data at the loop rate and
+             * give our own current setpoint signal. Then we can make our own
+             * plots and models from the same measurement. Added on
+             * 2026-12-01.
+             */
+            subject drive : MotorDrive;
+            require constraint {
+                drive.recordsAtLoopRate
+                and drive.exportsRecordedData
+                and drive.acceptsCustomCurrentSetpoint
+            }
+        }
+
+        requirement def <'DRV-P9'> FullPeakCurrent {
+            doc /*
+             * The drive gives at least 5.9 A rms for at least 1 s: the peak
+             * current of the MK21, which gives 512 N. This was DRV-02 until
+             * 2026-12-01. It only helps together with a high enough bus
+             * (about 160 V for 512 N at 10 m/min with a hot coil).
+             */
+            subject drive : MotorDrive;
+            require constraint { drive.peakCurrent >= 5.9 [A] }
+        }
+
+        requirement def <'DRV-P10'> HigherBusVoltage {
+            doc /*
+             * The DC bus is at least 120 V. Then the MK21 meets every
+             * machining case of the sheet at full corner acceleration: the
+             * worst case needs 363.6 N, which needs about 110 V with a hot
+             * coil. More bus voltage is better up to about 160 V (512 N).
+             * A drive on 230 VAC (about 325 V) meets this. See DRV-04.
+             */
+            subject drive : MotorDrive;
+            require constraint { drive.busVoltage >= 120 }
         }
     }
 
@@ -629,7 +763,8 @@ package MotorDriveRequirements {
             in part :>> stage = MotorDriveSpecification::stage;
         }
         requirement positionLoopRate : Mandatory::PositionLoopRate;
-        requirement bodePlotTuning : Mandatory::BodePlotTuning;
+        requirement frequencyResponseMeasurement : Mandatory::FrequencyResponseMeasurement;
+        requirement feedforward : Mandatory::Feedforward;
         requirement ceMarking : Mandatory::CeMarking;
         requirement safeTorqueOff : Mandatory::SafeTorqueOff;
         requirement faultStops : Mandatory::FaultStops;

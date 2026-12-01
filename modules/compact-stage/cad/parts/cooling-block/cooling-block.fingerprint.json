@@ -118,11 +118,11 @@
       "area": 0.0,
       "bbox": [
         89.15,
-        3.0169,
-        -2.09577,
+        3.0,
+        -2.1,
         89.15,
         19.0,
-        2.89577
+        2.9
       ],
       "closed": true,
       "com": [
@@ -622,10 +622,10 @@
       "area": 0.0,
       "bbox": [
         -1.25,
-        -1.24089,
+        -1.25,
         0.0,
         71.25,
-        12.2409,
+        12.25,
         0.0
       ],
       "closed": true,
@@ -781,6 +781,6 @@
   "saved": true,
   "schema": 1,
   "sources": {
-    "cooling-block.FCStd": "607442a82678f307233d3ead4578318883d9be9febbdfc610a8f764107bfd883"
+    "cooling-block.FCStd": "630aac576f1e8ee7a3c85e4651d093ecdcbd98e6943afaea1a0e8717305be928"
   }
 }
