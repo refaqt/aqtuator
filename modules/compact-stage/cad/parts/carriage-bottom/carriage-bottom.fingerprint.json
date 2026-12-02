@@ -3,7 +3,7 @@
   "errors": [],
   "objects": {
     "Body": {
-      "area": 116477.0,
+      "area": 116594.0,
       "bbox": [
         0.0,
         0.0,
@@ -14,21 +14,21 @@
       ],
       "closed": true,
       "com": [
-        98.6332,
-        84.5963,
-        16.3597
+        98.5499,
+        84.608,
+        16.3528
       ],
       "counts": {
-        "edges": 1119,
-        "faces": 400,
+        "edges": 1131,
+        "faces": 404,
         "shells": 1,
         "solids": 1,
-        "verts": 740
+        "verts": 748
       },
       "label": "Body",
       "type": "PartDesign::Body",
       "valid": true,
-      "volume": 459595.0
+      "volume": 459225.0
     },
     "CableDip": {
       "area": 116512.0,
@@ -451,7 +451,7 @@
       "volume": 821827.0
     },
     "Part": {
-      "area": 116477.0,
+      "area": 116594.0,
       "bbox": [
         0.0,
         0.0,
@@ -462,21 +462,21 @@
       ],
       "closed": true,
       "com": [
-        98.6332,
-        84.5963,
-        16.3597
+        98.5499,
+        84.608,
+        16.3528
       ],
       "counts": {
-        "edges": 1119,
-        "faces": 400,
+        "edges": 1131,
+        "faces": 404,
         "shells": 1,
         "solids": 1,
-        "verts": 740
+        "verts": 748
       },
       "label": "carriage_bottom",
       "type": "App::Part",
       "valid": true,
-      "volume": 459595.0
+      "volume": 459225.0
     },
     "Pocket": {
       "area": 93010.8,
@@ -1146,6 +1146,62 @@
         "verts": 16
       },
       "label": "PreloadDentSketch",
+      "type": "Sketcher::SketchObject",
+      "valid": true,
+      "volume": 0.0
+    },
+    "ReadHeadClampSlot": {
+      "area": 116594.0,
+      "bbox": [
+        0.0,
+        0.0,
+        0.0,
+        208.0,
+        180.0,
+        27.5006
+      ],
+      "closed": true,
+      "com": [
+        98.5499,
+        84.608,
+        16.3528
+      ],
+      "counts": {
+        "edges": 1131,
+        "faces": 404,
+        "shells": 1,
+        "solids": 1,
+        "verts": 748
+      },
+      "label": "ReadHeadClampSlot (read head cable clamp slot)",
+      "type": "PartDesign::Pocket",
+      "valid": true,
+      "volume": 459225.0
+    },
+    "ReadHeadClampSlotSketch": {
+      "area": 0.0,
+      "bbox": [
+        195.0,
+        67.0,
+        27.5,
+        208.0,
+        73.0,
+        27.5
+      ],
+      "closed": true,
+      "com": [
+        202.008,
+        70.0,
+        27.5
+      ],
+      "counts": {
+        "edges": 4,
+        "faces": 0,
+        "shells": 0,
+        "solids": 0,
+        "verts": 4
+      },
+      "label": "ReadHeadClampSlotSketch (read head cable clamp slot)",
       "type": "Sketcher::SketchObject",
       "valid": true,
       "volume": 0.0
@@ -2104,7 +2160,7 @@
     }
   },
   "parametric": {
-    "audited": 91,
+    "audited": 93,
     "objects": {
       "Hole": {
         "label": "Hole",
@@ -2565,15 +2621,13 @@
     "fit_wall": 2.0,
     "hose_id": 2.6,
     "hose_od": 4.0,
-    "motor_cable_bend_r": 35.0,
     "motor_cable_bend_x": 186.75,
-    "motor_cable_bend_y": 89.5,
+    "motor_cable_bend_y": 79.5,
     "motor_cable_d": 8.3,
     "motor_cable_dip": 5.0,
-    "motor_cable_dip_angle": 23.0,
-    "motor_cable_dip_y0": 81.0,
-    "motor_cable_leg_y0": 69.5,
-    "motor_cable_y": 124.5,
+    "motor_cable_dip_angle": 45.0,
+    "motor_cable_dip_start": 5.0,
+    "motor_cable_y": 114.5,
     "motor_slot_depth": 9.0,
     "motor_slot_w": 9.0,
     "port_a_x": 118.35,
@@ -2591,23 +2645,11 @@
     "ramp_r": 15.0,
     "ramp_x": 10.0,
     "read_head_cable_d": 3.7,
-    "read_head_cable_y": 70.0,
+    "read_head_cable_y": 124.0,
     "read_head_slot_depth": 5.0,
     "read_head_slot_w": 6.0,
-    "readhead_cbore_d": 6.5,
-    "readhead_cbore_depth": 3.4,
-    "readhead_hole_d": 3.6,
-    "readhead_hole_inset": 3.1,
-    "readhead_hole_offset": 1.0,
-    "readhead_hole_pitch": 26.0,
-    "readhead_pocket_l": 38.0,
-    "readhead_pocket_r": 4.0,
-    "readhead_pocket_w": 20.0,
-    "readhead_wall_start": 3.0,
     "roller_d": 10.0,
     "roller_l": 20.0,
-    "scale_centre_z": 34.0,
-    "scale_start_x": 84.0,
     "screw_recess_depth": 0.3,
     "sleeve_l": 18.4,
     "strip_boss_slide": 0.5,
@@ -2622,6 +2664,6 @@
   "saved": true,
   "schema": 1,
   "sources": {
-    "carriage-bottom.FCStd": "b88e1b68481e088faf11191be25a6553d75000c83545d865d1fca2e161f36750"
+    "carriage-bottom.FCStd": "d1dadee4a127b6876658c5d6e53f70aed8cce74cfce0797b6afef329ec9ff08e"
   }
 }
