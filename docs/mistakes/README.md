@@ -42,6 +42,7 @@ The table below is generated. Update it with `./doqs.sh mistakes`, or
 | 2026-11-25 | [A price request listed a motor current we do not need, so the supplier offered a larger drive](2026-11-25_price-request-listed-a-current-we-do-not-need.md) | In a price request, write the hard requirements as requirements, with their short names (DRV-01, DRV-02), and in rms. Put motor limits in a separate … |
 | 2026-12-01 | [A simple heat model fitted to the cooled case was 30 K too cool without water](2026-12-01_simple-heat-model-fitted-to-one-case.md) | **Fit a reduced model to at least one case of each kind you will ask it about, and check it on a case of that kind. Until then, call its results … |
 | 2026-12-02 | [The assembly solved to a flipped position](2026-12-02_assembly-solved-to-a-flipped-position.md) | After you turn an interface frame, check the solved assembly with numbers, not with the absence of errors: compare the X and Z directions of both … |
+| 2026-12-02 | [A headless save hid every part of the assembly](2026-12-02_headless-save-hid-every-part.md) | Do not save a model with `FreeCADCmd` unless nothing else is possible. Save it in FreeCAD with a window (through the FreeCAD MCP server). If you did … |
 | 2026-12-02 | [A new pocket broke joints that point at edges by name](2026-12-02_new-pocket-broke-edge-joints.md) | After you add or remove a feature in a part, recompute the assembly and look for "Broken link" before you save it. Repair each joint by finding the … |
 
 <!-- mistakes-index:end -->
