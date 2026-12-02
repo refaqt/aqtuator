@@ -29,6 +29,49 @@ because the cooling block pocket crosses the bend earlier. It starts at y = 81 m
 degrees round the bend, with about 5 degrees of margin on each side of the crossing. The wall between the screw
 counterbore and the slot is 2.75 mm. The cooling block pocket does not touch either screw.
 
+### Assembly checked (second session, same day)
+
+The assembly was opened with the full parts library, recomputed and saved.
+
+- **The joints solved to a flipped position at first.** The read head and the scale kept their old
+  rotation. The scale then ran from x = 84 mm towards −X, out of the base. The read head sat across
+  the wall. The FreeCAD solver only checks that the frame axes are at right angles, and a 180 degree
+  flip also passes that check. We turned both parts 180 degrees about Z by hand, close to the right
+  answer, and solved again. The frames now relate as in the old, working layout.
+- **Head and scale, measured in the assembly:**
+
+  | Check | Result | Limit |
+  | --- | --- | --- |
+  | Cable direction of the head | +X (towards the start of the base) | +X |
+  | Air gap, head face to tape | 0.65 mm (the same as in the old layout) | 0.55 ± 0.25 mm |
+  | Sideways offset of the sensor from the tape centre | 0.00 mm | ± 1 mm |
+  | Tape | x 84 to 334 mm | |
+  | Measuring length | x 93.2 to 323.2 mm | |
+  | Sensor path between the damper contacts | x 97.2 to 319.2 mm, 4 mm to spare at each end | inside the measuring length |
+  | Smallest distance from the head to the rail, guide block, magnet strip, base | 4.15, 6.45, 1.45, 1.10 mm | no contact |
+
+- **One overlap is left:** the 15 mm cable stub of the head model goes into solid carriage material
+  after the end of the pocket (y = 81 mm, x 179.5 to 184.5 mm, z 6.7 to 11.8 mm in the carriage
+  frame). The head body itself fits its pocket. The cable route from the head is still open.
+- With the carriage moved to both damper contacts, the head overlaps the sealing strip. This is
+  not real: the strip model is fixed in the shape it has with the carriage in the middle. In the
+  stage, the rollers lift the strip over the carriage wherever it is.
+- **Read head cable clamp:** a slot for it is now in carriage-bottom, at the side face (x = 208 mm),
+  y = 70 mm. It is 6 mm wide, 5 mm deep and 10 mm long, and it ends inside the carriage with a half
+  circle, so a milling cutter can make it. Every size comes from `Params`. The slot cuts only solid
+  material, and no other cavity is within 4 mm. The clamp sits in it without overlap. Carriage-top
+  presses it with the planned 0.2 mm squeeze.
+- **Motor cable clamp:** no rebuild needed. Its sizes did not change, only its frame (now
+  y = 124.5 mm). It sits in its slot without overlap, with the same 0.2 mm squeeze.
+- The new pocket renamed edges of carriage-bottom. Three cooling block screw joints point at hole
+  edges by name, and they broke. We linked them again to the edges with the same circle centre and
+  radius.
+- The carriage now stands at x = 308.7 mm instead of 310 mm. Its place along the rails is free, and
+  the solver moved it a little. This changes nothing in the design.
+- Fingerprints and the STEP file are written again. The STEP file has 100 solids, as before. Its
+  volume grew by 17 799 mm³, the change of carriage-bottom (the cable cavity filled in, minus the
+  new clamp slot).
+
 ## Decisions
 
 - Rotate by 180 degrees, not mirror. The user asked for this.
@@ -37,13 +80,9 @@ counterbore and the slot is 2.75 mm. The cooling block pocket does not touch eit
 
 ## Open Questions
 
-- The assembly file (`cad/assemblies/compact-stage`) is not changed. Its parts library (`stoq`) was not
-  available in this session, and a save without it would break the links. Someone with access must open it,
-  check the joints Fixed_readhead and Fixed_scale, and place the read head cable clamp.
-- Slot and route of the read head cable under and beside the carriage.
-- The air gap of 0.55 mm and collisions must be checked in the full assembly.
+- Route of the read head cable from the end of the head (carriage y = 81 mm) to the clamp slot at
+  y = 70 mm. Until then, the cable stub of the head model overlaps carriage-bottom.
 
 ## Next Steps
 
-- Open the assembly with the parts library and recompute.
-- Draw the slot for the cable clamp at the side face (y about 70 mm).
+- Draw the cable route from the head to the clamp slot, then check the head again for overlap.
