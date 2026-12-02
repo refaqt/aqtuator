@@ -519,7 +519,7 @@ package CompactStage {
         attribute armWidth : LengthValue = 12 [mm];
     }
 
-    port def CableClampInterface_v2 {
+    port def CableClampInterface_v3 {
         doc /*
          * The end of a cable slot in the top of carriage-bottom, at the
          * side face. Two printed halves with a half-round groove hold the
@@ -528,10 +528,20 @@ package CompactStage {
          * cable is 0.2 mm higher than the slot is deep, so carriage-top
          * presses the cable. Each half is 0.1 mm narrower than the slot on
          * each side, and ends flush with the side face. One for the motor
-         * cable, one for the read head cable. For the read head cable,
-         * only the slot end for the clamp is drawn (10 mm long, closed
-         * with a half circle). The route of the cable from the head to
-         * this slot is not drawn yet.
+         * cable, one for the read head cable. Each clamp is 10 mm long
+         * (Params.cable_clamp_l).
+         *
+         * Version 3: the read head cable now has its full route. Under the
+         * carriage, a slot (Params.read_head_cable_slot_w, 5.2 mm, for the
+         * 4.6 mm Lamotion cable) leaves the end of the head pocket, turns
+         * towards -X with an 11 mm bend on the centre line, and enters the
+         * cable column. It is 6.5 mm wide over its first 5 mm
+         * (Params.read_head_mouth_w, read_head_mouth_l), so the RSF and the
+         * Lamotion cable both leave the head straight. The cable goes up
+         * the column, beside the motor cable, into the top slot. The top
+         * slot runs from the wall of the motor cable slot to the side face
+         * (Params.read_head_slot_l, 48.75 mm). The clamp sits in its last
+         * 10 mm.
          *
          * In the CAD, the frames IF_motor_cable_clamp and
          * IF_read_head_cable_clamp sit on the slot floor, under the cable
@@ -696,8 +706,8 @@ package CompactStage {
         port rollerAEnd : RollerMountInterface_v1;
         port rollerBEnd : RollerMountInterface_v1;
         port coolingBlock : CoolingBlockInterface_v2;
-        port motorCableClamp : CableClampInterface_v2;
-        port readHeadCableClamp : CableClampInterface_v2;
+        port motorCableClamp : CableClampInterface_v3;
+        port readHeadCableClamp : CableClampInterface_v3;
     }
 
     part def GuideBlock {
@@ -958,7 +968,7 @@ package CompactStage {
          * CAD: cad/parts/motor-cable-clamp/ and
          * cad/parts/read-head-cable-clamp/.
          */
-        port carriage : ~CableClampInterface_v2;
+        port carriage : ~CableClampInterface_v3;
     }
 
     part def PortORing {

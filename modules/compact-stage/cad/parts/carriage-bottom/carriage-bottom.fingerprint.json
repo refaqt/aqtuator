@@ -3,7 +3,7 @@
   "errors": [],
   "objects": {
     "Body": {
-      "area": 116594.0,
+      "area": 117286.0,
       "bbox": [
         0.0,
         0.0,
@@ -14,21 +14,21 @@
       ],
       "closed": true,
       "com": [
-        98.5499,
-        84.608,
-        16.3528
+        98.1105,
+        84.6777,
+        16.372
       ],
       "counts": {
-        "edges": 1131,
-        "faces": 404,
+        "edges": 1157,
+        "faces": 412,
         "shells": 1,
         "solids": 1,
-        "verts": 748
+        "verts": 765
       },
       "label": "Body",
       "type": "PartDesign::Body",
       "valid": true,
-      "volume": 459225.0
+      "volume": 456699.0
     },
     "CableDip": {
       "area": 116512.0,
@@ -451,7 +451,7 @@
       "volume": 821827.0
     },
     "Part": {
-      "area": 116594.0,
+      "area": 117286.0,
       "bbox": [
         0.0,
         0.0,
@@ -462,21 +462,21 @@
       ],
       "closed": true,
       "com": [
-        98.5499,
-        84.608,
-        16.3528
+        98.1105,
+        84.6777,
+        16.372
       ],
       "counts": {
-        "edges": 1131,
-        "faces": 404,
+        "edges": 1157,
+        "faces": 412,
         "shells": 1,
         "solids": 1,
-        "verts": 748
+        "verts": 765
       },
       "label": "carriage_bottom",
       "type": "App::Part",
       "valid": true,
-      "volume": 459225.0
+      "volume": 456699.0
     },
     "Pocket": {
       "area": 93010.8,
@@ -1150,8 +1150,8 @@
       "valid": true,
       "volume": 0.0
     },
-    "ReadHeadClampSlot": {
-      "area": 116594.0,
+    "ReadHeadCableMouth": {
+      "area": 117286.0,
       "bbox": [
         0.0,
         0.0,
@@ -1162,26 +1162,138 @@
       ],
       "closed": true,
       "com": [
-        98.5499,
-        84.608,
-        16.3528
+        98.1105,
+        84.6777,
+        16.372
       ],
       "counts": {
-        "edges": 1131,
+        "edges": 1157,
+        "faces": 412,
+        "shells": 1,
+        "solids": 1,
+        "verts": 765
+      },
+      "label": "ReadHeadCableMouth (wide cable exit at the read head)",
+      "type": "PartDesign::Pocket",
+      "valid": true,
+      "volume": 456699.0
+    },
+    "ReadHeadCableMouthSketch": {
+      "area": 0.0,
+      "bbox": [
+        179.2,
+        72.75,
+        0.0,
+        185.7,
+        84.25,
+        0.0
+      ],
+      "closed": true,
+      "com": [
+        182.45,
+        78.5,
+        0.0
+      ],
+      "counts": {
+        "edges": 4,
+        "faces": 0,
+        "shells": 0,
+        "solids": 0,
+        "verts": 4
+      },
+      "label": "ReadHeadCableMouthSketch (wide cable exit at the read head)",
+      "type": "Sketcher::SketchObject",
+      "valid": true,
+      "volume": 0.0
+    },
+    "ReadHeadCableSlot": {
+      "area": 117287.0,
+      "bbox": [
+        0.0,
+        0.0,
+        0.0,
+        208.0,
+        180.0,
+        27.5006
+      ],
+      "closed": true,
+      "com": [
+        98.1361,
+        84.6753,
+        16.3689
+      ],
+      "counts": {
+        "edges": 1148,
+        "faces": 409,
+        "shells": 1,
+        "solids": 1,
+        "verts": 759
+      },
+      "label": "ReadHeadCableSlot (read head cable slot under the carriage)",
+      "type": "PartDesign::Pocket",
+      "valid": true,
+      "volume": 456835.0
+    },
+    "ReadHeadCableSlotSketch": {
+      "area": 0.0,
+      "bbox": [
+        156.25,
+        67.4,
+        0.0,
+        185.15,
+        83.6,
+        0.0
+      ],
+      "closed": true,
+      "com": [
+        172.714,
+        73.302,
+        0.0
+      ],
+      "counts": {
+        "edges": 8,
+        "faces": 0,
+        "shells": 0,
+        "solids": 0,
+        "verts": 8
+      },
+      "label": "ReadHeadCableSlotSketch (read head cable slot under the carriage)",
+      "type": "Sketcher::SketchObject",
+      "valid": true,
+      "volume": 0.0
+    },
+    "ReadHeadClampSlot": {
+      "area": 116844.0,
+      "bbox": [
+        0.0,
+        0.0,
+        0.0,
+        208.0,
+        180.0,
+        27.5006
+      ],
+      "closed": true,
+      "com": [
+        98.3869,
+        84.6371,
+        16.3356
+      ],
+      "counts": {
+        "edges": 1130,
         "faces": 404,
         "shells": 1,
         "solids": 1,
-        "verts": 748
+        "verts": 747
       },
       "label": "ReadHeadClampSlot (read head cable clamp slot)",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 459225.0
+      "volume": 458313.0
     },
     "ReadHeadClampSlotSketch": {
       "area": 0.0,
       "bbox": [
-        195.0,
+        156.25,
         67.0,
         27.5,
         208.0,
@@ -1190,7 +1302,7 @@
       ],
       "closed": true,
       "com": [
-        202.008,
+        182.726,
         70.0,
         27.5
       ],
@@ -1201,7 +1313,7 @@
         "solids": 0,
         "verts": 4
       },
-      "label": "ReadHeadClampSlotSketch (read head cable clamp slot)",
+      "label": "ReadHeadClampSlotSketch (read head cable slot on the top face)",
       "type": "Sketcher::SketchObject",
       "valid": true,
       "volume": 0.0
@@ -2160,7 +2272,7 @@
     }
   },
   "parametric": {
-    "audited": 93,
+    "audited": 97,
     "objects": {
       "Hole": {
         "label": "Hole",
@@ -2621,13 +2733,17 @@
     "fit_wall": 2.0,
     "hose_id": 2.6,
     "hose_od": 4.0,
+    "lamotion_cable_back": 4.8,
+    "lamotion_cable_drop": 10.1,
+    "motor_cable_bend_r": 35.0,
     "motor_cable_bend_x": 186.75,
-    "motor_cable_bend_y": 79.5,
+    "motor_cable_bend_y": 89.5,
     "motor_cable_d": 8.3,
     "motor_cable_dip": 5.0,
-    "motor_cable_dip_angle": 45.0,
-    "motor_cable_dip_start": 5.0,
-    "motor_cable_y": 114.5,
+    "motor_cable_dip_angle": 23.0,
+    "motor_cable_dip_y0": 81.0,
+    "motor_cable_leg_y0": 69.5,
+    "motor_cable_y": 124.5,
     "motor_slot_depth": 9.0,
     "motor_slot_w": 9.0,
     "port_a_x": 118.35,
@@ -2644,12 +2760,34 @@
     "preload_screw_x": 8.25,
     "ramp_r": 15.0,
     "ramp_x": 10.0,
+    "read_head_cable_bend_min_r": 8.0,
     "read_head_cable_d": 3.7,
-    "read_head_cable_y": 124.0,
+    "read_head_cable_d_max": 4.6,
+    "read_head_cable_slot_w": 5.2,
+    "read_head_cable_y": 70.0,
+    "read_head_mouth_l": 5.0,
+    "read_head_mouth_w": 6.5,
     "read_head_slot_depth": 5.0,
+    "read_head_slot_gap": 0.3,
+    "read_head_slot_l": 48.75,
     "read_head_slot_w": 6.0,
+    "readhead_cbore_d": 6.5,
+    "readhead_cbore_depth": 3.4,
+    "readhead_hole_d": 3.6,
+    "readhead_hole_inset": 3.1,
+    "readhead_hole_offset": 1.0,
+    "readhead_hole_pitch": 26.0,
+    "readhead_pocket_l": 38.0,
+    "readhead_pocket_r": 4.0,
+    "readhead_pocket_w": 20.0,
+    "readhead_wall_start": 3.0,
     "roller_d": 10.0,
     "roller_l": 20.0,
+    "rsf_cable_back": 5.9,
+    "rsf_cable_drop": 6.75,
+    "rsf_cable_exit_d": 5.0,
+    "scale_centre_z": 34.0,
+    "scale_start_x": 84.0,
     "screw_recess_depth": 0.3,
     "sleeve_l": 18.4,
     "strip_boss_slide": 0.5,
@@ -2664,6 +2802,6 @@
   "saved": true,
   "schema": 1,
   "sources": {
-    "carriage-bottom.FCStd": "d1dadee4a127b6876658c5d6e53f70aed8cce74cfce0797b6afef329ec9ff08e"
+    "carriage-bottom.FCStd": "c40a9d698a7c051ccfa7f1ee1a70934353485b2f8c65a10303cfac3d9f8acec5"
   }
 }
