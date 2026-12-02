@@ -3,7 +3,7 @@
   "errors": [],
   "objects": {
     "Body": {
-      "area": 118936.0,
+      "area": 116477.0,
       "bbox": [
         0.0,
         0.0,
@@ -14,24 +14,24 @@
       ],
       "closed": true,
       "com": [
-        104.405,
-        84.098,
-        16.3219
+        98.6332,
+        84.5963,
+        16.3597
       ],
       "counts": {
-        "edges": 1170,
-        "faces": 415,
+        "edges": 1119,
+        "faces": 400,
         "shells": 1,
         "solids": 1,
-        "verts": 774
+        "verts": 740
       },
       "label": "Body",
       "type": "PartDesign::Body",
       "valid": true,
-      "volume": 441426.0
+      "volume": 459595.0
     },
     "CableDip": {
-      "area": 118971.0,
+      "area": 116512.0,
       "bbox": [
         0.0,
         0.0,
@@ -42,44 +42,44 @@
       ],
       "closed": true,
       "com": [
-        104.404,
-        84.1139,
-        16.2995
+        98.647,
+        84.6102,
+        16.3382
       ],
       "counts": {
-        "edges": 1128,
-        "faces": 401,
+        "edges": 1077,
+        "faces": 386,
         "shells": 1,
         "solids": 1,
-        "verts": 746
+        "verts": 712
       },
       "label": "CableDip (motor cable dip under the cooling block)",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 442616.0
+      "volume": 460786.0
     },
     "CableDipSketch": {
       "area": 0.0,
       "bbox": [
-        155.438,
-        97.4976,
+        147.25,
+        76.5,
         18.5,
-        188.2,
-        118.867,
+        159.032,
+        107.676,
         18.5
       ],
       "closed": true,
       "com": [
-        171.279,
-        109.22,
+        152.643,
+        92.1669,
         18.5
       ],
       "counts": {
-        "edges": 4,
+        "edges": 6,
         "faces": 0,
         "shells": 0,
         "solids": 0,
-        "verts": 4
+        "verts": 6
       },
       "label": "CableDipSketch (motor cable dip, rounded ends)",
       "type": "Sketcher::SketchObject",
@@ -87,7 +87,7 @@
       "volume": 0.0
     },
     "CoolingPocket": {
-      "area": 118716.0,
+      "area": 116473.0,
       "bbox": [
         0.0,
         0.0,
@@ -98,21 +98,21 @@
       ],
       "closed": true,
       "com": [
-        104.588,
-        84.183,
-        16.2991
+        98.6601,
+        84.6123,
+        16.3385
       ],
       "counts": {
-        "edges": 1114,
-        "faces": 395,
+        "edges": 1069,
+        "faces": 382,
         "shells": 1,
         "solids": 1,
-        "verts": 737
+        "verts": 707
       },
       "label": "CoolingPocket (cooling block pocket)",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 443742.0
+      "volume": 460846.0
     },
     "CoolingPocketSketch": {
       "area": 0.0,
@@ -227,7 +227,7 @@
       "volume": 536532.0
     },
     "Hole003": {
-      "area": 115095.0,
+      "area": 112852.0,
       "bbox": [
         0.0,
         0.0,
@@ -238,24 +238,24 @@
       ],
       "closed": true,
       "com": [
-        105.26,
-        84.4445,
-        16.3487
+        99.4801,
+        84.8519,
+        16.3852
       ],
       "counts": {
-        "edges": 867,
-        "faces": 306,
+        "edges": 822,
+        "faces": 293,
         "shells": 1,
         "solids": 1,
-        "verts": 575
+        "verts": 545
       },
       "label": "Hole003",
       "type": "PartDesign::Hole",
       "valid": true,
-      "volume": 457541.0
+      "volume": 474645.0
     },
     "Hole004": {
-      "area": 115664.0,
+      "area": 113420.0,
       "bbox": [
         0.0,
         0.0,
@@ -266,24 +266,24 @@
       ],
       "closed": true,
       "com": [
-        105.262,
-        84.4387,
-        16.3419
+        99.4755,
+        84.8467,
+        16.3786
       ],
       "counts": {
-        "edges": 897,
-        "faces": 318,
+        "edges": 852,
+        "faces": 305,
         "shells": 1,
         "solids": 1,
-        "verts": 593
+        "verts": 563
       },
       "label": "Hole004",
       "type": "PartDesign::Hole",
       "valid": true,
-      "volume": 457062.0
+      "volume": 474166.0
     },
     "Hole006": {
-      "area": 118113.0,
+      "area": 115869.0,
       "bbox": [
         0.0,
         0.0,
@@ -294,24 +294,24 @@
       ],
       "closed": true,
       "com": [
-        105.276,
-        84.3202,
-        16.4291
+        99.4079,
+        84.7383,
+        16.4632
       ],
       "counts": {
-        "edges": 1052,
-        "faces": 375,
+        "edges": 1007,
+        "faces": 362,
         "shells": 1,
         "solids": 1,
-        "verts": 696
+        "verts": 666
       },
       "label": "Hole006 (cooling block screw, countersunk)",
       "type": "PartDesign::Hole",
       "valid": true,
-      "volume": 450497.0
+      "volume": 467601.0
     },
     "Hole007": {
-      "area": 118215.0,
+      "area": 115971.0,
       "bbox": [
         0.0,
         0.0,
@@ -322,24 +322,24 @@
       ],
       "closed": true,
       "com": [
-        105.271,
-        84.3195,
-        16.4282
+        99.4026,
+        84.7377,
+        16.4623
       ],
       "counts": {
-        "edges": 1057,
-        "faces": 378,
+        "edges": 1012,
+        "faces": 365,
         "shells": 1,
         "solids": 1,
-        "verts": 699
+        "verts": 669
       },
       "label": "Hole007 (cooling block screw, countersunk)",
       "type": "PartDesign::Hole",
       "valid": true,
-      "volume": 450436.0
+      "volume": 467540.0
     },
     "HoleCD": {
-      "area": 118804.0,
+      "area": 116561.0,
       "bbox": [
         0.0,
         0.0,
@@ -350,21 +350,21 @@
       ],
       "closed": true,
       "com": [
-        104.577,
-        84.1811,
-        16.2988
+        98.649,
+        84.6105,
+        16.3382
       ],
       "counts": {
-        "edges": 1119,
-        "faces": 398,
+        "edges": 1074,
+        "faces": 385,
         "shells": 1,
         "solids": 1,
-        "verts": 740
+        "verts": 710
       },
       "label": "HoleCD (block screw near the side face)",
       "type": "PartDesign::Hole",
       "valid": true,
-      "volume": 443691.0
+      "volume": 460795.0
     },
     "Mirrored": {
       "area": 94461.8,
@@ -451,7 +451,7 @@
       "volume": 821827.0
     },
     "Part": {
-      "area": 118936.0,
+      "area": 116477.0,
       "bbox": [
         0.0,
         0.0,
@@ -462,21 +462,21 @@
       ],
       "closed": true,
       "com": [
-        104.405,
-        84.098,
-        16.3219
+        98.6332,
+        84.5963,
+        16.3597
       ],
       "counts": {
-        "edges": 1170,
-        "faces": 415,
+        "edges": 1119,
+        "faces": 400,
         "shells": 1,
         "solids": 1,
-        "verts": 774
+        "verts": 740
       },
       "label": "carriage_bottom",
       "type": "App::Part",
       "valid": true,
-      "volume": 441426.0
+      "volume": 459595.0
     },
     "Pocket": {
       "area": 93010.8,
@@ -871,7 +871,7 @@
       "volume": 490799.0
     },
     "Pocket014": {
-      "area": 111926.0,
+      "area": 111985.0,
       "bbox": [
         0.0,
         0.0,
@@ -882,9 +882,9 @@
       ],
       "closed": true,
       "com": [
-        101.584,
-        85.3215,
-        16.1849
+        101.57,
+        85.2396,
+        16.1833
       ],
       "counts": {
         "edges": 792,
@@ -896,10 +896,10 @@
       "label": "Pocket014",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 487199.0
+      "volume": 487086.0
     },
     "Pocket015": {
-      "area": 112511.0,
+      "area": 112570.0,
       "bbox": [
         0.0,
         0.0,
@@ -910,9 +910,9 @@
       ],
       "closed": true,
       "com": [
-        103.478,
-        85.4565,
-        16.3925
+        99.5528,
+        84.8652,
+        16.3909
       ],
       "counts": {
         "edges": 810,
@@ -924,66 +924,10 @@
       "label": "Pocket015",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 475149.0
-    },
-    "Pocket018": {
-      "area": 113164.0,
-      "bbox": [
-        0.0,
-        0.0,
-        0.0,
-        208.0,
-        180.0,
-        27.5006
-      ],
-      "closed": true,
-      "com": [
-        105.382,
-        84.8739,
-        16.4502
-      ],
-      "counts": {
-        "edges": 837,
-        "faces": 295,
-        "shells": 1,
-        "solids": 1,
-        "verts": 555
-      },
-      "label": "Pocket018",
-      "type": "PartDesign::Pocket",
-      "valid": true,
-      "volume": 463048.0
-    },
-    "Pocket019": {
-      "area": 114814.0,
-      "bbox": [
-        0.0,
-        0.0,
-        0.0,
-        208.0,
-        180.0,
-        27.5006
-      ],
-      "closed": true,
-      "com": [
-        105.188,
-        84.4399,
-        16.3547
-      ],
-      "counts": {
-        "edges": 855,
-        "faces": 300,
-        "shells": 1,
-        "solids": 1,
-        "verts": 567
-      },
-      "label": "Pocket019",
-      "type": "PartDesign::Pocket",
-      "valid": true,
-      "volume": 457932.0
+      "volume": 475036.0
     },
     "Pocket020": {
-      "area": 116995.0,
+      "area": 114752.0,
       "bbox": [
         0.0,
         0.0,
@@ -994,24 +938,24 @@
       ],
       "closed": true,
       "com": [
-        105.273,
-        84.3868,
-        16.4525
+        99.4348,
+        84.8003,
+        16.4856
       ],
       "counts": {
-        "edges": 993,
-        "faces": 350,
+        "edges": 948,
+        "faces": 337,
         "shells": 1,
         "solids": 1,
-        "verts": 657
+        "verts": 627
       },
       "label": "Pocket020",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 452833.0
+      "volume": 469937.0
     },
     "Pocket021": {
-      "area": 117110.0,
+      "area": 114867.0,
       "bbox": [
         0.0,
         0.0,
@@ -1022,24 +966,24 @@
       ],
       "closed": true,
       "com": [
-        105.276,
-        84.374,
-        16.442
+        99.4247,
+        84.7889,
+        16.4754
       ],
       "counts": {
-        "edges": 993,
-        "faces": 350,
+        "edges": 948,
+        "faces": 337,
         "shells": 1,
         "solids": 1,
-        "verts": 657
+        "verts": 627
       },
       "label": "Pocket021",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 451802.0
+      "volume": 468906.0
     },
     "Pocket022": {
-      "area": 117976.0,
+      "area": 115733.0,
       "bbox": [
         0.0,
         0.0,
@@ -1050,24 +994,24 @@
       ],
       "closed": true,
       "com": [
-        105.28,
-        84.3212,
-        16.4304
+        99.4129,
+        84.7391,
+        16.4644
       ],
       "counts": {
-        "edges": 1041,
-        "faces": 368,
+        "edges": 996,
+        "faces": 355,
         "shells": 1,
         "solids": 1,
-        "verts": 689
+        "verts": 659
       },
       "label": "Pocket022 (forcer O-ring groove)",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 450590.0
+      "volume": 467694.0
     },
     "Pocket023": {
-      "area": 117987.0,
+      "area": 115744.0,
       "bbox": [
         0.0,
         0.0,
@@ -1078,24 +1022,24 @@
       ],
       "closed": true,
       "com": [
-        105.279,
-        84.3211,
-        16.4302
+        99.4122,
+        84.7391,
+        16.4642
       ],
       "counts": {
-        "edges": 1041,
-        "faces": 368,
+        "edges": 996,
+        "faces": 355,
         "shells": 1,
         "solids": 1,
-        "verts": 689
+        "verts": 659
       },
       "label": "Pocket023 (port lead)",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 450573.0
+      "volume": 467677.0
     },
     "Pocket026": {
-      "area": 118011.0,
+      "area": 115767.0,
       "bbox": [
         0.0,
         0.0,
@@ -1106,24 +1050,24 @@
       ],
       "closed": true,
       "com": [
-        105.279,
-        84.3209,
-        16.4301
+        99.4117,
+        84.7389,
+        16.4641
       ],
       "counts": {
-        "edges": 1047,
-        "faces": 372,
+        "edges": 1002,
+        "faces": 359,
         "shells": 1,
         "solids": 1,
-        "verts": 693
+        "verts": 663
       },
       "label": "Pocket026 (cooling ports)",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 450559.0
+      "volume": 467663.0
     },
     "Pocket028": {
-      "area": 118117.0,
+      "area": 115873.0,
       "bbox": [
         0.0,
         0.0,
@@ -1134,24 +1078,24 @@
       ],
       "closed": true,
       "com": [
-        105.27,
-        84.3193,
-        16.4281
+        99.4013,
+        84.7375,
+        16.4621
       ],
       "counts": {
-        "edges": 1063,
-        "faces": 380,
+        "edges": 1018,
+        "faces": 367,
         "shells": 1,
         "solids": 1,
-        "verts": 703
+        "verts": 673
       },
       "label": "Pocket028 (screw head recess)",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 450418.0
+      "volume": 467522.0
     },
     "PreloadDent": {
-      "area": 118936.0,
+      "area": 116477.0,
       "bbox": [
         0.0,
         0.0,
@@ -1162,21 +1106,21 @@
       ],
       "closed": true,
       "com": [
-        104.405,
-        84.098,
-        16.3219
+        98.6332,
+        84.5963,
+        16.3597
       ],
       "counts": {
-        "edges": 1170,
-        "faces": 415,
+        "edges": 1119,
+        "faces": 400,
         "shells": 1,
         "solids": 1,
-        "verts": 774
+        "verts": 740
       },
       "label": "PreloadDent (room for the bulge of the base end wall)",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 441426.0
+      "volume": 459595.0
     },
     "PreloadDentSketch": {
       "area": 0.0,
@@ -1207,7 +1151,7 @@
       "volume": 0.0
     },
     "RecessCD": {
-      "area": 118756.0,
+      "area": 116512.0,
       "bbox": [
         0.0,
         0.0,
@@ -1218,21 +1162,21 @@
       ],
       "closed": true,
       "com": [
-        104.576,
-        84.1808,
-        16.2988
+        98.647,
+        84.6102,
+        16.3382
       ],
       "counts": {
-        "edges": 1122,
-        "faces": 399,
+        "edges": 1077,
+        "faces": 386,
         "shells": 1,
         "solids": 1,
-        "verts": 742
+        "verts": 712
       },
       "label": "RecessCD (screw head recess near the side face)",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 443682.0
+      "volume": 460786.0
     },
     "Sk_Hole006": {
       "area": 0.0,
@@ -1857,13 +1801,13 @@
         65.0,
         27.5,
         212.5,
-        119.0,
+        129.0,
         27.5
       ],
       "closed": true,
       "com": [
-        172.338,
-        100.378,
+        170.473,
+        106.487,
         27.5
       ],
       "counts": {
@@ -1881,17 +1825,17 @@
     "Sketch026": {
       "area": 0.0,
       "bbox": [
-        17.0,
-        61.0,
+        171.0,
+        81.0,
         0.0,
-        37.0,
-        99.0,
+        191.0,
+        119.0,
         0.0
       ],
       "closed": true,
       "com": [
-        26.6748,
-        80.0,
+        181.325,
+        100.0,
         0.0
       ],
       "counts": {
@@ -1906,76 +1850,20 @@
       "valid": true,
       "volume": 0.0
     },
-    "Sketch029": {
-      "area": 0.0,
-      "bbox": [
-        20.0,
-        95.0,
-        0.0,
-        41.0,
-        119.0,
-        0.0
-      ],
-      "closed": true,
-      "com": [
-        30.5,
-        107.0,
-        0.0
-      ],
-      "counts": {
-        "edges": 8,
-        "faces": 0,
-        "shells": 0,
-        "solids": 0,
-        "verts": 8
-      },
-      "label": "Sketch029",
-      "type": "Sketcher::SketchObject",
-      "valid": true,
-      "volume": 0.0
-    },
-    "Sketch030": {
-      "area": 0.0,
-      "bbox": [
-        33.0,
-        111.0,
-        27.5,
-        211.0,
-        127.0,
-        27.5
-      ],
-      "closed": true,
-      "com": [
-        120.737,
-        123.277,
-        27.5
-      ],
-      "counts": {
-        "edges": 6,
-        "faces": 0,
-        "shells": 0,
-        "solids": 0,
-        "verts": 6
-      },
-      "label": "Sketch030",
-      "type": "Sketcher::SketchObject",
-      "valid": true,
-      "volume": 0.0
-    },
     "Sketch031": {
       "area": 0.0,
       "bbox": [
-        18.6,
-        64.5,
+        186.1,
+        86.2,
         27.5,
-        21.6,
-        93.5,
+        189.7,
+        115.8,
         27.5
       ],
       "closed": true,
       "com": [
-        20.1,
-        79.0,
+        187.9,
+        101.0,
         27.5
       ],
       "counts": {
@@ -2216,7 +2104,7 @@
     }
   },
   "parametric": {
-    "audited": 95,
+    "audited": 91,
     "objects": {
       "Hole": {
         "label": "Hole",
@@ -2315,13 +2203,6 @@
         "type": "PartDesign::Pocket",
         "unlinked": [
           "Length is a typed number: 16"
-        ]
-      },
-      "Pocket019": {
-        "label": "Pocket019",
-        "type": "PartDesign::Pocket",
-        "unlinked": [
-          "Length is a typed number: 5"
         ]
       },
       "Pocket022": {
@@ -2549,45 +2430,7 @@
         "label": "Sketch025",
         "type": "Sketcher::SketchObject",
         "unlinked": [
-          "cable_bend_r (Radius) is a typed number: 35 mm",
-          "cable_rise_l (Distance) is a typed number: 10 mm",
-          "Constraint23 (Distance) is a typed number: 4.5 mm",
-          "Constraint24 (Distance) is a typed number: 20 mm"
-        ]
-      },
-      "Sketch026": {
-        "dof": 0,
-        "label": "Sketch026",
-        "type": "Sketcher::SketchObject",
-        "unlinked": [
-          "Constraint11 (Radius) is a typed number: 4 mm",
-          "readhead_pocket_l (DistanceY) is a typed number: 38 mm",
-          "Constraint15 (Distance) is a typed number: 20 mm",
-          "readhead_wall_start (Distance) is a typed number: 3 mm"
-        ]
-      },
-      "Sketch029": {
-        "dof": 0,
-        "label": "Sketch029",
-        "type": "Sketcher::SketchObject",
-        "unlinked": [
-          "Constraint20 (Radius) is a typed number: 6 mm",
-          "Constraint21 (Distance) is a typed number: 21 mm",
-          "Constraint22 (Distance) is a typed number: 24 mm",
-          "Constraint23 (Distance) is a typed number: 3 mm",
-          "Constraint24 (Distance) is a typed number: 2 mm"
-        ]
-      },
-      "Sketch030": {
-        "dof": 0,
-        "label": "Sketch030",
-        "type": "Sketcher::SketchObject",
-        "unlinked": [
-          "Constraint4 (Radius) is a typed number: 30 mm",
-          "Constraint5 (Distance) is a typed number: 5 mm",
-          "Constraint6 (Distance) is a typed number: 5 mm",
-          "Constraint14 (Distance) is a typed number: 3 mm",
-          "Constraint21 (Distance) is a typed number: 5 mm"
+          "Constraint23 (Distance) is a typed number: 4.5 mm"
         ]
       },
       "Sketch031": {
@@ -2595,8 +2438,7 @@
         "label": "Sketch031",
         "type": "Sketcher::SketchObject",
         "unlinked": [
-          "Constraint4 (DistanceY) is a typed number: 26 mm",
-          "Constraint9 (Diameter) is a typed number: 3 mm"
+          "AttachmentOffset is typed: (0, 0, 27.5) mm, 0 deg"
         ]
       },
       "Sketch032": {
@@ -2723,13 +2565,15 @@
     "fit_wall": 2.0,
     "hose_id": 2.6,
     "hose_od": 4.0,
+    "motor_cable_bend_r": 35.0,
     "motor_cable_bend_x": 186.75,
-    "motor_cable_bend_y": 79.5,
+    "motor_cable_bend_y": 89.5,
     "motor_cable_d": 8.3,
     "motor_cable_dip": 5.0,
-    "motor_cable_dip_angle": 45.0,
-    "motor_cable_dip_start": 5.0,
-    "motor_cable_y": 114.5,
+    "motor_cable_dip_angle": 23.0,
+    "motor_cable_dip_y0": 81.0,
+    "motor_cable_leg_y0": 69.5,
+    "motor_cable_y": 124.5,
     "motor_slot_depth": 9.0,
     "motor_slot_w": 9.0,
     "port_a_x": 118.35,
@@ -2747,11 +2591,23 @@
     "ramp_r": 15.0,
     "ramp_x": 10.0,
     "read_head_cable_d": 3.7,
-    "read_head_cable_y": 124.0,
+    "read_head_cable_y": 70.0,
     "read_head_slot_depth": 5.0,
     "read_head_slot_w": 6.0,
+    "readhead_cbore_d": 6.5,
+    "readhead_cbore_depth": 3.4,
+    "readhead_hole_d": 3.6,
+    "readhead_hole_inset": 3.1,
+    "readhead_hole_offset": 1.0,
+    "readhead_hole_pitch": 26.0,
+    "readhead_pocket_l": 38.0,
+    "readhead_pocket_r": 4.0,
+    "readhead_pocket_w": 20.0,
+    "readhead_wall_start": 3.0,
     "roller_d": 10.0,
     "roller_l": 20.0,
+    "scale_centre_z": 34.0,
+    "scale_start_x": 84.0,
     "screw_recess_depth": 0.3,
     "sleeve_l": 18.4,
     "strip_boss_slide": 0.5,
@@ -2766,6 +2622,6 @@
   "saved": true,
   "schema": 1,
   "sources": {
-    "carriage-bottom.FCStd": "ee2b7a0e3bb8c22f8e1f5004b342059c6665a8b3428afddc13da09b00b05872f"
+    "carriage-bottom.FCStd": "b88e1b68481e088faf11191be25a6553d75000c83545d865d1fca2e161f36750"
   }
 }

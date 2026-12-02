@@ -80,8 +80,8 @@ fit_jog_x0,=carriage_edge_x + 1,mm,,,Where each passage leaves the arm line and 
 fit_jog_x1,=carriage_edge_x + 3.5,mm,,,Where each passage is on the axis of its fitting
 motor_cable_d,8.3,mm,catalogue,MK21 data sheet,Outside diameter of the MK21 motor cable
 read_head_cable_d,3.7,mm,catalogue,docs/log/2026-11-06_forcer-water-cooling-seal-and-block.md,Outside diameter of the read head cable
-motor_cable_y,114.5,mm,design,carriage-bottom Sketch025,Y of the motor cable slot centre line at the side face
-read_head_cable_y,124,mm,design,carriage-bottom Sketch030,Y of the read head slot centre line
+motor_cable_y,124.5,mm,design,docs/log/2026-12-02_read-head-and-scale-to-the-other-side.md,Y of the motor cable slot centre line at the side face. Raised by 10 mm so the read head screw at y = 114 mm has wall to the slot
+read_head_cable_y,70,mm,design,docs/log/2026-12-02_read-head-and-scale-to-the-other-side.md,Y of the read head cable clamp at the side face. The cable leaves the head towards -Y. The slot for the clamp is not drawn yet
 cable_clamp_l,10,mm,design,docs/decisions/2026-11-09_cooling-block-to-the-edge-with-festo-fittings.md,Length of a cable clamp along the cable. It ends flush with the side face
 cable_clamp_side_gap,0.1,mm,design,Niels Bosmans 2026-11-09,Room between a cable clamp and the walls of its cable slot on each side
 cable_clamp_squeeze,0.2,mm,design,Niels Bosmans 2026-11-09,How much higher the clamp stack (both halves and the cable) is than its cable slot is deep
@@ -89,14 +89,24 @@ motor_cable_dip,5,mm,design,docs/decisions/2026-11-09_cooling-block-to-the-edge-
 carriage_side_bottom_z,16.5,mm,design,carriage-bottom Pocket010 (up to face),Height of the underside of carriage-bottom near the side face
 screw_recess_depth,0.3,mm,design,carriage-bottom Pocket028,Recess under each countersunk screw head in the underside of carriage-bottom
 motor_cable_bend_x,186.75,mm,design,carriage-bottom Sketch025,X of the centre of the motor cable bend
-motor_cable_bend_y,79.5,mm,design,carriage-bottom Sketch025,Y of the centre of the motor cable bend
+motor_cable_bend_r,35,mm,design,carriage-bottom Sketch025 cable_bend_r,Radius of the centre line of the motor cable bend
+motor_cable_leg_y0,69.5,mm,design,carriage-bottom Sketch024,Y where the straight leg of the motor cable slot starts: it meets the end of the long slot of Sketch024
+motor_cable_bend_y,=motor_cable_y - motor_cable_bend_r,mm,,,Y of the centre of the motor cable bend
 motor_slot_w,9,mm,design,carriage-bottom Sketch025,Width of the motor cable slot
 motor_slot_depth,9,mm,design,carriage-bottom Pocket014,Depth of the motor cable slot
-motor_cable_dip_start,5,deg,design,docs/decisions/2026-11-09_cooling-block-to-the-edge-with-festo-fittings.md,Where the deeper part of the motor cable slot starts, measured round the bend from where the bend is parallel to Y. Keeps its rounded end 2 mm away from the step in the underside of carriage-bottom at x = 191 mm
-motor_cable_dip_angle,45,deg,design,docs/decisions/2026-11-09_cooling-block-to-the-edge-with-festo-fittings.md,Part of the bend (from where the bend is parallel to Y) that is motor_cable_dip deeper
+motor_cable_dip_y0,81,mm,design,docs/log/2026-12-02_read-head-and-scale-to-the-other-side.md,Y where the deeper part of the motor cable slot starts on the straight leg. It must lie 2 mm before the cooling block pocket reaches the slot
+motor_cable_dip_angle,23,deg,design,docs/log/2026-12-02_read-head-and-scale-to-the-other-side.md,Part of the bend (from where the bend is parallel to Y) that is motor_cable_dip deeper. The cooling block pocket crosses the slot from 0 to 18 degrees: 2 mm of margin more
 read_head_slot_w,6,mm,design,carriage-bottom Sketch030,Width of the read head cable slot
 read_head_slot_depth,5,mm,design,carriage-bottom Pocket019,Depth of the read head cable slot
-readhead_hole_inset,3.1,mm,design,docs/log/2026-12-01_carriage-holds-rsf-or-lamotion-head.md,Distance from the step face of carriage-bottom (x = 17 mm) to the axes of the two read head screw holes. Halfway between the RSF head (3.0 mm for a 0.55 mm gap) and the Lamotion head (3.2 mm for a 0.8 mm gap)
+readhead_hole_inset,3.1,mm,design,docs/log/2026-12-01_carriage-holds-rsf-or-lamotion-head.md,Distance from the step face of carriage-bottom (x = 191 mm) to the axes of the two read head screw holes. Halfway between the RSF head (3.0 mm for a 0.55 mm gap) and the Lamotion head (3.2 mm for a 0.8 mm gap)
+readhead_pocket_l,38,mm,design,docs/log/2026-12-01_carriage-holds-rsf-or-lamotion-head.md,Length of the read head pocket along the travel: the 36 mm head and 2 mm of room
+readhead_pocket_w,20,mm,design,docs/log/2026-12-01_carriage-holds-rsf-or-lamotion-head.md,Depth of the read head pocket from the step face of carriage-bottom (x = 191 mm) into the carriage
+readhead_pocket_r,4,mm,design,docs/mistakes/2026-11-09_milled-pocket-with-sharp-corners.md,Radius of the inside corners of the read head pocket: at least the end mill radius
+readhead_wall_start,3,mm,design,docs/log/2026-12-01_carriage-holds-rsf-or-lamotion-head.md,Distance from the end of the step face (y = 122 mm) to the end of the read head pocket
+readhead_hole_pitch,26,mm,catalogue,RSF AK MC 15 mounting instructions page 9,Distance between the two M3 screw holes of the read head
+readhead_hole_offset,1,mm,design,docs/log/2026-12-01_carriage-holds-rsf-or-lamotion-head.md,The midpoint of the two screw holes lies this far from the middle of the pocket, towards the cable side
 readhead_hole_d,3.6,mm,standard,ISO 273 coarse for M3,Clearance hole for the two M3 read head screws. Gives 0.3 mm of play each way: each head reaches its own gap with 0.2 mm left to set it with the gap foil
 readhead_cbore_d,6.5,mm,standard,counterbore for ISO 4762 M3 (head 5.5 mm),Counterbore of the read head screw holes on the top face of carriage-bottom. Leaves room for the screw head to move the 0.3 mm of play
 readhead_cbore_depth,3.4,mm,design,docs/log/2026-10-27_rsf-encoder-in-the-compact-stage.md,Depth of the counterbore. Leaves 8.1 mm of carriage under the screw head: an M3 x 18 screw then has 9.9 mm of thread in the head
+scale_start_x,84,mm,design,docs/log/2026-12-02_read-head-and-scale-to-the-other-side.md,X of the start of the scale tape on the base. The tape runs towards +X from here. It is the old value 356 mm turned 180 degrees about the middle of the base (440 - 356)
+scale_centre_z,34,mm,design,architecture/compact-stage.sysml ScaleMountInterface,Height of the sensor line of the read head above the bottom of the base

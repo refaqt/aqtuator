@@ -366,14 +366,22 @@ package CompactStage {
         attribute statorPitch : LengthValue = 180 [mm];
     }
 
-    port def ReadheadMountInterface_v3 {
+    port def ReadheadMountInterface_v4 {
         doc /*
          * The read head of the linear encoder screws to the bottom of
-         * carriage-bottom. It hangs in a pocket on the side of the second
-         * rail, with its scanning face towards the side wall of the base.
-         * A side face of the head touches the ceiling of the pocket. The
-         * cable leaves the head towards the end of the base (-X), the way
-         * the pocket leaves room for it.
+         * carriage-bottom. It hangs in a pocket on the side of the
+         * reference rail, with its scanning face towards the side wall of
+         * the base. A side face of the head touches the ceiling of the
+         * pocket. The cable leaves the head towards the start of the base
+         * (+X), the way the pocket leaves room for it.
+         *
+         * Version 4: the head moved to the other side of the carriage, so
+         * rail grease does not reach the scale when the stage is mounted
+         * on its side. Its position is turned 180 degrees about the
+         * vertical axis through the centre of carriage-bottom. Numbers
+         * below are in the frame of carriage-bottom (x across, y along
+         * the travel). The pocket now lies at x = 171 to 191 mm and
+         * y = 81 to 119 mm, open to the step face at x = 191 mm.
          *
          * Version 3: the same carriage takes two heads. Both have two M3
          * holes 26 mm apart, 1 mm off-centre along the head and 3 mm from
@@ -388,8 +396,9 @@ package CompactStage {
          *   (Lamotion ABS datasheet V1.44, page 9). It fits the pocket and
          *   reaches 0.5 mm below the underside of the carriage.
          *
-         * The two holes in the carriage are 26 mm apart. Their axes are
-         * 3.1 mm from the step face of the carriage at x = 17 mm
+         * The two holes in the carriage are 26 mm apart, at y = 88 and
+         * y = 114 mm. Their axes are 3.1 mm from the step face of the
+         * carriage at x = 191 mm
          * (Params.readhead_hole_inset): halfway between the 3.0 mm the RSF
          * head needs and the 3.2 mm the Lamotion head needs. The holes are
          * 3.6 mm (Params.readhead_hole_d, ISO 273 coarse), so the head can
@@ -410,7 +419,8 @@ package CompactStage {
          * the pocket, midway between the two holes. Z points down, into
          * the head. X runs along the travel, towards the start of the
          * carriage. It joins the frame IF_mount_top of the RSF head, with
-         * the joint turned 180 degrees about Z, so the cable points to -X.
+         * the joint turned 180 degrees about Z. The frame itself is turned 180
+         * degrees about Z in version 4, so the cable points to +X.
          */
         attribute holePitch : LengthValue = 26 [mm];
         attribute screwCount : Natural = 2;
@@ -418,32 +428,37 @@ package CompactStage {
         attribute holeDiameter : LengthValue = 3.6 [mm];
     }
 
-    port def ScaleMountInterface_v2 {
+    port def ScaleMountInterface_v3 {
         doc /*
          * The steel tape scale of the linear encoder sticks with its
          * adhesive tape to the inside face of the side wall of the base,
-         * on the side of the second rail (y = 17 mm). It needs no end
-         * clamps. Stick it on with the RSF TMT Mx 15 MK mounting tool.
+         * on the side of the reference rail (y = 193 mm). Version 3: it
+         * moved to this wall, away from the second rail, so grease from
+         * the rails does not reach it when the stage is mounted on its
+         * side. It needs no end clamps. Stick it on with the RSF TMT Mx 15 MK
+         * mounting tool.
          * The wall face must be flat within 0.1 mm and parallel to the
          * guide rails within 0.2 mm (RSF drawing D1158017-04).
          *
-         * The tape runs towards -X: its ascending positions point to the
-         * end of the base, the same way as the head cable.
+         * The tape runs towards +X: its ascending positions point to the
+         * start of the base, the same way as the head cable.
          *
          * In the CAD, the frame IF_scale_mount sits on the wall face, at
          * the start of the tape. Z points out of the wall, into the
-         * scale. X points to -X. It joins the frame IF_mount_bottom of
+         * scale. X points to +X. It joins the frame IF_mount_bottom of
          * the scale.
          *
          * Two values of the frame are in the Params sheet of the base.
          * They follow other parts, so change them when those parts
          * change:
          *
-         * - x = Params.scale_start_x (356 mm): centres the 230 mm
+         * - x = Params.scale_start_x (84 mm): centres the 230 mm
          *   measuring length on the path of the head sensor between the
-         *   two damper contacts (x = 120.8 to 342.8 mm). The tape then
-         *   lies from x = 106 to 356 mm, and the measuring length from
-         *   x = 116.8 to 346.8 mm.
+         *   two damper contacts (x = 98.8 to 320.8 mm, 22 mm lower than
+         *   before because the head sits 22 mm further to the start side). The tape then
+         *   lies from x = 84 to 334 mm, and the measuring length from
+         *   x = 93.2 to 323.2 mm (the old layout turned 180 degrees about
+         *   the middle of the base).
          * - z = Params.scale_centre_z (34 mm): the sensor line of the
          *   head, 6 mm below the ceiling of its pocket in the carriage.
          *   The tape lies from z = 30 to 38 mm, under the top of the wall
@@ -635,7 +650,7 @@ package CompactStage {
         port secondRailMount : RailMountInterface_v1;
         port firstStatorMount : StatorMountInterface_v1;
         port secondStatorMount : StatorMountInterface_v1;
-        port scaleMount : ScaleMountInterface_v2;
+        port scaleMount : ScaleMountInterface_v3;
         port damperAStartStop : DamperStopInterface_v1;
         port damperBStartStop : DamperStopInterface_v1;
         port damperAEndStop : DamperStopInterface_v1;
@@ -668,7 +683,7 @@ package CompactStage {
         port blockBStartMount : BlockMountInterface_v1;
         port blockBEndMount : BlockMountInterface_v1;
         port forcerMount : ForcerMountInterface_v1;
-        port readheadMount : ReadheadMountInterface_v3;
+        port readheadMount : ReadheadMountInterface_v4;
         port damperAStartMount : DamperMountInterface_v1;
         port damperBStartMount : DamperMountInterface_v1;
         port damperAEndMount : DamperMountInterface_v1;
@@ -708,7 +723,7 @@ package CompactStage {
          * cable out of the end and a 15-pin D-sub connector. Bought:
          * stoq:rsf/mc15-readhead#AK-MC15-B-0.5M-SUBD15. The stage has one.
          */
-        port carriageMount : ~ReadheadMountInterface_v3;
+        port carriageMount : ~ReadheadMountInterface_v4;
         port scaleRead : ~ScaleReadInterface_v2;
     }
 
@@ -719,7 +734,7 @@ package CompactStage {
          * Bought: stoq:rsf/mc15-mk-scale#MB-MC15-MK-ML230. The stage has
          * one.
          */
-        port baseMount : ~ScaleMountInterface_v2;
+        port baseMount : ~ScaleMountInterface_v3;
         port headRead : ScaleReadInterface_v2;
     }
 
