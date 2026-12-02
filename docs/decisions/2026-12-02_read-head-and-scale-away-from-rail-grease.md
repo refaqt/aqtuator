@@ -20,4 +20,6 @@ carriage-bottom. The motor cable slot moves up by 10 mm to make room for the scr
 - The head cable now leaves towards the start of the base. The scale tape runs towards +X.
 - The head cable slot and the cavity through the carriage are no longer needed.
 - Other parts of the carriage-bottom top face keep their place. The motor cable clamp moves with the exit.
-- The assembly must be updated by someone who has the parts library.
+- The assembly is updated and checked: see the log entry
+  `docs/log/2026-12-02_read-head-and-scale-to-the-other-side.md`.
+- The route of the head cable to its clamp at the side face is still open.

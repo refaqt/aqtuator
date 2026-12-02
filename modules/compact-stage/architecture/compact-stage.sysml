@@ -454,11 +454,10 @@ package CompactStage {
          *
          * - x = Params.scale_start_x (84 mm): centres the 230 mm
          *   measuring length on the path of the head sensor between the
-         *   two damper contacts (x = 98.8 to 320.8 mm, 22 mm lower than
-         *   before because the head sits 22 mm further to the start side). The tape then
-         *   lies from x = 84 to 334 mm, and the measuring length from
-         *   x = 93.2 to 323.2 mm (the old layout turned 180 degrees about
-         *   the middle of the base).
+         *   two damper contacts (x = 97.2 to 319.2 mm, measured in the
+         *   assembly). The tape then lies from x = 84 to 334 mm, and the
+         *   measuring length from x = 93.2 to 323.2 mm: 4 mm to spare at
+         *   each end.
          * - z = Params.scale_centre_z (34 mm): the sensor line of the
          *   head, 6 mm below the ceiling of its pocket in the carriage.
          *   The tape lies from z = 30 to 38 mm, under the top of the wall
@@ -479,7 +478,8 @@ package CompactStage {
          * In the CAD, the frame IF_scale of the head and the frames
          * IF_ml_start and IF_ml_end of the scale have the same height and
          * the same direction. They differ only along the travel. The
-         * assembly gives a gap of 0.55 mm and no sideways offset.
+         * assembly gives a gap of 0.65 mm (inside the limits) and no
+         * sideways offset. Set the real gap with the gap foil of the head.
          *
          * Over the travel between the two damper contacts (222 mm), the
          * sensor stays 4 mm inside each end of the 230 mm measuring
@@ -528,7 +528,10 @@ package CompactStage {
          * cable is 0.2 mm higher than the slot is deep, so carriage-top
          * presses the cable. Each half is 0.1 mm narrower than the slot on
          * each side, and ends flush with the side face. One for the motor
-         * cable, one for the read head cable.
+         * cable, one for the read head cable. For the read head cable,
+         * only the slot end for the clamp is drawn (10 mm long, closed
+         * with a half circle). The route of the cable from the head to
+         * this slot is not drawn yet.
          *
          * In the CAD, the frames IF_motor_cable_clamp and
          * IF_read_head_cable_clamp sit on the slot floor, under the cable
