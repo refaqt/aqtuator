@@ -110,6 +110,10 @@ parametric and sized it so the RSF cable and the Lamotion cable both fit.
   assembly repair, the fingerprints and the STEP file were done headless (`FreeCADCmd`) after
   FreeCAD was closed. In the open window the assembly joints could not recompute: their view
   providers had not loaded (`'int' object has no attribute 'redrawJointPlacements'`).
+- The headless save left out `GuiDocument.xml`, so the assembly opened with every part hidden.
+  It was copied back from the file before the save, and the assembly was checked in FreeCAD with
+  a window: all 57 parts visible. See
+  [the mistake note](../mistakes/2026-12-02_headless-save-hid-every-part.md).
 - Mistake rules checked: [new pocket broke edge joints](../mistakes/2026-12-02_new-pocket-broke-edge-joints.md)
   (found and repaired), [milled pocket with sharp corners](../mistakes/2026-11-09_milled-pocket-with-sharp-corners.md)
   (slot ends are half circles, the inside walls are arcs), [raw shape](../mistakes/2026-11-09_cooling-block-built-as-a-raw-shape.md)
