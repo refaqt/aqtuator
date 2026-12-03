@@ -322,4 +322,5 @@ def main():
     print(json.dumps(values, indent=1))
 
 
-main()
+if __name__ == "__main__":
+    main()

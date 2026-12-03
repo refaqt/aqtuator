@@ -301,6 +301,26 @@ def write_deck(g, m, work, phys_ids):
         if not v:
             raise RuntimeError(f"surface {k} is empty: the geometry or the tolerance is wrong")
 
+    # Cut the screw at z_cut: the elements above the cut get their own copy of
+    # each node on the cut. Equations below tie the two faces together, with
+    # the opening along z carried by one reference node (pt_node). A force on
+    # that node is the screw force. This replaces *PRE-TENSION SECTION, which
+    # gave a wrong section force with C3D10 elements in CalculiX 2.24 (tested
+    # on a clamped bar: 7 MPa instead of 114 MPa).
+    cut = sorted({n for phys, conn in elems if phys == S for n in conn
+                  if abs(nodes[n][2] - g["z_cut"]) < tol})
+    dup = {}
+    top = max(nodes)
+    for n in cut:
+        top += 1
+        dup[n] = top
+        nodes[top] = nodes[n]
+    for phys, conn in elems:
+        if phys == S and sum(nodes[n][2] for n in conn[:4]) / 4 > g["z_cut"]:
+            for i, n in enumerate(conn):
+                if n in dup:
+                    conn[i] = dup[n]
+
     sym = [n for n, (x, y, z) in nodes.items() if abs(y) < tol]
     fixed = [n for n, (x, y, z) in nodes.items() if abs(z + 10) < tol]
     # Weak springs hold the carriage before its contacts close: two carriage
@@ -368,8 +388,18 @@ def write_deck(g, m, work, phys_ids):
     a("*SOLID SECTION,ELSET=BLOCK,MATERIAL=BLOCK")
     a("*SOLID SECTION,ELSET=CARRIAGE,MATERIAL=CARRIAGE")
     a("*SOLID SECTION,ELSET=INSERT,MATERIAL=INSERT")
-    a(f"*PRE-TENSION SECTION,SURFACE=PT,NODE={pt_node}")
-    a("0.,0.,1.")
+    # Cut constraint: same x and y on both faces (y is already fixed on the
+    # symmetry plane), z opening = displacement 1 of pt_node.
+    a("*EQUATION")
+    sym_set = set(sym)
+    for n, d in dup.items():
+        a("3")
+        a(f"{d},3,1.,{n},3,-1.,{pt_node},1,-1.")
+        a("2")
+        a(f"{d},1,1.,{n},1,-1.")
+        if n not in sym_set:
+            a("2")
+            a(f"{d},2,1.,{n},2,-1.")
     # Contact
     k_pen = g["contact_stiffness"]
     for pair, (slave, master) in {"HC": ("HEAD", "CONE"), "TOP": ("CBOT", "BTOP"),
@@ -418,7 +448,7 @@ def write_deck(g, m, work, phys_ids):
     a("NGROUND,1,3")
     a(f"{pt_node},2,3")
     a("*CLOAD,OP=NEW")
-    a(f"{pt_node},1,{g['preload'] / 2}")       # half model: half the preload
+    a(f"{pt_node},1,{-g['preload'] / 2}")      # half model: half the preload; minus = tension
     outputs(a, pt_node)
     a("*END STEP")
     (work / "joint.inp").write_text("\n".join(L) + "\n")
