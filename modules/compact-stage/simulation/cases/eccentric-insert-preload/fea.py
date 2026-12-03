@@ -102,8 +102,11 @@ def geo_text(g):
     a(f"Cylinder(32) = {{{e},0,{t_f-1},0,0,{h_i+2},{g['hole_d']/2}}};")
     a("BooleanDifference(33) = { Volume{30}; Delete; }{ Volume{31,32}; Delete; };")
     # --- half model: keep y >= 0
-    a(f"Box(90) = {{-20,-{W+1},-20,40,{W+1},{z_top+20}}};")
-    a("BooleanDifference{ Volume{1,2,3,4,13,26,33}; Delete; }{ Volume{90}; Delete; }")
+    # Cut each part on its own: one Boolean on all parts would make them
+    # conformal, so the carriage and the block would share nodes (glued).
+    for k, v in enumerate((1, 2, 3, 4, 13, 26, 33)):
+        a(f"Box({90 + k}) = {{-20,-{W+1},-20,40,{W+1},{z_top+20}}};")
+        a(f"BooleanDifference{{ Volume{{{v}}}; Delete; }}{{ Volume{{{90 + k}}}; Delete; }}")
     # Bonded groups: screw parts with each other and the thread with the block;
     # insert with carriage. Contact faces stay as separate, coincident faces.
     a("BooleanFragments{ Volume{1,2,3,4,13}; Delete; }{}")
