@@ -5,12 +5,19 @@ requirements. It is an overview. The research is in the log entries and decision
 each row and in [Sources](#sources). If a number here differs from a log entry, the log entry and the
 maker's own manual win. Tell us, and we fix this page.
 
-Last updated: 2026-12-01. Prices were seen on 2026-09-29 and many are asking prices. The quoted
+Last updated: 2026-12-03. Prices were seen on 2026-09-29 and many are asking prices. The quoted
 prices of 2026-10-30 and 2026-11-18 are in the
 [log of 2026-11-25](log/2026-11-25_kollmorgen-too-small-answer-and-drive-comparison.md).
 
 ## Short answer
 
+- **EtherCAT product guide searched (2026-12-03).** All 107 makers with an EtherCAT servo drive
+  in the ETG product guide are now covered. Three new candidates, none confirmed yet: the
+  Infranor XtrapulsPacHP-230/05-ed (11 of 14 hard requirements pass; DRV-08, 10 and 13 NC), the
+  SERAD SMD230/02 (BiSS C, 100 µs position loop, CSP, STO SIL 3; linear motor setup and DRV-10
+  NC) and the Promicon CPM-1404 (old brochures only). Price requests went out on 2026-12-03. The
+  tables below are not yet updated. See the
+  [log](log/2026-12-03_ethercat-product-guide-drive-search.md).
 - **Search under the new requirements (2026-12-01).** No drive passes every hard requirement and
   ships within 2 weeks. The Kollmorgen AKD2G-SPE-6V03S-A1F3-0000-A passes on paper, DRV-14
   included, at 4 to 9 weeks. The Copley XEC-230-09 passes except the longest BiSS-C frame, at
