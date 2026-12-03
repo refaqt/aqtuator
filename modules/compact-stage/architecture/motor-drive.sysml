@@ -92,6 +92,7 @@ package MotorDriveRequirements {
         attribute signal : EncoderSignal;
         attribute signalPeriod : LengthValue;  // for sine and cosine: one signal period
         attribute protocol : String;           // for otherSerial: the name of the protocol
+        attribute positionBits : Natural;      // for a serial encoder: the length of the position word
     }
 
     part def LinearMotorStage {
@@ -109,7 +110,11 @@ package MotorDriveRequirements {
          * Today (since 2026-10-27): the RSF AK MC 15 B read head on an
          * MC 15 MK steel tape. It is an absolute encoder with a BiSS C
          * unidirectional output (RSF order code BiSS/Cu) and a 0.1 µm
-         * measuring step. It is the ReadHead in compact-stage.sysml. The
+         * measuring step. Its BiSS C frame has a 32-bit position word,
+         * 2 status bits (error and warning, active low) and a 6-bit CRC
+         * with polynomial 0x43, sent inverted (RSF doc. 10794027, "BiSS
+         * C-mode (unidirectional) for Absolute Linear Encoders MC15B,
+         * MCS15B, MCS16B"). It is the ReadHead in compact-stage.sysml. The
          * top speed is 10 m/min, about 0.167 m/s (STG-09 in
          * compact-stage.sysml). Until 2026-12-01 it was 3 m/s.
          *
@@ -119,6 +124,7 @@ package MotorDriveRequirements {
          */
         part :>> encoder {
             attribute :>> signal = EncoderSignal::bissC;
+            attribute :>> positionBits = 32;
         }
         attribute :>> maxSpeed = 0.167 [m/s];  // 10 m/min
     }
@@ -148,6 +154,7 @@ package MotorDriveRequirements {
         attribute readsBissC : Boolean;
         attribute readsEnDat22 : Boolean;
         attribute readsOtherSerialProtocol : Boolean;        // reads the protocol named in the stage encoder
+        attribute maxSerialPositionBits : Natural;           // longest position word the drive reads from a serial encoder (DRV-08, DRV-P11)
         attribute positionLoopRate : FrequencyValue;
         attribute freeBiquadFilterCount : Natural;
         attribute publishesLoopDiagram : Boolean;
@@ -197,6 +204,7 @@ package MotorDriveRequirements {
         attribute :>> busVoltage = 325;              // V DC on 230 VAC; the board allows at most 360 V (IM523 user manual, Table 2)
         attribute :>> hasEtherCAT = true;            // EtherCAT slave controller in the TMS320F28P650DK9 (data sheet, p. 4)
         attribute :>> readsBissC = true;             // TI TIDM-1010 library: 32 bit, CRC x^6+x+1, up to 10 MHz
+        attribute :>> maxSerialPositionBits = 32;    // TI TIDM-1010 Rev. B, pp. 3-4
         // CE and STO: an R&D drive has neither (DRV-11, DRV-12 fail).
         attribute :>> declaresLowVoltageDirective = false;
         attribute :>> declaresEmcDirective = false;
@@ -387,9 +395,18 @@ package MotorDriveRequirements {
              *   and it accepts the highest signal frequency: the top speed
              *   divided by the signal period.
              * - For a serial encoder (BiSS-C, EnDat 2.2 or another
-             *   protocol), the drive reads that protocol. It must also read
-             *   the full data frame of that encoder. Check this by hand
-             *   against the encoder data sheet.
+             *   protocol), the drive reads that protocol. It reads a
+             *   position word of at least 26 bits, with the status bits and
+             *   the CRC (the check sum) of the encoder frame. Check this by
+             *   hand against the encoder data sheet.
+             *
+             * Why 26 bits and not 32: the RSF read head of today sends 32
+             * bits, but the Lamotion ABS read head can be ordered with a
+             * 26-bit or a 32-bit word (Lamotion ABS data sheet V1.44,
+             * page 7). We may use 26-bit Lamotion heads only in the future.
+             * So 26 bits is the hard limit, and 32 bits is a preference
+             * (DRV-P11). A drive that reads 26 but not 32 bits needs a
+             * 26-bit encoder. Set on 2026-12-03.
              *
              * The encoder protocol is not fixed to BiSS-C. Any protocol
              * that the chosen drive reads is allowed (ENC-04).
@@ -408,6 +425,8 @@ package MotorDriveRequirements {
                 (stage.encoder.signal == EncoderSignal::endat22 implies drive.readsEnDat22)
                 and
                 (stage.encoder.signal == EncoderSignal::otherSerial implies drive.readsOtherSerialProtocol)
+                and
+                (stage.encoder.signal != EncoderSignal::sinCos1Vpp implies drive.maxSerialPositionBits >= 26)
             }
         }
 
@@ -736,6 +755,18 @@ package MotorDriveRequirements {
              */
             subject drive : MotorDrive;
             require constraint { drive.busVoltage >= 120 }
+        }
+
+        requirement def <'DRV-P11'> FullEncoderWord {
+            doc /*
+             * The drive reads a 32-bit position word from a serial encoder,
+             * with the status bits and the CRC. Then it reads the RSF
+             * AK MC 15 B of today (32 bits, RSF doc. 10794027) and the
+             * 32-bit version of the Lamotion ABS head. The hard limit is
+             * 26 bits: see DRV-08. Added on 2026-12-03.
+             */
+            subject drive : MotorDrive;
+            require constraint { drive.maxSerialPositionBits >= 32 }
         }
     }
 

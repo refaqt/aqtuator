@@ -49,3 +49,4 @@ Template: [`.agents/templates/adr.md`](../../.agents/templates/adr.md).
 | 2026-11-30 | [We may build our own servo drive for R&D, not for sale](2026-11-30_self-built-drive-for-r-and-d.md) |
 | 2026-12-01 | [The stage speed, force and drive voltage come from the machining cases](2026-12-01_stage-targets-from-machining-cases.md) |
 | 2026-12-02 | [Read head and scale on the side away from the rail grease](2026-12-02_read-head-and-scale-away-from-rail-grease.md) |
+| 2026-12-03 | [The drive must read at least 26 encoder bits. 32 bits is a preference](2026-12-03_drive-reads-at-least-26-encoder-bits.md) |
