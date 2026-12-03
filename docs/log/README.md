@@ -241,3 +241,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-01 | [Compact stage without cooling water: pump failure](2026-12-01_compact-stage-without-cooling-water.md) | simulation, engineering |  |
 | 2026-12-02 | [Read head and scale moved to the other side of the stage](2026-12-02_read-head-and-scale-to-the-other-side.md) | engineering, cad |  |
 | 2026-12-02 | [Read head cable route through carriage-bottom, for the RSF and the Lamotion head](2026-12-02_read-head-cable-route.md) | cad, engineering |  |
+| 2026-12-03 | [The motor D-sub plug now fits through carriage-bottom](2026-12-03_motor-plug-hole.md) | cad, engineering |  |
