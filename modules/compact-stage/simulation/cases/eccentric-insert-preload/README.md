@@ -52,7 +52,7 @@ From the repository root:
 bash doqs.sh sim run modules/compact-stage/eccentric-insert-preload
 ```
 
-The finite element runs take a long time (about an hour each on 2 cores). Their results are kept
+The finite element runs take a long time (about 30 minutes each on 2 cores; the finer mesh check takes about 2 hours). Their results are kept
 in `results/eccentric-insert-preload/work/` (not in Git) and are used again while the geometry and
 the code do not change. Set `FEA_FORCE=1` to run them again.
 

@@ -93,7 +93,7 @@ summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 .ctl label { font-weight: 600; font-size: 14px; }
 .ctl output { font-family: var(--mono); font-size: 13px; color: var(--muted); }
 .ctl input[type=range] { width: 100%; accent-color: var(--accent); min-height: 24px; }
-.ctl select { font: 14px var(--sans); padding: 5px 6px; border-radius: 4px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); min-height: 32px; }
+.ctl select { width: 100%; max-width: 100%; min-width: 0; font: 14px var(--sans); padding: 5px 6px; border-radius: 4px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); min-height: 32px; }
 .plot { width: 100%; height: 340px; }
 .viewer { position: relative; height: 520px; border: 1px solid var(--line); border-radius: 5px; background: var(--digital); overflow: hidden; }
 @media (max-width: 700px) { .viewer { height: 400px; } }
@@ -192,8 +192,9 @@ ol li, ul li { margin: 4px 0; }
         <li><b>The shoulder touches the block.</b> The gap <i>s</i> between shoulder and block is now zero. If
         <i>e</i> was smaller than <i>s</i>, this never happens and the shoulder does not touch.</li>
         <li><b>The rest of e must go somewhere.</b> The head still wants to centre in the cone. The remaining
-        offset <i>δ = e − s</i> bends the screw (an S-shape between the block thread and the head) and squeezes the
-        insert, the carriage and the block. The bending force is the sideways force on the shoulder.</li>
+        offset <i>δ = e − s</i> bends the screw (clamped in the block thread, the head tilts in the cone) and squeezes the
+        insert, the carriage and the block. The bending force pushes the carriage sideways. The FE runs show that the friction
+        under the carriage takes most of it, not the shoulder.</li>
       </ol>
       <div class="note"><b>The key number is δ, not e.</b> The screw only feels the part of the eccentricity that is left after
       the shoulder touches. <i>s</i> comes from the machining tolerances of the pocket, the screw holes and the insert fit.</div>
@@ -222,10 +223,10 @@ ol li, ul li { margin: 4px 0; }
 <section id="fea">
   <h2>3D finite element model</h2>
   <p class="sub">Half model, cut on the plane through the screw axis and the eccentricity. Contact with friction between head and cone,
-  carriage and block top, and shoulder and block side. The screw is tightened with a pre-tension section to the preload of the HIWIN
+  carriage and block top, and shoulder and block side. The screw is cut in the shank and pulled together to the preload of the HIWIN
   torque. The shoulder touches at the start, so δ = e.</p>
   <div class="tablewrap"><table id="fe-table"></table></div>
-  <div class="controls" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
+  <div class="controls" style="grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))">
     <div class="ctl"><label for="fe-run">Run shown in 3D</label><select id="fe-run"></select></div>
     <div class="ctl"><span style="font-weight:600;font-size:14px" id="fe-field-label">Colour</span>
       <div class="seg" role="group" aria-labelledby="fe-field-label"><button type="button" data-field="vm" aria-pressed="true">von Mises stress</button><button type="button" data-field="pe" aria-pressed="false">Plastic strain</button></div></div>

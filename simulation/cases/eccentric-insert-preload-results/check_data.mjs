@@ -46,7 +46,7 @@ for (const r of runs) {
   if (Math.abs(ax - 1) > 0.05) check(false, `${r.tag}: axial force ${r.axial_force_n.toFixed(0)} N is not the preload (${(100 * (ax - 1)).toFixed(1)} %)`);
   if (!(r.shoulder_force_n >= 0)) check(false, `${r.tag}: shoulder force missing`);
 }
-check(failed === 0, "every run holds the preload within 5 % (the pre-tension section works)");
+check(failed === 0, "every run holds the preload within 5 % (the cut in the screw carries the preload)");
 
 // 3. Fields for the 3D view.
 const n = (b64) => Buffer.from(b64, "base64").length / 4;

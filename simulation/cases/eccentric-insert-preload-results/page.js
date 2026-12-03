@@ -41,16 +41,22 @@
   // ---------------------------------------------------------------- answer
   const dMax = V.delta_max_mm;
   const p9 = P0;
+  const muLo = D.analytical.mu_spread[0], muHi = D.analytical.mu_spread[1];
+  const runC45 = runByTag["c45_e025um_floor9"];
   $("answer-text").innerHTML = `
-    <p><b>It works as a way to bring the shoulder into contact, but not as a source of real sideways preload.</b>
-    With the present carriage, the 12.9 screw reaches its yield point when the offset left after contact, δ = e − s, is
-    about <b>${um(dMax)}</b> (hand model, at the HIWIN torque of ${S.torque_nm} N·m). At that point it pushes the shoulder
-    with only about <b>${f0(V.lateral_at_delta_max_n)} N</b>. The friction under the carriage, from the clamping force of the two
-    screws, is about ${f0(M.evaluate(p9, 0).slip_capacity_n)} N, so the shoulder force adds little to the holding force.</p>
+    <p><b>It works as a way to pull the carriage over until the shoulder touches the block. It does not give a real sideways preload.</b>
+    While the screw is still loose, the cone pushes the carriage sideways much harder than the friction under it can hold, so the carriage
+    slides until the shoulder touches. The offset left after that, δ = e − s, can only bend the screw. With the present carriage, the 12.9
+    screw reaches its yield point at δ ≈ <b>${um(dMax)}</b> (hand model, HIWIN torque ${S.torque_nm} N·m, friction ${S.mu_g}). At that point
+    the screw pushes sideways with only about <b>${f0(V.lateral_at_delta_max_n)} N</b>.</p>
+    <p>The FE runs show that this small force does not even reach the shoulder: it goes into the friction between carriage and block top.
+    The shoulder is pressed with about ${f0(V.fea_shoulder_force_e025_n)} N at δ = 25 µm, and with ${f0(V.fea_shoulder_force_e0_n)} N when
+    there is no offset at all. The clamping of the carriage causes that force, not the eccentric countersink. The holding force against
+    sideways load is the friction from the clamping: about ${f0(M.evaluate(p9, 0).slip_capacity_n)} N for the two screws of a block, after settling.</p>
     <p>So choose <i>e</i> just larger than the largest gap <i>s</i> that the tolerances allow, and keep the spread of <i>s</i>
-    below about ${um(dMax)}. A thicker carriage floor (a longer, more flexible screw) widens the window: see the chart below.
-    The screw thread in the block, the cone pressure and the insert itself are not the problem. Settling of the joint and an
-    insert that turns with the screw are.</p>`;
+    below about ${um(dMax)}. Watch the friction: with well-oiled screws (µ ${muLo.mu}) the same torque gives ${f0(muLo.preload_n)} N, and the window
+    shrinks to ${um(muLo.delta_max_mm)}. The screw thread in the block, the cone pressure and a hardened insert are not the problem.
+    Settling of the joint and an insert that turns with the screw are.</p>`;
 
   const m025 = M.evaluate(p9, 0.025);
   const tiles = [
@@ -59,7 +65,7 @@
     { name: "FE screw plastic strain at δ = 25 µm", val: (100 * V.fea_screw_peeq_e025).toFixed(2) + " %", cls: V.fea_screw_peeq_e025 <= 0.002 ? "ok" : (V.fea_screw_peeq_e025 < 0.01 ? "warn" : "bad"),
       verdict: V.fea_screw_peeq_e025 <= 0.002 ? "Elastic, or nearly" : "Screw yields locally", lim: "Hardened insert, 9 mm floor. Limit 0.2 % (the meaning of Rp0.2)." },
     { name: "Shoulder force at δ = 25 µm", val: f0(V.fea_shoulder_force_e025_n) + " N", cls: "info",
-      verdict: `Screw shear ${f0(V.fea_screw_shear_e025_n)} N (FE), ${f0(V.model_lateral_e025_n)} N (hand)`, lim: "The rest goes through friction on the block top." },
+      verdict: `Screw shear ${f0(V.fea_screw_shear_e025_n)} N (FE), ${f0(V.model_lateral_e025_n)} N (hand)`, lim: `With no offset: ${f0(V.fea_shoulder_force_e0_n)} N. The clamping causes it; the screw shear goes into friction on the block top.` },
     { name: "Preload from 5 N·m", val: f0(V.preload_n) + " N", cls: "ok",
       verdict: `${pct(m025.util_tightening - (m025.sigma_bending_mpa > 0 ? 0 : 0))} of Rp0.2 at δ = 25 µm`, lim: `The 90° cone adds head friction, so the preload is lower than with a cap screw. FE axial force / target: ${f3(V.fea_axial_to_preload)}.` },
     { name: "Settling loss of preload", val: f0(V.preload_loss_settling_n) + " N", cls: "warn",
@@ -149,11 +155,11 @@
   const order = runs.slice().sort((a, b) => (a.run.mesh_fine ? 1 : 0) - (b.run.mesh_fine ? 1 : 0) || a.run.floor - b.run.floor || a.run.insert.localeCompare(b.run.insert) || a.run.e - b.run.e);
   const head = `<tr><th>Run</th><th class="num">axial force, N</th><th class="num">screw shear, N</th><th class="num">shoulder, N</th>
     <th class="num">screw peak vM, MPa</th><th class="num">screw plastic strain</th><th class="num">insert peak vM</th>
-    <th class="num">carriage peak vM</th><th class="num">cone pressure max</th><th class="num">head offset</th></tr>`;
+    <th class="num">carriage peak vM</th><th class="num">head contact pressure max</th><th class="num">head offset</th></tr>`;
   $("fe-table").innerHTML = head + order.map((r) => `<tr><td>${esc(label(r))}</td><td class="num">${f0(r.axial_force_n)}</td>
     <td class="num">${f0(r.screw_shear_n)}</td><td class="num">${f0(r.shoulder_force_n)}</td><td class="num">${f0(screwVm(r))}</td>
     <td class="num">${(100 * screwPeeq(r)).toFixed(2)} %</td><td class="num">${f0(r.insert.vm_mpa)}</td><td class="num">${f0(r.carriage.vm_mpa)}</td>
-    <td class="num">${f0(r.max_pressure.CONE)} MPa</td><td class="num">${um(r.head_ux_mm)}</td></tr>`).join("");
+    <td class="num">${f0(r.max_pressure.HEAD)} MPa</td><td class="num">${um(r.head_ux_mm)}</td></tr>`).join("");
 
   // ---------------------------------------------------------------- 3D view
   const runSel = $("fe-run");
@@ -240,9 +246,11 @@
     ["Screw at tightening, δ = 0", pct(m0.util_tightening) + " of Rp0.2", "ok", "VDI 2230 form, torsion included. 12.9 is not needed for the preload alone."],
     ["Screw, allowed δ (present carriage)", um(dMax), dMax >= 0.02 ? "warn" : "bad", "Hand model, fitted to the FE runs (see method)."],
     ["Screw in the FE model at δ = 25 µm", (100 * V.fea_screw_peeq_e025).toFixed(2) + " % plastic strain", V.fea_screw_peeq_e025 <= 0.002 ? "ok" : "bad", "Peak at the thread exit or under the head. A local peak at a sharp corner of the model is not a failure; a strain over 0.2 % across the section is."],
+    ["Friction scatter, µ " + muLo.mu + " to " + muHi.mu, f0(muLo.preload_n) + " to " + f0(muHi.preload_n) + " N preload", muLo.util_at_zero <= 0.9 ? "ok" : "warn", "Same torque " + S.torque_nm + " N·m. At µ " + muLo.mu + " the screw is at " + pct(muLo.util_at_zero) + " of Rp0.2 without any offset, and the allowed δ is only " + um(muLo.delta_max_mm) + ". Lubricate the same way every time, or tighten by angle."],
     ["Head of the countersunk screw", "breaking load " + f0(S.f_break_10642) + " N", "ok", "ISO 10642 Table 3: 80 % of ISO 898-1 because of the head shape. Preload " + f0(V.preload_n) + " N is " + pct(V.preload_n / S.f_break_10642) + " of it."],
     ["Thread in the block", f0(m0.tau_strip_preload_mpa) + " MPa shear at the preload", "warn", "6 mm engaged; HIWIN asks for 8 mm (2 × d). Block material and strength: not confirmed. At the screw breaking load: " + f0(m0.tau_strip_break_mpa) + " MPa."],
     ["Cone pressure, full seat", f0(m0.p_cone_mpa) + " MPa", "ok", "Below 7075-T6 (" + S.rp02_carriage + " MPa) even without an insert. The FE peak at a one-sided seat is in the table above."],
+    ["Insert material at the cone (FE, δ = 25 µm)", "C45+N: " + (runC45 ? (100 * runC45.insert.peeq).toFixed(2) : "–") + " % plastic strain", runC45 && runC45.insert.peeq > 0 ? "warn" : "ok", "A soft C45 insert yields at the edge of the head contact and loses a little preload by that. Hardened 1.2842 and a cone cut straight into 7075 stay elastic in the FE runs (local peaks)."],
     ["Insert turning while tightening", "ratio " + f3(V.insert_turn_ratio), V.insert_turn_ratio >= 0.8 ? "bad" : "ok", "Needs a flat, a pin or a press fit, or the eccentric direction is lost."],
     ["Settling (preload loss)", f0(V.preload_loss_settling_n) + " N", "warn", "About " + pct(V.preload_loss_settling_n / V.preload_n) + ". Settling values not confirmed (VDI 2230 Part 1 Table 5.4 not opened)."],
     ["Creep of the screw", "none at room temperature", "ok", "Steel 12.9 at 20 to 40 °C."],
@@ -272,11 +280,11 @@
     <h3>Hand model</h3>
     <p>Preload from the torque with the VDI 2230 thread formula. The head bears on a 90° cone, so its friction torque is larger by
     1 / sin 45°. The screw is a bar of the stress diameter (${S.d_s} mm), clamped in the block thread ${S.thread_clamp_depth} mm below the
-    block top and held square by the seated head. Its sideways stiffness is 12 E I / L³, in series with the stiffness of the other
-    parts (${f0(S.k_struct)} N/mm, from the FE runs). The bending moment is F L / 2 at both ends. The combined stress uses the full
-    tightening torsion (at tightening) or half of it (after relaxing).</p>
+    block top. The FE runs show that the head tilts in the cone, so the screw acts as a cantilever: its sideways stiffness is 3 E I / L³,
+    in series with ${f0(S.k_struct)} N/mm for the rest of the joint (fitted to the FE runs). The largest bending moment is F L, at the
+    thread. The combined stress uses the full tightening torsion (at tightening) or half of it (after relaxing).</p>
     <div class="eq">F_V = M_A / (0.16 P + 0.58 d2 µ_G + r_m µ_K / sin 45°)
-k = 12 E I / L³,   F = k_eff δ,   M = F L / 2
+k = 3 E I / L³,   F = k_eff δ,   M = F L
 σ_red = √((F_V/A_s + M/W)² + 3 τ²)  ≤  Rp0.2</div>
     <h3>FE model</h3>
     <p>Gmsh (second order tetrahedra) and CalculiX. ${runs.length} runs, ${f0(ref.nodes)} nodes for the reference run.
@@ -284,8 +292,12 @@ k = 12 E I / L³,   F = k_eff δ,   M = F L / 2
     bonded to the block over ${S.engage - 0.5} mm, so the stress in the first thread turns is not modelled; the hand model covers it.
     Mesh check: the run with a finer mesh changes the screw shear force by ${pct(V.mesh_check_shear_change)} and the peak stress at the
     thread exit by ${pct(V.mesh_check_exit_vm_change)}.</p>
-    <p>The hand model was fitted on the 9 mm floor run (the stiffness of the parts), and checked on the 4 mm floor run: FE / hand =
-    ${f3(V.fea_to_model_lateral_ratio)}.</p>
+    <p>The hand model was fitted on the 9 mm floor runs (the slope of the screw shear from e = 0 to 50 µm), and checked on the
+    4 mm floor run: FE / hand = ${f3(V.fea_to_model_lateral_ratio)}. The screw is loaded by a cut in the shank whose two faces are tied
+    by equations; one extra node carries the opening, and the preload is a force on that node. FE axial force / target:
+    ${f3(V.fea_axial_to_preload)}.</p>
+    <p>The split of the screw shear between the shoulder and the friction on the block top depends on the stick stiffness of the
+    friction model (a numerical setting). The total stays small either way: at most the screw shear in the table.</p>
     <h3>Sources</h3>
     <ul>
       <li>HIWIN GW-06-2-EN-2610-MA, section 5.5, Table 5.4: 5.0 N·m for M4 12.9, µ 0.125, thread depth 2 × d. Table 12.9: shoulder heights QE15.</li>

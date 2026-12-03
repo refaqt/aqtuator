@@ -58,7 +58,7 @@ insert_h     = 4.0      # mm, design choice
 cs_d         = 9.0      # mm, countersink top diameter, design choice (head 0.4 mm below the top)
 thread_clamp_depth = 2.0  # mm, depth below the block top where the screw acts as clamped (0.5 d); checked against the FE runs
 head_end     = "free"   # the head tilts in the cone (FE test run: screw shear 36 N at 0.02 mm, free 29 N, guided 116 N)
-k_struct     = 100000.0 # N/mm, sideways stiffness of insert, carriage and shoulder in series; from the FE runs (see summary.md)
+k_struct     = 24000.0  # N/mm, in series with the screw: the rest of the joint and the small restraint of the head; fitted to the FE slope at floor 9 (1364 N/mm from e = 0 to 0.05), checked on floor 4
 s            = 0.0      # mm, start gap between shoulder and block side; the study sweeps delta = e - s
 # --- friction and settling
 mu_t         = 0.125    # carriage on block top, design value; VDI 2230 gives a range for dry steel on aluminium (not confirmed)
