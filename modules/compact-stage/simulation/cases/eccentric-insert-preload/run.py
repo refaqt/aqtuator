@@ -260,9 +260,9 @@ def surface_export(g, mesh, ids, stress, peeq, disp):
 
 
 def all_fea(preload):
-    runs = list(F["runs"])
+    # The finer mesh check takes longest: start it first.
     check = dict(F["mesh_check"])
-    runs.append(check)
+    runs = [check] + list(F["runs"])
     workers = 2
     out = {}
     with cf.ThreadPoolExecutor(max_workers=workers) as ex:
@@ -302,6 +302,7 @@ def main():
                                          ("screw_thread", "screw_exit", "screw_shank", "screw_head")), 6),
         "fea_screw_shear_e025_n": round(ref["screw_shear_n"], 1),
         "fea_shoulder_force_e025_n": round(ref["shoulder_force_n"], 1),
+        "fea_shoulder_force_e0_n": round(fe_for("hardened", 0.0, 9.0)["shoulder_force_n"], 1),
         "model_lateral_e025_n": round(m9["lateral_n"], 1),
         # Fitted on floor 9, checked on floor 4 (a different bending length).
         "fea_to_model_lateral_ratio": round(floor4["screw_shear_n"] / m4["lateral_n"], 4),

@@ -39,7 +39,8 @@
     const wT = Math.PI * Math.pow(ds, 3) / 16;
     const eS = p.e_steel;
     const lB = p.l_bend;
-    const kScrew = 12 * eS * iS / Math.pow(lB, 3);
+    const guided = (p.head_end || "free") === "guided";
+    const kScrew = (guided ? 12 : 3) * eS * iS / Math.pow(lB, 3);
     const kEff = 1 / (1 / kScrew + 1 / p.k_struct);
     const d = Math.max(delta, 0);
     let fLat = kEff * d;
@@ -47,7 +48,7 @@
     const seated = fLat <= wedge;
     fLat = Math.min(fLat, wedge);
     const uScrew = fLat / kScrew;
-    const mB = fLat * lB / 2;
+    const mB = fLat * lB / (guided ? 2 : 1);
     const sigAx = t.fV / aS;
     const sigB = mB / wB;
     const tau = t.mG / wT;

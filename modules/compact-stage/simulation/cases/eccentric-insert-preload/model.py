@@ -50,10 +50,13 @@ def evaluate(p, delta, mu=None):
     w_t = math.pi * d_s ** 3 / 16
     e_s = p["e_steel"]
 
-    # Lateral stiffness of the screw: a beam clamped in the block thread and
-    # held square by the seated head (fixed-guided): k = 12 E I / L^3.
+    # Lateral stiffness of the screw: a beam clamped in the block thread.
+    # head_end "free": the head tilts in the cone (cantilever, k = 3 E I / L^3,
+    # moment F L at the thread). "guided": the head stays square
+    # (k = 12 E I / L^3, moment F L / 2 at both ends). The FE runs show which.
     l_b = p["l_bend"]
-    k_screw = 12 * e_s * i_s / l_b ** 3
+    guided = p.get("head_end", "free") == "guided"
+    k_screw = (12 if guided else 3) * e_s * i_s / l_b ** 3
     k_eff = 1 / (1 / k_screw + 1 / p["k_struct"])
     d = max(delta, 0.0)
     f_lat = k_eff * d
@@ -63,7 +66,7 @@ def evaluate(p, delta, mu=None):
     seated = f_lat <= wedge
     f_lat = min(f_lat, wedge)
     u_screw = f_lat / k_screw                 # head moves this far off the thread axis
-    m_b = f_lat * l_b / 2                     # moment at both ends, fixed-guided
+    m_b = f_lat * l_b / (2 if guided else 1)  # largest moment, at the thread
     sig_ax = f_v / a_s
     sig_b = m_b / w_b
     tau = m_g / w_t

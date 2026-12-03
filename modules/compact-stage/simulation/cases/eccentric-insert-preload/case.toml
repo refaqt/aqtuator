@@ -57,6 +57,7 @@ insert_d     = 12.0     # mm, design choice
 insert_h     = 4.0      # mm, design choice
 cs_d         = 9.0      # mm, countersink top diameter, design choice (head 0.4 mm below the top)
 thread_clamp_depth = 2.0  # mm, depth below the block top where the screw acts as clamped (0.5 d); checked against the FE runs
+head_end     = "free"   # the head tilts in the cone (FE test run: screw shear 36 N at 0.02 mm, free 29 N, guided 116 N)
 k_struct     = 100000.0 # N/mm, sideways stiffness of insert, carriage and shoulder in series; from the FE runs (see summary.md)
 s            = 0.0      # mm, start gap between shoulder and block side; the study sweeps delta = e - s
 # --- friction and settling
@@ -77,6 +78,7 @@ none     = { label = "No insert: countersink in 7075", e = 72000.0, nu = 0.33, r
 # Finite element runs: e (mm) for each insert option, floor thickness under the
 # insert (mm). All start with the shoulder touching (s = 0), so delta = e.
 runs = [
+  { insert = "hardened", e = 0.0,   floor = 9.0 },   # no offset: shoulder force from the clamping alone
   { insert = "hardened", e = 0.010, floor = 9.0 },
   { insert = "hardened", e = 0.025, floor = 9.0 },
   { insert = "hardened", e = 0.050, floor = 9.0 },
@@ -84,10 +86,10 @@ runs = [
   { insert = "none",     e = 0.025, floor = 9.0 },
   { insert = "hardened", e = 0.025, floor = 4.0 },
 ]
-mesh_fine    = 0.45     # mm, head and cone; halved check in mesh_check
+mesh_fine    = 0.6      # mm, head and cone; finer check in mesh_check (one run takes about 30 min on 4 cores)
 mesh_screw   = 0.6      # mm, rest of screw and insert
 mesh_coarse  = 2.5      # mm, elsewhere
-mesh_check   = { insert = "hardened", e = 0.025, floor = 9.0, mesh_fine = 0.3, mesh_screw = 0.4 }
+mesh_check   = { insert = "hardened", e = 0.025, floor = 9.0, mesh_fine = 0.4, mesh_screw = 0.45 }
 contact_stiffness = 100000.0  # N/mm3, penalty; 1.5 um at 150 MPa
 stick_slope  = 10000.0  # N/mm3
 half_w       = 6.0      # mm, half width of the model along the rail
