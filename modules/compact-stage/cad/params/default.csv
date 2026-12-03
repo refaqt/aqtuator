@@ -94,6 +94,14 @@ motor_cable_leg_y0,69.5,mm,design,carriage-bottom Sketch024,Y where the straight
 motor_cable_bend_y,=motor_cable_y - motor_cable_bend_r,mm,,,Y of the centre of the motor cable bend
 motor_slot_w,9,mm,design,carriage-bottom Sketch025,Width of the motor cable slot
 motor_slot_depth,9,mm,design,carriage-bottom Pocket014,Depth of the motor cable slot
+motor_plug_flange_w,54.5,mm,catalogue,STEP model of the MK21 D-sub 9W4 plug sent by Niels Bosmans 2026-12-03 (measured). Not confirmed against the maker's drawing,Width of the flange of the motor D-sub plug: the widest part across the cable axis
+motor_plug_flange_t,16.7,mm,catalogue,STEP model of the MK21 D-sub 9W4 plug sent by Niels Bosmans 2026-12-03 (measured). Not confirmed against the maker's drawing,Thickness of the motor D-sub plug at its flange and hood: the thickest part across the cable axis
+motor_plug_corner_r,1.5,mm,catalogue,STEP model of the MK21 D-sub 9W4 plug sent by Niels Bosmans 2026-12-03 (measured). Not confirmed against the maker's drawing,Corner radius of the flange of the motor D-sub plug
+motor_plug_gap,0.5,mm,design,Niels Bosmans 2026-12-03,Smallest room between the motor D-sub plug and the wall of its hole on each side
+motor_plug_hole_r,4,mm,design,docs/log/2026-12-03_motor-plug-hole.md,Corner radius of the motor plug hole through carriage-bottom (MotorPlugHole). An 8 mm end mill cuts it through 27.5 mm
+motor_plug_hole_w,18,mm,design,docs/log/2026-12-03_motor-plug-hole.md,Width (X) of the motor plug hole. motor_plug_flange_t + 2 * motor_plug_gap = 17.7 mm rounded up
+motor_plug_hole_l,58,mm,design,docs/log/2026-12-03_motor-plug-hole.md,Length (Y) of the motor plug hole. The smallest length that leaves motor_plug_gap at the round corners is 57.98 mm: 2 * (motor_plug_flange_w / 2 - motor_plug_corner_r + motor_plug_hole_r - sqrt((motor_plug_hole_r - motor_plug_corner_r - motor_plug_gap)^2 - (motor_plug_flange_t / 2 - motor_plug_corner_r - motor_plug_hole_w / 2 + motor_plug_hole_r)^2))
+motor_plug_hole_wall,3,mm,design,docs/log/2026-12-03_motor-plug-hole.md,Wall between the motor plug hole and the guide block pocket at its -Y end. The wall at the +Y end is 3 mm too
 motor_cable_dip_y0,81,mm,design,docs/log/2026-12-02_read-head-and-scale-to-the-other-side.md,Y where the deeper part of the motor cable slot starts on the straight leg. It must lie 2 mm before the cooling block pocket reaches the slot
 motor_cable_dip_angle,23,deg,design,docs/log/2026-12-02_read-head-and-scale-to-the-other-side.md,Part of the bend (from where the bend is parallel to Y) that is motor_cable_dip deeper. The cooling block pocket crosses the slot from 0 to 18 degrees: 2 mm of margin more
 read_head_slot_w,6,mm,design,carriage-bottom ReadHeadClampSlotSketch,Width of the read head cable slot
