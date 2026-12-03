@@ -156,9 +156,9 @@ def reduce_fea(g, mesh, ids, info, work):
     stress = frd["STRESS"]
     peeq = frd.get("PE", {})
     disp = frd["DISP"]
-    # contact pressure: CSTR block, first value is the normal pressure
-    cstr = frd.get("CONTACT") or frd.get("CSTR") or {}
-    press = {n: v[0] for n, v in cstr.items()}
+    # Contact block on the slave nodes: COPEN, CSLIP1, CSLIP2, CPRESS, CSHEAR1, CSHEAR2.
+    cstr = frd.get("CONTACT", {})
+    press = {n: v[3] for n, v in cstr.items() if len(v) >= 4}
     part_nodes = {}
     for name, pid in ids.items():
         part_nodes[name] = {n for phys, conn in elems if phys == pid for n in conn}
