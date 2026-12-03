@@ -1,0 +1,117 @@
+# Eccentric countersunk insert that pushes a QEH15SA guide block against the
+# reference shoulder of carriage-bottom (concept of Niels Bosmans, 2026-12-03).
+# Re-run with: doqs sim run modules/compact-stage/eccentric-insert-preload
+# Stages: all (analytical sweep + finite element runs), post (report again from
+# the finite element results in work/). See README.md.
+schema   = "doqs-simulation-case-v1"
+title    = "Eccentric countersunk insert: sideways preload of a guide block"
+question = """Does an ISO 10642 M4 12.9 screw in an insert with an eccentric countersink push
+the QEH15SA block against the shoulder of carriage-bottom without damage to the screw,
+the thread or the parts, and for which eccentricity?"""
+verifies = ["STG-13"]   # LateralLoad: the block joint must hold its share of the sideways load
+model    = "default"
+
+[tool]
+name = "gmsh-calculix"
+
+[run]
+command = ["python3", "run.py"]
+
+[inputs]
+# The joint is a concept and not in the CAD yet. The sizes below are design
+# choices for the study, or come from the part file as noted.
+params = []
+files  = []
+
+[settings]
+# --- screw: ISO 10642 M4, property class 12.9
+d            = 4.0      # mm, nominal diameter
+pitch        = 0.7      # mm, ISO 261 coarse thread
+d2           = 3.545    # mm, pitch diameter, ISO 724
+d_s          = 3.343    # mm, stress diameter (d2 + d3) / 2, ISO 898-1; As = 8.78 mm2
+dk           = 8.2      # mm, head diameter; ISO 10642:1997 Table 1: 7.53 actual min to 8.96 theoretical max; design choice in the range
+rp02_screw   = 1100.0   # MPa, ISO 898-1 class 12.9 Rp0.2 min (Bossard property class sheet 01/2025)
+rm_screw     = 1220.0   # MPa, ISO 898-1 class 12.9 Rm min (same sheet)
+f_break_10642 = 8560.0  # N, ISO 10642:1997 Table 3, 12.9 M4: 80 % of ISO 898-1 (reduced head loadability)
+e_steel      = 210000.0 # MPa, EN 1993-1-1 3.2.6
+nu_steel     = 0.3      # EN 1993-1-1 3.2.6
+# --- tightening: HIWIN GW-06-2-EN-2610-MA, section 5.5, Table 5.4 (ISO 4762-12.9, VDI 2230, mu 0.125)
+torque_nm    = 5.0
+mu_g         = 0.125    # thread friction, same note in Table 5.4
+mu_k         = 0.125    # head friction, same note
+mu_spread    = [0.08, 0.16]  # design choice: usual scatter of oiled steel screws, to show the preload range
+# --- guide block QEH15SA (modules/stoq/modules/hiwin/modules/qeh-block/bom/parts.csv)
+engage       = 6.0      # mm, M4 x 6 thread in the block; HIWIN asks for 2 x d = 8 mm (Table 5.4 note)
+side_x       = 4.0      # mm, screw axis to block side: (34 - 26) / 2
+shoulder_h   = 5.0      # mm, HIWIN Table 12.9: max shoulder height on the block reference side, E2, QE15
+strip_factor = 0.75     # share of the thread length that shears in the internal thread (design estimate, not confirmed)
+# --- carriage-bottom, EN AW-7075 T651 (BIKAR EN AW-7075 data sheet, EN 485-2 table, 12.5 to 25 mm)
+e_carriage   = 72000.0  # MPa, BIKAR typical physical properties
+nu_carriage  = 0.33     # ASM data sheet 7075-T651 (not a maker sheet)
+rp02_carriage = 470.0   # MPa, EN 485-2 min, 12.5 to 25 mm
+rm_carriage  = 540.0    # MPa, EN 485-2 min
+carriage_t   = 13.0     # mm, carriage above the block at the screw (carriage-bottom.FCStd: block face z 10, local top z 23)
+hole_d       = 4.5      # mm, clearance hole (carriage-bottom Hole), ISO 273 medium
+# --- insert
+insert_d     = 12.0     # mm, design choice
+insert_h     = 4.0      # mm, design choice
+cs_d         = 9.0      # mm, countersink top diameter, design choice (head 0.4 mm below the top)
+thread_clamp_depth = 2.0  # mm, depth below the block top where the screw acts as clamped (0.5 d); checked against the FE runs
+k_struct     = 100000.0 # N/mm, sideways stiffness of insert, carriage and shoulder in series; from the FE runs (see summary.md)
+s            = 0.0      # mm, start gap between shoulder and block side; the study sweeps delta = e - s
+# --- friction and settling
+mu_t         = 0.125    # carriage on block top, design value; VDI 2230 gives a range for dry steel on aluminium (not confirmed)
+screws_per_block = 2
+f_z_um       = 10.0     # um, settling: thread 3 + head 3 + 2 interfaces x 2 (VDI 2230 Part 1 Table 5.4, Rz 10 to 40, via a secondary source: not confirmed)
+f_z_head_um  = 3.0      # um, settling in the cone (same source)
+
+[settings.insert_options]
+# Insert materials compared. Yield in compression of hardened tool steel is not
+# in the maker sheets (not confirmed): the FE model takes it as elastic up to
+# 1800 MPa. C45+N: Saarstahl C45 sheet, d 16 to 100 mm.
+hardened = { label = "1.2842 hardened, about 58 HRC", e = 210000.0, nu = 0.3, rp02 = 1800.0, rm = 1900.0 }
+c45      = { label = "C45+N (1.0503), not hardened", e = 210000.0, nu = 0.3, rp02 = 305.0, rm = 580.0 }
+none     = { label = "No insert: countersink in 7075", e = 72000.0, nu = 0.33, rp02 = 470.0, rm = 540.0 }
+
+[fea]
+# Finite element runs: e (mm) for each insert option, floor thickness under the
+# insert (mm). All start with the shoulder touching (s = 0), so delta = e.
+runs = [
+  { insert = "hardened", e = 0.010, floor = 9.0 },
+  { insert = "hardened", e = 0.025, floor = 9.0 },
+  { insert = "hardened", e = 0.050, floor = 9.0 },
+  { insert = "c45",      e = 0.025, floor = 9.0 },
+  { insert = "none",     e = 0.025, floor = 9.0 },
+  { insert = "hardened", e = 0.025, floor = 4.0 },
+]
+mesh_fine    = 0.45     # mm, head and cone; halved check in mesh_check
+mesh_screw   = 0.6      # mm, rest of screw and insert
+mesh_coarse  = 2.5      # mm, elsewhere
+mesh_check   = { insert = "hardened", e = 0.025, floor = 9.0, mesh_fine = 0.3, mesh_screw = 0.4 }
+contact_stiffness = 100000.0  # N/mm3, penalty; 1.5 um at 150 MPa
+stick_slope  = 10000.0  # N/mm3
+half_w       = 6.0      # mm, half width of the model along the rail
+lift         = 0.02     # mm, head clearance at the start, on top of e (a smaller gap breaks the mesh)
+shortening   = 0.06     # mm, step 1 pull past first contact (about the preload); step 2 then holds the preload force
+seat_fz      = 20.0     # N, step 1 only: presses the half carriage onto the block top so the contact carries force at once
+seat_fx      = 2.0      # N, step 1 only: pushes it against the block side
+tol_force    = 0.02     # CalculiX *CONTROLS field: residual force ratio (default 0.005), relaxed for contact
+tol_disp     = 0.02     # CalculiX *CONTROLS field: displacement correction ratio (default 0.01)
+
+[[criterion]]
+name        = "Screw stays elastic at 0.025 mm (FE, hardened insert)"
+value       = "fea_screw_peeq_e025"
+max         = 0.002
+requirement = "STG-13"
+
+[[criterion]]
+name        = "Analytical delta window with 12.9 below yield (current 13 mm carriage)"
+value       = "delta_max_mm"
+min         = 0.02
+requirement = "STG-13"
+
+[[criterion]]
+name        = "Analytical and FE sideways force agree"
+value       = "fea_to_model_lateral_ratio"
+min         = 0.8
+max         = 1.25
