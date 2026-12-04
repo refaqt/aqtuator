@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eccentric Insert Preload</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Same tokens as the other AQTUATOR results pages. One column, sections as panels. */
+:root {
+  color-scheme: light;
+  --bg: #f2f4f4; --panel: #ffffff; --ink: #1a2227; --muted: #5d6a72; --line: #d5dcdf;
+  --grid: #e6ebed; --accent: #1d6b74; --digital: #eef4f5;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #6250d6; --ref: #8a959b;
+  --ok: #2f7d4a; --warn: #a86b00; --bad: #b3261e;
+  --ok-bg: #e5f2e9; --warn-bg: #fbf0d9; --bad-bg: #fae3e1;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cond: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #12181b; --panel: #1a2226; --ink: #e3e9ec; --muted: #93a3ab; --line: #2d3a40;
+    --grid: #233036; --accent: #5cb8c2; --digital: #1f2b30;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #9085e9; --ref: #7d8a91;
+    --ok: #6cc38a; --warn: #e0a73a; --bad: #f2786f;
+    --ok-bg: #1d3226; --warn-bg: #3a2f17; --bad-bg: #3d2020;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12181b; --panel: #1a2226; --ink: #e3e9ec; --muted: #93a3ab; --line: #2d3a40;
+  --grid: #233036; --accent: #5cb8c2; --digital: #1f2b30;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #9085e9; --ref: #7d8a91;
+  --ok: #6cc38a; --warn: #e0a73a; --bad: #f2786f;
+  --ok-bg: #1d3226; --warn-bg: #3a2f17; --bad-bg: #3d2020;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 60px; }
+.wrap { max-width: 1180px; margin: 0 auto; }
+header { padding: 24px 0 8px; }
+h1 { font: 600 28px/1.15 var(--cond); margin: 0; text-wrap: balance; }
+h2 { font: 600 21px/1.2 var(--cond); margin: 0 0 4px; text-wrap: balance; }
+h3 { font: 600 16px/1.3 var(--sans); margin: 18px 0 6px; }
+p { margin: 6px 0; max-width: 86ch; }
+.lead { color: var(--muted); max-width: 90ch; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--mono); font-size: 0.92em; }
+.muted { color: var(--muted); }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); padding: 10px 0;
+  border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; margin-top: 18px; }
+section > .sub { color: var(--muted); margin-top: 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; }
+.tile { border: 1px solid var(--line); border-left: 5px solid var(--ref); border-radius: 5px; padding: 10px 12px; min-width: 0; }
+.tile.ok { border-left-color: var(--ok); background: var(--ok-bg); }
+.tile.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+.tile.bad { border-left-color: var(--bad); background: var(--bad-bg); }
+.tile .name { font: 600 12.5px/1.3 var(--sans); text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.tile .val { font: 600 22px/1.25 var(--cond); margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.tile .verdict { font-weight: 600; font-size: 14px; }
+.tile.ok .verdict { color: var(--ok); } .tile.warn .verdict { color: var(--warn); } .tile.bad .verdict { color: var(--bad); }
+.tile .lim { font-size: 13px; color: var(--muted); line-height: 1.4; margin-top: 4px; }
+.badge { display: inline-block; font: 600 12px/1 var(--sans); padding: 3px 7px; border-radius: 10px; white-space: nowrap; }
+.badge.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+.badge.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn); }
+.badge.bad { background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); }
+.badge.info { background: var(--digital); color: var(--muted); border: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 13px; }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.note { border-left: 3px solid var(--accent); padding: 6px 10px; background: var(--digital); border-radius: 0 4px 4px 0; margin: 10px 0; }
+.note.warn { border-left-color: var(--warn); }
+.eq { font-family: var(--mono); font-size: 13.5px; background: var(--digital); border-radius: 4px; padding: 8px 10px; margin: 6px 0; overflow-x: auto; white-space: pre; }
+details { margin-top: 10px; }
+summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.schematic { width: 100%; height: auto; }
+.schematic text { font: 12px var(--sans); fill: var(--ink); }
+.controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 20px; margin: 12px 0; }
+.ctl { display: grid; gap: 2px; min-width: 0; }
+.ctl label { font-weight: 600; font-size: 14px; }
+.ctl output { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.ctl input[type=range] { width: 100%; accent-color: var(--accent); min-height: 24px; }
+.ctl select { width: 100%; max-width: 100%; min-width: 0; font: 14px var(--sans); padding: 5px 6px; border-radius: 4px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); min-height: 32px; }
+.plot { width: 100%; height: 340px; }
+.viewer { position: relative; height: 520px; border: 1px solid var(--line); border-radius: 5px; background: var(--digital); overflow: hidden; }
+@media (max-width: 700px) { .viewer { height: 400px; } }
+.viewer canvas { display: block; }
+.viewer .overlay { position: absolute; left: 10px; top: 10px; font-size: 13px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 4px; padding: 6px 9px; max-width: 330px; pointer-events: none; opacity: 0.95; }
+.viewer .nolib { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: var(--muted); }
+.legendbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; margin-top: 8px; }
+.legendbar canvas { border: 1px solid var(--line); border-radius: 2px; max-width: 100%; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.seg button { font: 14px var(--sans); border: 0; padding: 6px 12px; background: var(--panel); color: var(--ink); cursor: pointer; min-height: 32px; }
+.seg button[aria-pressed=true] { background: var(--accent); color: var(--panel); }
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ol li, ul li { margin: 4px 0; }
+.issues li { max-width: 86ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Eccentric countersunk insert: does it push the guide block against the shoulder?</h1>
+  <p class="lead">Concept: an ISO 10642 M4 screw, grade 12.9, sits in an insert in carriage-bottom. The 90° countersink of the
+  insert is off-centre by <i>e</i>. When the screw is tightened into the QEH15SA guide block, the head centres the cone,
+  so the carriage moves by <i>e</i> until its reference shoulder touches the block. Whatever is left of <i>e</i> after
+  that contact must bend the screw. This page shows the result of a hand model and of a 3D finite element (FE) model with
+  contact.</p>
+  <p class="muted" id="status">Loading the data…</p>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#answer">Answer</a><a href="#concept">How it works</a><a href="#try">Try it</a>
+  <a href="#fea">3D model</a><a href="#checks">All checks</a><a href="#issues">Other issues</a><a href="#method">Method and limits</a>
+</nav>
+
+<section id="answer">
+  <h2>Short answer</h2>
+  <div id="answer-text"></div>
+  <div class="tiles" id="tiles"></div>
+  <p class="muted" style="margin-top:10px;font-size:13px">Green: inside the limit with margin. Amber: inside, but with little margin, or
+  not confirmed. Red: over the limit. Each tile names its limit and the source of the limit.</p>
+</section>
+
+<section id="concept">
+  <h2>How the joint works</h2>
+  <div class="grid2">
+    <div>
+      <svg class="schematic" viewBox="0 0 520 330" role="img" aria-label="Cross-section of the joint: screw, insert with eccentric countersink, carriage-bottom with shoulder, and guide block">
+        <defs>
+          <pattern id="hatchA" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="7" stroke="var(--s1)" stroke-width="1.3"/></pattern>
+          <pattern id="hatchS" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+            <line x1="0" y1="0" x2="0" y2="5" stroke="var(--ink)" stroke-width="1.2"/></pattern>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--bad)"/></marker>
+        </defs>
+        <!-- block -->
+        <rect x="60" y="200" width="300" height="110" fill="var(--ref)" opacity="0.35" stroke="var(--ink)"/>
+        <text x="80" y="300">QEH15SA guide block (steel)</text>
+        <!-- carriage: plate + shoulder -->
+        <path d="M30,80 L460,80 L460,280 L360,280 L360,200 L30,200 Z" fill="url(#hatchA)" stroke="var(--ink)" stroke-width="1.2"/>
+        <rect x="30" y="80" width="430" height="0" />
+        <text x="372" y="72">carriage-bottom (7075-T6)</text>
+        <text x="368" y="245" font-size="11">shoulder</text>
+        <!-- counterbore with insert -->
+        <rect x="150" y="80" width="120" height="50" fill="var(--panel)" stroke="var(--ink)"/>
+        <path d="M150,80 L188,80 L222,114 L222,130 L150,130 Z M270,80 L250,80 L242,88 L242,130 L270,130 Z" fill="url(#hatchS)" stroke="var(--ink)"/>
+        <text x="276" y="104" font-size="11">insert</text>
+        <!-- clearance hole in carriage floor -->
+        <rect x="186" y="130" width="48" height="70" fill="var(--panel)" stroke="var(--ink)"/>
+        <!-- screw -->
+        <path d="M196,84 L224,84 L224,84 Z" fill="none"/>
+        <path d="M168,82 L252,82 L218,116 L218,268 L202,268 L202,116 Z" fill="var(--s2)" opacity="0.85" stroke="var(--ink)"/>
+        <line x1="210" y1="60" x2="210" y2="300" stroke="var(--ink)" stroke-dasharray="6 3 2 3"/>
+        <line x1="232" y1="60" x2="232" y2="140" stroke="var(--bad)" stroke-dasharray="4 3"/>
+        <text x="236" y="64" font-size="11" fill="var(--bad)">cone axis</text>
+        <text x="150" y="58" font-size="11">screw axis</text>
+        <line x1="210" y1="146" x2="232" y2="146" stroke="var(--bad)"/>
+        <text x="214" y="160" font-size="12" fill="var(--bad)">e</text>
+        <!-- motion arrow -->
+        <line x1="420" y1="160" x2="372" y2="160" stroke="var(--bad)" stroke-width="2.5" marker-end="url(#ar)"/>
+        <text x="380" y="152" font-size="11">carriage moves</text>
+        <!-- thread zone -->
+        <rect x="202" y="220" width="16" height="48" fill="none" stroke="var(--ink)" stroke-dasharray="2 2"/>
+        <text x="110" y="258" font-size="11">M4 thread, 6 mm</text>
+        <text x="60" y="194" font-size="11">block top</text>
+      </svg>
+      <p class="muted" style="font-size:13px">Section through the screw axis, not to scale. When the head goes down, it meets the cone on the
+      side nearest the cone axis and pushes the insert, and so the carriage, to the left. The shoulder on the right side of
+      the pocket then presses against the reference side of the block.</p>
+    </div>
+    <div>
+      <h3>The three phases of tightening</h3>
+      <ol>
+        <li><b>The carriage slides.</b> The head touches one side of the cone. The cone works like a wedge, so the
+        carriage slides sideways at a low screw force. The screw must only overcome the friction under the carriage.</li>
+        <li><b>The shoulder touches the block.</b> The gap <i>s</i> between shoulder and block is now zero. If
+        <i>e</i> was smaller than <i>s</i>, this never happens and the shoulder does not touch.</li>
+        <li><b>The rest of e must go somewhere.</b> The head still wants to centre in the cone. The remaining
+        offset <i>δ = e − s</i> bends the screw (clamped in the block thread, the head tilts in the cone) and squeezes the
+        insert, the carriage and the block. The bending force pushes the carriage sideways. The FE runs show that the friction
+        under the carriage takes most of it, not the shoulder.</li>
+      </ol>
+      <div class="note"><b>The key number is δ, not e.</b> The screw only feels the part of the eccentricity that is left after
+      the shoulder touches. <i>s</i> comes from the machining tolerances of the pocket, the screw holes and the insert fit.</div>
+    </div>
+  </div>
+</section>
+
+<section id="try">
+  <h2>Try it: the hand model</h2>
+  <p class="sub">The same formulas as the case in the repository. The sideways stiffness of the parts other than the screw
+  comes from the FE runs. Change the values to see where the screw starts to yield.</p>
+  <div class="controls">
+    <div class="ctl"><label for="in-e">Eccentricity e</label><input id="in-e" type="range" min="0" max="0.2" step="0.0025" value="0.05"><output id="out-e"></output></div>
+    <div class="ctl"><label for="in-s">Gap s before the shoulder touches</label><input id="in-s" type="range" min="0" max="0.2" step="0.0025" value="0.03"><output id="out-s"></output></div>
+    <div class="ctl"><label for="in-floor">Carriage floor under the insert</label><input id="in-floor" type="range" min="1" max="15" step="0.5" value="9"><output id="out-floor"></output></div>
+    <div class="ctl"><label for="in-mu">Friction coefficient (thread and head)</label><input id="in-mu" type="range" min="0.08" max="0.16" step="0.005" value="0.125"><output id="out-mu"></output></div>
+    <div class="ctl"><label for="in-insert">Insert material</label><select id="in-insert"></select></div>
+  </div>
+  <div class="tiles" id="try-tiles"></div>
+  <div class="grid2" style="margin-top:14px">
+    <div><h3>Screw use and sideways force against δ</h3><div class="plot" id="plot-delta" role="img" aria-label="Chart of screw utilisation and sideways force against the residual offset"></div></div>
+    <div><h3>Largest allowed δ against the floor thickness</h3><div class="plot" id="plot-floor" role="img" aria-label="Chart of the largest allowed residual offset against the floor thickness"></div></div>
+  </div>
+</section>
+
+<section id="fea">
+  <h2>3D finite element model</h2>
+  <p class="sub">Half model, cut on the plane through the screw axis and the eccentricity. Contact with friction between head and cone,
+  carriage and block top, and shoulder and block side. The screw is cut in the shank and pulled together to the preload of the HIWIN
+  torque. The shoulder touches at the start, so δ = e.</p>
+  <div class="tablewrap"><table id="fe-table"></table></div>
+  <div class="controls" style="grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))">
+    <div class="ctl"><label for="fe-run">Run shown in 3D</label><select id="fe-run"></select></div>
+    <div class="ctl"><span style="font-weight:600;font-size:14px" id="fe-field-label">Colour</span>
+      <div class="seg" role="group" aria-labelledby="fe-field-label"><button type="button" data-field="vm" aria-pressed="true">von Mises stress</button><button type="button" data-field="pe" aria-pressed="false">Plastic strain</button></div></div>
+    <div class="ctl"><label for="fe-scale">Displacement shown × <span id="fe-scale-out">200</span></label><input id="fe-scale" type="range" min="0" max="1000" step="50" value="200"></div>
+  </div>
+  <div class="viewer" id="viewer"><div class="overlay" id="viewer-overlay">Drag to turn, scroll to zoom.</div></div>
+  <div class="legendbar"><span id="legend-min"></span><canvas id="legend" width="260" height="14" aria-hidden="true"></canvas><span id="legend-max"></span><span class="muted" id="legend-note"></span></div>
+</section>
+
+<section id="checks">
+  <h2>All checks</h2>
+  <p class="sub">For the present carriage (13 mm above the block at the screw, so a 9 mm floor under a 4 mm insert) unless the row says otherwise.</p>
+  <div class="tablewrap"><table id="checks-table"></table></div>
+</section>
+
+<section id="issues">
+  <h2>Other issues to solve before this goes into the design</h2>
+  <ol class="issues" id="issues-list"></ol>
+</section>
+
+<section id="method">
+  <h2>Method, sources and limits</h2>
+  <div id="method-text"></div>
+</section>
+</div>
+
+<script src="./preload_model.js"></script>
+<script src="./preload_data.js"></script>
+<script src="./fem_fields.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="./page.js"></script>
+</body>
+</html>
