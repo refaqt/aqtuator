@@ -1355,6 +1355,9 @@ function advance(S, x, u, Fmean, Famp, w, t0, out) {
 //           sense: {y, m, v}: the measured position (rounded) and the
 //           measured motor position (rounded) that the controller gets,
 //           and the true speed of the stage.
+//   eachCurrent: with the current loop, a function (k, j, i, iMeas) called
+//           at every current sample j of sample k, before the coil steps:
+//           the coil current i and the current that the PI loop reads.
 function simulate(p, tuned, opts = {}) {
   const pl = tuned.plant, T = 1 / p.fs;
   const w = 2 * Math.PI * toothFreq(p);
@@ -1402,7 +1405,9 @@ function simulate(p, tuned, opts = {}) {
     }
     for (let j = 0; j < Ni; j++) {
       // The current loop: the voltage over this current sample.
-      const drive = lift ? currentStep(pl.ct, ccs, imeas(x[pl.ii]), u / pl.Kf) : u;
+      const iq = lift ? imeas(x[pl.ii]) : 0;
+      if (lift && opts.eachCurrent) opts.eachCurrent(k, j, x[pl.ii], iq);
+      const drive = lift ? currentStep(pl.ct, ccs, iq, u / pl.Kf) : u;
       if (lift) {
         if (Math.abs(drive) > vPeak) vPeak = Math.abs(drive);
         if (Math.abs(x[pl.ii]) > iPeak) iPeak = Math.abs(x[pl.ii]);
@@ -1581,6 +1586,28 @@ function traceRecord(meas, act, T) {
   return { meas: m, act: a, T, cut: n < meas.length, measStats: stats(meas), actStats: stats(act), errStats: stats(d) };
 }
 
+// The motor current over a window of win samples from kStart on, for the
+// current charts. With the current loop: the coil current (actual) and the
+// current that the PI loop reads (measured, see currentMeas), at every
+// current sample, so N values per sample. Without it, no current is
+// measured: actual is the force command over Kf, at the samples, and
+// measured is NaN. Use each and eachCurrent as the simulate options, then
+// record(): a traceRecord in A rms, with measured (true or false) and N.
+function currentRecorder(p, tuned, kStart, win) {
+  const pl = tuned.plant, lift = !!pl.lift, N = lift ? pl.N : 1;
+  const meas = new Float64Array(win * N).fill(NaN), act = new Float64Array(win * N);
+  const Kf = lift ? pl.Kf : coil(p, pl.id).Kf;
+  return {
+    each: (k, xs, u) => { if (!lift && k >= kStart && k < kStart + win) act[k - kStart] = u / Kf; },
+    eachCurrent: (k, j, i, iq) => {
+      if (k < kStart || k >= kStart + win) return;
+      const n = (k - kStart) * N + j;
+      act[n] = i; meas[n] = iq;
+    },
+    record: () => ({ ...traceRecord(meas, act, 1 / (p.fs * N)), measured: lift, N }),
+  };
+}
+
 // Errors at every sample of a window, for the zoomed error charts: err the
 // true error, meas the error the controller measures (m), T the sample time,
 // and x (optional) the x value of each sample, for example the angle on the
@@ -1604,7 +1631,8 @@ function errorRecord(err, meas, T, x) {
 // speeds of X and Y are kept too, at every sample of the window: measured
 // (see speedMeter) and actual (the true stage speed). So are the positions
 // of X and Y: measured (the rounded position the controller reads) and
-// actual (the stage). See traceRecord.
+// actual (the stage). See traceRecord. So is the motor current of X and Y:
+// see currentRecorder.
 function circleTest(p, tuned, D, F) {
   const R = D / 2, T = 1 / p.fs, prof = ramp(F);
   const settle = settleSamples(p, tuned);
@@ -1624,13 +1652,14 @@ function circleTest(p, tuned, D, F) {
   };
   const run = (which) => {
     const out = new Float64Array(win), ym = new Float64Array(win), vm = new Float64Array(win), va = new Float64Array(win);
-    const meter = speedMeter(tuned, T);
-    simulate(p, tuned, { samples: N, Fmean: 0, Famp: 0, ref: axis(which),
+    const meter = speedMeter(tuned, T), cur = currentRecorder(p, tuned, kStart, win);
+    simulate(p, tuned, { samples: N, Fmean: 0, Famp: 0, ref: axis(which), eachCurrent: cur.eachCurrent,
       each: (k, xs, u, r, sense) => {
         const v = meter(sense);
+        cur.each(k, xs, u);
         if (k >= kStart) { const i = k - kStart; out[i] = xs; ym[i] = sense.y; vm[i] = v; va[i] = sense.v; }
       } });
-    return { pos: out, ym, vm, va };
+    return { pos: out, ym, vm, va, cur: cur.record() };
   };
   const X = run("x"), Y = run("y");
   const ang = new Float64Array(win), err = new Float64Array(win), errM = new Float64Array(win);
@@ -1643,7 +1672,7 @@ function circleTest(p, tuned, D, F) {
   return { pts: thinMinMax(ang, err), ...stats(err), meas: { pts: thinMinMax(ang, errM), ...stats(errM) },
     turn: win / kTurn, R, tTurn: turnS / F, zoom: errorRecord(err, errM, T, ang),
     speed: { x: traceRecord(X.vm, X.va, T), y: traceRecord(Y.vm, Y.va, T) },
-    pos: { x: traceRecord(X.ym, X.pos, T), y: traceRecord(Y.ym, Y.pos, T) } };
+    pos: { x: traceRecord(X.ym, X.pos, T), y: traceRecord(Y.ym, Y.pos, T) }, current: { x: X.cur, y: Y.cur } };
 }
 
 // Straight line at constant speed V (m/s): the following error r − x at the
@@ -1651,7 +1680,8 @@ function circleTest(p, tuned, D, F) {
 // reads), over a window after the ramp and the settle time.
 // The window holds at least 30 encoder counts and 50 ms, at most 2 s. The
 // speed and the position along the line are kept too: measured (see
-// speedMeter; the rounded position the controller reads) and actual.
+// speedMeter; the rounded position the controller reads) and actual, and
+// the motor current (see currentRecorder).
 function lineTest(p, tuned, V) {
   const T = 1 / p.fs, prof = ramp(V), q = p.q ?? 0;
   const kStart = Math.ceil(RAMP / T) + settleSamples(p, tuned);
@@ -1660,11 +1690,12 @@ function lineTest(p, tuned, V) {
   const t = new Float64Array(win), err = new Float64Array(win), errM = new Float64Array(win);
   const vMeas = new Float64Array(win), vAct = new Float64Array(win);
   const xMeas = new Float64Array(win), xAct = new Float64Array(win);
-  const meter = speedMeter(tuned, T);
-  simulate(p, tuned, { samples: kStart + win, Fmean: 0, Famp: 0,
+  const meter = speedMeter(tuned, T), cur = currentRecorder(p, tuned, kStart, win);
+  simulate(p, tuned, { samples: kStart + win, Fmean: 0, Famp: 0, eachCurrent: cur.eachCurrent,
     ref: (k) => { const g = prof(k * T); return { r: g.s, v: g.v, a: g.a }; },
     each: (k, xs, u, r, sense) => {
       const v = meter(sense);
+      cur.each(k, xs, u);
       if (k >= kStart) {
         const i = k - kStart;
         t[i] = i * T; err[i] = r - xs; errM[i] = r - sense.y; vMeas[i] = v; vAct[i] = sense.v;
@@ -1672,7 +1703,7 @@ function lineTest(p, tuned, V) {
       }
     } });
   return { pts: thinMinMax(t, err), ...stats(err), meas: { pts: thinMinMax(t, errM), ...stats(errM) }, len: win * T, speed: traceRecord(vMeas, vAct, T),
-    pos: traceRecord(xMeas, xAct, T), zoom: errorRecord(err, errM, T) };
+    pos: traceRecord(xMeas, xAct, T), zoom: errorRecord(err, errM, T), current: cur.record() };
 }
 
 // A plain script, not a module. Browsers refuse to load a module for a page
@@ -1684,5 +1715,5 @@ globalThis.ControlModel = {
   controllerAt, loopAt, complianceAt, forceRatioAt, sampledSteadyAt, sineComplianceAt, lobePoint, lobes, chatter, tune, margins, spectralRadius,
   plantFamily, robustness, velocityLoopFor, cascadeFor, feedforward, ctrlRow, ctrlStep, massLine, butterLP, CASCADE,
   logspace, toothFreq, frequencyData, simulate, settleSamples, steadyState, steadyAmplitude,
-  entrySamples, entryTrace, steadyTrace, sweep, ramp, speedMeter, traceRecord, errorRecord, thinMinMax, circleTest, lineTest, RAMP,
+  entrySamples, entryTrace, steadyTrace, sweep, ramp, speedMeter, traceRecord, currentRecorder, errorRecord, thinMinMax, circleTest, lineTest, RAMP,
 };
