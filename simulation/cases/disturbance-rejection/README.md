@@ -231,6 +231,13 @@ force in the same sample. The hold lag of half a sample is in the plant.
   q·f_s (24 mm/min at 0.1 µm and 4000 Hz). The charts start zoomed in on 20 samples (5 ms at
   4000 Hz). A button shows the whole run, and a slider moves the window. Every sample is kept, up
   to 400 000 samples per run.
+- **Current on the circle and the line.** Three charts show the measured and the actual motor
+  current, in mA rms of one equivalent phase: X and Y of the circle, and the line. With the current
+  loop on, the actual current is the coil current, and the measured current is what the PI current
+  loop reads (rounded to the current resolution, clipped at the range). Both are kept at every
+  current sample, so N values per sample (4 at 16 kHz and 4 kHz). With the current loop off, nothing
+  is measured: the charts show only the force command divided by Kf. The window is 20 samples of the
+  position loop, with the same kind of button and slider as the speed charts.
 - **Compliance.** The cutting force acts on the stage.
   Y/F_d = G_sd − G_su·(c_y·G_md + c_x·G_xd)/(1 + L), in µm/N, where m is the measured position, x
   the motor and s the stage. For the linear motor with the single loop this is G/(1 + G·C). The

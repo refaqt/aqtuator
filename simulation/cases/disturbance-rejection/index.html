@@ -529,6 +529,36 @@ table.res td.bad .v { color: var(--bad); }
           slow feed it is 0 for most samples and very high in a few. The charts start zoomed in on 20 samples. The
           button shows the whole run; the slider moves the window through it. The circle charts start at the
           beginning of the turn of the contour error chart; the line chart starts where the speed is constant.</p>
+        <h3 class="sub-head">Measured and actual current</h3>
+        <div class="legend"><span><i></i>solid, with dots at the current samples when zoomed: measured</span>
+          <span><i class="dash"></i>dashed: actual</span></div>
+        <div class="range-row">
+          <button id="iZoom" class="btn" type="button">Show the whole run</button>
+          <label for="iPan">Window start</label>
+          <input id="iPan" type="range" min="0" max="1000" step="1" value="0" style="width:220px">
+          <span id="iWin" class="status"></span>
+        </div>
+        <div class="two">
+          <div class="chart-box"><p class="chart-title">Motor current of X on the circle, mA rms</p>
+            <svg id="cCircleIX" class="chart" viewBox="0 0 440 260"></svg>
+            <p class="chart-sub" id="circleIXText"></p></div>
+          <div class="chart-box"><p class="chart-title">Motor current of Y on the circle, mA rms</p>
+            <svg id="cCircleIY" class="chart" viewBox="0 0 440 260"></svg>
+            <p class="chart-sub" id="circleIYText"></p></div>
+        </div>
+        <div class="chart-box" style="margin-top:16px"><p class="chart-title">Motor current on the straight line, mA rms</p>
+          <svg id="cLineI" class="chart" viewBox="0 0 880 260"></svg>
+          <p class="chart-sub" id="lineIText"></p></div>
+        <p class="note"><b>Measured and actual current.</b> The current is the coil current of the model: one
+          equivalent phase, in A rms. With the current loop on, the actual current is the coil current, and the
+          measured current is what the PI current loop reads: rounded to the current resolution and clipped at the
+          range. Both are kept at every current sample, so there are several points in each sample of the position
+          loop. With the current loop off, the drive is ideal and nothing measures a current: the chart shows only
+          the actual current, the force command divided by Kf. The model has no friction, so on the straight line
+          at constant speed the mean current is 0: the current there only follows the noise from the encoder
+          rounding (see below). On the circle it is the mass times the acceleration of the path, divided by Kf, plus
+          that noise. The charts start zoomed in on 20 samples of the position loop; the button shows the
+          whole run, and the slider moves the window through it.</p>
         <p class="note">Two equal stages, X and Y, each with the drive and the controller of its case, follow a circle.
           The speed rises over the first 0.1 s with a smooth ramp, then stays at the feed. The chart shows one full
           turn after the loop has settled. The contour error is the radius of the stage path minus the radius of the
@@ -1695,6 +1725,7 @@ function run() {
   drawErrors();
   drawPositions();
   drawSpeeds();
+  drawCurrents();
 
   status.textContent = `Updated in ${Math.round(performance.now() - t0)} ms.`;
 }
@@ -1704,13 +1735,16 @@ function run() {
 // samples, and a slider for the window start. zoom[key] is the state.
 const ZOOM = 20;
 let pathData = null;
-const zoom = { e: true, pos: true, v: true };
-function zoomWindow(key, n) {
-  if (!zoom[key] || n <= ZOOM) return [0, n];
-  const i0 = Math.round(parseFloat($(`${key}Pan`).value) / 1000 * (n - ZOOM));
-  return [i0, i0 + ZOOM];
+const zoom = { e: true, pos: true, v: true, i: true };
+// per: values per sample of the position loop (the current charts keep
+// every current sample), so the zoomed window is always ZOOM samples long.
+function zoomWindow(key, n, per = 1) {
+  const z = ZOOM * per;
+  if (!zoom[key] || n <= z) return [0, n];
+  const i0 = Math.round(parseFloat($(`${key}Pan`).value) / 1000 * (n - z));
+  return [i0, i0 + z];
 }
-const span = (key, n, T) => { const [i0, i1] = zoomWindow(key, n); T *= 1000; return `${sig(i0 * T)} to ${sig((i1 - 1) * T)} ms of ${sig(n * T)} ms`; };
+const span = (key, n, T, per = 1) => { const [i0, i1] = zoomWindow(key, n, per); T *= 1000; return `${sig(i0 * T)} to ${sig((i1 - 1) * T)} ms of ${sig(n * T)} ms`; };
 const zoomHead = (key) => zoom[key] ? `${ZOOM} samples (${sig(ZOOM / pathData.p.fs * 1000)} ms). ` : "Whole run. ";
 // Fixed decimals for a y axis that may span much less than its values, for
 // example a few µm at 25 mm: d decimals for the ticks, d + 1 for hovering.
@@ -1725,7 +1759,8 @@ function decimals(series) {
 // case, over the window of group key. All measured traces first, so that no
 // noisy trace hides an actual one. scale: from the record unit to the chart
 // unit. fixed: tick labels with fixed decimals (for positions); these can be
-// long, so the y axis then has no unit (the chart title gives it).
+// long, so the y axis then has no unit (the chart title gives it). A record
+// with measured false has no measured trace; rec.N values per sample.
 function pairChart(svg, key, recs, o) {
   const { live } = pathData;
   const trace = (rec, k, i0, i1) => {
@@ -1737,7 +1772,8 @@ function pairChart(svg, key, recs, o) {
   const series = [];
   for (const k of ["meas", "act"]) for (const id of live) {
     const rec = recs[id];
-    const [i0, i1] = zoomWindow(key, rec.meas.length);
+    if (k === "meas" && rec.measured === false) continue;
+    const [i0, i1] = zoomWindow(key, rec.meas.length, rec.N ?? 1);
     win ??= [i0 * rec.T * 1000, (i1 - 1) * rec.T * 1000];
     const pts = trace(rec, k, i0, i1);
     series.push(k === "meas"
@@ -1832,7 +1868,31 @@ function drawSpeeds() {
     `line ${span("v", vl[id0].meas.length, vl[id0].T)}.` : "";
 }
 
-for (const [key, draw] of [["e", drawErrors], ["pos", drawPositions], ["v", drawSpeeds]]) {
+// Current charts: measured and actual, in mA rms, at every current sample.
+function drawCurrents() {
+  if (!pathData) return;
+  const { p, live, CT, LT } = pathData;
+  const ix = pick(CT, (r) => r.current.x), iy = pick(CT, (r) => r.current.y), il = pick(LT, (r) => r.current);
+  for (const [svg, recs, xLabel] of [["cCircleIX", ix, turnLabel], ["cCircleIY", iy, turnLabel], ["cLineI", il, lineLabel]])
+    pairChart($(svg), "i", recs, { xLabel, unit: "mA", scale: 1000, hlines: [{ y: 0 }] });
+  const qi = M.currentStepSize(p);
+  const head = !p.iloop ? "Current loop off: the force command divided by Kf; nothing is measured. "
+    : qi > 0 ? `One step is ${sig(qi * 1000)} mA (±${sig(p.iRange)} A over ${p.iBits} bits). ` : "No rounding. ";
+  const text = (recs) => head + live.map((id) => {
+    const r = recs[id], a = r.actStats;
+    return `${CASE[id].name}: peak ${sig(a.peak * 1000)} mA` +
+      (r.measured ? `, measured − actual rms ${sig(r.errStats.rms * 1000)}, peak ${sig(r.errStats.peak * 1000)} mA` : "");
+  }).join(". ") + (live.some((id) => recs[id].cut) ? `. Only the first part of the run is kept for the chart.` : ".");
+  $("circleIXText").textContent = live.length ? text(ix) : "";
+  $("circleIYText").textContent = live.length ? text(iy) : "";
+  $("lineIText").textContent = live.length ? text(il) : "";
+  const id0 = live[0];
+  $("iWin").textContent = id0 ? zoomHead("i") + `Circle ${span("i", ix[id0].meas.length, ix[id0].T, ix[id0].N)}, ` +
+    `line ${span("i", il[id0].meas.length, il[id0].T, il[id0].N)}.` +
+    (ix[id0].N > 1 ? ` ${ix[id0].N} current samples per sample.` : "") : "";
+}
+
+for (const [key, draw] of [["e", drawErrors], ["pos", drawPositions], ["v", drawSpeeds], ["i", drawCurrents]]) {
   const btn = $(`${key}Zoom`), pan = $(`${key}Pan`);
   const label = () => {
     btn.textContent = zoom[key] ? "Show the whole run" : `Zoom to ${ZOOM} samples`;
