@@ -31,7 +31,7 @@
       "volume": 7010.7
     },
     "Assembly": {
-      "area": 923422.0,
+      "area": 937547.0,
       "bbox": [
         0.0,
         0.0,
@@ -42,21 +42,21 @@
       ],
       "closed": true,
       "com": [
-        219.252,
-        104.312,
-        24.9224
+        219.257,
+        104.214,
+        24.708
       ],
       "counts": {
-        "edges": 8903,
-        "faces": 3549,
-        "shells": 136,
-        "solids": 100,
-        "verts": 5778
+        "edges": 9290,
+        "faces": 3765,
+        "shells": 178,
+        "solids": 142,
+        "verts": 6014
       },
       "label": "compact-stage",
       "type": "Assembly::AssemblyObject",
       "valid": true,
-      "volume": 3065290.0
+      "volume": 3114190.0
     },
     "EGR15U418H": {
       "area": 25746.3,
@@ -257,17 +257,17 @@
     "QEH15SAZAP_E002": {
       "area": 8739.46,
       "bbox": [
-        128.223,
+        115.123,
         19.0,
         14.0,
-        184.221,
+        171.122,
         53.0,
         34.0
       ],
       "closed": true,
       "com": [
-        156.562,
-        36.0549,
+        142.783,
+        35.9451,
         24.898
       ],
       "counts": {
@@ -285,17 +285,17 @@
     "QEH15SAZAP_E003": {
       "area": 8739.46,
       "bbox": [
-        253.123,
+        266.223,
         19.0,
         14.0,
-        309.122,
+        322.221,
         53.0,
         34.0
       ],
       "closed": true,
       "com": [
-        280.783,
-        35.9451,
+        294.561,
+        36.0549,
         24.898
       ],
       "counts": {
@@ -322,7 +322,7 @@
       ],
       "closed": true,
       "com": [
-        156.562,
+        156.561,
         174.055,
         24.898
       ],
@@ -342,11 +342,11 @@
       "area": 1734.26,
       "bbox": [
         112.672,
-        57.0,
-        21.0,
+        56.0403,
+        21.0403,
         132.672,
-        72.0,
-        38.0
+        72.9597,
+        37.9597
       ],
       "closed": true,
       "com": [
@@ -370,15 +370,15 @@
       "area": 1734.26,
       "bbox": [
         304.672,
-        57.0,
-        21.0,
+        56.0403,
+        21.0403,
         324.672,
-        72.0,
-        38.0
+        72.9597,
+        37.9597
       ],
       "closed": true,
       "com": [
-        316.083,
+        316.082,
         64.5,
         29.5
       ],
@@ -398,11 +398,11 @@
       "area": 1734.26,
       "bbox": [
         112.672,
-        138.0,
-        21.0,
+        137.04,
+        21.0403,
         132.672,
-        153.0,
-        38.0
+        153.96,
+        37.9597
       ],
       "closed": true,
       "com": [
@@ -426,15 +426,15 @@
       "area": 1734.26,
       "bbox": [
         304.672,
-        138.0,
-        21.0,
+        137.04,
+        21.0403,
         324.672,
-        153.0,
-        38.0
+        153.96,
+        37.9597
       ],
       "closed": true,
       "com": [
-        316.083,
+        316.082,
         145.5,
         29.5
       ],
@@ -451,7 +451,7 @@
       "volume": 2716.57
     },
     "base": {
-      "area": 285685.0,
+      "area": 293173.0,
       "bbox": [
         0.0,
         0.0,
@@ -463,48 +463,48 @@
       "closed": true,
       "com": [
         220.0,
-        105.087,
-        12.0894
+        104.787,
+        12.0838
       ],
       "counts": {
-        "edges": 764,
-        "faces": 272,
+        "edges": 940,
+        "faces": 320,
         "shells": 1,
         "solids": 1,
-        "verts": 504
+        "verts": 613
       },
       "label": "base",
       "type": "App::Link",
       "valid": true,
-      "volume": 1396820.0
+      "volume": 1441600.0
     },
     "carriage_bottom001": {
-      "area": 117286.0,
+      "area": 117284.0,
       "bbox": [
         128.672,
         1.0,
         24.0,
         308.672,
         209.0,
-        51.5006
+        51.5
       ],
       "closed": true,
       "com": [
-        223.995,
-        99.1105,
-        40.372
+        223.955,
+        99.0048,
+        40.3732
       ],
       "counts": {
-        "edges": 1157,
+        "edges": 1158,
         "faces": 412,
         "shells": 1,
         "solids": 1,
-        "verts": 765
+        "verts": 766
       },
       "label": "carriage_bottom",
       "type": "App::Link",
       "valid": true,
-      "volume": 456699.0
+      "volume": 455889.0
     },
     "carriage_top": {
       "area": 109751.0,
@@ -621,11 +621,11 @@
     "cooling_screw_a": {
       "area": 86.666,
       "bbox": [
-        216.722,
+        216.725,
         126.55,
         44.3,
-        221.622,
-        131.45,
+        221.619,
+        131.437,
         50.3
       ],
       "closed": true,
@@ -649,11 +649,11 @@
     "cooling_screw_b": {
       "area": 86.666,
       "bbox": [
-        216.722,
+        216.725,
         138.55,
         44.3,
-        221.622,
-        143.45,
+        221.619,
+        143.437,
         50.3
       ],
       "closed": true,
@@ -677,11 +677,11 @@
     "cooling_screw_c": {
       "area": 102.374,
       "bbox": [
-        205.722,
+        205.726,
         196.55,
         40.8,
-        210.622,
-        201.45,
+        210.619,
+        201.436,
         48.8
       ],
       "closed": true,
@@ -761,10 +761,10 @@
     "hose_stub_a": {
       "area": 429.204,
       "bbox": [
-        211.672,
+        211.687,
         222.65,
         44.9,
-        215.672,
+        215.658,
         242.65,
         48.9
       ],
@@ -789,10 +789,10 @@
     "hose_stub_b": {
       "area": 429.204,
       "bbox": [
-        200.672,
+        200.687,
         222.65,
         44.9,
-        204.672,
+        204.658,
         242.65,
         48.9
       ],
@@ -901,12 +901,12 @@
     "port_oring_a": {
       "area": 96.2286,
       "bbox": [
-        219.843,
-        115.02,
-        46.5,
-        228.502,
-        123.68,
-        48.0
+        220.178,
+        115.373,
+        46.5055,
+        228.166,
+        123.35,
+        47.9945
       ],
       "closed": true,
       "com": [
@@ -929,12 +929,12 @@
     "port_oring_b": {
       "area": 96.2286,
       "bbox": [
-        209.843,
-        110.92,
-        46.5,
-        218.502,
-        119.58,
-        48.0
+        210.178,
+        111.273,
+        46.5055,
+        218.166,
+        119.25,
+        47.9945
       ],
       "closed": true,
       "com": [
@@ -957,11 +957,11 @@
     "preload_screw_end": {
       "area": 233.58,
       "bbox": [
-        427.75,
-        101.0,
+        427.771,
+        101.005,
         30.877,
         435.75,
-        109.0,
+        108.995,
         40.877
       ],
       "closed": true,
@@ -985,11 +985,11 @@
     "preload_screw_start": {
       "area": 233.58,
       "bbox": [
-        4.25,
-        101.0,
+        4.27052,
+        101.005,
         30.877,
         12.25,
-        109.0,
+        108.995,
         40.877
       ],
       "closed": true,
@@ -1013,11 +1013,11 @@
     "preload_screw_start001": {
       "area": 155.407,
       "bbox": [
-        2.2,
+        2.2044,
         200.0,
         29.8,
-        8.2,
-        206.0,
+        8.1956,
+        205.982,
         39.8
       ],
       "closed": true,
@@ -1041,11 +1041,11 @@
     "preload_screw_start002": {
       "area": 155.407,
       "bbox": [
-        2.2,
+        2.2044,
         160.8,
         29.8,
-        8.2,
-        166.8,
+        8.1956,
+        166.782,
         39.8
       ],
       "closed": true,
@@ -1069,11 +1069,11 @@
     "preload_screw_start003": {
       "area": 155.407,
       "bbox": [
-        2.2,
+        2.2044,
         121.6,
         29.8,
-        8.2,
-        127.6,
+        8.1956,
+        127.582,
         39.8
       ],
       "closed": true,
@@ -1097,11 +1097,11 @@
     "preload_screw_start004": {
       "area": 155.407,
       "bbox": [
-        2.2,
+        2.2044,
         82.4,
         29.8,
-        8.2,
-        88.4,
+        8.1956,
+        88.3824,
         39.8
       ],
       "closed": true,
@@ -1125,11 +1125,11 @@
     "preload_screw_start005": {
       "area": 155.407,
       "bbox": [
-        2.2,
+        2.2044,
         43.2,
         29.8,
-        8.2,
-        49.2,
+        8.1956,
+        49.1824,
         39.8
       ],
       "closed": true,
@@ -1153,11 +1153,11 @@
     "preload_screw_start006": {
       "area": 155.407,
       "bbox": [
-        2.2,
+        2.2044,
         4.0,
         29.8,
-        8.2,
-        10.0,
+        8.1956,
+        9.98241,
         39.8
       ],
       "closed": true,
@@ -1181,10 +1181,10 @@
     "preload_screw_start007": {
       "area": 155.407,
       "bbox": [
-        431.8,
-        4.0,
+        431.804,
+        4.01759,
         29.8,
-        437.8,
+        437.796,
         10.0,
         39.8
       ],
@@ -1209,10 +1209,10 @@
     "preload_screw_start008": {
       "area": 155.407,
       "bbox": [
-        431.8,
-        43.2,
+        431.804,
+        43.2176,
         29.8,
-        437.8,
+        437.796,
         49.2,
         39.8
       ],
@@ -1237,10 +1237,10 @@
     "preload_screw_start009": {
       "area": 155.407,
       "bbox": [
-        431.8,
-        82.4,
+        431.804,
+        82.4176,
         29.8,
-        437.8,
+        437.796,
         88.4,
         39.8
       ],
@@ -1265,10 +1265,10 @@
     "preload_screw_start010": {
       "area": 155.407,
       "bbox": [
-        431.8,
-        121.6,
+        431.804,
+        121.618,
         29.8,
-        437.8,
+        437.796,
         127.6,
         39.8
       ],
@@ -1293,10 +1293,10 @@
     "preload_screw_start011": {
       "area": 155.407,
       "bbox": [
-        431.8,
-        160.8,
+        431.804,
+        160.818,
         29.8,
-        437.8,
+        437.796,
         166.8,
         39.8
       ],
@@ -1321,10 +1321,10 @@
     "preload_screw_start012": {
       "area": 155.407,
       "bbox": [
-        431.8,
-        200.0,
+        431.804,
+        200.018,
         29.8,
-        437.8,
+        437.796,
         206.0,
         39.8
       ],
@@ -1345,6 +1345,1182 @@
       "type": "Part::FeaturePython",
       "valid": true,
       "volume": 86.9811
+    },
+    "rail_pin_a_inner_1": {
+      "area": 89.5354,
+      "bbox": [
+        36.0,
+        43.5109,
+        10.0,
+        44.0,
+        46.4891,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        40.0,
+        45.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_a_inner_1",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_a_inner_2": {
+      "area": 89.5354,
+      "bbox": [
+        96.0,
+        43.5109,
+        10.0,
+        104.0,
+        46.4891,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        100.0,
+        45.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_a_inner_2",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_a_inner_3": {
+      "area": 89.5354,
+      "bbox": [
+        156.0,
+        43.5109,
+        10.0,
+        164.0,
+        46.4891,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        160.0,
+        45.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_a_inner_3",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_a_inner_4": {
+      "area": 89.5354,
+      "bbox": [
+        216.0,
+        43.5109,
+        10.0,
+        224.0,
+        46.4891,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        220.0,
+        45.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_a_inner_4",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_a_inner_5": {
+      "area": 89.5354,
+      "bbox": [
+        276.0,
+        43.5109,
+        10.0,
+        284.0,
+        46.4891,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        280.0,
+        45.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_a_inner_5",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_a_inner_6": {
+      "area": 89.5354,
+      "bbox": [
+        336.0,
+        43.5109,
+        10.0,
+        344.0,
+        46.4891,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        340.0,
+        45.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_a_inner_6",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_a_inner_7": {
+      "area": 89.5354,
+      "bbox": [
+        396.0,
+        43.5109,
+        10.0,
+        404.0,
+        46.4891,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        400.0,
+        45.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_a_inner_7",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_b_inner_1": {
+      "area": 89.5354,
+      "bbox": [
+        36.0,
+        163.511,
+        10.0,
+        44.0,
+        166.489,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        40.0,
+        165.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_b_inner_1",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_b_inner_2": {
+      "area": 89.5354,
+      "bbox": [
+        96.0,
+        163.511,
+        10.0,
+        104.0,
+        166.489,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        100.0,
+        165.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_b_inner_2",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_b_inner_3": {
+      "area": 89.5354,
+      "bbox": [
+        156.0,
+        163.511,
+        10.0,
+        164.0,
+        166.489,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        160.0,
+        165.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_b_inner_3",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_b_inner_4": {
+      "area": 89.5354,
+      "bbox": [
+        216.0,
+        163.511,
+        10.0,
+        224.0,
+        166.489,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        220.0,
+        165.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_b_inner_4",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_b_inner_5": {
+      "area": 89.5354,
+      "bbox": [
+        276.0,
+        163.511,
+        10.0,
+        284.0,
+        166.489,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        280.0,
+        165.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_b_inner_5",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_b_inner_6": {
+      "area": 89.5354,
+      "bbox": [
+        336.0,
+        163.511,
+        10.0,
+        344.0,
+        166.489,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        340.0,
+        165.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_b_inner_6",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_b_inner_7": {
+      "area": 89.5354,
+      "bbox": [
+        396.0,
+        163.511,
+        10.0,
+        404.0,
+        166.489,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        400.0,
+        165.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_b_inner_7",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_b_outer_1": {
+      "area": 89.5354,
+      "bbox": [
+        36.0,
+        181.511,
+        10.0,
+        44.0,
+        184.489,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        40.0,
+        183.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_b_outer_1",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_b_outer_2": {
+      "area": 89.5354,
+      "bbox": [
+        96.0,
+        181.511,
+        10.0,
+        104.0,
+        184.489,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        100.0,
+        183.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_b_outer_2",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_b_outer_3": {
+      "area": 89.5354,
+      "bbox": [
+        156.0,
+        181.511,
+        10.0,
+        164.0,
+        184.489,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        160.0,
+        183.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_b_outer_3",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_b_outer_4": {
+      "area": 89.5354,
+      "bbox": [
+        216.0,
+        181.511,
+        10.0,
+        224.0,
+        184.489,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        220.0,
+        183.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_b_outer_4",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_b_outer_5": {
+      "area": 89.5354,
+      "bbox": [
+        276.0,
+        181.511,
+        10.0,
+        284.0,
+        184.489,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        280.0,
+        183.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_b_outer_5",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_b_outer_6": {
+      "area": 89.5354,
+      "bbox": [
+        336.0,
+        181.511,
+        10.0,
+        344.0,
+        184.489,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        340.0,
+        183.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_b_outer_6",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_pin_b_outer_7": {
+      "area": 89.5354,
+      "bbox": [
+        396.0,
+        181.511,
+        10.0,
+        404.0,
+        184.489,
+        13.0
+      ],
+      "closed": true,
+      "com": [
+        400.0,
+        183.0,
+        11.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 3,
+        "shells": 1,
+        "solids": 1,
+        "verts": 2
+      },
+      "label": "rail_pin_b_outer_7",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 56.5487
+    },
+    "rail_screw_a_inner_1": {
+      "area": 226.578,
+      "bbox": [
+        35.921,
+        45.5066,
+        3.5,
+        44.1,
+        53.6961,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        40.0,
+        49.6013,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_a_inner_1",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_a_inner_2": {
+      "area": 226.578,
+      "bbox": [
+        95.921,
+        45.5066,
+        3.5,
+        104.1,
+        53.6961,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        100.0,
+        49.6013,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_a_inner_2",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_a_inner_3": {
+      "area": 226.578,
+      "bbox": [
+        155.921,
+        45.5066,
+        3.5,
+        164.1,
+        53.6961,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        160.0,
+        49.6013,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_a_inner_3",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_a_inner_4": {
+      "area": 226.578,
+      "bbox": [
+        215.921,
+        45.5066,
+        3.5,
+        224.1,
+        53.6961,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        220.0,
+        49.6013,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_a_inner_4",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_a_inner_5": {
+      "area": 226.578,
+      "bbox": [
+        275.921,
+        45.5066,
+        3.5,
+        284.1,
+        53.6961,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        280.0,
+        49.6013,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_a_inner_5",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_a_inner_6": {
+      "area": 226.578,
+      "bbox": [
+        335.921,
+        45.5066,
+        3.5,
+        344.1,
+        53.6961,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        340.0,
+        49.6013,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_a_inner_6",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_a_inner_7": {
+      "area": 226.578,
+      "bbox": [
+        395.921,
+        45.5066,
+        3.5,
+        404.1,
+        53.6961,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        400.0,
+        49.6013,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_a_inner_7",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_b_inner_1": {
+      "area": 226.578,
+      "bbox": [
+        35.921,
+        156.304,
+        3.5,
+        44.1,
+        164.493,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        40.0,
+        160.399,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_b_inner_1",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_b_inner_2": {
+      "area": 226.578,
+      "bbox": [
+        95.921,
+        156.304,
+        3.5,
+        104.1,
+        164.493,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        100.0,
+        160.399,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_b_inner_2",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_b_inner_3": {
+      "area": 226.578,
+      "bbox": [
+        155.921,
+        156.304,
+        3.5,
+        164.1,
+        164.493,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        160.0,
+        160.399,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_b_inner_3",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_b_inner_4": {
+      "area": 226.578,
+      "bbox": [
+        215.921,
+        156.304,
+        3.5,
+        224.1,
+        164.493,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        220.0,
+        160.399,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_b_inner_4",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_b_inner_5": {
+      "area": 226.578,
+      "bbox": [
+        275.921,
+        156.304,
+        3.5,
+        284.1,
+        164.493,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        280.0,
+        160.399,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_b_inner_5",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_b_inner_6": {
+      "area": 226.578,
+      "bbox": [
+        335.921,
+        156.304,
+        3.5,
+        344.1,
+        164.493,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        340.0,
+        160.399,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_b_inner_6",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_b_inner_7": {
+      "area": 226.578,
+      "bbox": [
+        395.921,
+        156.304,
+        3.5,
+        404.1,
+        164.493,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        400.0,
+        160.399,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_b_inner_7",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_b_outer_1": {
+      "area": 226.578,
+      "bbox": [
+        35.921,
+        183.507,
+        3.5,
+        44.1,
+        191.696,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        40.0,
+        187.601,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_b_outer_1",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_b_outer_2": {
+      "area": 226.578,
+      "bbox": [
+        95.921,
+        183.507,
+        3.5,
+        104.1,
+        191.696,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        100.0,
+        187.601,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_b_outer_2",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_b_outer_3": {
+      "area": 226.578,
+      "bbox": [
+        155.921,
+        183.507,
+        3.5,
+        164.1,
+        191.696,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        160.0,
+        187.601,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_b_outer_3",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_b_outer_4": {
+      "area": 226.578,
+      "bbox": [
+        215.921,
+        183.507,
+        3.5,
+        224.1,
+        191.696,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        220.0,
+        187.601,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_b_outer_4",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_b_outer_5": {
+      "area": 226.578,
+      "bbox": [
+        275.921,
+        183.507,
+        3.5,
+        284.1,
+        191.696,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        280.0,
+        187.601,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_b_outer_5",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_b_outer_6": {
+      "area": 226.578,
+      "bbox": [
+        335.921,
+        183.507,
+        3.5,
+        344.1,
+        191.696,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        340.0,
+        187.601,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_b_outer_6",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
+    },
+    "rail_screw_b_outer_7": {
+      "area": 226.578,
+      "bbox": [
+        395.921,
+        183.507,
+        3.5,
+        404.1,
+        191.696,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        400.0,
+        187.601,
+        9.74403
+      ],
+      "counts": {
+        "edges": 7,
+        "faces": 5,
+        "shells": 1,
+        "solids": 1,
+        "verts": 4
+      },
+      "label": "rail_screw_b_outer_7",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 178.363
     },
     "read_head_cable_clamp": {
       "area": 417.055,
@@ -1701,6 +2877,14 @@
     "motor_cable_dip_y0": 81.0,
     "motor_cable_leg_y0": 69.5,
     "motor_cable_y": 124.5,
+    "motor_plug_corner_r": 1.5,
+    "motor_plug_flange_t": 16.7,
+    "motor_plug_flange_w": 54.5,
+    "motor_plug_gap": 0.5,
+    "motor_plug_hole_l": 58.0,
+    "motor_plug_hole_r": 4.0,
+    "motor_plug_hole_w": 18.0,
+    "motor_plug_hole_wall": 3.0,
     "motor_slot_depth": 9.0,
     "motor_slot_w": 9.0,
     "port_a_x": 118.35,
@@ -1715,6 +2899,22 @@
     "preload_bulge_r": 4.0,
     "preload_bulge_t": 3.5,
     "preload_screw_x": 8.25,
+    "rail_land_corner_r": 3.0,
+    "rail_pin_axis": 6.10132,
+    "rail_pin_count": 7.0,
+    "rail_pin_csk_d": 9.16,
+    "rail_pin_csk_gap": 0.1,
+    "rail_pin_d": 3.0,
+    "rail_pin_groove_gap": 0.5,
+    "rail_pin_groove_w": 3.5,
+    "rail_pin_l": 8.0,
+    "rail_pin_land_end": 8.0,
+    "rail_pin_land_h": 3.5,
+    "rail_pin_land_w": 12.5,
+    "rail_pin_screw_d": 4.0,
+    "rail_pin_screw_k": 2.48,
+    "rail_shoulder_h": 3.0,
+    "rail_w": 15.0,
     "ramp_r": 15.0,
     "ramp_x": 10.0,
     "read_head_cable_bend_min_r": 8.0,
@@ -1759,7 +2959,7 @@
   "saved": true,
   "schema": 1,
   "sources": {
-    "compact-stage.FCStd": "78bda30dc7f38e821eabc5ecfa25d76f5ff65f7170deea69f5053e508ce0c175",
-    "compact-stage.step": "8bb463d647ce4dc737330ebb83458add39500cde94844f30a5130a9c19543776"
+    "compact-stage.FCStd": "f6e315942250853ee4c205fdb1f676f7f9b798ee621161178b45e8f488a6b36b",
+    "compact-stage.step": "754282f4b32f6318cbe1533472f64ad7cb92785e701a61c15886033e0ea170a3"
   }
 }
