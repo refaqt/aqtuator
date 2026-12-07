@@ -3,6 +3,16 @@
 
 # eccentric-insert-preload
 
+This case holds two concepts to fix the guides sideways, so they do not micro-slip.
+
+1. **Rail pins (current design).** Ø3 mm cylinder pins push the rails sideways. The 90° cone of an
+   ISO 10642 M5 countersunk screw pushes each pin. The reference rail rests on a full-length
+   shoulder in the base; the second rail gets pins on both sides. Hand model: `rail_pin.py`, inputs
+   in `[settings.rail_pin]` of `case.toml`. Run `python rail_pin.py --check` for the hand-worked
+   point. Layout B (the THK needle roller layout) is the one to use.
+2. **Eccentric insert (not feasible, result of 2026-12-03).** It lines up the block, but gives no
+   real preload. The rest of this README describes it.
+
 A concept to push each QEH15SA guide block sideways against its reference shoulder in
 carriage-bottom. An ISO 10642 M4 countersunk screw, property class 12.9, sits in an insert. The
 insert sits in a normal counterbore. Its 90° countersink is off-centre by `e`. When the screw is

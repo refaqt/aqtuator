@@ -83,7 +83,10 @@ jobs:
              simulation/cases/eccentric-insert-preload-results/page.js \
              simulation/cases/eccentric-insert-preload-results/preload_model.js \
              simulation/cases/eccentric-insert-preload-results/preload_data.js \
-             simulation/cases/eccentric-insert-preload-results/fem_fields.js _site/preload/
+             simulation/cases/eccentric-insert-preload-results/fem_fields.js \
+             simulation/cases/eccentric-insert-preload-results/pin_data.js \
+             simulation/cases/eccentric-insert-preload-results/pin_page.js \
+             simulation/cases/eccentric-insert-preload-results/pin-*.png _site/preload/
           # The hard turning page loads the model of the disturbance rejection
           # page from its folder. On the site both files sit next to the page.
           cp simulation/cases/hard-turning-stability/index.html \
@@ -107,7 +110,7 @@ jobs:
             sed -i "s#src=\"./$f\"#src=\"./$f?v=$v\"#" _site/thermal/index.html
             grep -q "$f?v=$v" _site/thermal/index.html
           done
-          for f in preload_model.js preload_data.js fem_fields.js page.js; do
+          for f in preload_model.js preload_data.js fem_fields.js page.js pin_data.js pin_page.js; do
             sed -i "s#src=\"./$f\"#src=\"./$f?v=$v\"#" _site/preload/index.html
             grep -q "$f?v=$v" _site/preload/index.html
           done

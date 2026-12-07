@@ -10,10 +10,10 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const ctx = { window: {}, Math };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
-for (const f of ["preload_model.js", "preload_data.js", "fem_fields.js"]) {
+for (const f of ["preload_model.js", "preload_data.js", "fem_fields.js", "pin_data.js"]) {
   vm.runInContext(fs.readFileSync(path.join(here, f), "utf8"), ctx, { filename: f });
 }
-new vm.Script(fs.readFileSync(path.join(here, "page.js"), "utf8"), { filename: "page.js" });
+for (const f of ["page.js", "pin_page.js"]) new vm.Script(fs.readFileSync(path.join(here, f), "utf8"), { filename: f });
 
 const D = ctx.window.PRELOAD_DATA;
 const F = ctx.window.FEM_FIELDS;
@@ -54,6 +54,23 @@ for (const [tag, f] of Object.entries(F)) {
   const ok = n(f.xyz) === 3 * f.n && n(f.u) === 3 * f.n && n(f.vm) === f.n && n(f.pe) === f.n &&
     Object.values(f.tris).every((t) => n(t) % 3 === 0);
   check(ok, `${tag}: ${f.n} surface nodes, every field complete`);
+}
+
+// 4. Rail pins (rail_pin.py): the hand-worked point, the screw choice and the criteria.
+const P = ctx.window.PIN_DATA;
+check(!!P, "pin_data.js loaded");
+if (P) {
+  const R = P.result, V = P.values;
+  const B = R.layouts["M5-B"].design;
+  check(R.chosen_screw === "M5" && R.layouts["M5-B"].geometry.fits, "M5 fits in layout B, so M4 is not needed");
+  check(Math.abs(B.preload_n - 821.3) < 0.5 && Math.abs(B.rail_force_n - 289.1) < 0.5,
+    `M5, layout B, 1 N·m: screw force ${B.preload_n.toFixed(1)} N, rail force ${B.rail_force_n.toFixed(1)} N (hand value 821.3 N and 289.1 N)`);
+  const crit = [
+    ["pin_b_util_screw_design", (v) => v <= 1], ["pin_b_util_floor_design", (v) => v <= 1],
+    ["pin_b_block_clearance_mm", (v) => v >= 0.3], ["pin_hold_to_need", (v) => v >= 1],
+    ["pin_pair_difference_to_rail_grip", (v) => v <= 1], ["block_slip_safety", (v) => v >= 1.8],
+  ];
+  for (const [k, ok] of crit) check(typeof V[k] === "number" && ok(V[k]), `${k} = ${Number(V[k]).toFixed(3)} meets case.toml`);
 }
 
 if (failed) { console.log(`${failed} check(s) failed`); process.exit(1); }

@@ -11,6 +11,9 @@ Stages (DOQS_STAGE):
   not change since its result in work/ is reused; set FEA_FORCE=1 to run all.
 - `post`: report again from the finite element results in work/.
 
+Every stage also runs the rail pin model (rail_pin.py), which needs no
+finite element run. `python3 rail_pin.py` runs it alone.
+
 Writes results/eccentric-insert-preload/outputs.json (read by doqs), and
 results/eccentric-insert-preload/web.json (read by the results page export).
 The Gmsh and CalculiX files stay in results/eccentric-insert-preload/work/.
@@ -38,6 +41,7 @@ sys.path.insert(0, str(HERE))
 import fea    # noqa: E402
 import model  # noqa: E402
 import post   # noqa: E402
+import rail_pin  # noqa: E402
 
 CASE = tomllib.loads((HERE / "case.toml").read_text(encoding="utf-8"))
 S = CASE["settings"]
@@ -276,6 +280,7 @@ def all_fea(preload):
 # ---------------------------------------------------------------------------
 
 def main():
+    pin_values, pin_res = rail_pin.main()
     ana = analytical()
     p = ana["params"]
     preload = ana["sweep"][0]["preload_n"]
@@ -309,7 +314,8 @@ def main():
         "mesh_check_shear_change": round(fine["screw_shear_n"] / ref_coarse["screw_shear_n"] - 1, 4),
         "mesh_check_exit_vm_change": round(fine["screw_exit"]["vm_mpa"] / ref_coarse["screw_exit"]["vm_mpa"] - 1, 4),
     }
-    web = {"analytical": ana, "fea": {k: v for k, v in fe.items()}, "values": values,
+    values = {**pin_values, **values}
+    web = {"analytical": ana, "fea": {k: v for k, v in fe.items()}, "values": values, "rail_pin": pin_res,
            "settings": S, "fea_settings": F}
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / "web.json").write_text(json.dumps(web, separators=(",", ":"), default=str))
