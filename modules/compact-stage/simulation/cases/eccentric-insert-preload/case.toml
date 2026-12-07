@@ -1,13 +1,18 @@
-# Eccentric countersunk insert that pushes a QEH15SA guide block against the
-# reference shoulder of carriage-bottom (concept of Niels Bosmans, 2026-12-03).
+# Sideways fixing of the guides of the compact stage. Two concepts:
+# 1. Cylinder pins that hold the rails, pushed by countersunk screws
+#    (concept of Niels Bosmans, 2026-12-07): rail_pin.py, [settings.rail_pin].
+# 2. Eccentric countersunk insert that pushes a QEH15SA guide block against the
+#    reference shoulder of carriage-bottom (2026-12-03): model.py, fea.py.
+#    Not feasible: it aligns the block but gives no real sideways preload.
 # Re-run with: doqs sim run modules/compact-stage/eccentric-insert-preload
 # Stages: all (analytical sweep + finite element runs), post (report again from
 # the finite element results in work/). See README.md.
 schema   = "doqs-simulation-case-v1"
-title    = "Eccentric countersunk insert: sideways preload of a guide block"
-question = """Does an ISO 10642 M4 12.9 screw in an insert with an eccentric countersink push
-the QEH15SA block against the shoulder of carriage-bottom without damage to the screw,
-the thread or the parts, and for which eccentricity?"""
+title    = "Sideways fixing of the guides: rail pins, and the eccentric insert (not feasible)"
+question = """Which sideways force can a 3 mm cylinder pin, pushed by the cone of an ISO 10642
+12.9 countersunk screw, put on an EGR15 rail, and does it stop micro-slip when the load pulls
+the carriage away from the reference shoulder? (Before: does an M4 screw in an eccentric
+countersunk insert push the QEH15SA block against its shoulder? Answer: no real preload.)"""
 verifies = ["STG-13"]   # LateralLoad: the block joint must hold its share of the sideways load
 model    = "default"
 
@@ -66,6 +71,56 @@ screws_per_block = 2
 f_z_um       = 10.0     # um, settling: thread 3 + head 3 + 2 interfaces x 2 (VDI 2230 Part 1 Table 5.4, Rz 10 to 40, via a secondary source: not confirmed)
 f_z_head_um  = 3.0      # um, settling in the cone (same source)
 
+[settings.rail_pin]
+# Cylinder pins beside the EGR15U rail, each pushed by the 90 degree cone of an
+# ISO 10642 12.9 countersunk screw (Niels Bosmans, 2026-12-07). Layout A: the
+# head stands on the floor and touches only the pin (his sketch). Layout B:
+# the THK needle roller layout, where the head sits in a countersink in a base
+# land on the far side, so the cone presses the pin and the base wall.
+# Lengths in mm from the base floor (z = 10 mm in the assembly) and from the
+# rail side face. Geometry from compact-stage.step, section at x = 156 mm.
+pin_d          = 3.0     # mm, ISO 8734 dowel pin, hardened (Niels Bosmans: 3 mm)
+pin_l          = 10.0    # mm, design choice: one screw per pin, between two rail screws
+rail_flat_lo   = 0.7     # mm, lower end of the flat rail side (EGR15U, CAD section: z 10.7)
+rail_flat_hi   = 2.5     # mm, upper end of the flat rail side (CAD: z 12.5)
+block_gap      = 4.0     # mm, block underside above the floor (QEH15SA, CAD: z 14)
+head_top_max   = 3.5     # mm, design limit: 0.5 mm under the block underside
+block_reach    = 9.5     # mm, block side face beyond the rail side: (34 - 15) / 2
+wall_gap       = 11.5    # mm, rail side to the base wall, outer side of the second rail (CAD)
+inner_gap      = 18.5    # mm, rail side to the magnet track, inner sides (CAD)
+phi_cs_deg     = 60.0    # deg, layout B: half angle of the countersink contact on the far side (design choice)
+mu             = 0.125   # thread, head and cone friction, as the insert study (HIWIN Table 5.4 note)
+mu_spread      = [0.08, 0.16]
+mu_floor       = 0.125   # pin on the floor, same design value
+torques_nm     = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0]
+torque_design_nm = 1.0   # design choice: a small torque wrench
+screw_order    = ["M5", "M4"]  # Niels Bosmans: M5, and M4 if the M5 head hits the blocks
+rp02_base      = 470.0   # MPa, EN AW-7075-T651 (end-stop crash case), EN 485-2 min for 12.5 to 25 mm; the 40 mm base plate is in another band: not confirmed
+e_base         = 72000.0 # MPa, BIKAR typical value, as carriage-bottom
+nu_base        = 0.33
+rp02_head      = 1100.0  # MPa, 12.9, ISO 898-1 (the head is not harder than the screw)
+# Hertz contact: first yield at p0 = 1.67 x Rp0.2 for a line contact and
+# 1.60 x Rp0.2 for a point contact (K. L. Johnson, Contact Mechanics, 1985,
+# section 6.2, von Mises). The rail side hardness is not in the HIWIN
+# catalogue we hold: not confirmed.
+line_yield_factor  = 1.67
+point_yield_factor = 1.60
+# Load sharing (STG-13: 500 N sideways at the centre of the carriage)
+lateral_load_n = 500.0
+pins_per_block = 2       # design estimate: each block load goes to the two nearest pins
+block_share_n  = 250.0   # worst share per block: the two blocks of one rail take it all
+vdi_slip_factor = 1.8    # VDI 2230 Part 1 slip safety for alternating transverse load: not confirmed (check the standard)
+# Rail screws (HIWIN EGR15U: M4 x 16 from above, pitch 60 mm; ISO 4762 12.9)
+rail_screw_torque_nm = 5.0   # HIWIN Table 5.4, M4 (same table as the block screws)
+rail_screw_dkm = 5.75        # mm, mean head bearing diameter: (7.0 head + 4.5 hole) / 2
+rail_pitch     = 60.0
+
+[settings.rail_pin.screws]
+# ISO 10642 12.9 countersunk screws. d2: ISO 724; d_s = (d2 + d3) / 2:
+# ISO 898-1; dk (design value inside the ISO 10642 Table 1 range) and k: ISO 10642.
+M5 = { d = 5.0, pitch = 0.8, d2 = 4.480, d_s = 4.250, dk = 10.0, k = 3.1 }
+M4 = { d = 4.0, pitch = 0.7, d2 = 3.545, d_s = 3.343, dk = 8.2,  k = 2.48 }
+
 [settings.insert_options]
 # Insert materials compared. Yield in compression of hardened tool steel is not
 # in the maker sheets (not confirmed): the FE model takes it as elastic up to
@@ -99,6 +154,39 @@ seat_fz      = 20.0     # N, step 1 only: presses the half carriage onto the blo
 seat_fx      = 2.0      # N, step 1 only: pushes it against the block side
 tol_force    = 0.02     # CalculiX *CONTROLS field: residual force ratio (default 0.005), relaxed for contact
 tol_disp     = 0.02     # CalculiX *CONTROLS field: displacement correction ratio (default 0.01)
+
+[[criterion]]
+name        = "Rail pin, layout B: screw stays below yield at the design torque"
+value       = "pin_b_util_screw_design"
+max         = 1.0
+requirement = "STG-13"
+
+[[criterion]]
+name        = "Rail pin, layout B: pin on the 7075 floor below first yield at the design torque"
+value       = "pin_b_util_floor_design"
+max         = 1.0
+
+[[criterion]]
+name        = "Rail pin, layout B: screw head clears the guide blocks"
+value       = "pin_b_block_clearance_mm"
+min         = 0.3
+
+[[criterion]]
+name        = "Rail pin holds its share of the 500 N sideways load (high-friction case)"
+value       = "pin_hold_to_need"
+min         = 1.0
+requirement = "STG-13"
+
+[[criterion]]
+name        = "Equal-torque pin pair does not shift the second rail"
+value       = "pin_pair_difference_to_rail_grip"
+max         = 1.0
+
+[[criterion]]
+name        = "Guide block joints: slip safety with the rails held by pins (VDI 2230 factor, not confirmed)"
+value       = "block_slip_safety"
+min         = 1.8
+requirement = "STG-13"
 
 [[criterion]]
 name        = "Screw stays elastic at 0.025 mm (FE, hardened insert)"

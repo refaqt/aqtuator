@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Eccentric Insert Preload</title>
+<title>Sideways fixing of the guides</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -109,27 +109,90 @@ summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 ol li, ul li { margin: 4px 0; }
 .issues li { max-width: 86ch; }
+figure { margin: 12px 0; }
+figure img { border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
+figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; }
+#insert { border-top: 4px solid var(--bad); }
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <h1>Eccentric countersunk insert: does it push the guide block against the shoulder?</h1>
-  <p class="lead">Concept: an ISO 10642 M4 screw, grade 12.9, sits in an insert in carriage-bottom. The 90° countersink of the
-  insert is off-centre by <i>e</i>. When the screw is tightened into the QEH15SA guide block, the head centres the cone,
-  so the carriage moves by <i>e</i> until its reference shoulder touches the block. Whatever is left of <i>e</i> after
-  that contact must bend the screw. This page shows the result of a hand model and of a 3D finite element (FE) model with
-  contact.</p>
+  <h1>Sideways fixing of the guides: cylinder pins on the rails</h1>
+  <p class="lead">New design: the reference rail is pushed against a shoulder in the base that runs the full length of the
+  rail. Ø3 mm cylinder pins push the rail. The 90° cone of an ISO 10642 M5 countersunk screw pushes each pin. The second
+  rail is lined up with the carriage, screwed down from the middle, and then gets pins on both sides at the same torque.
+  The guide blocks keep their two inner shoulders in carriage-bottom. Lower on this page is the older concept, the
+  eccentric insert. It is not feasible.</p>
   <p class="muted" id="status">Loading the data…</p>
 </header>
 
 <nav class="toc" aria-label="Sections">
-  <a href="#answer">Answer</a><a href="#concept">How it works</a><a href="#try">Try it</a>
-  <a href="#fea">3D model</a><a href="#checks">All checks</a><a href="#issues">Other issues</a><a href="#method">Method and limits</a>
+  <a href="#pins">Rail pins: answer</a><a href="#pin-layouts">Two pin layouts</a><a href="#pin-slip">Micro-slip</a>
+  <a href="#pin-torque">Force against torque</a><a href="#insert">Eccentric insert (not feasible)</a><a href="#method">Method and limits</a>
 </nav>
 
+<section id="pins">
+  <h2>Rail pins: short answer</h2>
+  <ul>
+    <li><b>One pin pushes the rail with about 290 N</b> (M5, 1.0 N·m, friction 0.125), in the THK needle roller layout (layout B).
+    The screw is then at about 11 % of its yield. The limit is the pin on the aluminium floor: it starts to dent at about 1.3 N·m.</li>
+    <li><b>M5 fits.</b> The head sits in a countersink in the base, 0.5 mm under the guide blocks. M4 is not needed.</li>
+    <li><b>Micro-slip is stopped.</b> With the full-length shoulder, pins on the inner side of the reference rail and pins on both
+    sides of the second rail, every path from the carriage to the base is a contact, not friction. Only the joint of the guide
+    block on the unloaded side is friction, with a slip safety of about 5.5.</li>
+    <li><b>Do not use layout A</b> (head stands on the floor and touches only the pin). The pin pushes the head sideways, so the
+    screw bends and yields at about 1.5 N·m, and the head hits the base wall on the outer side of the second rail.</li>
+  </ul>
+  <div class="tiles" id="pin-tiles"></div>
+  <p class="muted" style="margin-top:10px;font-size:13px">Green: inside the limit with margin. Amber: inside, but with little margin, or
+  not confirmed. Red: over the limit.</p>
+</section>
+
+<section id="pin-layouts">
+  <h2>Two ways to put the screw next to the pin</h2>
+  <p class="sub">Sections across the rail, to scale. Forces in red, the load path in green.</p>
+  <div class="grid2">
+    <figure><img src="./pin-1-layout-a.png" alt="Layout A: the screw head stands on the floor and touches only the pin, so the screw bends" style="width:100%;height:auto">
+      <figcaption>Layout A, head on the pin only. The cone touches the pin on one side. The pin pushes the head sideways, so the screw bends at the floor.</figcaption></figure>
+    <figure><img src="./pin-2-layout-b.png" alt="Layout B: the head sits in a countersink in the base and presses the pin and the countersink wall" style="width:100%;height:auto">
+      <figcaption>Layout B, THK needle roller. The head presses the pin and the countersink wall of the base. The side forces cancel, so the screw stays straight.</figcaption></figure>
+  </div>
+  <figure><img src="./pin-3-plan.png" alt="Plan view: pins and M5 screws between the M4 rail screws, under the guide blocks" style="width:100%;height:auto">
+    <figcaption>Plan view of layout B along the rail: the pins sit between the rail screws (60 mm pitch).</figcaption></figure>
+  <h3>Does the head fit?</h3>
+  <div class="tablewrap"><table id="pin-fit-table"></table></div>
+</section>
+
+<section id="pin-slip">
+  <h2>Micro-slip: load in each direction</h2>
+  <div class="grid2">
+    <figure><img src="./pin-4-load-towards-shoulder.png" alt="Load towards the reference shoulder: carriage, block shoulder, block, reference rail, full-length shoulder" style="width:100%;height:auto">
+      <figcaption>Load towards the reference shoulder. The reference rail rests on the full-length shoulder.</figcaption></figure>
+    <figure><img src="./pin-5-load-away.png" alt="Load away from the reference shoulder: carriage, block shoulder, block, second rail, outer pins" style="width:100%;height:auto">
+      <figcaption>Load away from the reference shoulder. The second rail rests on its outer pins.</figcaption></figure>
+  </div>
+  <p>In both directions the rail-to-base joints are contacts. The joint of the block whose shoulder is not loaded must carry
+  its share by friction: at most 250 N of the 500 N side load (STG-13). Its two M4 screws grip about 1.4 kN after settling.</p>
+</section>
+
+<section id="pin-torque">
+  <h2>Force on the rail against the screw torque</h2>
+  <p class="sub">M5, grade 12.9, friction 0.125 unless the column says otherwise. Red: over the limit.</p>
+  <div class="tablewrap"><table id="pin-torque-table"></table></div>
+</section>
+
+<section id="insert">
+  <h2>Older concept: the eccentric insert (not feasible)</h2>
+  <p>An ISO 10642 M4 screw sits in an insert in carriage-bottom. The 90° countersink of the insert is off-centre by <i>e</i>.
+  When the screw is tightened into the QEH15SA guide block, the head centres the cone, so the carriage moves by <i>e</i>
+  until its reference shoulder touches the block. Whatever is left of <i>e</i> after that contact must bend the screw.</p>
+  <p><b>Result of 2026-12-03:</b> the insert lines up the block, but it gives no useful preload against the shoulder.
+  It is kept below for reference.</p>
+</section>
+
 <section id="answer">
-  <h2>Short answer</h2>
+  <h2>Eccentric insert: short answer</h2>
   <div id="answer-text"></div>
   <div class="tiles" id="tiles"></div>
   <p class="muted" style="margin-top:10px;font-size:13px">Green: inside the limit with margin. Amber: inside, but with little margin, or
@@ -137,7 +200,7 @@ ol li, ul li { margin: 4px 0; }
 </section>
 
 <section id="concept">
-  <h2>How the joint works</h2>
+  <h2>Eccentric insert: how the joint works</h2>
   <div class="grid2">
     <div>
       <svg class="schematic" viewBox="0 0 520 330" role="img" aria-label="Cross-section of the joint: screw, insert with eccentric countersink, carriage-bottom with shoulder, and guide block">
@@ -237,7 +300,7 @@ ol li, ul li { margin: 4px 0; }
 </section>
 
 <section id="checks">
-  <h2>All checks</h2>
+  <h2>Eccentric insert: all checks</h2>
   <p class="sub">For the present carriage (13 mm above the block at the screw, so a 9 mm floor under a 4 mm insert) unless the row says otherwise.</p>
   <div class="tablewrap"><table id="checks-table"></table></div>
 </section>
@@ -260,5 +323,7 @@ ol li, ul li { margin: 4px 0; }
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
 <script src="./page.js"></script>
+<script src="./pin_data.js"></script>
+<script src="./pin_page.js"></script>
 </body>
 </html>
