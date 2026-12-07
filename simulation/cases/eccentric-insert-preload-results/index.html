@@ -120,7 +120,7 @@ figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; }
 <header>
   <h1>Sideways fixing of the guides: cylinder pins on the rails</h1>
   <p class="lead">New design: the reference rail is pushed against a shoulder in the base that runs the full length of the
-  rail. Ø3 mm cylinder pins push the rail. The 90° cone of an ISO 10642 M5 countersunk screw pushes each pin. The second
+  rail. DIN 7 pins, Ø3 × 8 mm, push the rail, one at each rail screw. The 90° cone of an ISO 10642 M4 countersunk screw pushes each pin. The second
   rail is lined up with the carriage, screwed down from the middle, and then gets pins on both sides at the same torque.
   The guide blocks keep their two inner shoulders in carriage-bottom. Lower on this page is the older concept, the
   eccentric insert. It is not feasible.</p>
@@ -135,14 +135,17 @@ figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; }
 <section id="pins">
   <h2>Rail pins: short answer</h2>
   <ul>
-    <li><b>One pin pushes the rail with about 290 N</b> (M5, 1.0 N·m, friction 0.125), in the THK needle roller layout (layout B).
-    The screw is then at about 11 % of its yield. The limit is the pin on the aluminium floor: it starts to dent at about 1.3 N·m.</li>
-    <li><b>M5 fits.</b> The head sits in a countersink in the base, 0.5 mm under the guide blocks. M4 is not needed.</li>
+    <li><b>One pin pushes the rail with about 270 N</b> (M4, 0.75 N·m, friction 0.125), in the THK needle roller layout (layout B).
+    The screw is then at about 14 % of its yield. The pin starts to dent the aluminium floor at about 0.83 N·m.</li>
+    <li><b>The DIN 7 pin itself dents</b> on the rail at any useful torque: it is not hardened (strength not confirmed). A hardened
+    ISO 8734 pin of the same size would hold.</li>
+    <li><b>M4 everywhere.</b> The head sits in a countersink in the base, 0.5 mm under the guide blocks. With M5 the countersink
+    would cut into the base wall at the second rail.</li>
     <li><b>Micro-slip is stopped.</b> With the full-length shoulder, pins on the inner side of the reference rail and pins on both
     sides of the second rail, every path from the carriage to the base is a contact, not friction. Only the joint of the guide
     block on the unloaded side is friction, with a slip safety of about 5.5.</li>
     <li><b>Do not use layout A</b> (head stands on the floor and touches only the pin). The pin pushes the head sideways, so the
-    screw bends and yields at about 1.5 N·m, and the head hits the base wall on the outer side of the second rail.</li>
+    screw bends and yields at about 0.7 N·m (M4).</li>
   </ul>
   <div class="tiles" id="pin-tiles"></div>
   <p class="muted" style="margin-top:10px;font-size:13px">Green: inside the limit with margin. Amber: inside, but with little margin, or
@@ -158,8 +161,8 @@ figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; }
     <figure><img src="./pin-2-layout-b.png" alt="Layout B: the head sits in a countersink in the base and presses the pin and the countersink wall" style="width:100%;height:auto">
       <figcaption>Layout B, THK needle roller. The head presses the pin and the countersink wall of the base. The side forces cancel, so the screw stays straight.</figcaption></figure>
   </div>
-  <figure><img src="./pin-3-plan.png" alt="Plan view: pins and M5 screws between the M4 rail screws, under the guide blocks" style="width:100%;height:auto">
-    <figcaption>Plan view of layout B along the rail: the pins sit between the rail screws (60 mm pitch).</figcaption></figure>
+  <figure><img src="./pin-3-plan.png" alt="Plan view of the first study: pins and M5 screws between the M4 rail screws, under the guide blocks" style="width:100%;height:auto">
+    <figcaption>Plan view of layout B from the first study. The design now has one pin and one M4 screw at each rail screw (60 mm pitch).</figcaption></figure>
   <h3>Does the head fit?</h3>
   <div class="tablewrap"><table id="pin-fit-table"></table></div>
 </section>
@@ -178,7 +181,7 @@ figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; }
 
 <section id="pin-torque">
   <h2>Force on the rail against the screw torque</h2>
-  <p class="sub">M5, grade 12.9, friction 0.125 unless the column says otherwise. Red: over the limit.</p>
+  <p class="sub">M4, grade 12.9, friction 0.125 unless the column says otherwise. Red: over the limit.</p>
   <div class="tablewrap"><table id="pin-torque-table"></table></div>
 </section>
 

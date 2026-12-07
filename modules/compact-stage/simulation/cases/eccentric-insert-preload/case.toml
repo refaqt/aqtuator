@@ -79,22 +79,23 @@ f_z_head_um  = 3.0      # um, settling in the cone (same source)
 # land on the far side, so the cone presses the pin and the base wall.
 # Lengths in mm from the base floor (z = 10 mm in the assembly) and from the
 # rail side face. Geometry from compact-stage.step, section at x = 156 mm.
-pin_d          = 3.0     # mm, ISO 8734 dowel pin, hardened (Niels Bosmans: 3 mm)
-pin_l          = 10.0    # mm, design choice: one screw per pin, between two rail screws
+pin_d          = 3.0     # mm, DIN 7 (ISO 2338) parallel pin 3 m6 x 8 (Niels Bosmans, 2026-12-07)
+pin_l          = 8.0     # mm, same pin; one pin and one screw at each rail screw (x = 40 + 60 k mm)
+rp02_pin       = 300.0   # MPa, DIN 7 / ISO 2338 steel is not hardened; estimated low end, not confirmed (the Boellhoff DIN 7 sheet gives no strength)
 rail_flat_lo   = 0.7     # mm, lower end of the flat rail side (EGR15U, CAD section: z 10.7)
 rail_flat_hi   = 2.5     # mm, upper end of the flat rail side (CAD: z 12.5)
 block_gap      = 4.0     # mm, block underside above the floor (QEH15SA, CAD: z 14)
 head_top_max   = 3.5     # mm, design limit: 0.5 mm under the block underside
 block_reach    = 9.5     # mm, block side face beyond the rail side: (34 - 15) / 2
-wall_gap       = 11.5    # mm, rail side to the base wall, outer side of the second rail (CAD)
+wall_gap       = 11.5    # mm, rail side to the base wall, outer side of the rails (CAD); the reference rail has its shoulder there
 inner_gap      = 18.5    # mm, rail side to the magnet track, inner sides (CAD)
 phi_cs_deg     = 60.0    # deg, layout B: half angle of the countersink contact on the far side (design choice)
 mu             = 0.125   # thread, head and cone friction, as the insert study (HIWIN Table 5.4 note)
 mu_spread      = [0.08, 0.16]
 mu_floor       = 0.125   # pin on the floor, same design value
 torques_nm     = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0]
-torque_design_nm = 1.0   # design choice: a small torque wrench
-screw_order    = ["M5", "M4"]  # Niels Bosmans: M5, and M4 if the M5 head hits the blocks
+torque_design_nm = 0.75  # design choice, M4 (2026-12-07): below 0.83 N.m, where the pin starts to dent the 7075 floor
+screw_order    = ["M4", "M5"]  # Niels Bosmans 2026-12-07: M4 everywhere (the M5 countersink cuts into the wall at the second rail); M5 kept for comparison
 rp02_base      = 470.0   # MPa, EN AW-7075-T651 (end-stop crash case), EN 485-2 min for 12.5 to 25 mm; the 40 mm base plate is in another band: not confirmed
 e_base         = 72000.0 # MPa, BIKAR typical value, as carriage-bottom
 nu_base        = 0.33
@@ -164,6 +165,11 @@ requirement = "STG-13"
 [[criterion]]
 name        = "Rail pin, layout B: pin on the 7075 floor below first yield at the design torque"
 value       = "pin_b_util_floor_design"
+max         = 1.0
+
+[[criterion]]
+name        = "Rail pin, layout B: the pin itself below first yield on the rail at the design torque (DIN 7 strength not confirmed)"
+value       = "pin_b_util_pin_rail_design"
 max         = 1.0
 
 [[criterion]]
