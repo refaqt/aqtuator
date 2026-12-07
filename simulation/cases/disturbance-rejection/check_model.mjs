@@ -576,6 +576,34 @@ for (const id of ["linear", "colloc"]) {
     `${(a4 * 1e9).toFixed(2)} nm at 4 bits`);
 }
 
+// The current on the circle and the line. Current loop off: nothing is
+// measured, and the current is the force over Kf; on the circle its peak is
+// the mass times the acceleration F²/R over Kf (feedforward, no friction).
+// Current loop on: N values per sample; without rounding measured equals
+// actual, with 12 bits they differ by at most half a step.
+for (const id of ["linear", "colloc"]) {
+  const off = { ...M.DEFAULTS, iloop: false }, to = M.tune(off, id);
+  const c0 = M.circleTest(off, to, 0.05, 0.05).current.x;
+  const want = M.massLine(off, to.plant.id) * 0.05 ** 2 / 0.025 / M.coil(off, id).Kf;
+  const res = {};
+  for (const iBits of [0, 12]) {
+    const p = { ...M.DEFAULTS, iloop: true, iBits };
+    const t = M.tune(p, id);
+    const c = M.circleTest(p, t, 0.05, 0.05);
+    res[iBits] = { c, l: M.lineTest(p, t, 0.01 / 60).current, N: t.plant.N };
+  }
+  const a = res[0], b = res[12], half = M.currentStepSize(M.DEFAULTS) / 2;
+  const f32 = (r) => r.meas.every((m, i) => m === r.act[i]);
+  check(!c0.measured && near(c0.actStats.peak, want, 0.02) &&
+    a.c.current.x.measured && a.c.current.x.meas.length === a.N * a.c.speed.x.meas.length &&
+    f32(a.c.current.x) && f32(a.c.current.y) && f32(a.l) &&
+    [b.c.current.x, b.c.current.y, b.l].every((r) => r.errStats.peak <= half * (1 + 1e-6)),
+    `${id}: current loop off, peak current on the circle ${(c0.actStats.peak * 1000).toFixed(2)} mA ` +
+    `(m·a/Kf ${(want * 1000).toFixed(2)} mA), nothing measured; on, ${a.N} values per sample, measured equal to actual ` +
+    `without rounding, at 12 bits measured − actual at most ${(b.c.current.x.errStats.peak * 1000).toFixed(3)} mA ` +
+    `(half a step ${(half * 1000).toFixed(3)} mA)`);
+}
+
 if (failed) {
   console.log(`\n${failed} check(s) failed`);
   process.exit(1);

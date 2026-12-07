@@ -244,5 +244,7 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-02 | [Read head cable route through carriage-bottom, for the RSF and the Lamotion head](2026-12-02_read-head-cable-route.md) | cad, engineering |  |
 | 2026-12-03 | [Drive search in the EtherCAT product guide, and the price requests sent](2026-12-03_ethercat-product-guide-drive-search.md) | engineering, purchasing |  |
 | 2026-12-03 | [The motor D-sub plug now fits through carriage-bottom](2026-12-03_motor-plug-hole.md) | cad, engineering |  |
+| 2026-12-03 | [Inovance SV680N: Act in Time quote checked against the drive requirements](2026-12-03_inovance-sv680n-quote-check.md) | engineering, purchasing |  |
 | 2026-12-03 | [Eccentric countersunk insert: it aligns the guide block, but gives no real sideways preload](2026-12-03_eccentric-insert-preload.md) | engineering, simulation |  |
+| 2026-12-04 | [Disturbance Rejection page: measured and actual current](2026-12-04_disturbance-rejection-current-charts.md) | engineering, simulation, software |  |
 | 2026-12-07 | [Cylinder pins hold the rails sideways: about 290 N per pin, no micro-slip path left](2026-12-07_rail-and-block-sideways-fixing-concepts.md) | engineering, cad, simulation | 21 |
