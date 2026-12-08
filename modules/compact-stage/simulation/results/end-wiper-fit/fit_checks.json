@@ -1,0 +1,57 @@
+{
+ "brass overlaps carriage-top (with the new pocket and holes) [mm³]": 0.0,
+ "brass overlaps carriage-bottom [mm³]": 0.0,
+ "brass overlaps a top roller [mm³]": 0.0,
+ "spacer overlaps carriage-top (with the new pocket and holes) [mm³]": 0.0,
+ "spacer overlaps carriage-bottom [mm³]": 0.0,
+ "spacer overlaps a top roller [mm³]": 0.0,
+ "felt (pressed) overlaps carriage-top (with the new pocket and holes) [mm³]": 0.0,
+ "felt (pressed) overlaps carriage-bottom [mm³]": 0.0,
+ "felt (pressed) overlaps a top roller [mm³]": 0.0,
+ "brass overlaps the base or the strip [mm³]": 0.0,
+ "spacer overlaps the base or the strip [mm³]": 0.0,
+ "felt (pressed) overlaps the base or the strip [mm³]": 0.0,
+ "screws overlap carriage-top, spacer or felt [mm³]": 0.0,
+ "brass, spacer and felt overlap each other [mm³]": 0.0,
+ "brass underside above the strip [mm]": 0.2,
+ "brass underside above the base [mm]": 0.2,
+ "play above the brass, to the step top [mm]": 0.5,
+ "screw positions y (evenly spaced) [mm]": [
+  14.5,
+  74.83,
+  135.17,
+  195.5
+ ],
+ "felt free bottom below the strip top (press-in) [mm]": 0.5,
+ "spacer thickness for FELHA4 [mm]": 1.42,
+ "brass to a top roller [mm]": 6.67,
+ "felt to a top roller [mm]": 1.44,
+ "spacer to a top roller [mm]": 1.17,
+ "felt to carriage-bottom [mm]": 9.1,
+ "screw head outside the end face [mm]": 3.15,
+ "brass outside the end face [mm]": 1.5,
+ "M3 tapped hole at y = 14.5 mm: thinnest wall to a pocket or hole [mm]": 1.25,
+ "M3 tapped hole at y = 74.83 mm: thinnest wall to a pocket or hole [mm]": 1.25,
+ "M3 tapped hole at y = 135.17 mm: thinnest wall to a pocket or hole [mm]": 1.25,
+ "M3 tapped hole at y = 195.5 mm: thinnest wall to a pocket or hole [mm]": 1.25,
+ "spacer pocket to the M5 cross-table hole at y = 25 mm [mm]": 6.74,
+ "spacer pocket to the M5 cross-table hole at y = 105 mm [mm]": 0.74,
+ "spacer pocket to the M5 cross-table hole at y = 185 mm [mm]": 6.74,
+ "roller pocket opened up: new cut in plan per side [mm²]": 22.9,
+ "wall between the roller pockets and the spacer pocket before opening [mm]": 0.67,
+ "felt over the base at the end of usable travel: x from the base end [mm]": [
+  5.6,
+  10.9
+ ],
+ "felt over the base at the first damper touch: x from the base end [mm]": [
+  4.6,
+  9.9
+ ],
+ "felt over the base at the dampers fully pressed: x from the base end [mm]": [
+  -2.4,
+  2.9
+ ],
+ "clamp top below the base top [mm]": 0.2,
+ "clamp edge facing the middle at y = 70 mm: x from the base end [mm]": 5.78,
+ "clamp edge height above the strip, taken away by the chamfer [mm]": 0.41
+}

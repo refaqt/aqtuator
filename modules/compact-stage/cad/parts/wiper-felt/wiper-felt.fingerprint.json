@@ -1,0 +1,128 @@
+{
+  "document": "wiper_felt",
+  "errors": [],
+  "objects": {
+    "Body": {
+      "area": 3318.14,
+      "bbox": [
+        -5.35,
+        -94.0,
+        -0.5,
+        -0.05,
+        94.0,
+        3.0
+      ],
+      "closed": true,
+      "com": [
+        -2.68689,
+        0.0,
+        1.25
+      ],
+      "counts": {
+        "edges": 18,
+        "faces": 8,
+        "shells": 1,
+        "solids": 1,
+        "verts": 12
+      },
+      "label": "Body",
+      "type": "PartDesign::Body",
+      "valid": true,
+      "volume": 3460.9
+    },
+    "Felt": {
+      "area": 3318.14,
+      "bbox": [
+        -5.35,
+        -94.0,
+        -0.5,
+        -0.05,
+        94.0,
+        3.0
+      ],
+      "closed": true,
+      "com": [
+        -2.68689,
+        0.0,
+        1.25
+      ],
+      "counts": {
+        "edges": 18,
+        "faces": 8,
+        "shells": 1,
+        "solids": 1,
+        "verts": 12
+      },
+      "label": "Felt",
+      "type": "PartDesign::Pad",
+      "valid": true,
+      "volume": 3460.9
+    },
+    "FeltOutline": {
+      "area": 0.0,
+      "bbox": [
+        -5.35,
+        -94.0,
+        3.0,
+        -0.05,
+        94.0,
+        3.0
+      ],
+      "closed": true,
+      "com": [
+        -2.66853,
+        0.0,
+        3.0
+      ],
+      "counts": {
+        "edges": 6,
+        "faces": 0,
+        "shells": 0,
+        "solids": 0,
+        "verts": 6
+      },
+      "label": "FeltOutline",
+      "type": "Sketcher::SketchObject",
+      "valid": true,
+      "volume": 0.0
+    },
+    "Part": {
+      "area": 3318.14,
+      "bbox": [
+        -5.35,
+        -94.0,
+        -0.5,
+        -0.05,
+        94.0,
+        3.0
+      ],
+      "closed": true,
+      "com": [
+        -2.68689,
+        0.0,
+        1.25
+      ],
+      "counts": {
+        "edges": 18,
+        "faces": 8,
+        "shells": 1,
+        "solids": 1,
+        "verts": 12
+      },
+      "label": "wiper-felt",
+      "type": "App::Part",
+      "valid": true,
+      "volume": 3460.9
+    }
+  },
+  "parametric": {
+    "audited": 3,
+    "objects": {}
+  },
+  "params": {},
+  "saved": true,
+  "schema": 1,
+  "sources": {
+    "wiper-felt.FCStd": "d43a3a3bada45c79843dd3343c68df9c184656c033805dd8fe81b6bf997fbf1a"
+  }
+}

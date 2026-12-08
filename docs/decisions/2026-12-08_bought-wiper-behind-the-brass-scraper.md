@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded on 2026-12-08 by [a felt strip behind the brass scraper, for now](2026-12-08_felt-wiper-behind-the-brass-scraper.md).
 
 ## Context
 

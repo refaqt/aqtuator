@@ -2,8 +2,12 @@
 
 A .FCStd file is a zip with a Document.xml and one BREP file per shape. This module unzips the
 compact-stage files into a work folder and places each part where the assembly puts it.
+
+Set the environment variable FCSTD_CAD_REF to a git commit to read the files as they were at that
+commit (for a case that checks a design made before the CAD changed). Without it, the files on
+disk are read.
 """
-import os, tempfile, zipfile
+import io, os, subprocess, tempfile, zipfile
 import xml.etree.ElementTree as ET
 from OCP.BRepTools import BRepTools
 from OCP.TopoDS import TopoDS_Shape
@@ -36,12 +40,24 @@ def bbox(s):
     b=Bnd_Box(); BRepBndLib.Add_s(s,b); a,c=b.CornerMin(),b.CornerMax(); return [round(v,3) for v in (a.X(),a.Y(),a.Z(),c.X(),c.Y(),c.Z())]
 MODULE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 WORK = tempfile.mkdtemp(prefix='scraper-fit-')
+CAD_REF = os.environ.get('FCSTD_CAD_REF')
+def extract(rel, name):
+    """Unzip the module file rel into the work folder name, from disk or from commit CAD_REF."""
+    if CAD_REF:
+        git_path = os.path.relpath(os.path.join(MODULE, rel), os.path.join(MODULE, '..', '..'))
+        data = subprocess.run(['git', 'show', f'{CAD_REF}:{git_path.replace(os.sep, "/")}'],
+                              cwd=MODULE, capture_output=True, check=True).stdout
+        if data.startswith(b'version https://git-lfs'):   # a Git LFS pointer: fetch the file
+            data = subprocess.run(['git', 'lfs', 'smudge'], input=data, cwd=MODULE,
+                                  capture_output=True, check=True).stdout
+    else:
+        data = open(os.path.join(MODULE, rel), 'rb').read()
+    if data[:4] != b'PK\x03\x04':
+        raise SystemExit(f'{rel} is not a FreeCAD file. Run: git lfs pull')
+    zipfile.ZipFile(io.BytesIO(data)).extractall(os.path.join(WORK, name))
 for name, rel in [('asm', 'cad/assemblies/compact-stage/compact-stage.FCStd')] + [
         (p, f'cad/parts/{p}/{p}.FCStd') for p in ('base', 'carriage-top', 'carriage-bottom')]:
-    path = os.path.join(MODULE, rel)
-    if open(path, 'rb').read(4) != b'PK\x03\x04':
-        raise SystemExit(f'{rel} is not a FreeCAD file. Run: git lfs pull')
-    zipfile.ZipFile(path).extractall(os.path.join(WORK, name))
+    extract(rel, name)
 os.chdir(WORK)
 A=props('asm/Document.xml')
 def placed(part,link):

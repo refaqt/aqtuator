@@ -31,7 +31,7 @@
       "volume": 7010.7
     },
     "Assembly": {
-      "area": 928910.0,
+      "area": 949813.0,
       "bbox": [
         0.0,
         0.0,
@@ -42,21 +42,21 @@
       ],
       "closed": true,
       "com": [
-        219.262,
-        104.048,
-        24.7281
+        219.261,
+        104.05,
+        24.7628
       ],
       "counts": {
-        "edges": 6991,
-        "faces": 2868,
-        "shells": 150,
-        "solids": 146,
-        "verts": 4516
+        "edges": 7271,
+        "faces": 2976,
+        "shells": 156,
+        "solids": 152,
+        "verts": 4700
       },
       "label": "compact-stage",
       "type": "Assembly::AssemblyObject",
       "valid": true,
-      "volume": 3081000.0
+      "volume": 3086420.0
     },
     "EGR15U418H": {
       "area": 25750.3,
@@ -507,7 +507,7 @@
       "volume": 455889.0
     },
     "carriage_top": {
-      "area": 109751.0,
+      "area": 109519.0,
       "bbox": [
         113.672,
         1.0,
@@ -520,24 +520,24 @@
       "com": [
         218.672,
         105.0,
-        53.7399
+        54.046
       ],
       "counts": {
-        "edges": 574,
-        "faces": 211,
+        "edges": 722,
+        "faces": 263,
         "shells": 1,
         "solids": 1,
-        "verts": 372
+        "verts": 468
       },
       "label": "carriage-top",
       "type": "App::Link",
       "valid": true,
-      "volume": 417780.0
+      "volume": 405794.0
     },
     "clamp_end": {
-      "area": 4224.03,
+      "area": 4188.16,
       "bbox": [
-        430.8,
+        430.828,
         0.0,
         35.2,
         439.8,
@@ -546,9 +546,9 @@
       ],
       "closed": true,
       "com": [
-        436.798,
+        436.809,
         105.0,
-        38.1819
+        38.1751
       ],
       "counts": {
         "edges": 102,
@@ -560,23 +560,23 @@
       "label": "sealing-strip-clamp_end",
       "type": "App::Link",
       "valid": true,
-      "volume": 2730.86
+      "volume": 2718.4
     },
     "clamp_start": {
-      "area": 4224.03,
+      "area": 4188.16,
       "bbox": [
         0.2,
         0.0,
         35.2,
-        9.2,
+        9.17247,
         210.0,
         39.8
       ],
       "closed": true,
       "com": [
-        3.2023,
+        3.1911,
         105.0,
-        38.1819
+        38.1751
       ],
       "counts": {
         "edges": 102,
@@ -588,7 +588,7 @@
       "label": "sealing-strip-clamp_start",
       "type": "App::Link",
       "valid": true,
-      "volume": 2730.86
+      "volume": 2718.4
     },
     "cooling_block": {
       "area": 6630.17,
@@ -702,6 +702,62 @@
       "valid": true,
       "volume": 45.1098
     },
+    "felt_end": {
+      "area": 3318.14,
+      "bbox": [
+        114.222,
+        11.0,
+        40.0,
+        119.522,
+        199.0,
+        43.5
+      ],
+      "closed": true,
+      "com": [
+        116.859,
+        105.0,
+        41.75
+      ],
+      "counts": {
+        "edges": 18,
+        "faces": 8,
+        "shells": 1,
+        "solids": 1,
+        "verts": 12
+      },
+      "label": "wiper-felt_end",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 3460.9
+    },
+    "felt_start": {
+      "area": 3318.14,
+      "bbox": [
+        317.822,
+        11.0,
+        40.0,
+        323.122,
+        199.0,
+        43.5
+      ],
+      "closed": true,
+      "com": [
+        320.485,
+        105.0,
+        41.75
+      ],
+      "counts": {
+        "edges": 18,
+        "faces": 8,
+        "shells": 1,
+        "solids": 1,
+        "verts": 12
+      },
+      "label": "wiper-felt_start",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 3460.9
+    },
     "fitting_a": {
       "area": 925.011,
       "bbox": [
@@ -761,12 +817,12 @@
     "hose_stub_a": {
       "area": 429.204,
       "bbox": [
-        211.675,
+        211.687,
         222.65,
         44.9,
-        215.67,
+        215.658,
         242.65,
-        48.8909
+        48.9
       ],
       "closed": true,
       "com": [
@@ -789,12 +845,12 @@
     "hose_stub_b": {
       "area": 429.204,
       "bbox": [
-        200.675,
+        200.687,
         222.65,
         44.9,
-        204.67,
+        204.658,
         242.65,
-        48.8909
+        48.9
       ],
       "closed": true,
       "com": [
@@ -901,10 +957,10 @@
     "port_oring_a": {
       "area": 96.2286,
       "bbox": [
-        220.175,
-        115.36,
+        220.178,
+        115.373,
         46.5055,
-        228.17,
+        228.166,
         123.35,
         47.9945
       ],
@@ -929,10 +985,10 @@
     "port_oring_b": {
       "area": 96.2286,
       "bbox": [
-        210.175,
-        111.26,
+        210.178,
+        111.273,
         46.5055,
-        218.17,
+        218.166,
         119.25,
         47.9945
       ],
@@ -1350,10 +1406,10 @@
       "area": 89.5354,
       "bbox": [
         36.0,
-        43.5,
+        43.5109,
         10.0,
         44.0,
-        46.5,
+        46.4891,
         13.0
       ],
       "closed": true,
@@ -1378,10 +1434,10 @@
       "area": 89.5354,
       "bbox": [
         96.0,
-        43.5,
+        43.5109,
         10.0,
         104.0,
-        46.5,
+        46.4891,
         13.0
       ],
       "closed": true,
@@ -1406,10 +1462,10 @@
       "area": 89.5354,
       "bbox": [
         156.0,
-        43.5,
+        43.5109,
         10.0,
         164.0,
-        46.5,
+        46.4891,
         13.0
       ],
       "closed": true,
@@ -1434,10 +1490,10 @@
       "area": 89.5354,
       "bbox": [
         216.0,
-        43.5,
+        43.5109,
         10.0,
         224.0,
-        46.5,
+        46.4891,
         13.0
       ],
       "closed": true,
@@ -1462,10 +1518,10 @@
       "area": 89.5354,
       "bbox": [
         276.0,
-        43.5,
+        43.5109,
         10.0,
         284.0,
-        46.5,
+        46.4891,
         13.0
       ],
       "closed": true,
@@ -1490,10 +1546,10 @@
       "area": 89.5354,
       "bbox": [
         336.0,
-        43.5,
+        43.5109,
         10.0,
         344.0,
-        46.5,
+        46.4891,
         13.0
       ],
       "closed": true,
@@ -1518,10 +1574,10 @@
       "area": 89.5354,
       "bbox": [
         396.0,
-        43.5,
+        43.5109,
         10.0,
         404.0,
-        46.5,
+        46.4891,
         13.0
       ],
       "closed": true,
@@ -1546,10 +1602,10 @@
       "area": 89.5354,
       "bbox": [
         36.0,
-        163.5,
+        163.511,
         10.0,
         44.0,
-        166.5,
+        166.489,
         13.0
       ],
       "closed": true,
@@ -1574,10 +1630,10 @@
       "area": 89.5354,
       "bbox": [
         96.0,
-        163.5,
+        163.511,
         10.0,
         104.0,
-        166.5,
+        166.489,
         13.0
       ],
       "closed": true,
@@ -1602,10 +1658,10 @@
       "area": 89.5354,
       "bbox": [
         156.0,
-        163.5,
+        163.511,
         10.0,
         164.0,
-        166.5,
+        166.489,
         13.0
       ],
       "closed": true,
@@ -1630,10 +1686,10 @@
       "area": 89.5354,
       "bbox": [
         216.0,
-        163.5,
+        163.511,
         10.0,
         224.0,
-        166.5,
+        166.489,
         13.0
       ],
       "closed": true,
@@ -1658,10 +1714,10 @@
       "area": 89.5354,
       "bbox": [
         276.0,
-        163.5,
+        163.511,
         10.0,
         284.0,
-        166.5,
+        166.489,
         13.0
       ],
       "closed": true,
@@ -1686,10 +1742,10 @@
       "area": 89.5354,
       "bbox": [
         336.0,
-        163.5,
+        163.511,
         10.0,
         344.0,
-        166.5,
+        166.489,
         13.0
       ],
       "closed": true,
@@ -1714,10 +1770,10 @@
       "area": 89.5354,
       "bbox": [
         396.0,
-        163.5,
+        163.511,
         10.0,
         404.0,
-        166.5,
+        166.489,
         13.0
       ],
       "closed": true,
@@ -1742,10 +1798,10 @@
       "area": 89.5354,
       "bbox": [
         36.0,
-        181.5,
+        181.511,
         10.0,
         44.0,
-        184.5,
+        184.489,
         13.0
       ],
       "closed": true,
@@ -1770,10 +1826,10 @@
       "area": 89.5354,
       "bbox": [
         96.0,
-        181.5,
+        181.511,
         10.0,
         104.0,
-        184.5,
+        184.489,
         13.0
       ],
       "closed": true,
@@ -1798,10 +1854,10 @@
       "area": 89.5354,
       "bbox": [
         156.0,
-        181.5,
+        181.511,
         10.0,
         164.0,
-        184.5,
+        184.489,
         13.0
       ],
       "closed": true,
@@ -1826,10 +1882,10 @@
       "area": 89.5354,
       "bbox": [
         216.0,
-        181.5,
+        181.511,
         10.0,
         224.0,
-        184.5,
+        184.489,
         13.0
       ],
       "closed": true,
@@ -1854,10 +1910,10 @@
       "area": 89.5354,
       "bbox": [
         276.0,
-        181.5,
+        181.511,
         10.0,
         284.0,
-        184.5,
+        184.489,
         13.0
       ],
       "closed": true,
@@ -1882,10 +1938,10 @@
       "area": 89.5354,
       "bbox": [
         336.0,
-        181.5,
+        181.511,
         10.0,
         344.0,
-        184.5,
+        184.489,
         13.0
       ],
       "closed": true,
@@ -1910,10 +1966,10 @@
       "area": 89.5354,
       "bbox": [
         396.0,
-        181.5,
+        181.511,
         10.0,
         404.0,
-        184.5,
+        184.489,
         13.0
       ],
       "closed": true,
@@ -1937,11 +1993,11 @@
     "rail_screw_a_inner_1": {
       "area": 226.578,
       "bbox": [
-        35.9,
-        45.5013,
+        35.921,
+        45.5066,
         3.5,
         44.1,
-        53.7013,
+        53.6961,
         13.5
       ],
       "closed": true,
@@ -1965,11 +2021,11 @@
     "rail_screw_a_inner_2": {
       "area": 226.578,
       "bbox": [
-        95.9,
-        45.5013,
+        95.921,
+        45.5066,
         3.5,
         104.1,
-        53.7013,
+        53.6961,
         13.5
       ],
       "closed": true,
@@ -1993,11 +2049,11 @@
     "rail_screw_a_inner_3": {
       "area": 226.578,
       "bbox": [
-        155.9,
-        45.5013,
+        155.921,
+        45.5066,
         3.5,
         164.1,
-        53.7013,
+        53.6961,
         13.5
       ],
       "closed": true,
@@ -2021,11 +2077,11 @@
     "rail_screw_a_inner_4": {
       "area": 226.578,
       "bbox": [
-        215.9,
-        45.5013,
+        215.921,
+        45.5066,
         3.5,
         224.1,
-        53.7013,
+        53.6961,
         13.5
       ],
       "closed": true,
@@ -2049,11 +2105,11 @@
     "rail_screw_a_inner_5": {
       "area": 226.578,
       "bbox": [
-        275.9,
-        45.5013,
+        275.921,
+        45.5066,
         3.5,
         284.1,
-        53.7013,
+        53.6961,
         13.5
       ],
       "closed": true,
@@ -2077,11 +2133,11 @@
     "rail_screw_a_inner_6": {
       "area": 226.578,
       "bbox": [
-        335.9,
-        45.5013,
+        335.921,
+        45.5066,
         3.5,
         344.1,
-        53.7013,
+        53.6961,
         13.5
       ],
       "closed": true,
@@ -2105,11 +2161,11 @@
     "rail_screw_a_inner_7": {
       "area": 226.578,
       "bbox": [
-        395.9,
-        45.5013,
+        395.921,
+        45.5066,
         3.5,
         404.1,
-        53.7013,
+        53.6961,
         13.5
       ],
       "closed": true,
@@ -2133,11 +2189,11 @@
     "rail_screw_b_inner_1": {
       "area": 226.578,
       "bbox": [
-        35.9,
-        156.299,
+        35.921,
+        156.304,
         3.5,
         44.1,
-        164.499,
+        164.493,
         13.5
       ],
       "closed": true,
@@ -2161,11 +2217,11 @@
     "rail_screw_b_inner_2": {
       "area": 226.578,
       "bbox": [
-        95.9,
-        156.299,
+        95.921,
+        156.304,
         3.5,
         104.1,
-        164.499,
+        164.493,
         13.5
       ],
       "closed": true,
@@ -2189,11 +2245,11 @@
     "rail_screw_b_inner_3": {
       "area": 226.578,
       "bbox": [
-        155.9,
-        156.299,
+        155.921,
+        156.304,
         3.5,
         164.1,
-        164.499,
+        164.493,
         13.5
       ],
       "closed": true,
@@ -2217,11 +2273,11 @@
     "rail_screw_b_inner_4": {
       "area": 226.578,
       "bbox": [
-        215.9,
-        156.299,
+        215.921,
+        156.304,
         3.5,
         224.1,
-        164.499,
+        164.493,
         13.5
       ],
       "closed": true,
@@ -2245,11 +2301,11 @@
     "rail_screw_b_inner_5": {
       "area": 226.578,
       "bbox": [
-        275.9,
-        156.299,
+        275.921,
+        156.304,
         3.5,
         284.1,
-        164.499,
+        164.493,
         13.5
       ],
       "closed": true,
@@ -2273,11 +2329,11 @@
     "rail_screw_b_inner_6": {
       "area": 226.578,
       "bbox": [
-        335.9,
-        156.299,
+        335.921,
+        156.304,
         3.5,
         344.1,
-        164.499,
+        164.493,
         13.5
       ],
       "closed": true,
@@ -2301,11 +2357,11 @@
     "rail_screw_b_inner_7": {
       "area": 226.578,
       "bbox": [
-        395.9,
-        156.299,
+        395.921,
+        156.304,
         3.5,
         404.1,
-        164.499,
+        164.493,
         13.5
       ],
       "closed": true,
@@ -2329,11 +2385,11 @@
     "rail_screw_b_outer_1": {
       "area": 226.578,
       "bbox": [
-        35.9,
-        183.501,
+        35.921,
+        183.507,
         3.5,
         44.1,
-        191.701,
+        191.696,
         13.5
       ],
       "closed": true,
@@ -2357,11 +2413,11 @@
     "rail_screw_b_outer_2": {
       "area": 226.578,
       "bbox": [
-        95.9,
-        183.501,
+        95.921,
+        183.507,
         3.5,
         104.1,
-        191.701,
+        191.696,
         13.5
       ],
       "closed": true,
@@ -2385,11 +2441,11 @@
     "rail_screw_b_outer_3": {
       "area": 226.578,
       "bbox": [
-        155.9,
-        183.501,
+        155.921,
+        183.507,
         3.5,
         164.1,
-        191.701,
+        191.696,
         13.5
       ],
       "closed": true,
@@ -2413,11 +2469,11 @@
     "rail_screw_b_outer_4": {
       "area": 226.578,
       "bbox": [
-        215.9,
-        183.501,
+        215.921,
+        183.507,
         3.5,
         224.1,
-        191.701,
+        191.696,
         13.5
       ],
       "closed": true,
@@ -2441,11 +2497,11 @@
     "rail_screw_b_outer_5": {
       "area": 226.578,
       "bbox": [
-        275.9,
-        183.501,
+        275.921,
+        183.507,
         3.5,
         284.1,
-        191.701,
+        191.696,
         13.5
       ],
       "closed": true,
@@ -2469,11 +2525,11 @@
     "rail_screw_b_outer_6": {
       "area": 226.578,
       "bbox": [
-        335.9,
-        183.501,
+        335.921,
+        183.507,
         3.5,
         344.1,
-        191.701,
+        191.696,
         13.5
       ],
       "closed": true,
@@ -2497,11 +2553,11 @@
     "rail_screw_b_outer_7": {
       "area": 226.578,
       "bbox": [
-        395.9,
-        183.501,
+        395.921,
+        183.507,
         3.5,
         404.1,
-        191.701,
+        191.696,
         13.5
       ],
       "closed": true,
@@ -2774,6 +2830,62 @@
       "valid": true,
       "volume": 1196.35
     },
+    "scraper_end": {
+      "area": 4650.17,
+      "bbox": [
+        112.172,
+        11.0,
+        40.2,
+        114.172,
+        199.0,
+        50.5
+      ],
+      "closed": true,
+      "com": [
+        113.172,
+        105.0,
+        45.2827
+      ],
+      "counts": {
+        "edges": 30,
+        "faces": 12,
+        "shells": 1,
+        "solids": 1,
+        "verts": 20
+      },
+      "label": "end-scraper_end",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 3768.34
+    },
+    "scraper_start": {
+      "area": 4650.17,
+      "bbox": [
+        323.172,
+        11.0,
+        40.2,
+        325.172,
+        199.0,
+        50.5
+      ],
+      "closed": true,
+      "com": [
+        324.172,
+        105.0,
+        45.2827
+      ],
+      "counts": {
+        "edges": 30,
+        "faces": 12,
+        "shells": 1,
+        "solids": 1,
+        "verts": 20
+      },
+      "label": "end-scraper_start",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 3768.34
+    },
     "sealing_strip": {
       "area": 163429.0,
       "bbox": [
@@ -2801,163 +2913,73 @@
       "type": "App::Link",
       "valid": true,
       "volume": 12267.1
+    },
+    "spacer_end": {
+      "area": 2635.16,
+      "bbox": [
+        114.072,
+        11.0,
+        43.58,
+        119.672,
+        199.0,
+        45.0
+      ],
+      "closed": true,
+      "com": [
+        116.859,
+        105.0,
+        44.29
+      ],
+      "counts": {
+        "edges": 18,
+        "faces": 8,
+        "shells": 1,
+        "solids": 1,
+        "verts": 12
+      },
+      "label": "wiper-spacer_end",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 1484.22
+    },
+    "spacer_start": {
+      "area": 2635.16,
+      "bbox": [
+        317.672,
+        11.0,
+        43.58,
+        323.272,
+        199.0,
+        45.0
+      ],
+      "closed": true,
+      "com": [
+        320.486,
+        105.0,
+        44.29
+      ],
+      "counts": {
+        "edges": 18,
+        "faces": 8,
+        "shells": 1,
+        "solids": 1,
+        "verts": 12
+      },
+      "label": "wiper-spacer_start",
+      "type": "App::Link",
+      "valid": true,
+      "volume": 1484.22
     }
   },
   "parametric": {
     "audited": 0,
     "objects": {}
   },
-  "params": {
-    "base_h": 40.0,
-    "base_l": 440.0,
-    "base_w": 210.0,
-    "bearing_d_out": 6.0,
-    "bearing_flange_w": 0.8,
-    "boss_gap": 0.2,
-    "boss_pocket_extra": 0.3,
-    "cable_clamp_l": 10.0,
-    "cable_clamp_side_gap": 0.1,
-    "cable_clamp_squeeze": 0.2,
-    "carriage_edge_x": 208.0,
-    "carriage_side_bottom_z": 16.5,
-    "carriage_top_z": 27.5,
-    "clamp_boss_d": 8.0,
-    "clamp_boss_drop": 1.1,
-    "clamp_edge_t": 0.4,
-    "clamp_end_gap": 0.2,
-    "clamp_h": 3.5,
-    "clamp_notch_d": 8.4,
-    "clamp_screw_hole_d": 3.4,
-    "clamp_screw_inset": 5.0,
-    "clamp_screw_y0": 7.0,
-    "clamp_tap_depth": 8.0,
-    "clamp_top_gap": 0.2,
-    "cooling_arm_bend_x": 186.0,
-    "cooling_arm_r": 10.0,
-    "cooling_arm_w": 12.0,
-    "cooling_arm_x0": 150.0,
-    "cooling_arm_y": 100.5,
-    "cooling_arm_y0": 89.5,
-    "cooling_block_gap": 0.15,
-    "cooling_block_top_gap": 0.1,
-    "cooling_body_r": 3.0,
-    "cooling_body_x0": 108.5,
-    "cooling_body_y0": 78.5,
-    "cooling_body_y1": 100.5,
-    "cooling_end_r": 3.0,
-    "cooling_passage_d": 2.0,
-    "cooling_passage_offset": 3.5,
-    "cooling_pocket_depth": 5.0,
-    "cooling_pocket_end_x": 212.0,
-    "cooling_screw_a_x": 128.0,
-    "cooling_screw_b_x": 140.0,
-    "cooling_screw_c_x": 198.0,
-    "cooling_screw_d": 2.5,
-    "cooling_tap_depth": 4.0,
-    "fit_head_l": 9.0,
-    "fit_head_r": 2.0,
-    "fit_hex_af": 9.0,
-    "fit_jog_x0": 209.0,
-    "fit_jog_x1": 211.5,
-    "fit_pitch": 11.0,
-    "fit_tap_depth": 5.0,
-    "fit_thread_d": 5.0,
-    "fit_thread_l": 4.0,
-    "fit_wall": 2.0,
-    "hose_id": 2.6,
-    "hose_od": 4.0,
-    "lamotion_cable_back": 4.8,
-    "lamotion_cable_drop": 10.1,
-    "motor_cable_bend_r": 35.0,
-    "motor_cable_bend_x": 186.75,
-    "motor_cable_bend_y": 89.5,
-    "motor_cable_d": 8.3,
-    "motor_cable_dip": 5.0,
-    "motor_cable_dip_angle": 23.0,
-    "motor_cable_dip_y0": 81.0,
-    "motor_cable_leg_y0": 69.5,
-    "motor_cable_y": 124.5,
-    "motor_plug_corner_r": 1.5,
-    "motor_plug_flange_t": 16.7,
-    "motor_plug_flange_w": 54.5,
-    "motor_plug_gap": 0.5,
-    "motor_plug_hole_l": 58.0,
-    "motor_plug_hole_r": 4.0,
-    "motor_plug_hole_w": 18.0,
-    "motor_plug_hole_wall": 3.0,
-    "motor_slot_depth": 9.0,
-    "motor_slot_w": 9.0,
-    "port_a_x": 118.35,
-    "port_a_y": 84.5,
-    "port_b_x": 114.25,
-    "port_b_y": 94.5,
-    "port_groove_depth": 1.1,
-    "port_groove_w": 2.0,
-    "port_oring_cs": 1.5,
-    "port_oring_id": 5.0,
-    "preload_bulge_flat": 4.0,
-    "preload_bulge_r": 4.0,
-    "preload_bulge_t": 3.5,
-    "preload_screw_x": 8.25,
-    "rail_land_corner_r": 3.0,
-    "rail_pin_axis": 6.10132,
-    "rail_pin_count": 7.0,
-    "rail_pin_csk_d": 9.16,
-    "rail_pin_csk_gap": 0.1,
-    "rail_pin_d": 3.0,
-    "rail_pin_groove_w": 6.10132,
-    "rail_pin_l": 8.0,
-    "rail_pin_land_h": 3.5,
-    "rail_pin_land_w": 12.5,
-    "rail_pin_screw_d": 4.0,
-    "rail_pin_screw_k": 2.48,
-    "rail_shoulder_h": 3.5,
-    "rail_w": 15.0,
-    "ramp_r": 15.0,
-    "ramp_x": 10.0,
-    "read_head_cable_bend_min_r": 8.0,
-    "read_head_cable_d": 3.7,
-    "read_head_cable_d_max": 4.6,
-    "read_head_cable_slot_w": 5.2,
-    "read_head_cable_y": 70.0,
-    "read_head_mouth_l": 5.0,
-    "read_head_mouth_w": 6.5,
-    "read_head_slot_depth": 5.0,
-    "read_head_slot_gap": 0.3,
-    "read_head_slot_l": 48.75,
-    "read_head_slot_w": 6.0,
-    "readhead_cbore_d": 6.5,
-    "readhead_cbore_depth": 3.4,
-    "readhead_hole_d": 3.6,
-    "readhead_hole_inset": 3.1,
-    "readhead_hole_offset": 1.0,
-    "readhead_hole_pitch": 26.0,
-    "readhead_pocket_l": 38.0,
-    "readhead_pocket_r": 4.0,
-    "readhead_pocket_w": 20.0,
-    "readhead_wall_start": 3.0,
-    "roller_d": 10.0,
-    "roller_l": 20.0,
-    "rsf_cable_back": 5.9,
-    "rsf_cable_drop": 6.75,
-    "rsf_cable_exit_d": 5.0,
-    "scale_centre_z": 34.0,
-    "scale_start_x": 84.0,
-    "screw_recess_depth": 0.3,
-    "sleeve_l": 18.4,
-    "strip_boss_slide": 0.5,
-    "strip_edge_gap": 0.2,
-    "strip_end_gap": 1.0,
-    "strip_pocket_w": 186.0,
-    "strip_preload_hole_d": 7.2,
-    "strip_preload_hole_x": 1.1,
-    "strip_pull": 270.0,
-    "strip_t": 0.15
-  },
+  "params": {},
   "saved": true,
   "schema": 1,
   "sources": {
-    "compact-stage.FCStd": "2ea25f6994057640b1005c1532841a045f0861c8b8e5e9183f3d20ae04f445d3",
+    "compact-stage.FCStd": "b6c32ef236eadb0ddbb069bbe5e8c9fda2b345291636b069bc3ad75551c0b97b",
     "compact-stage.step": "a977c4de594b84e45e817d1a112e6b1d4545b32026999e839565240ed6e08225"
   }
 }

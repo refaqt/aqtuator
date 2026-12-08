@@ -274,6 +274,31 @@ package CompactStage {
         attribute pull : ForceValue = 270 [N];
     }
 
+    port def EndWiperInterface_v1 {
+        doc /*
+         * The brass scraper and the felt wiper at one end of carriage-top.
+         * See docs/decisions/2026-12-08_felt-wiper-behind-the-brass-scraper.md.
+         *
+         * Carriage-top has a step 0.5 mm deep in each end face, 188.4 mm
+         * wide and 10.5 mm high, with R4 top corners. The brass scraper
+         * (2 mm) sits in it on four M3 button head screws ISO 7380-1 M3 x 8,
+         * 60.33 mm apart, 7 mm above the underside, in M3 holes 7.5 mm deep.
+         * The brass holes are round, 3.8 mm: the play sets the brass 0.2 mm
+         * above the strip, with 0.5 mm of play above it.
+         *
+         * Behind the brass a pocket 6 mm long and 4.5 mm deep is milled up
+         * into the underside, with R4 inner corners. It opens straight into
+         * the two roller pockets. The printed spacer (1.42 mm) lies against
+         * its ceiling, clamped 0.1 mm by the brass. The felt (MISUMI FELHA4,
+         * 4 mm) is stuck under the spacer and pressed 0.5 mm on the strip.
+         *
+         * Carriage-top frames IF_wiper_start and IF_wiper_end: on the step
+         * face, in the middle of the width, at the underside, X out of the
+         * carriage. Scraper, spacer and felt frame IF_carriage_top.
+         */
+        attribute screwCount : Natural = 4;
+    }
+
     port def StripClampInterface_v1 {
         doc /*
          * The printed end clamp of the seal strip on the base. At each base
@@ -887,6 +912,8 @@ package CompactStage {
         port rollerBStart : RollerMountInterface_v1;
         port rollerAEnd : RollerMountInterface_v1;
         port rollerBEnd : RollerMountInterface_v1;
+        port wiperStart : EndWiperInterface_v1;
+        port wiperEnd : EndWiperInterface_v1;
     }
 
     part def SealingStrip {
@@ -997,6 +1024,12 @@ package CompactStage {
         part fittingB : CoolingFitting;
         part hoseA : CoolingHose;
         part hoseB : CoolingHose;
+        part scraperStart : EndScraper;
+        part scraperEnd : EndScraper;
+        part spacerStart : WiperSpacer;
+        part spacerEnd : WiperSpacer;
+        part feltStart : WiperFelt;
+        part feltEnd : WiperFelt;
 
         // Interfaces of the whole stage
         port machineMount : BaseMountInterface_v1;
@@ -1068,6 +1101,14 @@ package CompactStage {
         connect carriageTop.rollerBStart to rollerTopBStart.axle;
         connect carriageTop.rollerAEnd to rollerTopAEnd.axle;
         connect carriageTop.rollerBEnd to rollerTopBEnd.axle;
+
+        // EndWiper: brass scraper, printed spacer and felt at each carriage-top end
+        connect carriageTop.wiperStart to scraperStart.carriageTop;
+        connect carriageTop.wiperStart to spacerStart.carriageTop;
+        connect carriageTop.wiperStart to feltStart.carriageTop;
+        connect carriageTop.wiperEnd to scraperEnd.carriageTop;
+        connect carriageTop.wiperEnd to spacerEnd.carriageTop;
+        connect carriageTop.wiperEnd to feltEnd.carriageTop;
 
         // CoolingBlock: the printed block that brings the water from the cooling channel to the side face
         connect carriageBottom.coolingBlock to coolingBlock.carriage;
@@ -1212,6 +1253,34 @@ package CompactStage {
          * roller.
          */
         port centre : ~RollerAxisInterface_v1;
+    }
+
+    part def EndScraper {
+        doc /*
+         * Brass plate in the step of each carriage-top end face. It scrapes
+         * chips off the seal strip before the felt. CAD: cad/parts/end-scraper/.
+         * Two per stage.
+         */
+        attribute thickness : LengthValue = 2 [mm];
+        port carriageTop : ~EndWiperInterface_v1;
+    }
+
+    part def WiperSpacer {
+        doc /*
+         * Printed strip that holds the felt at the right height in the wiper
+         * pocket. Its thickness sets the felt press. CAD: cad/parts/wiper-spacer/.
+         * Two per stage.
+         */
+        port carriageTop : ~EndWiperInterface_v1;
+    }
+
+    part def WiperFelt {
+        doc /*
+         * Polyamide felt with adhesive, MISUMI FELHA4, cut to 5.3 x 188 mm and
+         * stuck under the spacer. It wipes the seal strip. CAD:
+         * cad/parts/wiper-felt/. Two per stage.
+         */
+        port carriageTop : ~EndWiperInterface_v1;
     }
 
     // ---------------------------------------------------------------------

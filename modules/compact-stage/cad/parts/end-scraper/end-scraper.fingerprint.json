@@ -1,0 +1,192 @@
+{
+  "document": "end_scraper",
+  "errors": [],
+  "objects": {
+    "Body": {
+      "area": 4650.17,
+      "bbox": [
+        0.0,
+        -94.0,
+        -0.3,
+        2.0,
+        94.0,
+        10.0
+      ],
+      "closed": true,
+      "com": [
+        1.0,
+        1.20384e-06,
+        4.78272
+      ],
+      "counts": {
+        "edges": 30,
+        "faces": 12,
+        "shells": 1,
+        "solids": 1,
+        "verts": 20
+      },
+      "label": "Body",
+      "type": "PartDesign::Body",
+      "valid": true,
+      "volume": 3768.34
+    },
+    "Part": {
+      "area": 4650.17,
+      "bbox": [
+        0.0,
+        -94.0,
+        -0.3,
+        2.0,
+        94.0,
+        10.0
+      ],
+      "closed": true,
+      "com": [
+        1.0,
+        1.20384e-06,
+        4.78272
+      ],
+      "counts": {
+        "edges": 30,
+        "faces": 12,
+        "shells": 1,
+        "solids": 1,
+        "verts": 20
+      },
+      "label": "end-scraper",
+      "type": "App::Part",
+      "valid": true,
+      "volume": 3768.34
+    },
+    "Plate": {
+      "area": 4645.4,
+      "bbox": [
+        0.0,
+        -94.0,
+        -0.3,
+        2.0,
+        94.0,
+        10.0
+      ],
+      "closed": true,
+      "com": [
+        1.0,
+        0.0,
+        4.83485
+      ],
+      "counts": {
+        "edges": 18,
+        "faces": 8,
+        "shells": 1,
+        "solids": 1,
+        "verts": 12
+      },
+      "label": "Plate",
+      "type": "PartDesign::Pad",
+      "valid": true,
+      "volume": 3859.07
+    },
+    "ScraperOutline": {
+      "area": 0.0,
+      "bbox": [
+        0.0,
+        -94.0,
+        -0.3,
+        0.0,
+        94.0,
+        10.0
+      ],
+      "closed": true,
+      "com": [
+        0.0,
+        0.0,
+        4.79926
+      ],
+      "counts": {
+        "edges": 6,
+        "faces": 0,
+        "shells": 0,
+        "solids": 0,
+        "verts": 6
+      },
+      "label": "ScraperOutline",
+      "type": "Sketcher::SketchObject",
+      "valid": true,
+      "volume": 0.0
+    },
+    "ScrewHole": {
+      "area": 4646.59,
+      "bbox": [
+        0.0,
+        -94.0,
+        -0.3,
+        2.0,
+        94.0,
+        10.0
+      ],
+      "closed": true,
+      "com": [
+        1.0,
+        0.535074,
+        4.82205
+      ],
+      "counts": {
+        "edges": 21,
+        "faces": 9,
+        "shells": 1,
+        "solids": 1,
+        "verts": 14
+      },
+      "label": "ScrewHole",
+      "type": "PartDesign::Pocket",
+      "valid": true,
+      "volume": 3836.38
+    },
+    "ScrewHoleSketch": {
+      "area": 0.0,
+      "bbox": [
+        0.0,
+        -92.4,
+        5.1,
+        0.0,
+        -88.6,
+        8.9
+      ],
+      "closed": true,
+      "com": [
+        0.0,
+        -90.5,
+        7.0
+      ],
+      "counts": {
+        "edges": 1,
+        "faces": 0,
+        "shells": 0,
+        "solids": 0,
+        "verts": 1
+      },
+      "label": "ScrewHoleSketch",
+      "type": "Sketcher::SketchObject",
+      "valid": true,
+      "volume": 0.0
+    }
+  },
+  "parametric": {
+    "audited": 6,
+    "objects": {
+      "ScrewHoles": {
+        "label": "ScrewHoles",
+        "type": "PartDesign::LinearPattern",
+        "unlinked": [
+          "Placement is typed: (0, 0, 0) mm, 120 deg"
+        ]
+      }
+    }
+  },
+  "params": {},
+  "saved": true,
+  "schema": 1,
+  "sources": {
+    "end-scraper.FCStd": "4226ef8e9574a8c0f2a69283a4440f00a979b825368d2d7c55c6c21fa207adf1"
+  }
+}
