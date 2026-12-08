@@ -25,7 +25,7 @@
   the rail still does not shift (ratio 0.67, must stay under 1). The pin force (273 N) and the
   design torque (0.75 N·m) do not change.
 
-![Section through guide A at the first rail screw (x = 40 mm), seen from the +x end. The block is cut at x = 150 mm. The rail is cut through its screw hole. The land on the right ends at the screw axis, so only the far half of the countersink is left.](images/2026-12-08-01.png)
+![Section through guide A at the first rail screw (x = 40 mm), seen from the +x end. The block is cut at x = 150 mm. The rail is cut through its screw hole. The land on the right ends at the screw axis, so only the far half of the countersink is left.](images/2026-12-08-10.png)
 
 ## Answer to Niels: is 3.5 mm needed for the countersink?
 
