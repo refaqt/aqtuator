@@ -198,6 +198,12 @@ def main():
     rail_links = [n for n in links if n.startswith("EGR15")]
     block_links = [n for n in links if n.startswith("QEH15")]
     track_links = [n for n in links if n.startswith("MK2_")]
+    # The guides became THK SSR15X / SSR15XV1UU on 2026-12-08. The link names
+    # stayed, but the part origins below are those of the HIWIN parts. Stop
+    # rather than build the guides at the wrong place.
+    if any(links[n]["file"].startswith("SSR") for n in rail_links + block_links):
+        fail("the guides are THK SSR parts now: update the rail and block origins "
+             "in this script and the [rail] and [block] values in case.toml first")
     if len(rail_links) != 2 or len(block_links) != 4 or len(track_links) != 2:
         fail("expected 2 rails, 4 guide blocks and 2 magnet tracks in the assembly")
     z_floor = links[rail_links[0]]["placement"].Base.z      # base pocket floor

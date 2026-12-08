@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2025-2026 Refaqt (BE 0804.145.539) and contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Hand model of a cylinder pin that holds an EGR15 rail sideways.
+"""Hand model of a cylinder pin that holds an SSR15X rail sideways.
 
 A 3 mm pin lies on the base floor against the flat side of the rail foot. The
 90 degree cone of an ISO 10642 countersunk screw presses the pin against the

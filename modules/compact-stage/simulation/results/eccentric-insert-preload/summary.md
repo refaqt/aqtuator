@@ -25,11 +25,13 @@ Results page: <https://refaqt.github.io/aqtuator/preload/> (live after the merge
 - **Two layouts.** A: the head stands on the floor and touches only the pin. B (THK needle roller
   layout): the head sits in a countersink in the base and presses the pin and the countersink
   wall, so the side forces on the head cancel.
-- **Fit** from the CAD (section at x = 156 mm): rail flat side 0.7–2.5 mm above the floor, block
-  underside 4 mm above the floor, 11.5 mm free to the base wall on the outer side of the second
-  rail.
+- **Fit** with the THK SSR15X rail and SSR15XV block (since 2026-12-08; THK 515-3E A1-113,
+  A1-543): rail flat side 0.85–4.38 mm above the floor, block underside 4.5 mm above the floor,
+  11.5 mm free to the base wall on the outer side of the second rail. Rail screws M4 at
+  2.06 N·m (THK B1-103, aluminium base).
 - **Micro-slip:** 500 N sideways in each direction. The block whose shoulder is not loaded carries
-  250 N by friction; its two ISO 4762 M4 screws at 5 N·m grip 1375 N after settling.
+  250 N by friction; its two ISO 4762 M4 screws at 5 N·m grip 1375 N after settling
+  (the HIWIN block values: the THK block screw values are not checked yet).
 - No finite element run of layout B yet. That is the next check.
 
 ## Rail pins: result
@@ -47,13 +49,14 @@ not fit: its countersink cuts 1.4 mm into the base wall at the second rail.
   0.22 N·m (183 % at 0.75 N·m), and the point contact on the head cone at any force. A hardened
   ISO 8734 pin of the same size would stay below yield on the rail (about 50 %). The criterion for
   this fails on purpose until the pin is chosen.
-- **M4 fits:** the head is 0.5 mm under the blocks; the screw axis is 6.1 mm from the rail side
+- **M4 fits:** the head is 1.0 mm under the THK blocks; the screw axis is 6.1 mm from the rail side
   and the countersink (Ø9.16 mm at the land top) ends 0.8 mm before the base wall.
 - **Layout A does not work:** the screw yields at 0.68 N·m.
 - **The pin holds:** about 860 N before the rail pushes it back up the cone (µ 0.16), 6.9 times
   the 125 N needed per pin.
 - **Equal torque on both sides of the second rail:** the two pin forces can differ by 235 N. One
-  M4 rail screw grips 858 N, so the rail does not shift after it is lined up.
+  M4 rail screw at the THK torque of 2.06 N·m grips 354 N (858 N at the HIWIN 5 N·m of the first
+  run), so the rail still does not shift after it is lined up (ratio 0.67).
 - **Micro-slip is stopped.** Every path from the carriage to the base is a contact. The only
   friction joint is the block on the unloaded side: slip safety 5.5.
 - **The head cone is a point contact** and dents at any useful force. Tighten each screw twice.
