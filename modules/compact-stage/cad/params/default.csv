@@ -130,19 +130,17 @@ readhead_cbore_d,6.5,mm,standard,counterbore for ISO 4762 M3 (head 5.5 mm),Count
 readhead_cbore_depth,3.4,mm,design,docs/log/2026-10-27_rsf-encoder-in-the-compact-stage.md,Depth of the counterbore. Leaves 8.1 mm of carriage under the screw head: an M3 x 18 screw then has 9.9 mm of thread in the head
 scale_start_x,84,mm,design,docs/log/2026-12-02_read-head-and-scale-to-the-other-side.md,X of the start of the scale tape on the base. The tape runs towards +X from here. It is the old value 356 mm turned 180 degrees about the middle of the base (440 - 356)
 scale_centre_z,34,mm,design,architecture/compact-stage.sysml ScaleMountInterface,Height of the sensor line of the read head above the bottom of the base
-rail_w,15,mm,catalogue,stoq:hiwin/egr-rail#EGR15U418H W_R,Width of the EGR15 rail. The pin rows and the shoulder are measured from its side faces
-rail_shoulder_h,3,mm,design,Niels Bosmans 2026-12-07,Height of the full-length shoulder on the wall side of the reference rail (the rail away from the cables). The rail flat side is 0.7 to 2.5 mm above the floor
+rail_w,15,mm,catalogue,stoq:thk/ssr-rail#SSR15X-418LY (THK 515-3E A1-113),Width of the SSR15X rail. The pin rows and the shoulder are measured from its side faces
+rail_shoulder_h,3.5,mm,design,Niels Bosmans 2026-12-08; THK 515-3E A1-543 (SSR15X: rail shoulder H1 at most 3.8 mm),Height of the full-length shoulder on the wall side of the reference rail (the rail away from the cables). The same height as the lands. The flat side of the THK rail is 0.85 to 4.38 mm above the floor
 rail_pin_d,3,mm,standard,DIN 7 3 m6 x 8 (Niels Bosmans 2026-12-07),Diameter of a rail pin. It lies on the floor against the rail
 rail_pin_l,8,mm,standard,DIN 7 3 m6 x 8 (Niels Bosmans 2026-12-07),Length of a rail pin. One pin at each rail screw
 rail_pin_screw_d,4,mm,standard,ISO 10642 M4 12.9 (Niels Bosmans 2026-12-07: M4 everywhere),Nominal diameter of the countersunk screw that pushes each pin
 rail_pin_screw_k,2.48,mm,standard,ISO 10642 M4 k max (case eccentric-insert-preload),Head height of the ISO 10642 M4 screw
-rail_pin_land_h,3.5,mm,simulation,modules/compact-stage/simulation/cases/eccentric-insert-preload/case.toml head_top_max,Height of the base lands that hold the pin screws. The head top is flush with it: 0.5 mm under the guide blocks
+rail_pin_land_h,3.5,mm,design,Niels Bosmans 2026-12-08; THK 515-3E A1-543 (SSR15X: block underside H3 = 4.5 mm),Height of the base lands that hold the pin screws. The head top is flush with it: 1 mm under the THK guide blocks
 rail_pin_csk_gap,0.1,mm,design,Niels Bosmans 2026-12-07,How much deeper the countersink is than the head at its working height. The head loads the pin before it can seat in the countersink
-rail_pin_groove_gap,0.5,mm,design,Niels Bosmans 2026-12-07,Room between the pin and the land: the groove for the pin is this much wider than the pin
-rail_pin_land_w,12.5,mm,design,Niels Bosmans 2026-12-07,Distance from the rail side face to the far edge of a free-standing land. The countersink ends 1.8 mm before it
-rail_land_corner_r,3,mm,design,6 mm end mill,Radius of the inside vertical corners where a land or the shoulder meets the base wall
+rail_pin_land_w,12.5,mm,design,Niels Bosmans 2026-12-07,Distance from the rail side face to the far edge of an inner land. The countersink ends 1.8 mm before it
+rail_land_corner_r,3,mm,design,6 mm end mill,Radius of the inside vertical corners where an inner land meets the end wall or the end wall step
 rail_pin_count,7,,design,Niels Bosmans 2026-12-07 (one pin at each rail screw),Number of pins in each pin row: one at each of the 7 rail screws
-rail_pin_land_end,8,mm,design,Niels Bosmans 2026-12-07,How far a free-standing land reaches past the first and the last pin screw along the rail. The countersink radius is 4.6 mm
-rail_pin_groove_w,=rail_pin_d + rail_pin_groove_gap,mm,,,Width of the pin groove between the rail and the land
 rail_pin_axis,=rail_pin_d / 2 * (2 + 2 ** 0.5) + rail_pin_screw_d / 2 - (rail_pin_land_h - rail_pin_screw_k),mm,,,Distance from the rail side face to the axis of a pin screw. The head cone then touches the pin (case eccentric-insert-preload rail_pin.py geometry)
+rail_pin_groove_w,=rail_pin_axis,mm,,,Distance from the rail side face to the pin-side edge of a land. The edge lies on the screw axis: the half of each countersink on the pin side is cut away to the floor so it cannot block the head (Niels Bosmans 2026-12-08)
 rail_pin_csk_d,=rail_pin_screw_d + 2 * (rail_pin_screw_k + rail_pin_csk_gap),mm,,,Diameter of the 90 degree countersink at the land top. The cone ends in the land top with no cylinder

@@ -59,7 +59,7 @@
       "volume": 0.0
     },
     "Body": {
-      "area": 293173.0,
+      "area": 292852.0,
       "bbox": [
         0.0,
         0.0,
@@ -71,20 +71,20 @@
       "closed": true,
       "com": [
         220.0,
-        104.787,
-        12.0838
+        104.448,
+        12.0879
       ],
       "counts": {
-        "edges": 940,
-        "faces": 320,
+        "edges": 1023,
+        "faces": 347,
         "shells": 1,
         "solids": 1,
-        "verts": 613
+        "verts": 667
       },
       "label": "Body",
       "type": "PartDesign::Body",
       "valid": true,
-      "volume": 1441600.0
+      "volume": 1436120.0
     },
     "ClampBossPocket": {
       "area": 284463.0,
@@ -367,7 +367,7 @@
       "volume": 1388830.0
     },
     "Part": {
-      "area": 293173.0,
+      "area": 292852.0,
       "bbox": [
         0.0,
         0.0,
@@ -379,20 +379,20 @@
       "closed": true,
       "com": [
         220.0,
-        104.787,
-        12.0838
+        104.448,
+        12.0879
       ],
       "counts": {
-        "edges": 940,
-        "faces": 320,
+        "edges": 1023,
+        "faces": 347,
         "shells": 1,
         "solids": 1,
-        "verts": 613
+        "verts": 667
       },
       "label": "base001",
       "type": "App::Part",
       "valid": true,
-      "volume": 1441600.0
+      "volume": 1436120.0
     },
     "Pocket": {
       "area": 269724.0,
@@ -734,7 +734,7 @@
       "area": 0.0,
       "bbox": [
         10.0,
-        47.0,
+        46.6013,
         10.0,
         430.0,
         193.0,
@@ -743,15 +743,15 @@
       "closed": true,
       "com": [
         220.0,
-        135.01,
+        132.976,
         10.0
       ],
       "counts": {
-        "edges": 12,
+        "edges": 24,
         "faces": 0,
         "shells": 0,
         "solids": 0,
-        "verts": 12
+        "verts": 24
       },
       "label": "RailLandSketch (lands for the rail pin screws)",
       "type": "Sketcher::SketchObject",
@@ -759,7 +759,7 @@
       "volume": 0.0
     },
     "RailLands": {
-      "area": 291093.0,
+      "area": 291218.0,
       "bbox": [
         0.0,
         0.0,
@@ -771,20 +771,20 @@
       "closed": true,
       "com": [
         220.0,
-        104.859,
-        12.0758
+        104.504,
+        12.0797
       ],
       "counts": {
-        "edges": 772,
-        "faces": 278,
+        "edges": 792,
+        "faces": 284,
         "shells": 1,
         "solids": 1,
-        "verts": 508
+        "verts": 520
       },
       "label": "RailLands (lands for the rail pin screws)",
       "type": "PartDesign::Pad",
       "valid": true,
-      "volume": 1445290.0
+      "volume": 1438920.0
     },
     "RailPinHoleSketch": {
       "area": 0.0,
@@ -815,7 +815,7 @@
       "volume": 0.0
     },
     "RailPinHoles": {
-      "area": 291390.0,
+      "area": 291452.0,
       "bbox": [
         0.0,
         0.0,
@@ -826,24 +826,24 @@
       ],
       "closed": true,
       "com": [
-        220.066,
-        104.849,
-        12.0769
+        220.05,
+        104.496,
+        12.0809
       ],
       "counts": {
-        "edges": 796,
-        "faces": 284,
+        "edges": 825,
+        "faces": 293,
         "shells": 1,
         "solids": 1,
-        "verts": 523
+        "verts": 541
       },
       "label": "RailPinHoles (M4 countersunk, rail pin screws)",
       "type": "PartDesign::Hole",
       "valid": true,
-      "volume": 1444760.0
+      "volume": 1438520.0
     },
     "RailShoulder": {
-      "area": 285647.0,
+      "area": 285658.0,
       "bbox": [
         0.0,
         0.0,
@@ -855,8 +855,8 @@
       "closed": true,
       "com": [
         220.0,
-        104.155,
-        12.084
+        104.015,
+        12.086
       ],
       "counts": {
         "edges": 738,
@@ -868,7 +868,7 @@
       "label": "RailShoulder (reference rail shoulder)",
       "type": "PartDesign::Pad",
       "valid": true,
-      "volume": 1409840.0
+      "volume": 1412250.0
     },
     "RailShoulderSketch": {
       "area": 0.0,
@@ -1351,15 +1351,13 @@
     "rail_pin_csk_d": 9.16,
     "rail_pin_csk_gap": 0.1,
     "rail_pin_d": 3.0,
-    "rail_pin_groove_gap": 0.5,
-    "rail_pin_groove_w": 3.5,
+    "rail_pin_groove_w": 6.10132,
     "rail_pin_l": 8.0,
-    "rail_pin_land_end": 8.0,
     "rail_pin_land_h": 3.5,
     "rail_pin_land_w": 12.5,
     "rail_pin_screw_d": 4.0,
     "rail_pin_screw_k": 2.48,
-    "rail_shoulder_h": 3.0,
+    "rail_shoulder_h": 3.5,
     "rail_w": 15.0,
     "ramp_r": 15.0,
     "ramp_x": 10.0,
@@ -1405,6 +1403,6 @@
   "saved": true,
   "schema": 1,
   "sources": {
-    "base.FCStd": "f517ec379423c2b9193d5c223112f7a9c16d7e5d1ff8f032bdeb1744b5d28b7c"
+    "base.FCStd": "0d383d573c495c9e892206c054e340ac49a997874e830464882da34fc0340513"
   }
 }

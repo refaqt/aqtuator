@@ -132,8 +132,8 @@ numbers are from the SysML model and the bill of materials (BOM).
 
 | Part | Qty | Make and type |
 | --- | --- | --- |
-| Guide rail | 2 | HIWIN EGR15U, 418 mm long (EGR15U418H) |
-| Guide block | 4 | HIWIN QEH15SAZAP+E2, with the E2 lubrication unit |
+| Guide rail | 2 | THK SSR15X, 418 mm long, for M4 bolts (SSR15X-418LY) |
+| Guide block | 4 | THK SSR15XV1UU short block with end seals; grease nipples to the carriage centre |
 | Linear motor forcer | 1 | MAXWELL MK21, iron core, three phase |
 | Magnet track | 2 | MAXWELL MK2-180, 180 mm long |
 | Encoder read head | 1 | RSF Elektronik AK MC 15 B, absolute, BiSS C, 0.1 µm step |
