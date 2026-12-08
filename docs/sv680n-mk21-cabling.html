@@ -100,7 +100,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-mono);font-size:
       <li><b>No 24 V supply is needed.</b> The standard model takes its control power from 230 VAC on L1C and L2C. CN6 (STO) and CN8 (PTC) use the drive's own 24 V. A 24 V input exists only on the PINT and safety models (p. 143).</li>
       <li><b>No extra brake resistor for this model.</b> The S5R5 has one inside: 50 Ω, 50 W (p. 1395).</li>
       <li><b>Around the drive we still need:</b> a mains fuse (12 A in Inovance's CE table, p. 1523), an EMC filter (Inovance names Schaffner FN2090-8-06, p. 1531), a shielded EtherCAT cable and a shielded USB-C cable for the setup software InoDriverShop.</li>
-      <li><b>Gap for the LAMOTION head:</b> CN7 gives 5 V at less than 200 mA (p. 128). The LAMOTION head can draw up to 350 mA. It needs its own 5 V supply. The RSF head (100 mA at 5 V) works on CN7 power.</li>
+      <li><b>LAMOTION head on CN7 power: LAMOTION says it works.</b> CN7 gives 5 V at less than 200 mA (p. 128); Act in Time calls this a hard limit. The LAMOTION head draws up to 350 mA at power-up. On 2026-12-08 LAMOTION confirmed that the head works on CN7 with our extension cable (LAPP 0035802, 3 to 5 m, 4 × 2 × 0.25 mm²; 5 V on D-sub pins 4 and 5, 0 V on pins 8 and 9). We measure the voltage at the head at the first power-up. A separate 5 V supply (at least 0.5 A) is the fallback. See the <a href="log/2026-12-08_lamotion-read-head-on-the-sv680n-encoder-port.md">log of 2026-12-08</a>. The RSF head (100 mA at 5 V) works on CN7 power.</li>
     </ul>
   </div>
   <div class="legend" aria-label="Colour legend">
@@ -115,7 +115,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-mono);font-size:
   <h2>The whole set-up</h2>
   <div class="fig">
   <svg viewBox="0 0 960 640" role="img" aria-labelledby="f1t">
-    <title id="f1t">Wiring overview: Inovance SV680N drive with its ports, the MK21 motor cable with the PTC branch to CN8, the feedback cable for the RSF encoder to CN7, the LAMOTION adapter with its own 5 V supply, and the mains, STO, USB and EtherCAT connections</title>
+    <title id="f1t">Wiring overview: Inovance SV680N drive with its ports, the MK21 motor cable with the PTC branch to CN8, the feedback cable for the RSF encoder to CN7, the LAMOTION adapter with CN7 power (own 5 V supply only as a fallback), and the mains, STO, USB and EtherCAT connections</title>
     <!-- Drive -->
     <rect class="drive" x="360" y="40" width="200" height="570" rx="6"/>
     <text x="460" y="66" text-anchor="middle" style="font-weight:600">SV680NS5R5I-GINT</text>
@@ -190,7 +190,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-mono);font-size:
     <!-- Lamotion -->
     <rect x="770" y="160" width="170" height="92" rx="6" class="box"/><rect x="770" y="160" width="170" height="92" rx="6" class="ksep"/>
     <text x="780" y="182" style="font-weight:600">LAMOTION ABS</text>
-    <text x="780" y="200" class="small">BiSS-C, 3 m cable,</text>
+    <text x="780" y="200" class="small">BiSS-C, 0.5 m cable,</text>
     <text x="780" y="215" class="small">9-pin D-sub male</text>
     <text x="780" y="232" class="small">(instead of the RSF)</text>
     <path class="cable-thin" d="M770 206 H738"/>
@@ -200,10 +200,10 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-mono);font-size:
     <text x="716" y="270" class="to" style="font-size:12px">our adapter</text>
     <text x="716" y="285" class="small">DE-9 f → DA-15 m</text>
     <rect x="590" y="160" width="74" height="40" rx="4" class="box"/><rect x="590" y="160" width="74" height="40" rx="4" class="own-dash"/>
-    <text x="598" y="177" style="font-size:12px">own 5 V</text><text x="598" y="192" class="small">≥ 0.5 A</text>
+    <text x="598" y="177" style="font-size:12px">own 5 V</text><text x="598" y="192" class="small">fallback</text>
     <path class="own-dash" d="M664 180 H690 V192"/>
-    <text x="566" y="226" class="tw" style="font-size:11px">CN7 gives &lt; 200 mA;</text>
-    <text x="566" y="240" class="tw" style="font-size:11px">LAMOTION needs 350 mA</text>
+    <text x="566" y="226" class="tw" style="font-size:11px">LAMOTION: OK on CN7;</text>
+    <text x="566" y="240" class="tw" style="font-size:11px">measure at power-up</text>
 
     <!-- notes -->
     <text x="20" y="350" class="small">No 24 V supply needed: control power</text>
@@ -268,8 +268,8 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-mono);font-size:
 </section>
 
 <section>
-  <h2>LAMOTION adapter, and its own 5 V</h2>
-  <p>The LAMOTION ABS head (AL32B050-30MUL) has a 3 m cable with a <b>9-pin D-sub plug, male</b>. The adapter from the XEC page fits here without change: a 9-pin D-sub socket (female) to a 15-pin D-sub plug (male). <b>One change: the 5 V for the LAMOTION head must come from its own supply.</b> CN7 gives less than 200 mA (p. 128), and the head can draw up to 350 mA (LAMOTION data sheet V1.44, page 06).</p>
+  <h2>LAMOTION adapter, and its 5 V</h2>
+  <p>The LAMOTION ABS head is ordered with a 0.5 m cable and a <b>9-pin D-sub plug, male</b>, so the stage can be unplugged at the stage. An extension cable of 3 to 5 m runs from there to the drive: LAPP UNITRONIC LiYCY (TP) 4 × 2 × 0.25 mm² (LAPP article 0035802). One pair carries the clock (MA), one pair the data (SLO), one pair the 5 V (both wires) and one pair the 0 V (both wires). The adapter from the XEC page fits at the drive end: a 9-pin D-sub socket (female) to a 15-pin D-sub plug (male). <b>The head takes its 5 V from CN7.</b> CN7 gives less than 200 mA (p. 128), and the head can draw up to 350 mA at power-up (LAMOTION data sheet V1.44, page 06), but LAMOTION confirmed on 2026-12-08 that the head works on CN7 with this cable. A separate 5 V supply is the fallback.</p>
   <div class="tablewrap">
   <table>
     <thead><tr><th>Signal</th><th>LAMOTION plug pin</th><th>LAMOTION wire colour</th><th>Adapter 15-pin pin</th><th>Ends on</th></tr></thead>
@@ -278,13 +278,13 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-mono);font-size:
       <tr><td>Clock − (MA−)</td><td class="num">3</td><td>violet</td><td class="num">15</td><td>CN7 pin 15</td></tr>
       <tr><td>Data + (SLO+)</td><td class="num">6</td><td>brown</td><td class="num">5</td><td>CN7 pin 5</td></tr>
       <tr><td>Data − (SLO−)</td><td class="num">7</td><td>green</td><td class="num">13</td><td>CN7 pin 10</td></tr>
-      <tr><td>5 V</td><td class="num">4, 5</td><td>red</td><td>– (do not connect)</td><td><b>own 5 V supply +</b></td></tr>
-      <tr><td>0 V</td><td class="num">8, 9</td><td>black, white</td><td class="num">2, 10</td><td>CN7 pin 9 and own 5 V supply −</td></tr>
+      <tr><td>5 V</td><td class="num">4, 5</td><td>red</td><td class="num">4, 12</td><td>CN7 pin 8 (fallback: adapter pins 4 and 12 empty, <b>own 5 V supply +</b>)</td></tr>
+      <tr><td>0 V</td><td class="num">8, 9</td><td>black, white</td><td class="num">2, 10</td><td>CN7 pin 9 (fallback: also own 5 V supply −)</td></tr>
       <tr><td>Shield</td><td>plug housing</td><td>both shields</td><td>hood to hood</td><td>CN7 housing</td></tr>
     </tbody>
   </table>
   </div>
-  <p class="note">The simplest way: a small 5 V SELV supply of at least 0.5 A in the cabinet, its + wired into the adapter to LAMOTION pins 4 and 5, its − joined to the 0 V wire. Leave adapter pins 4 and 12 empty, so CN7 pin 8 is not connected to the outside supply. The LAMOTION head needs 5 V ± 10 %: measure at least 4.5 V between its pins 4 and 8 while it runs. Ask Inovance whether 200 mA is a hard limit; if CN7 can give 350 mA, the extra supply goes away.</p>
+  <p class="note">The LAMOTION head needs 5 V ± 10 %: at the first power-up, measure at least 4.5 V between its pins 4 and 8, also during start-up, and check that the drive shows no encoder fault. Act in Time says the 200 mA of CN7 is a hard limit. If the test fails, use the fallback: a small 5 V SELV supply of at least 0.5 A in the cabinet, its + wired into the adapter to LAMOTION pins 4 and 5, its − joined to the 0 V wire. Then leave adapter pins 4 and 12 empty, so CN7 pin 8 is not connected to the outside supply.</p>
 </section>
 
 <section>
@@ -305,11 +305,12 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-mono);font-size:
       <tr><td>EMC filter</td><td>Schaffner <code>FN2090-8-06</code></td><td><span class="pill own">distributor</span></td><td>Named by Inovance for the S5R5 on one phase (p. 1531). Needed for EN IEC 61800-3</td></tr>
       <tr><td>EtherCAT cable</td><td>Cat 5e or better, shielded</td><td><span class="pill own">electronics shop</span></td><td>p. 1402</td></tr>
       <tr><td>USB-C cable</td><td>Shielded, with ferrite ring, at most 3 m</td><td><span class="pill own">electronics shop</span></td><td>For InoDriverShop on a Windows PC (p. 125)</td></tr>
-      <tr><td>LAMOTION 5 V supply</td><td>5 V SELV, at least 0.5 A</td><td><span class="pill own">we choose</span></td><td>Only with the LAMOTION head</td></tr>
+      <tr><td>LAMOTION extension cable</td><td>LAPP UNITRONIC LiYCY (TP) 4 × 2 × 0.25 mm², article <code>0035802</code></td><td><span class="pill own">distributor</span></td><td>3 to 5 m, from the 9-pin D-sub at the stage to the adapter. Needs a 9-pin D-sub socket and plug at its ends</td></tr>
+      <tr><td>LAMOTION 5 V supply</td><td>5 V SELV, at least 0.5 A</td><td><span class="pill own">we choose</span></td><td>Fallback only, if the head does not run on CN7 power</td></tr>
       <tr><td>LAMOTION adapter</td><td>9-pin D-sub female + 15-pin D-sub male, metal hoods</td><td><span class="pill own">electronics shop</span></td><td>Same as for the XEC, plus the 5 V wires</td></tr>
       <tr><td>24 VDC supply</td><td>not needed</td><td>–</td><td>Standard model: control power from 230 VAC</td></tr>
       <tr><td>External brake resistor</td><td>not needed</td><td>–</td><td>50 Ω, 50 W inside the S5R5 (p. 1395). The S2R8 has none inside</td></tr>
-      <tr><td>Already on the parts</td><td>MK21 cable with 9W4 plug; RSF 0.5 m cable with 15-pin plug; LAMOTION 3 m cable with 9-pin plug</td><td><span class="pill ksep">on the part</span></td><td></td></tr>
+      <tr><td>Already on the parts</td><td>MK21 cable with 9W4 plug; RSF 0.5 m cable with 15-pin plug; LAMOTION 0.5 m cable with 9-pin plug</td><td><span class="pill ksep">on the part</span></td><td></td></tr>
     </tbody>
   </table>
   </div>
@@ -318,7 +319,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-mono);font-size:
 <section>
   <h2>Still to check</h2>
   <ul class="links">
-    <li><b>CN7 supply current.</b> Less than 200 mA (p. 128). Ask Inovance whether the LAMOTION head (350 mA) can run on it. Until then, plan an extra 5 V supply.</li>
+    <li><b>CN7 supply current.</b> Less than 200 mA (p. 128), a hard limit (Act in Time, 2026-12-07). LAMOTION confirmed on 2026-12-08 that its head works on it with our cable. Measure the voltage at the head at the first power-up.</li>
     <li><b>CN7 plug gender.</b> The drawing on p. 128 shows a 3-row port. Check on the real drive that it is a socket, so the cable needs a male plug.</li>
     <li><b>Voltage rating of the 9W4 socket.</b> The motor contacts see the drive bus: about 325 V DC at 230 VAC. Choose a 9W4 socket and contacts rated for this, and for 2.0 A rms continuous and 5.9 A rms peak (MK21).</li>
     <li><b>MK21 cable diameter</b> (9.3, 6.8 ± 1 or 8.3 mm in three sources). This sets the hood of the 9W4 socket.</li>
