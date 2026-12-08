@@ -44,5 +44,6 @@ The table below is generated. Update it with `./doqs.sh mistakes`, or
 | 2026-12-02 | [The assembly solved to a flipped position](2026-12-02_assembly-solved-to-a-flipped-position.md) | After you turn an interface frame, check the solved assembly with numbers, not with the absence of errors: compare the X and Z directions of both … |
 | 2026-12-02 | [A headless save hid every part of the assembly](2026-12-02_headless-save-hid-every-part.md) | Do not save a model with `FreeCADCmd` unless nothing else is possible. Save it in FreeCAD with a window (through the FreeCAD MCP server). If you did … |
 | 2026-12-02 | [A new pocket broke joints that point at edges by name](2026-12-02_new-pocket-broke-edge-joints.md) | After you add or remove a feature in a part, recompute the assembly and look for "Broken link" before you save it. Repair each joint by finding the … |
+| 2026-12-08 | [A hand sketch was read wrong twice before the analysis](2026-12-08_sketch-read-wrong-twice.md) | Before you model a sketch, write back in a short list what each part is, where it sits and what touches what, and ask the user to confirm. Show a … |
 
 <!-- mistakes-index:end -->
