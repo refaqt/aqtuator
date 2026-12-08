@@ -249,3 +249,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-04 | [Disturbance Rejection page: measured and actual current](2026-12-04_disturbance-rejection-current-charts.md) | engineering, simulation, software |  |
 | 2026-12-07 | [Cylinder pins hold the rails sideways: about 290 N per pin, no micro-slip path left](2026-12-07_rail-and-block-sideways-fixing-concepts.md) | engineering, cad, simulation | 21 |
 | 2026-12-08 | [LAMOTION read head on the Inovance SV680N encoder port: LAMOTION says it works](2026-12-08_lamotion-read-head-on-the-sv680n-encoder-port.md) | engineering, purchasing |  |
+| 2026-12-08 | [Soft wiper behind the brass scraper: own designs dropped, a bought wiper next](2026-12-08_wiper-behind-the-brass-scraper.md) | engineering, cad, simulation, purchasing | 9 |
