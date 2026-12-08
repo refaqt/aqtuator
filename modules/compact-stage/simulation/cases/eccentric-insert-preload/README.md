@@ -5,8 +5,8 @@
 
 This case holds two concepts to fix the guides sideways, so they do not micro-slip.
 
-1. **Rail pins (current design).** Ø3 mm cylinder pins push the rails sideways. The 90° cone of an
-   ISO 10642 M5 countersunk screw pushes each pin. The reference rail rests on a full-length
+1. **Rail pins (current design).** DIN 7 pins (Ø3 × 8 mm, one at each rail screw) push the rails sideways. The 90° cone of an
+   ISO 10642 M4 countersunk screw pushes each pin. The reference rail rests on a full-length
    shoulder in the base; the second rail gets pins on both sides. Hand model: `rail_pin.py`, inputs
    in `[settings.rail_pin]` of `case.toml`. Run `python rail_pin.py --check` for the hand-worked
    point. Layout B (the THK needle roller layout) is the one to use.

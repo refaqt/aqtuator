@@ -4,7 +4,7 @@
 # eccentric-insert-preload-results
 
 A web page about fixing the guides sideways, so they do not micro-slip. The top part shows the
-current design: Ø3 mm cylinder pins, pushed by the cone of an M5 countersunk screw, hold the
+current design: DIN 7 pins (Ø3 × 8 mm), pushed by the cone of an M4 countersunk screw, hold the
 rails. It gives the force on a rail, the fit under the blocks and the micro-slip check. The lower
 part shows the older concept, the eccentric countersunk insert. It is not feasible: it lines up
 the block but gives no real preload.

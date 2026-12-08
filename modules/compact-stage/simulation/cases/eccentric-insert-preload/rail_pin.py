@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2025-2026 Refaqt (BE 0804.145.539) and contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Hand model of a cylinder pin that holds an EGR15 rail sideways.
+"""Hand model of a cylinder pin that holds an SSR15X rail sideways.
 
 A 3 mm pin lies on the base floor against the flat side of the rail foot. The
 90 degree cone of an ISO 10642 countersunk screw presses the pin against the
@@ -153,6 +153,12 @@ def evaluate(rp, sc, layout, torque_nm, mu=None, mat=None):
         "p_rail_mpa": p_rail, "p_floor_mpa": p_floor, "p_head_mpa": p_head,
         "util_floor": p_floor / (rp["line_yield_factor"] * rp["rp02_base"]),
         "util_head": p_head / (rp["point_yield_factor"] * rp["rp02_head"]),
+        # The pin itself: a DIN 7 / ISO 2338 pin is not hardened, so it can
+        # dent before the rail or the head. Without rp02_pin, the pin is taken
+        # as hard as the head.
+        "util_pin_rail": p_rail / (rp["line_yield_factor"] * rp.get("rp02_pin", rp["rp02_head"])),
+        "util_pin_head": p_head / (rp["point_yield_factor"]
+                                   * min(rp["rp02_head"], rp.get("rp02_pin", rp["rp02_head"]))),
         # The rail pushes the pin back: the pin must lift the head up the cone
         # against the screw force and the cone friction.
         "hold_n": f_v * (1 + mu) / (1 - mu),
@@ -200,7 +206,7 @@ def run(settings, block_grip_n):
             sweep = {str(m): [evaluate(rp, sc, lay, t, m, mat) for t in rp["torques_nm"]]
                      for m in [rp["mu"]] + list(rp["mu_spread"])}
             lims = {k: torque_limit(rp, sc, lay, k, None, mat)
-                    for k in ("util_screw", "util_floor", "util_head")}
+                    for k in ("util_screw", "util_floor", "util_head", "util_pin_rail", "util_pin_head")}
             if lay == "B":
                 lims["util_countersink"] = torque_limit(rp, sc, lay, "util_countersink", None, mat)
             res["layouts"][f"{name}-{lay}"] = {
@@ -241,6 +247,8 @@ def summary_values(res):
         "pin_b_rail_force_design_n": round(b["design"]["rail_force_n"], 1),
         "pin_b_util_screw_design": round(b["design"]["util_screw"], 4),
         "pin_b_util_floor_design": round(b["design"]["util_floor"], 4),
+        "pin_b_util_pin_head_design": round(b["design"]["util_pin_head"], 4),
+        "pin_b_util_pin_rail_design": round(b["design"]["util_pin_rail"], 4),
         "pin_b_block_clearance_mm": round(b["geometry"]["block_clearance"], 3),
         "pin_a_torque_limit_screw_nm": round(a["torque_limits_nm"]["util_screw"], 3),
         "pin_b_torque_limit_screw_nm": round(b["torque_limits_nm"]["util_screw"], 3),

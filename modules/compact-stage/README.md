@@ -132,17 +132,18 @@ numbers are from the SysML model and the bill of materials (BOM).
 
 | Part | Qty | Make and type |
 | --- | --- | --- |
-| Guide rail | 2 | HIWIN EGR15U, 418 mm long (EGR15U418H) |
-| Guide block | 4 | HIWIN QEH15SAZAP+E2, with the E2 lubrication unit |
+| Guide rail | 2 | THK SSR15X, 418 mm long, for M4 bolts (SSR15X-418LY) |
+| Guide block | 4 | THK SSR15XV1UU short block with end seals; grease nipples to the carriage centre |
 | Linear motor forcer | 1 | MAXWELL MK21, iron core, three phase |
 | Magnet track | 2 | MAXWELL MK2-180, 180 mm long |
 | Encoder read head | 1 | RSF Elektronik AK MC 15 B, absolute, BiSS C, 0.1 µm step |
 | Encoder scale | 1 | RSF Elektronik MC 15 MK steel tape, 230 mm measuring length |
 | End-stop damper | 4 | ACE TUBUS TA17-7 profile damper, 7 mm stroke |
+| Rail pin and screw | 21, 21 | DIN 7 (ISO 2338) pin 3 × 8 mm, ISO 10642 M4 × 10 12.9 countersunk screw |
 | Roller bearing, axle, washer | 16, 8, 16 | NSK F692ZZ flanged ball bearing, ISO 8734 pin 2 × 28 mm, ISO 7092 washer |
 | Magnet strip | 2 | Neodymium magnet tape 3 × 0.5 mm, cut to 417.5 mm |
 | Cooling parts | — | Festo NPQH push-in fittings (2), Festo PUN-H 4 mm hose, NBR O-rings 5 × 1.5 and 90 × 2 mm |
-| Screws | — | ISO 10642 countersunk screws: M4 preload screws, M3 clamp screws, M2.5 cooling block screws |
+| Screws | — | ISO 10642 countersunk screws: M4 preload screws, M4 rail pin screws, M3 clamp screws, M2.5 cooling block screws |
 
 The BOM in [`bom/bom.csv`](bom/bom.csv) lists the encoder, the dampers, the roller parts, the magnet
 strips, the cooling parts and some screws. It does not list the guide rails, the guide blocks and

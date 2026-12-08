@@ -5,9 +5,10 @@
 ## Question
 
 How do we fix the guide rails and blocks sideways, so they do not micro-slip under vibration?
-The new design: the reference rail rests on a shoulder in the base along its full length. Ø3 mm
-cylinder pins push the rails. The 90° cone of an ISO 10642 M5 12.9 countersunk screw pushes each
-pin. The second rail gets pins on both sides at the same torque. The guide blocks keep their inner
+The design (2026-12-07): the reference rail (the rail away from the cables) rests on a 3 mm
+shoulder in the base along its full length. DIN 7 pins, Ø3 × 8 mm, push the rails, one at each
+rail screw (60 mm pitch). The 90° cone of an ISO 10642 M4 12.9 countersunk screw pushes each pin.
+The second rail gets pins on both sides at the same torque. The guide blocks keep their reference
 shoulders in carriage-bottom. Which force does one pin put on a rail? Does this stop micro-slip
 when the load pulls the carriage away from the reference shoulder? It checks STG-13
 (LateralLoad, 500 N).
@@ -24,34 +25,46 @@ Results page: <https://refaqt.github.io/aqtuator/preload/> (live after the merge
 - **Two layouts.** A: the head stands on the floor and touches only the pin. B (THK needle roller
   layout): the head sits in a countersink in the base and presses the pin and the countersink
   wall, so the side forces on the head cancel.
-- **Fit** from the CAD (section at x = 156 mm): rail flat side 0.7–2.5 mm above the floor, block
-  underside 4 mm above the floor, 11.5 mm free to the base wall on the outer side of the second
-  rail.
+- **Fit** with the THK SSR15X rail and SSR15XV block (since 2026-12-08; THK 515-3E A1-113,
+  A1-543): rail flat side 0.85–4.38 mm above the floor, block underside 4.5 mm above the floor,
+  11.5 mm free to the base wall on the outer side of the second rail. Rail screws M4 at
+  2.06 N·m (THK B1-103, aluminium base).
 - **Micro-slip:** 500 N sideways in each direction. The block whose shoulder is not loaded carries
-  250 N by friction; its two ISO 4762 M4 screws at 5 N·m grip 1375 N after settling.
+  250 N by friction; its two ISO 4762 M4 screws at 5 N·m grip 1375 N after settling
+  (the HIWIN block values: the THK block screw values are not checked yet).
 - No finite element run of layout B yet. That is the next check.
 
 ## Rail pins: result
 
-- **One pin pushes the rail with about 289 N** (M5, layout B, 1.0 N·m, µ 0.125). The screw force
-  is 821 N; the screw is at 11 % of yield and yields only at about 9.2 N·m.
-- **The limit is the pin on the 7075 floor:** first yield at about 1.3 N·m. Keep the torque at
-  1.0 N·m, or use a hardened insert strip under the pin.
-- **M5 fits:** the head is 0.5 mm under the blocks in layout B. M4 is not needed.
-- **Layout A does not work:** the screw bends and yields at 1.47 N·m (68 % of yield at 1.0 N·m),
-  and the head hits the base wall on the outer side of the second rail. M4 in layout A does not
-  touch the pin on its cone.
-- **The pin holds:** about 907 N before the rail pushes it back up the cone (µ 0.16), 7.3 times
+Run of 2026-12-07 with M4 screws and DIN 7 pins (Ø3 × 8 mm). The M5 screw of the first run does
+not fit: its countersink cuts 1.4 mm into the base wall at the second rail.
+
+- **One pin pushes the rail with about 273 N** (M4, layout B, 0.75 N·m, µ 0.125; 229 N if the
+  pin also slides on the floor). The screw force is 777 N; the screw is at 14 % of yield and
+  yields only at about 5.3 N·m.
+- **Design torque 0.75 N·m.** The pin starts to dent the 7075 floor at 0.83 N·m (95 % at
+  0.75 N·m). The shorter pin (8 mm instead of 10 mm) lowers this limit.
+- **The DIN 7 pin itself dents.** A DIN 7 (ISO 2338) pin is not hardened. With an estimated
+  Rp0.2 of 300 MPa (not confirmed), the line contact on the rail reaches first yield at
+  0.22 N·m (183 % at 0.75 N·m), and the point contact on the head cone at any force. A hardened
+  ISO 8734 pin of the same size would stay below yield on the rail (about 50 %). The criterion for
+  this fails on purpose until the pin is chosen.
+- **M4 fits:** the head is 1.0 mm under the THK blocks; the screw axis is 6.1 mm from the rail side
+  and the countersink (Ø9.16 mm at the land top) ends 0.8 mm before the base wall.
+- **Layout A does not work:** the screw yields at 0.68 N·m.
+- **The pin holds:** about 860 N before the rail pushes it back up the cone (µ 0.16), 6.9 times
   the 125 N needed per pin.
-- **Equal torque on both sides of the second rail:** the two pin forces can differ by 252 N. One
-  M4 rail screw grips 858 N, so the rail does not shift after it is lined up.
+- **Equal torque on both sides of the second rail:** the two pin forces can differ by 235 N. One
+  M4 rail screw at the THK torque of 2.06 N·m grips 354 N (858 N at the HIWIN 5 N·m of the first
+  run), so the rail still does not shift after it is lined up (ratio 0.67).
 - **Micro-slip is stopped.** Every path from the carriage to the base is a contact. The only
   friction joint is the block on the unloaded side: slip safety 5.5.
 - **The head cone is a point contact** and dents at any useful force. Tighten each screw twice.
 
-**Not confirmed:** Rp0.2 of the 40 mm 7075 base plate (470 MPa used), the hardness of the rail
-side, and the VDI 2230 slip factor of 1.8 for alternating load. The case shows "stale" in
-`doqs check`: the full run needs the finite element results in `work/`, which are not in Git.
+**Not confirmed:** Rp0.2 of the 40 mm 7075 base plate (470 MPa used), the strength of the DIN 7
+pin (300 MPa used), the hardness of the rail side, and the VDI 2230 slip factor of 1.8 for
+alternating load. The case shows "stale" in `doqs check`: the full run needs the finite element
+results in `work/`, which are not in Git.
 
 ## Older concept: eccentric insert (not feasible)
 

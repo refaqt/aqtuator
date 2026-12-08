@@ -59,7 +59,7 @@
       "volume": 0.0
     },
     "Body": {
-      "area": 285685.0,
+      "area": 292852.0,
       "bbox": [
         0.0,
         0.0,
@@ -71,23 +71,23 @@
       "closed": true,
       "com": [
         220.0,
-        105.087,
-        12.0894
+        104.448,
+        12.0879
       ],
       "counts": {
-        "edges": 764,
-        "faces": 272,
+        "edges": 1023,
+        "faces": 347,
         "shells": 1,
         "solids": 1,
-        "verts": 504
+        "verts": 667
       },
       "label": "Body",
       "type": "PartDesign::Body",
       "valid": true,
-      "volume": 1396820.0
+      "volume": 1436120.0
     },
     "ClampBossPocket": {
-      "area": 284571.0,
+      "area": 284463.0,
       "bbox": [
         0.0,
         0.0,
@@ -99,29 +99,29 @@
       "closed": true,
       "com": [
         220.0,
-        105.088,
-        12.0798
+        105.0,
+        12.0804
       ],
       "counts": {
-        "edges": 648,
-        "faces": 232,
+        "edges": 612,
+        "faces": 220,
         "shells": 1,
         "solids": 1,
-        "verts": 428
+        "verts": 404
       },
       "label": "ClampBossPocket",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 1382980.0
+      "volume": 1381510.0
     },
     "ClampBossSketch": {
       "area": 0.0,
       "bbox": [
         1.0,
-        2.8,
+        2.83062,
         40.0,
         439.0,
-        207.2,
+        207.169,
         40.0
       ],
       "closed": true,
@@ -143,7 +143,7 @@
       "volume": 0.0
     },
     "ClampTapHoles": {
-      "area": 285523.0,
+      "area": 285416.0,
       "bbox": [
         0.0,
         0.0,
@@ -155,23 +155,23 @@
       "closed": true,
       "com": [
         220.0,
-        105.088,
-        12.0721
+        105.0,
+        12.0727
       ],
       "counts": {
-        "edges": 708,
-        "faces": 256,
+        "edges": 672,
+        "faces": 244,
         "shells": 1,
         "solids": 1,
-        "verts": 464
+        "verts": 440
       },
       "label": "ClampTapHoles",
       "type": "PartDesign::Hole",
       "valid": true,
-      "volume": 1382380.0
+      "volume": 1380910.0
     },
     "DamperPocket": {
-      "area": 276903.0,
+      "area": 276796.0,
       "bbox": [
         0.0,
         0.0,
@@ -183,20 +183,20 @@
       "closed": true,
       "com": [
         220.0,
-        105.083,
-        12.2936
+        105.0,
+        12.2944
       ],
       "counts": {
-        "edges": 222,
-        "faces": 77,
+        "edges": 186,
+        "faces": 65,
         "shells": 1,
         "solids": 1,
-        "verts": 148
+        "verts": 124
       },
       "label": "DamperPocket",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 1455720.0
+      "volume": 1454250.0
     },
     "DamperPocketSketch": {
       "area": 0.0,
@@ -227,7 +227,7 @@
       "volume": 0.0
     },
     "EndWallStep": {
-      "area": 285685.0,
+      "area": 285578.0,
       "bbox": [
         0.0,
         0.0,
@@ -239,20 +239,20 @@
       "closed": true,
       "com": [
         220.0,
-        105.087,
-        12.0894
+        105.0,
+        12.09
       ],
       "counts": {
-        "edges": 764,
-        "faces": 272,
+        "edges": 728,
+        "faces": 260,
         "shells": 1,
         "solids": 1,
-        "verts": 504
+        "verts": 480
       },
       "label": "EndWallStep",
       "type": "PartDesign::Pad",
       "valid": true,
-      "volume": 1396820.0
+      "volume": 1395350.0
     },
     "EndWallStepSketch": {
       "area": 0.0,
@@ -283,7 +283,7 @@
       "volume": 0.0
     },
     "Hole": {
-      "area": 274805.0,
+      "area": 274698.0,
       "bbox": [
         0.0,
         0.0,
@@ -295,23 +295,23 @@
       "closed": true,
       "com": [
         220.014,
-        105.086,
-        12.4482
+        105.003,
+        12.4491
       ],
       "counts": {
-        "edges": 117,
-        "faces": 42,
+        "edges": 81,
+        "faces": 30,
         "shells": 1,
         "solids": 1,
-        "verts": 78
+        "verts": 54
       },
       "label": "Hole",
       "type": "PartDesign::Hole",
       "valid": true,
-      "volume": 1471750.0
+      "volume": 1470280.0
     },
     "Hole001": {
-      "area": 278147.0,
+      "area": 278040.0,
       "bbox": [
         0.0,
         0.0,
@@ -322,24 +322,24 @@
       ],
       "closed": true,
       "com": [
-        220.836,
-        105.084,
-        12.247
+        220.837,
+        105.0,
+        12.2477
       ],
       "counts": {
-        "edges": 264,
-        "faces": 91,
+        "edges": 228,
+        "faces": 79,
         "shells": 1,
         "solids": 1,
-        "verts": 176
+        "verts": 152
       },
       "label": "Hole001",
       "type": "PartDesign::Hole",
       "valid": true,
-      "volume": 1449660.0
+      "volume": 1448190.0
     },
     "Hole002": {
-      "area": 284935.0,
+      "area": 284828.0,
       "bbox": [
         0.0,
         0.0,
@@ -351,23 +351,23 @@
       "closed": true,
       "com": [
         220.0,
-        105.087,
-        12.2167
+        105.0,
+        12.2174
       ],
       "counts": {
-        "edges": 572,
-        "faces": 195,
+        "edges": 536,
+        "faces": 183,
         "shells": 1,
         "solids": 1,
-        "verts": 380
+        "verts": 356
       },
       "label": "Hole002",
       "type": "PartDesign::Hole",
       "valid": true,
-      "volume": 1390310.0
+      "volume": 1388830.0
     },
     "Part": {
-      "area": 285685.0,
+      "area": 292852.0,
       "bbox": [
         0.0,
         0.0,
@@ -379,20 +379,20 @@
       "closed": true,
       "com": [
         220.0,
-        105.087,
-        12.0894
+        104.448,
+        12.0879
       ],
       "counts": {
-        "edges": 764,
-        "faces": 272,
+        "edges": 1023,
+        "faces": 347,
         "shells": 1,
         "solids": 1,
-        "verts": 504
+        "verts": 667
       },
       "label": "base001",
       "type": "App::Part",
       "valid": true,
-      "volume": 1396820.0
+      "volume": 1436120.0
     },
     "Pocket": {
       "area": 269724.0,
@@ -423,7 +423,7 @@
       "volume": 1694050.0
     },
     "Pocket001": {
-      "area": 273489.0,
+      "area": 273382.0,
       "bbox": [
         0.0,
         0.0,
@@ -435,23 +435,23 @@
       "closed": true,
       "com": [
         220.0,
-        105.083,
-        12.4414
+        105.0,
+        12.4424
       ],
       "counts": {
-        "edges": 72,
-        "faces": 27,
+        "edges": 36,
+        "faces": 15,
         "shells": 1,
         "solids": 1,
-        "verts": 48
+        "verts": 24
       },
       "label": "Pocket001",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 1473090.0
+      "volume": 1471610.0
     },
     "Pocket002": {
-      "area": 277897.0,
+      "area": 277790.0,
       "bbox": [
         0.0,
         0.0,
@@ -463,23 +463,23 @@
       "closed": true,
       "com": [
         220.771,
-        105.084,
-        12.2446
+        105.0,
+        12.2454
       ],
       "counts": {
-        "edges": 258,
-        "faces": 89,
+        "edges": 222,
+        "faces": 77,
         "shells": 1,
         "solids": 1,
-        "verts": 172
+        "verts": 148
       },
       "label": "Pocket002",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 1450140.0
+      "volume": 1448660.0
     },
     "Pocket003": {
-      "area": 284601.0,
+      "area": 284494.0,
       "bbox": [
         0.0,
         0.0,
@@ -491,8 +491,64 @@
       "closed": true,
       "com": [
         220.0,
-        105.087,
-        12.2492
+        105.0,
+        12.2499
+      ],
+      "counts": {
+        "edges": 450,
+        "faces": 153,
+        "shells": 1,
+        "solids": 1,
+        "verts": 300
+      },
+      "label": "Pocket003",
+      "type": "PartDesign::Pocket",
+      "valid": true,
+      "volume": 1389360.0
+    },
+    "Pocket004": {
+      "area": 284506.0,
+      "bbox": [
+        0.0,
+        0.0,
+        0.0,
+        440.0,
+        210.0,
+        40.0
+      ],
+      "closed": true,
+      "com": [
+        220.0,
+        105.0,
+        12.2175
+      ],
+      "counts": {
+        "edges": 474,
+        "faces": 161,
+        "shells": 1,
+        "solids": 1,
+        "verts": 316
+      },
+      "label": "Pocket004",
+      "type": "PartDesign::Pocket",
+      "valid": true,
+      "volume": 1387720.0
+    },
+    "Pocket005": {
+      "area": 284390.0,
+      "bbox": [
+        0.0,
+        0.0,
+        0.0,
+        440.0,
+        210.0,
+        40.0
+      ],
+      "closed": true,
+      "com": [
+        220.0,
+        105.0,
+        12.204
       ],
       "counts": {
         "edges": 486,
@@ -501,13 +557,13 @@
         "solids": 1,
         "verts": 324
       },
-      "label": "Pocket003",
+      "label": "Pocket005",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 1390830.0
+      "volume": 1387040.0
     },
-    "Pocket004": {
-      "area": 284613.0,
+    "Pocket006": {
+      "area": 283306.0,
       "bbox": [
         0.0,
         0.0,
@@ -519,23 +575,23 @@
       "closed": true,
       "com": [
         220.0,
-        105.087,
-        12.2168
+        105.0,
+        12.1281
       ],
       "counts": {
-        "edges": 510,
-        "faces": 173,
+        "edges": 576,
+        "faces": 196,
         "shells": 1,
         "solids": 1,
-        "verts": 340
+        "verts": 380
       },
-      "label": "Pocket004",
+      "label": "Pocket006",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 1389190.0
+      "volume": 1384160.0
     },
-    "Pocket005": {
-      "area": 284497.0,
+    "PreloadBulge": {
+      "area": 284530.0,
       "bbox": [
         0.0,
         0.0,
@@ -547,8 +603,8 @@
       "closed": true,
       "com": [
         220.0,
-        105.088,
-        12.2032
+        105.0,
+        12.2243
       ],
       "counts": {
         "edges": 522,
@@ -557,66 +613,10 @@
         "solids": 1,
         "verts": 348
       },
-      "label": "Pocket005",
-      "type": "PartDesign::Pocket",
-      "valid": true,
-      "volume": 1388510.0
-    },
-    "Pocket006": {
-      "area": 283413.0,
-      "bbox": [
-        0.0,
-        0.0,
-        0.0,
-        440.0,
-        210.0,
-        40.0
-      ],
-      "closed": true,
-      "com": [
-        220.0,
-        105.088,
-        12.1274
-      ],
-      "counts": {
-        "edges": 612,
-        "faces": 208,
-        "shells": 1,
-        "solids": 1,
-        "verts": 404
-      },
-      "label": "Pocket006",
-      "type": "PartDesign::Pocket",
-      "valid": true,
-      "volume": 1385630.0
-    },
-    "PreloadBulge": {
-      "area": 284637.0,
-      "bbox": [
-        0.0,
-        0.0,
-        0.0,
-        440.0,
-        210.0,
-        40.0
-      ],
-      "closed": true,
-      "com": [
-        220.0,
-        105.087,
-        12.2235
-      ],
-      "counts": {
-        "edges": 558,
-        "faces": 189,
-        "shells": 1,
-        "solids": 1,
-        "verts": 372
-      },
       "label": "PreloadBulge",
       "type": "PartDesign::Pad",
       "valid": true,
-      "volume": 1390730.0
+      "volume": 1389260.0
     },
     "PreloadBulgeSketch": {
       "area": 0.0,
@@ -650,10 +650,10 @@
       "area": 0.0,
       "bbox": [
         3.35,
-        100.1,
+        100.136,
         40.0,
         436.65,
-        109.9,
+        109.864,
         40.0
       ],
       "closed": true,
@@ -678,10 +678,10 @@
       "area": 0.0,
       "bbox": [
         38.0,
-        34.0,
+        34.0146,
         10.0,
         402.0,
-        176.0,
+        175.985,
         10.0
       ],
       "closed": true,
@@ -703,7 +703,7 @@
       "volume": 0.0
     },
     "RailHoles": {
-      "area": 274701.0,
+      "area": 274594.0,
       "bbox": [
         0.0,
         0.0,
@@ -715,28 +715,196 @@
       "closed": true,
       "com": [
         220.0,
-        105.083,
-        12.4475
+        105.0,
+        12.4484
       ],
       "counts": {
-        "edges": 114,
-        "faces": 41,
+        "edges": 78,
+        "faces": 29,
         "shells": 1,
         "solids": 1,
-        "verts": 76
+        "verts": 52
       },
       "label": "RailHoles",
       "type": "PartDesign::Hole",
       "valid": true,
-      "volume": 1471890.0
+      "volume": 1470420.0
+    },
+    "RailLandSketch": {
+      "area": 0.0,
+      "bbox": [
+        10.0,
+        46.6013,
+        10.0,
+        430.0,
+        193.0,
+        10.0
+      ],
+      "closed": true,
+      "com": [
+        220.0,
+        132.976,
+        10.0
+      ],
+      "counts": {
+        "edges": 24,
+        "faces": 0,
+        "shells": 0,
+        "solids": 0,
+        "verts": 24
+      },
+      "label": "RailLandSketch (lands for the rail pin screws)",
+      "type": "Sketcher::SketchObject",
+      "valid": true,
+      "volume": 0.0
+    },
+    "RailLands": {
+      "area": 291218.0,
+      "bbox": [
+        0.0,
+        0.0,
+        0.0,
+        440.0,
+        210.0,
+        40.0
+      ],
+      "closed": true,
+      "com": [
+        220.0,
+        104.504,
+        12.0797
+      ],
+      "counts": {
+        "edges": 792,
+        "faces": 284,
+        "shells": 1,
+        "solids": 1,
+        "verts": 520
+      },
+      "label": "RailLands (lands for the rail pin screws)",
+      "type": "PartDesign::Pad",
+      "valid": true,
+      "volume": 1438920.0
+    },
+    "RailPinHoleSketch": {
+      "area": 0.0,
+      "bbox": [
+        38.0,
+        47.6159,
+        13.5,
+        42.0,
+        189.587,
+        13.5
+      ],
+      "closed": true,
+      "com": [
+        40.0,
+        132.534,
+        13.5
+      ],
+      "counts": {
+        "edges": 3,
+        "faces": 0,
+        "shells": 0,
+        "solids": 0,
+        "verts": 3
+      },
+      "label": "RailPinHoleSketch (rail pin screws, first of each row)",
+      "type": "Sketcher::SketchObject",
+      "valid": true,
+      "volume": 0.0
+    },
+    "RailPinHoles": {
+      "area": 291452.0,
+      "bbox": [
+        0.0,
+        0.0,
+        0.0,
+        440.0,
+        210.0,
+        40.0
+      ],
+      "closed": true,
+      "com": [
+        220.05,
+        104.496,
+        12.0809
+      ],
+      "counts": {
+        "edges": 825,
+        "faces": 293,
+        "shells": 1,
+        "solids": 1,
+        "verts": 541
+      },
+      "label": "RailPinHoles (M4 countersunk, rail pin screws)",
+      "type": "PartDesign::Hole",
+      "valid": true,
+      "volume": 1438520.0
+    },
+    "RailShoulder": {
+      "area": 285658.0,
+      "bbox": [
+        0.0,
+        0.0,
+        0.0,
+        440.0,
+        210.0,
+        40.0
+      ],
+      "closed": true,
+      "com": [
+        220.0,
+        104.015,
+        12.086
+      ],
+      "counts": {
+        "edges": 738,
+        "faces": 264,
+        "shells": 1,
+        "solids": 1,
+        "verts": 486
+      },
+      "label": "RailShoulder (reference rail shoulder)",
+      "type": "PartDesign::Pad",
+      "valid": true,
+      "volume": 1412250.0
+    },
+    "RailShoulderSketch": {
+      "area": 0.0,
+      "bbox": [
+        10.0,
+        17.0,
+        10.0,
+        430.0,
+        28.5,
+        10.0
+      ],
+      "closed": true,
+      "com": [
+        220.0,
+        22.75,
+        10.0
+      ],
+      "counts": {
+        "edges": 4,
+        "faces": 0,
+        "shells": 0,
+        "solids": 0,
+        "verts": 4
+      },
+      "label": "RailShoulderSketch (reference rail shoulder, wall side)",
+      "type": "Sketcher::SketchObject",
+      "valid": true,
+      "volume": 0.0
     },
     "Sketch": {
       "area": 0.0,
       "bbox": [
-        4.0,
+        4.04375,
         17.0,
         40.0,
-        436.0,
+        435.956,
         193.0,
         40.0
       ],
@@ -761,25 +929,25 @@
     "Sketch001": {
       "area": 0.0,
       "bbox": [
-        4.0,
+        4.04375,
         17.0,
         13.0,
-        436.0,
+        435.956,
         193.0,
         13.0
       ],
       "closed": true,
       "com": [
         220.0,
-        106.918,
+        105.0,
         13.0
       ],
       "counts": {
-        "edges": 20,
+        "edges": 8,
         "faces": 0,
         "shells": 0,
         "solids": 0,
-        "verts": 20
+        "verts": 8
       },
       "label": "Sketch001",
       "type": "Sketcher::SketchObject",
@@ -846,10 +1014,10 @@
       "area": 0.0,
       "bbox": [
         17.25,
-        2.25,
+        2.27005,
         10.0,
         22.75,
-        207.75,
+        207.73,
         10.0
       ],
       "closed": true,
@@ -901,10 +1069,10 @@
     "Sketch006": {
       "area": 0.0,
       "bbox": [
-        9.5,
+        9.51094,
         14.0,
         40.0,
-        430.5,
+        430.489,
         196.0,
         40.0
       ],
@@ -984,7 +1152,7 @@
     }
   },
   "parametric": {
-    "audited": 48,
+    "audited": 61,
     "objects": {
       "Hole001": {
         "label": "Hole001",
@@ -1031,8 +1199,8 @@
           "hole_dia (Diameter) is a typed number: 4 mm",
           "first_hole_x (DistanceX) is a typed number: 40 mm",
           "hole_pitch (DistanceX) is a typed number: 60 mm",
-          "reference_rail_y (DistanceY) is a typed number: 174 mm",
-          "second_rail_y (DistanceY) is a typed number: 36 mm",
+          "second_rail_y (DistanceY) is a typed number: 174 mm",
+          "reference_rail_y (DistanceY) is a typed number: 36 mm",
           "AttachmentOffset is typed: (0, 0, 10) mm, 0 deg"
         ]
       },
@@ -1050,10 +1218,6 @@
         "label": "Sketch001",
         "type": "Sketcher::SketchObject",
         "unlinked": [
-          "ref_tab_left_inset (DistanceX) is a typed number: 20 mm",
-          "ref_tab_left_length (DistanceX) is a typed number: 20 mm",
-          "ref_tab_right_inset (DistanceX) is a typed number: 20 mm",
-          "ref_tab_right_length (DistanceX) is a typed number: 20 mm",
           "tool_radius (Radius) is a typed number: 6 mm"
         ]
       },
@@ -1148,6 +1312,8 @@
     "fit_wall": 2.0,
     "hose_id": 2.6,
     "hose_od": 4.0,
+    "lamotion_cable_back": 4.8,
+    "lamotion_cable_drop": 10.1,
     "motor_cable_bend_r": 35.0,
     "motor_cable_bend_x": 186.75,
     "motor_cable_bend_y": 89.5,
@@ -1157,6 +1323,14 @@
     "motor_cable_dip_y0": 81.0,
     "motor_cable_leg_y0": 69.5,
     "motor_cable_y": 124.5,
+    "motor_plug_corner_r": 1.5,
+    "motor_plug_flange_t": 16.7,
+    "motor_plug_flange_w": 54.5,
+    "motor_plug_gap": 0.5,
+    "motor_plug_hole_l": 58.0,
+    "motor_plug_hole_r": 4.0,
+    "motor_plug_hole_w": 18.0,
+    "motor_plug_hole_wall": 3.0,
     "motor_slot_depth": 9.0,
     "motor_slot_w": 9.0,
     "port_a_x": 118.35,
@@ -1171,11 +1345,32 @@
     "preload_bulge_r": 4.0,
     "preload_bulge_t": 3.5,
     "preload_screw_x": 8.25,
+    "rail_land_corner_r": 3.0,
+    "rail_pin_axis": 6.10132,
+    "rail_pin_count": 7.0,
+    "rail_pin_csk_d": 9.16,
+    "rail_pin_csk_gap": 0.1,
+    "rail_pin_d": 3.0,
+    "rail_pin_groove_w": 6.10132,
+    "rail_pin_l": 8.0,
+    "rail_pin_land_h": 3.5,
+    "rail_pin_land_w": 12.5,
+    "rail_pin_screw_d": 4.0,
+    "rail_pin_screw_k": 2.48,
+    "rail_shoulder_h": 3.5,
+    "rail_w": 15.0,
     "ramp_r": 15.0,
     "ramp_x": 10.0,
+    "read_head_cable_bend_min_r": 8.0,
     "read_head_cable_d": 3.7,
+    "read_head_cable_d_max": 4.6,
+    "read_head_cable_slot_w": 5.2,
     "read_head_cable_y": 70.0,
+    "read_head_mouth_l": 5.0,
+    "read_head_mouth_w": 6.5,
     "read_head_slot_depth": 5.0,
+    "read_head_slot_gap": 0.3,
+    "read_head_slot_l": 48.75,
     "read_head_slot_w": 6.0,
     "readhead_cbore_d": 6.5,
     "readhead_cbore_depth": 3.4,
@@ -1189,6 +1384,9 @@
     "readhead_wall_start": 3.0,
     "roller_d": 10.0,
     "roller_l": 20.0,
+    "rsf_cable_back": 5.9,
+    "rsf_cable_drop": 6.75,
+    "rsf_cable_exit_d": 5.0,
     "scale_centre_z": 34.0,
     "scale_start_x": 84.0,
     "screw_recess_depth": 0.3,
@@ -1205,6 +1403,6 @@
   "saved": true,
   "schema": 1,
   "sources": {
-    "base.FCStd": "f2346e13d759ff8721f642c4b0955ff42cceaef440278d8b2088450c6c221f35"
+    "base.FCStd": "0d383d573c495c9e892206c054e340ac49a997874e830464882da34fc0340513"
   }
 }
