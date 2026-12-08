@@ -10,6 +10,7 @@ name: Pages
 #   https://refaqt.github.io/aqtuator/crash/
 #   https://refaqt.github.io/aqtuator/hard-turning/
 #   https://refaqt.github.io/aqtuator/thermal/
+#   https://refaqt.github.io/aqtuator/preload/
 
 on:
   push:
@@ -21,6 +22,7 @@ on:
       - "simulation/cases/end-stop-crash-results/**"
       - "simulation/cases/hard-turning-stability/**"
       - "simulation/cases/forcer-cooling-thermal-results/**"
+      - "simulation/cases/eccentric-insert-preload-results/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -57,10 +59,11 @@ jobs:
           node simulation/cases/end-stop-crash-results/check_data.mjs
           node simulation/cases/hard-turning-stability/check_model.mjs
           node simulation/cases/forcer-cooling-thermal-results/check_data.mjs
+          node simulation/cases/eccentric-insert-preload-results/check_data.mjs
 
       - name: Collect the site
         run: |
-          mkdir -p _site/strip-seal _site/disturbance-rejection _site/cutting-force _site/damper _site/crash _site/hard-turning _site/thermal
+          mkdir -p _site/strip-seal _site/disturbance-rejection _site/cutting-force _site/damper _site/crash _site/hard-turning _site/thermal _site/preload
           cp simulation/cases/strip-seal-designer/index.html \
              simulation/cases/strip-seal-designer/strip_model.js _site/strip-seal/
           cp simulation/cases/disturbance-rejection/index.html \
@@ -76,6 +79,14 @@ jobs:
              simulation/cases/forcer-cooling-thermal-results/thermal_data.js \
              simulation/cases/forcer-cooling-thermal-results/thermal_fields.js \
              simulation/cases/forcer-cooling-thermal-results/thermal_scenarios.js _site/thermal/
+          cp simulation/cases/eccentric-insert-preload-results/index.html \
+             simulation/cases/eccentric-insert-preload-results/page.js \
+             simulation/cases/eccentric-insert-preload-results/preload_model.js \
+             simulation/cases/eccentric-insert-preload-results/preload_data.js \
+             simulation/cases/eccentric-insert-preload-results/fem_fields.js \
+             simulation/cases/eccentric-insert-preload-results/pin_data.js \
+             simulation/cases/eccentric-insert-preload-results/pin_page.js \
+             simulation/cases/eccentric-insert-preload-results/pin-*.png _site/preload/
           # The hard turning page loads the model of the disturbance rejection
           # page from its folder. On the site both files sit next to the page.
           cp simulation/cases/hard-turning-stability/index.html \
@@ -98,6 +109,10 @@ jobs:
           for f in thermal_data.js thermal_fields.js thermal_scenarios.js page.js; do
             sed -i "s#src=\"./$f\"#src=\"./$f?v=$v\"#" _site/thermal/index.html
             grep -q "$f?v=$v" _site/thermal/index.html
+          done
+          for f in preload_model.js preload_data.js fem_fields.js page.js pin_data.js pin_page.js; do
+            sed -i "s#src=\"./$f\"#src=\"./$f?v=$v\"#" _site/preload/index.html
+            grep -q "$f?v=$v" _site/preload/index.html
           done
           sed -i "s#src=\"../disturbance-rejection/control_model.js\"#src=\"./control_model.js?v=$v\"#" _site/hard-turning/index.html
           sed -i "s#src=\"./turning_model.js\"#src=\"./turning_model.js?v=$v\"#" _site/hard-turning/index.html
@@ -132,6 +147,7 @@ jobs:
           <li><a href="hard-turning/">Hard Turning Stability</a><br>Shows the stiffness at the tool tip and where chatter starts when two stacked stages carry a lathe tool in hardened steel.</li>
           <li><a href="crash/">End-Stop Crash Results</a><br>Shows the results of the crash simulation: loads, stress in the base, guide block life, and the checks behind the numbers.</li>
           <li><a href="thermal/">Forcer Cooling Results</a><br>Shows how hot the compact stage gets with the motor at rated current and 20 °C water, how much it grows, whether the printed cooling block stays below its heat limit, and which pump to use.</li>
+          <li><a href="preload/">Eccentric Insert Preload</a><br>Shows whether a countersunk screw in an insert with an off-centre countersink can push a guide block against its shoulder, for which offset, and what the screw, the thread and the carriage see.</li>
           </ul>
           HTML
 

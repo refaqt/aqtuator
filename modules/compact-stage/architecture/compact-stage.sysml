@@ -552,6 +552,32 @@ package CompactStage {
         attribute sideGap : LengthValue = 0.1 [mm];
     }
 
+    port def MotorPlugPassageInterface_v1 {
+        doc /*
+         * The motor cable of the forcer ends in a D-sub 9W4 plug. At
+         * assembly the plug goes up through a hole in carriage-bottom
+         * (MotorPlugHole), from the forcer side to the top face. The cable
+         * then lies in the motor cable slot to the clamp at the side face.
+         *
+         * The plug is 54.5 x 16.7 mm at its flange, with 1.5 mm corner
+         * radii (Params.motor_plug_flange_w, motor_plug_flange_t,
+         * motor_plug_corner_r). Source: a STEP model of the plug, measured.
+         * Not confirmed against the maker's drawing.
+         *
+         * The hole is 58 x 18 mm with 4 mm corner radii, through the whole
+         * carriage (Params.motor_plug_hole_l, motor_plug_hole_w,
+         * motor_plug_hole_r). The plug has at least 0.5 mm of room on each
+         * side (Params.motor_plug_gap): 0.5 mm at the round corners,
+         * 0.65 mm at the long sides and 1.75 mm at the ends. The wall to
+         * each guide block pocket is 3 mm (Params.motor_plug_hole_wall).
+         *
+         * There is no mounting frame: the plug only passes through.
+         */
+        attribute plugGap : LengthValue = 0.5 [mm];
+        attribute holeLength : LengthValue = 58 [mm];
+        attribute holeWidth : LengthValue = 18 [mm];
+    }
+
     port def PortSealInterface_v1 {
         doc /*
          * O-ring groove around a cooling port in the bottom face of the
@@ -708,6 +734,7 @@ package CompactStage {
         port coolingBlock : CoolingBlockInterface_v2;
         port motorCableClamp : CableClampInterface_v3;
         port readHeadCableClamp : CableClampInterface_v3;
+        port motorPlugPassage : MotorPlugPassageInterface_v1;
     }
 
     part def GuideBlock {
@@ -727,6 +754,7 @@ package CompactStage {
          * parts library in modules/stoq/. The stage has one.
          */
         port mountTop : ~ForcerMountInterface_v1;
+        port cablePlug : ~MotorPlugPassageInterface_v1;
     }
 
     part def ReadHead {
@@ -903,6 +931,7 @@ package CompactStage {
         connect carriageBottom.blockBStartMount to blockBStart.mountTop;
         connect carriageBottom.blockBEndMount to blockBEnd.mountTop;
         connect carriageBottom.forcerMount to forcer.mountTop;
+        connect carriageBottom.motorPlugPassage to forcer.cablePlug;
 
         // The linear encoder: the head on the carriage, the scale on the base
         connect carriageBottom.readheadMount to readHead.carriageMount;

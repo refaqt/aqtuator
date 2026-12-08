@@ -1,0 +1,70 @@
+{
+  "schema": "doqs-simulation-run-v1",
+  "case": "modules/compact-stage/eccentric-insert-preload",
+  "started_utc": "2026-12-03T20:18:49Z",
+  "finished_utc": "2026-12-03T20:18:49Z",
+  "stage": "all",
+  "tool": {
+    "name": "gmsh-calculix",
+    "version": "Gmsh 4.15.2, CalculiX (ccx), Python 3.13.18"
+  },
+  "repository_commit": "088b73f3bc48ddeb9b42a815668aecfa4c5e843c",
+  "inputs": {
+    "model": "default",
+    "case": {
+      "README.md": "9cc82eccef549f43db0af7a49eb96e7e2698d61f03a7f85686669a1635d5d809",
+      "case.toml": "0855ed8f09f9f3d7ce27d4648c3dc9b22be8f80917d14fe4bfe2591fbd3e4a5d",
+      "export_web.py": "7f7e56649d369fa029cb72be8fa99d7f1bd9302cd08d8d09ff488c154f8c4b57",
+      "fea.py": "1d61d64dc87a420357a56c2a01396268f8a4eee8b4a35e0119fe7e7185bc4bfa",
+      "model.py": "bb2bd012f20bc712c0cb80f27f1ef5630fdd6abddd476c498493b16bbc28164e",
+      "post.py": "4eaf5615572167499e9ec8a504bfcb378f806cd0425bb792d6b13f400b2c4bd0",
+      "run.py": "9695899ab930cd6907c51a4192a1071c5324610ed3a6121aa087e75bc2271094"
+    },
+    "params": {},
+    "files": {}
+  },
+  "values": {
+    "preload_n": 5374.7,
+    "delta_max_mm": 0.0742,
+    "delta_max_service_mm": 0.0896,
+    "lateral_at_delta_max_n": 101.2,
+    "insert_turn_ratio": 1.089,
+    "preload_loss_settling_n": 1066.8,
+    "fea_axial_to_preload": 0.9956,
+    "fea_screw_peeq_e025": 0.000451,
+    "fea_screw_shear_e025_n": 42.6,
+    "fea_shoulder_force_e025_n": 203.0,
+    "fea_shoulder_force_e0_n": 201.6,
+    "model_lateral_e025_n": 34.1,
+    "fea_to_model_lateral_ratio": 0.9626,
+    "mesh_check_shear_change": 0.1479,
+    "mesh_check_exit_vm_change": 0.0966
+  },
+  "verdicts": [
+    {
+      "name": "Screw stays elastic at 0.025 mm (FE, hardened insert)",
+      "value": "fea_screw_peeq_e025",
+      "result": 0.000451,
+      "requirement": "STG-13",
+      "max": 0.002,
+      "pass": true
+    },
+    {
+      "name": "Analytical delta window with 12.9 below yield (current 13 mm carriage)",
+      "value": "delta_max_mm",
+      "result": 0.0742,
+      "requirement": "STG-13",
+      "min": 0.02,
+      "pass": true
+    },
+    {
+      "name": "Analytical and FE sideways force agree",
+      "value": "fea_to_model_lateral_ratio",
+      "result": 0.9626,
+      "requirement": "",
+      "max": 1.25,
+      "min": 0.8,
+      "pass": true
+    }
+  ]
+}

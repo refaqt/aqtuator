@@ -1,0 +1,9 @@
+# Written by doqs sim new. Caches that run.py can make again.
+# Commit results/<case-slug>/run.json and summary.md; they record what was run.
+results/*/work/
+results/*/exports/
+results/*/inputs.json
+results/*/outputs.json
+__pycache__/
+results/eccentric-insert-preload/web.json
+results/eccentric-insert-preload/rail_pin.json
