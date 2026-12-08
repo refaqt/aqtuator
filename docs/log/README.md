@@ -250,5 +250,6 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-07 | [Cylinder pins hold the rails sideways: about 290 N per pin, no micro-slip path left](2026-12-07_rail-and-block-sideways-fixing-concepts.md) | engineering, cad, simulation | 21 |
 | 2026-12-07 | [Rail pins in the CAD: reference shoulder, pin lands, guide A turned](2026-12-07_rail-pins-in-the-cad.md) | cad, engineering, simulation | 1 |
 | 2026-12-08 | [LAMOTION read head on the Inovance SV680N encoder port: LAMOTION says it works](2026-12-08_lamotion-read-head-on-the-sv680n-encoder-port.md) | engineering, purchasing |  |
+| 2026-12-08 | [Brass scraper and felt wiper: sketches and 3D CAD](2026-12-08_brass-scraper-and-felt-wiper.md) | engineering, cad, simulation | 7 |
 | 2026-12-08 | [Soft wiper behind the brass scraper: own designs dropped, a bought wiper next](2026-12-08_wiper-behind-the-brass-scraper.md) | engineering, cad, simulation, purchasing | 9 |
 | 2026-12-08 | [THK SSR guides, lands from end wall to end wall, half countersinks](2026-12-08_thk-guides-and-half-countersinks.md) | cad, engineering, simulation | 1 |

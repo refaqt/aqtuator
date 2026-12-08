@@ -7,6 +7,7 @@ build them. Studies that are not about one stage family stay in the repository-w
 | Case | Tool | Question |
 | --- | --- | --- |
 | [`brass-tpu-scraper`](cases/brass-tpu-scraper/) | Python with cadquery-ocp (no FreeCAD) | Does the brass block with height adjustment and the TPU wiper fit at each end of carriage-top, and does it clear the strip corner screws? |
+| [`end-wiper-fit`](cases/end-wiper-fit/) | Python with cadquery-ocp (no FreeCAD) | Does the flat brass scraper with a felt strip behind it fit at each end of carriage-top, and where are its screws? |
 | [`carriage-bottom-deflection`](cases/carriage-bottom-deflection/) | FreeCAD 1.1 (Gmsh, CalculiX) | How much does the bottom carriage bend under a load on its top, and how high is the stress? (Blocks taken as rigid, one load case.) |
 | [`end-stop-crash`](cases/end-stop-crash/) | FreeCAD 1.1 (Gmsh, CalculiX), numpy | What does a crash into the end stops at 2 m/s and full motor force do to the base, the guide blocks, the read head and the screw joints, for payloads up to 20 kg and a second stage on top? |
 | [`forcer-cooling-thermal`](cases/forcer-cooling-thermal/) | FreeCAD 1.1 (Gmsh), numpy, scipy, pyamg | How hot does the stage get with the MK21 at rated current and 20 °C water, does the printed cooling block stay below its heat limit, which pump suits six axes and a spindle, and how much does the stage grow? What happens when the water stops (`scenarios.toml`, simple model `lumped.py`)? |

@@ -144,3 +144,34 @@ rail_pin_count,7,,design,Niels Bosmans 2026-12-07 (one pin at each rail screw),N
 rail_pin_axis,=rail_pin_d / 2 * (2 + 2 ** 0.5) + rail_pin_screw_d / 2 - (rail_pin_land_h - rail_pin_screw_k),mm,,,Distance from the rail side face to the axis of a pin screw. The head cone then touches the pin (case eccentric-insert-preload rail_pin.py geometry)
 rail_pin_groove_w,=rail_pin_axis,mm,,,Distance from the rail side face to the pin-side edge of a land. The edge lies on the screw axis: the half of each countersink on the pin side is cut away to the floor so it cannot block the head (Niels Bosmans 2026-12-08)
 rail_pin_csk_d,=rail_pin_screw_d + 2 * (rail_pin_screw_k + rail_pin_csk_gap),mm,,,Diameter of the 90 degree countersink at the land top. The cone ends in the land top with no cylinder
+strip_under_gap,0.5,mm,design,docs/log/2026-10-29_seal-strip-preloaded-in-the-assembly.md,Height of the carriage-top underside above the top of the seal strip. The rollers stick out this far and sit on the strip
+scraper_t,2,mm,design,Niels Bosmans 2026-12-08 (docs/log/2026-12-08_brass-scraper-and-felt-wiper.md),Thickness of the brass scraper at each end of carriage-top
+scraper_l,188,mm,design,Niels Bosmans 2026-12-08 (docs/log/2026-12-08_brass-scraper-and-felt-wiper.md),Length of the brass scraper across the carriage. It is centred on the carriage
+scraper_step,0.5,mm,design,Niels Bosmans 2026-12-08 (docs/log/2026-12-08_brass-scraper-and-felt-wiper.md),Depth of the step in the carriage-top end face that holds the brass scraper. The rest of the brass stands outside the end face
+scraper_step_h,10.5,mm,design,modules/compact-stage/simulation/cases/end-wiper-fit,Height of the top of the scraper step above the carriage-top underside. It leaves room for the M3 screws above the wiper pocket
+scraper_gap,0.2,mm,design,docs/decisions/2026-12-08_felt-wiper-behind-the-brass-scraper.md,Gap between the bottom edge of the brass scraper and the top of the seal strip
+scraper_top_play,0.5,mm,design,Niels Bosmans 2026-12-08,Play between the top of the brass scraper and the top of its step. The brass can move down this far to meet the strip
+scraper_side_play,0.2,mm,design,modules/compact-stage/simulation/cases/end-wiper-fit,Room at each end of the brass scraper in its step and at each end of the spacer in the wiper pocket
+scraper_hole_d,3.8,mm,design,Niels Bosmans 2026-12-08,Round hole in the brass scraper for each M3 screw. It leaves about 0.4 mm each way to set the height of the brass
+scraper_screw_n,4,,design,Niels Bosmans 2026-12-08,Number of M3 screws in each brass scraper. They sit at equal pitch
+scraper_screw_edge,3.5,mm,design,modules/compact-stage/simulation/cases/end-wiper-fit,Distance from each end of the brass scraper to the axis of its outer screw. The tapped holes keep clear of the M5 mounting holes
+scraper_screw_h,7,mm,design,modules/compact-stage/simulation/cases/end-wiper-fit,Height of the scraper screw axes above the carriage-top underside. 2.5 mm above the wiper pocket ceiling
+scraper_tap_depth,7.5,mm,design,modules/compact-stage/simulation/cases/end-wiper-fit,Thread depth of the M3 holes for the scraper screws (ISO 7380-1 M3 x 8). The tap drill goes 1 mm deeper
+scraper_screw_d,3,mm,standard,ISO 7380-1 M3,Nominal size of the M3 button head screws that hold the brass scraper
+scraper_drill_depth,=scraper_tap_depth + 1,mm,,,Depth of the tap drill of the scraper screw holes. 1 mm past the thread
+wiper_corner_r,4,mm,design,Niels Bosmans 2026-12-08,Smallest corner radius of the wiper pocket and the scraper step and of the brass scraper. Cut with an 8 mm end mill
+wiper_stack_h,5,mm,design,Niels Bosmans 2026-12-08 (docs/log/2026-12-08_brass-scraper-and-felt-wiper.md),Height of the wiper stack (spacer and adhesive and felt) when it is pressed on the strip. The wiper pocket ceiling is this far above the strip top
+felt_press,0.5,mm,design,Niels Bosmans 2026-12-08 (docs/log/2026-12-08_brass-scraper-and-felt-wiper.md),How far the felt is pressed when the carriage stands on the strip
+felt_t,4,mm,catalogue,MISUMI FELHA4 product page (read 2026-12-08),Thickness of the polyamide felt strip with adhesive (MISUMI FELHA4)
+felt_glue_t,0.08,mm,catalogue,MISUMI FELHA4 product page (adhesive 0.06 to 0.10 mm; read 2026-12-08),Thickness of the adhesive layer of the felt. The middle of the MISUMI range
+felt_w,5.3,mm,design,modules/compact-stage/simulation/cases/end-wiper-fit,Width of the felt strip along the travel. It is cut from the MISUMI sheet and stuck under the spacer
+spacer_w,5.6,mm,design,Niels Bosmans 2026-12-08 (docs/log/2026-12-08_brass-scraper-and-felt-wiper.md),Width of the printed spacer along the travel. The brass scraper clamps it in the wiper pocket
+spacer_clamp,0.1,mm,design,Niels Bosmans 2026-12-08 (docs/log/2026-12-08_brass-scraper-and-felt-wiper.md),How much wider the spacer is than the room between the brass and the pocket wall
+clamp_chamfer_angle,45,deg,design,Niels Bosmans 2026-12-08,Angle of the chamfer on the inner edge of the strip end clamp. It runs over the full height of the edge (clamp_edge_t). The carriage wiper rides up over it
+spacer_t,=wiper_stack_h + felt_press - felt_t - felt_glue_t,mm,,,Thickness of the printed spacer. Print test spacers 0.2 mm thinner and thicker to set the felt press
+wiper_pocket_l,=scraper_step + spacer_w - spacer_clamp,mm,,,Length of the wiper pocket along the travel measured from the carriage-top end face
+wiper_pocket_h,=wiper_stack_h - strip_under_gap,mm,,,Depth of the wiper pocket in the carriage-top underside
+wiper_pocket_w,=scraper_l + 2 * scraper_side_play,mm,,,Width of the wiper pocket and of the scraper step across the carriage
+scraper_h,=scraper_step_h + strip_under_gap - scraper_gap - scraper_top_play,mm,,,Height of the brass scraper
+scraper_screw_pitch,=(scraper_l - 2 * scraper_screw_edge) / (scraper_screw_n - 1),mm,,,Pitch of the scraper screws
+spacer_corner_r,=wiper_corner_r + scraper_side_play,mm,,,Radius of the two back corners of the spacer and the felt. They stay clear of the R4 corners of the wiper pocket

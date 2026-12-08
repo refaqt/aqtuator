@@ -103,3 +103,19 @@ sysml = "CoolingFitting"
 bom   = "MEC-012"
 part  = "stoq:festo/pun-h#197383"
 sysml = "CoolingHose"
+
+[[part]]
+name   = "End Scraper"
+source = ["cad/parts/end-scraper/end-scraper.FCStd"]
+sysml  = "EndScraper"
+
+[[part]]
+name   = "Wiper Spacer"
+source = ["cad/parts/wiper-spacer/wiper-spacer.FCStd"]
+sysml  = "WiperSpacer"
+
+[[part]]
+name   = "Wiper Felt"
+source = ["cad/parts/wiper-felt/wiper-felt.FCStd"]
+bom    = "MEC-019"
+sysml  = "WiperFelt"
