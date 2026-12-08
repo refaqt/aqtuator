@@ -158,7 +158,7 @@ package CompactStage {
         attribute screwCount : Natural = 6;
     }
 
-    port def BlockMountInterface_v2 {
+    port def BlockMountInterface_v3 {
         doc /*
          * A guide block screws to the bottom face of carriage-bottom. The
          * block sits in a pocket. Its top face touches the floor of the
@@ -172,12 +172,20 @@ package CompactStage {
          * (y = 21 mm), "end" is the other end (y = 159 mm). The names do
          * not say which row runs on the reference rail.
          *
-         * v2: guide A (the reference rail, y = 36 mm in the base) is
-         * turned 180 degrees, so the reference sides of its blocks touch
-         * the shoulders of carriage-bottom. The lubrication units (E2) of
-         * the guide A blocks now point out of the carriage ends and stick
-         * out 13.5 mm past them. The E2 units of the guide B blocks point
-         * to the centre of the carriage. The hole pattern does not change.
+         * v3 (2026-12-08): the blocks are THK SSR15XV1UU (no E2 unit).
+         * The grease nipple of each block sticks out 5.5 mm past one end.
+         * The nipples of all four blocks point to the centre of the
+         * carriage (Niels Bosmans), so nothing sticks out past the
+         * carriage ends. The hole pattern does not change: 2 x M4 x 7
+         * threads 26 mm apart, at the middle of the block length.
+         *
+         * Reference sides: on a THK block the reference side is the side
+         * opposite the THK logo (catalogue 515-3E, A1-553). The two blocks
+         * on one rail face opposite ways, so their reference sides are on
+         * opposite sides of the rail. THK can reverse the nipple side when
+         * the order says so (A1-553). The order must say it for one block
+         * on each rail, so that every reference side touches a shoulder of
+         * carriage-bottom. Not confirmed with THK yet.
          *
          * In the CAD, the frames IF_block_a_start_mount,
          * IF_block_b_start_mount, IF_block_a_end_mount and
@@ -290,27 +298,36 @@ package CompactStage {
         attribute screwCount : Natural = 6;
     }
 
-    port def RailMountInterface_v2 {
+    port def RailMountInterface_v3 {
         doc /*
          * A guide rail lies on the floor of the base. M4 screws go through
          * the rail from above into threaded holes in the base. The holes go
-         * through the 10 mm floor. Use M4 x 16 screws: they engage 6.3 mm of
-         * thread. The M4 x 20 screw that HIWIN lists would come out of the
-         * bottom face by 0.3 mm.
+         * through the 10 mm floor. Use M4 x 16 screws. In the THK SSR15X
+         * rail the screw head sits 7.2 mm above the floor (counterbore
+         * 5.3 mm deep in the 12.5 mm rail, catalogue 515-3E A1-113), so an
+         * M4 x 16 screw engages 8.8 mm of thread and stays inside the floor.
+         * Tighten to 2.06 Nm: THK 515-3E B1-103, Table 2, M4 in aluminium.
+         *
+         * Changed in v3 (2026-12-08): the rails are THK SSR15X-418LY (were
+         * HIWIN EGR15U418H): same width, height and hole pattern. The
+         * shoulder is 3.5 mm high, the same as the pin lands. THK allows
+         * at most 3.8 mm (H1 for SSR15X, A1-543). The flat side of the
+         * rail runs from 0.85 to 4.38 mm above the floor. On a THK rail the
+         * reference side carries a line mark (A1-553): put that side
+         * against the shoulder.
          *
          * Changed in v2 (2026-12-07): the two tabs are gone. The rail away
          * from the cables (y = 36 mm) is now the reference rail. It lies
          * with its wall-side face against a shoulder that runs the full
-         * length of the pocket: 3 mm high (base Params rail_shoulder_h),
-         * from the side wall to the rail. Its guide (rail and blocks) is
-         * turned 180 degrees about Z, so the reference sides of its blocks
-         * face carriage-bottom's shoulders. Pins on its inner side push it
-         * against the shoulder (RailPinRowInterface_v1).
+         * length of the pocket: 3 mm high then, 3.5 mm in v3 (base Params
+         * rail_shoulder_h), from the side wall to the rail. Its rail is
+         * turned 180 degrees about Z. Pins on its inner side push it
+         * against the shoulder (RailPinRowInterface_v2).
          *
          * The second rail (y = 174 mm, cable side) touches no shoulder.
          * Put the carriage on both rails and move it from end to end while
-         * you tighten the rail screws one after the other ("alignment on
-         * the reference rail" in the HIWIN instructions). Then set the pins
+         * you tighten the rail screws one after the other (alignment on
+         * the reference rail). Then set the pins
          * on both of its sides, at the same torque.
          *
          * The y positions are rail centres, measured from the long side of
@@ -334,10 +351,11 @@ package CompactStage {
         attribute railSpacing : LengthValue = 138 [mm];
         attribute holesPerRail : Natural = 7;
         attribute screwLength : LengthValue = 16 [mm];   // M4 x 16
-        attribute shoulderHeight : LengthValue = 3 [mm];
+        attribute shoulderHeight : LengthValue = 3.5 [mm];   // THK SSR15X: at most 3.8 mm
+        attribute screwTorque : TorqueValue = 2.06 [N*m];   // THK B1-103, M4 in aluminium
     }
 
-    port def RailPinRowInterface_v1 {
+    port def RailPinRowInterface_v2 {
         doc /*
          * A row of seven rail pins and their screws, in a land of the base
          * beside a rail (the THK needle roller layout, layout B of
@@ -345,10 +363,10 @@ package CompactStage {
          * One pin and one screw sit at each rail screw (x = 40 to 400 mm).
          *
          * Each DIN 7 (ISO 2338) pin, 3 mm (m6) x 8 mm, lies on the floor
-         * against the flat side of the rail, along the rail, in a 3.5 mm
-         * groove between the rail and the land. The land is 3.5 mm high:
-         * the head top of the screw is flush with it, 0.5 mm under the
-         * guide blocks. An ISO 10642 M4 x 10 12.9 screw goes into a tapped
+         * against the flat side of the rail, along the rail, in the groove
+         * between the rail and the land. The land is 3.5 mm high: the head
+         * top of the screw is flush with it, 1 mm under the THK guide
+         * blocks (block underside 4.5 mm above the floor). An ISO 10642 M4 x 10 12.9 screw goes into a tapped
          * M4 hole through the land and the floor. Its axis is 6.10 mm from
          * the rail side (base Params rail_pin_axis), so its 90 degree head
          * cone touches the pin and pushes it down and against the rail.
@@ -357,10 +375,19 @@ package CompactStage {
          * (rail_pin_csk_gap), so the head loads the pin before it can seat.
          * Tighten to 0.75 Nm, twice (case eccentric-insert-preload).
          *
+         * Changed in v2 (2026-12-08, Niels Bosmans): the land edge on the
+         * pin side lies on the screw axis (base Params rail_pin_groove_w =
+         * rail_pin_axis). The half of each countersink on the pin side is
+         * cut away down to the floor, so no rest of it can stop the head
+         * from moving towards the pin. The far half holds the head. The
+         * inner lands now run from end wall to end wall, like the outer
+         * land, so they can be milled; their inside corners at the end
+         * walls have r = 3 mm (rail_land_corner_r).
+         *
          * Rows: on the inner side of the reference rail (y = 49.6 mm), and
          * on both sides of the second rail (y = 160.4 mm and 187.6 mm).
-         * The inner lands stand free (12.5 mm from the rail side); the land
-         * on the wall side of the second rail runs to the wall.
+         * Each inner land reaches 12.5 mm from the rail side; the land on
+         * the wall side of the second rail runs to the side wall.
          *
          * In the CAD, the base has a frame for the first pin of each row,
          * IF_rail_pin_<row> (on the pin axis, at the middle of the pin, Z
@@ -377,11 +404,13 @@ package CompactStage {
         attribute countersinkDiameter : LengthValue = 9.16 [mm];
     }
 
-    port def RailPinPushInterface_v1 {
+    port def RailPinPushInterface_v2 {
         doc /*
-         * The pins of one row push on the flat side of a rail foot, 0.7 to
-         * 2.5 mm above the floor, with about 273 N each at 0.75 Nm (case
-         * eccentric-insert-preload).
+         * The pins of one row push on the flat side of a rail foot, at
+         * 1.5 mm above the floor, with about 273 N each at 0.75 Nm (case
+         * eccentric-insert-preload). v2: the flat side of the THK SSR15X
+         * rail runs from 0.85 to 4.38 mm above the floor (HIWIN rail of
+         * v1: 0.7 to 2.5 mm).
          */
     }
 
@@ -735,11 +764,11 @@ package CompactStage {
         port magnetLongB : MagnetRingInterface_v1;
         port clampStart : StripClampInterface_v1;
         port clampEnd : StripClampInterface_v1;
-        port referenceRailMount : RailMountInterface_v2;
-        port secondRailMount : RailMountInterface_v2;
-        port railPinRowAInner : RailPinRowInterface_v1;
-        port railPinRowBInner : RailPinRowInterface_v1;
-        port railPinRowBOuter : RailPinRowInterface_v1;
+        port referenceRailMount : RailMountInterface_v3;
+        port secondRailMount : RailMountInterface_v3;
+        port railPinRowAInner : RailPinRowInterface_v2;
+        port railPinRowBInner : RailPinRowInterface_v2;
+        port railPinRowBOuter : RailPinRowInterface_v2;
         port firstStatorMount : StatorMountInterface_v1;
         port secondStatorMount : StatorMountInterface_v1;
         port scaleMount : ScaleMountInterface_v3;
@@ -751,13 +780,15 @@ package CompactStage {
 
     part def GuideRail {
         doc /*
-         * A bought profile rail: HIWIN EGR15U, 418 mm long (EGR15U418H).
-         * It takes the M4 screws of the base. It comes from the parts
+         * A bought profile rail: THK SSR15X, 418 mm long, for M4 bolts
+         * (SSR15X-418LY). It takes the M4 screws of the base. THK sells
+         * rail and blocks as one set: SSR15XV2UU+418LY is one rail with
+         * two blocks; the set name is not confirmed with THK. It comes from the parts
          * library in modules/stoq/. The stage has two.
          */
-        port baseMount : ~RailMountInterface_v2;
-        port pinsInner : ~RailPinPushInterface_v1;
-        port pinsOuter : ~RailPinPushInterface_v1;
+        port baseMount : ~RailMountInterface_v3;
+        port pinsInner : ~RailPinPushInterface_v2;
+        port pinsOuter : ~RailPinPushInterface_v2;
     }
 
     part def RailPinRow {
@@ -767,8 +798,8 @@ package CompactStage {
          * come from the parts library in modules/stoq/. The stage has
          * three rows.
          */
-        port base : ~RailPinRowInterface_v1;
-        port rail : RailPinPushInterface_v1;
+        port base : ~RailPinRowInterface_v2;
+        port rail : RailPinPushInterface_v2;
     }
 
     part def MagnetTrack {
@@ -783,10 +814,10 @@ package CompactStage {
     part def CarriageBottom {
         doc /* The moving part inside the base. CAD: cad/parts/carriage-bottom/. */
         port carriageJoint : CarriageJointInterface_v1;
-        port blockAStartMount : BlockMountInterface_v2;
-        port blockAEndMount : BlockMountInterface_v2;
-        port blockBStartMount : BlockMountInterface_v2;
-        port blockBEndMount : BlockMountInterface_v2;
+        port blockAStartMount : BlockMountInterface_v3;
+        port blockAEndMount : BlockMountInterface_v3;
+        port blockBStartMount : BlockMountInterface_v3;
+        port blockBEndMount : BlockMountInterface_v3;
         port forcerMount : ForcerMountInterface_v1;
         port readheadMount : ReadheadMountInterface_v4;
         port damperAStartMount : DamperMountInterface_v1;
@@ -805,12 +836,12 @@ package CompactStage {
 
     part def GuideBlock {
         doc /*
-         * A bought guide block: HIWIN QEH15SAZAP+E2, a light load block
-         * with the E2 lubrication unit. It runs on the EGR15U rail. It
+         * A bought guide block: THK SSR15XV1UU, the short SSR block with
+         * end seals and a grease nipple. It runs on the SSR15X rail. It
          * comes from the parts library in modules/stoq/. The stage has
          * four.
          */
-        port mountTop : ~BlockMountInterface_v2;
+        port mountTop : ~BlockMountInterface_v3;
     }
 
     part def Forcer {
