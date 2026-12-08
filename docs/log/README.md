@@ -249,3 +249,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-04 | [Disturbance Rejection page: measured and actual current](2026-12-04_disturbance-rejection-current-charts.md) | engineering, simulation, software |  |
 | 2026-12-07 | [Cylinder pins hold the rails sideways: about 290 N per pin, no micro-slip path left](2026-12-07_rail-and-block-sideways-fixing-concepts.md) | engineering, cad, simulation | 21 |
 | 2026-12-07 | [Rail pins in the CAD: reference shoulder, pin lands, guide A turned](2026-12-07_rail-pins-in-the-cad.md) | cad, engineering, simulation | 1 |
+| 2026-12-08 | [THK SSR guides, lands from end wall to end wall, half countersinks](2026-12-08_thk-guides-and-half-countersinks.md) | cad, engineering, simulation | 1 |
