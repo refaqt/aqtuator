@@ -310,8 +310,10 @@ export const hasLiner = (p) => p.liner > 0 && (p.linerWidth ?? 0) > 0;
 //   flatH:  height of the flat top above the profile
 //   edgeR:  radius that rounds that edge, tangent to both faces (0: sharp)
 //   reliefTo, reliefDepth: the slope is this much lower up to reliefTo from roller 1
+//   floorSlope: angle of this slope in degrees, when it differs from p.slope (carriage-top keeps p.slope)
 // Unset (edgeA null): the slope and the flat top follow rollers 2 and 3, as before.
-function fixedFloor(p, d, tan) {
+function fixedFloor(p, d, tanTop) {
+  const tan = p.floorSlope != null ? Math.tan(p.floorSlope * Math.PI / 180) : tanTop;
   let h = d < p.edgeA ? p.flatH - tan * (p.edgeA - d) : p.flatH;
   if (p.edgeR > 0) {
     const th = Math.atan(tan), lt = p.edgeR * Math.tan(th / 2), xc = p.edgeA + lt;

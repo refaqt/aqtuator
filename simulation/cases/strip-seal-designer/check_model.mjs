@@ -118,6 +118,14 @@ check(fLo > 0 && fHi >= fLo, `friction on the carriage at 54 N: ${fLo.toFixed(1)
     if (fr && (!f1 || fr.h > f1.h + 1e-9)) higher = true;
   }
   check(!higher, "a rounded edge (R 20 mm) never adds material to carriage-bottom");
+  const cs = channel({ ...fixed, floorSlope: base.slope }), cg = channel({ ...fixed, floorSlope: base.slope / 2 });
+  let same = 0, gentle = true;
+  for (let x = 0; x <= 2 * base.a + base.b; x += 0.25) {
+    const f1 = c1.floor(x), fs = cs.floor(x), fg = cg.floor(x);
+    if (f1 && fs) same = Math.max(same, Math.abs(f1.h - fs.h));
+    if (f1 && fg && fg.h < f1.h - 1e-9) gentle = false;
+  }
+  check(same < 1e-9 && gentle, "floorSlope equal to the slope changes nothing; a gentler floor slope only adds material below the edge");
 }
 
 if (failed) {
