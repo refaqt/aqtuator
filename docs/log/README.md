@@ -253,3 +253,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-08 | [Brass scraper and felt wiper: sketches and 3D CAD](2026-12-08_brass-scraper-and-felt-wiper.md) | engineering, cad, simulation | 7 |
 | 2026-12-08 | [Soft wiper behind the brass scraper: own designs dropped, a bought wiper next](2026-12-08_wiper-behind-the-brass-scraper.md) | engineering, cad, simulation, purchasing | 9 |
 | 2026-12-08 | [THK SSR guides, lands from end wall to end wall, half countersinks](2026-12-08_thk-guides-and-half-countersinks.md) | cad, engineering, simulation | 1 |
+| 2026-12-09 | [FreeCAD said 12 models were corrupted: a FreeCAD bug, the models are fine](2026-12-09_freecad-recovery-false-alarm.md) | cad, software |  |
