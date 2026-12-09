@@ -25,8 +25,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      # --strict-visibility: a mounting frame, its axes or planes, or a joint
+      # saved visible fails the pull request. Fix it with
+      # python doqs/doqs.py hide-frames (doqs ADR-026).
       - name: doqs validation
-        run: python doqs/doqs.py check
+        run: python doqs/doqs.py check --strict-visibility
 
       # The shared agent files (CLAUDE.md, AGENTS.md, Cursor rules) come from the
       # kit, and agent sessions use the kit's latest main. Check against the same.
