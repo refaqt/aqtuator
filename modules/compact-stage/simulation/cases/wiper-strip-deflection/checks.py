@@ -112,12 +112,23 @@ def mesh_checks(case, params, strip_req, runs, results, work_root, log=None):
         req = dict(strip_req, **change)
         s2 = engine.strip(case, req, work_root, log)
         r2 = engine.response(s2)
-        for res in results:
+        # the sag before any wiper (lowest strip top at the wiper line of the first run)
+        sag = []
+        for k, res in enumerate(results):
             c2 = engine.couple_run(res["run"], res["wiper"], s2, r2, case, params)
+            if k == 0:
+                for c in (res["couple"], c2):
+                    z = [min(v["z_line_before"]) for v in c["jobs"].values() if "z_line_before" in v]
+                    sag.append(40.0 - min(z) if z else None)
             a, b = res["couple"]["push_max"], c2["push_max"]
             out.append((f"{what}, {res['run']['name']}", b / a if a else None,
                         f"Strip with {what}: {res['run']['name']} push-down {b:.4f} mm against {a:.4f} mm "
                         f"(ratio {b / a:.3f})."))
+        a, b = sag if len(sag) == 2 else (None, None)
+        if a and b:
+            out.append((f"{what}, sag", b / a,
+                        f"Strip with {what}: lowest point of the strip before the wiper (any direction of travel) "
+                        f"{b:.3f} mm below the base top against {a:.3f} mm (ratio {b / a:.3f})."))
     return out
 
 

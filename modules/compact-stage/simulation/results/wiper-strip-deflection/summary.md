@@ -7,8 +7,8 @@ Written by run.py. Do not edit by hand.
 - **Before any wiper**, the strip hangs low in the middle of the slot at the wiper line: its top is 1.23 mm below the base top at y 105 mm, and 0.43 mm below at y 185 mm. The rollers hold the strip edges down up to roller 1; the middle takes a shorter path up into the carriage, has length to spare and sags. So a wiper that reaches 0.5 mm below the nominal strip top only touches near the slot edges, and the brass scraper stands well above the strip in the middle.
 - **felt-soft** (Rectangle 4 x 4 mm, Felt, soft end (about 6.9 kPa at 10 %), press-in 0.50 mm, friction 0.3): It touches the strip from y 182 to 198 mm (and the same on the other side). The wiper pushes the strip down by up to **0.001 mm** at y 185 mm (strip sliding along -u of the section): within the 0.1 mm limit. Wiper force 0.6 N per wiper. Gap under the brass 0.27 to 1.73 mm across the slot.
 - **felt-firm** (Rectangle 4 x 4 mm, Felt, firm end (about 41 kPa at 10 %), press-in 0.50 mm, friction 0.3): It touches the strip from y 182 to 198 mm (and the same on the other side). The wiper pushes the strip down by up to **0.008 mm** at y 185 mm (strip sliding along -u of the section): within the 0.1 mm limit. Wiper force 3.6 N per wiper. Gap under the brass 0.27 to 1.74 mm across the slot.
-- **hemw-b1-0.5** (Hennig HEMW B (shape estimated from the drawing), NBR, 70 Shore A (assumed), press-in 0.50 mm, friction 0.8): It touches the strip from y 182 to 198 mm (and the same on the other side). The wiper pushes the strip down by up to **0.017 mm** at y 185 mm (strip sliding along -u of the section): within the 0.1 mm limit. Wiper force 6.3 N per wiper. Gap under the brass 0.27 to 1.74 mm across the slot.
-- **hemw-b1-1.0** (Hennig HEMW B (shape estimated from the drawing), NBR, 70 Shore A (assumed), press-in 1.00 mm, friction 0.8): It touches the strip from y 171 to 198 mm (and the same on the other side). The wiper pushes the strip down by up to **0.080 mm** at y 183 mm (strip sliding along -u of the section): within the 0.1 mm limit. Wiper force 20.5 N per wiper. Gap under the brass 0.29 to 1.75 mm across the slot.
+- **hemw-b1-0.5** (Hennig HEMW B (shape estimated from the drawing), NBR, 70 Shore A (assumed), press-in 0.50 mm, friction 0.8): It touches the strip from y 182 to 198 mm (and the same on the other side). The wiper pushes the strip down by up to **0.017 mm** at y 185 mm (strip sliding along -u of the section): within the 0.1 mm limit. Wiper force 6.3 N per wiper. Gap under the brass 0.27 to 1.74 mm across the slot. This worst case is extrapolated: the wiper model of this direction stopped at 0.12 mm press-in (the lip jams), so treat it as a rough number.
+- **hemw-b1-1.0** (Hennig HEMW B (shape estimated from the drawing), NBR, 70 Shore A (assumed), press-in 1.00 mm, friction 0.8): It touches the strip from y 171 to 198 mm (and the same on the other side). The wiper pushes the strip down by up to **0.080 mm** at y 183 mm (strip sliding along -u of the section): within the 0.1 mm limit. Wiper force 20.5 N per wiper. Gap under the brass 0.29 to 1.75 mm across the slot. This worst case is extrapolated: the wiper model of this direction stopped at 0.12 mm press-in (the lip jams), so treat it as a rough number.
 
 ## Every run and direction
 
@@ -32,7 +32,16 @@ Written by run.py. Do not edit by hand.
 - Felt felt-soft: at 0.50 mm the section model gives 0.0367 N/mm, width x table stress gives 0.0371 N/mm (ratio 0.990).
 - Lip check (elastic lip 10 x 1 mm, tilted 3 degrees, pressed 0.05 mm at the tip): section model 0.00276 N/mm per mm, 3 E' I / L^3 = 0.00276 (ratio 1.000).
 - Full check (hemw-b1-1.0, strip sliding along -u of the section): largest push-down 0.0798 mm by the fast route, 0.0736 mm in one non-linear run with the same wiper loads (ratio 0.922).
-- Mesh and front-length checks: not run this time (set CHECK_MESH=1).
+- Strip with mesh halved: felt-soft push-down 0.0014 mm against 0.0014 mm (ratio 1.000).
+- Strip with mesh halved: felt-firm push-down 0.0084 mm against 0.0084 mm (ratio 1.005).
+- Strip with mesh halved: hemw-b1-0.5 push-down 0.0177 mm against 0.0172 mm (ratio 1.028).
+- Strip with mesh halved: hemw-b1-1.0 push-down 0.0790 mm against 0.0798 mm (ratio 0.989).
+- Strip with mesh halved: lowest point of the strip before the wiper (any direction of travel) 1.314 mm below the base top against 1.318 mm (ratio 0.997).
+- Strip with 600 mm in front: felt-soft push-down 0.0014 mm against 0.0014 mm (ratio 0.996).
+- Strip with 600 mm in front: felt-firm push-down 0.0083 mm against 0.0084 mm (ratio 0.996).
+- Strip with 600 mm in front: hemw-b1-0.5 push-down 0.0171 mm against 0.0172 mm (ratio 0.996).
+- Strip with 600 mm in front: hemw-b1-1.0 push-down 0.0796 mm against 0.0798 mm (ratio 0.997).
+- Strip with 600 mm in front: lowest point of the strip before the wiper (any direction of travel) 1.323 mm below the base top against 1.318 mm (ratio 1.004).
 
 ## Inputs
 
@@ -56,4 +65,26 @@ Written by run.py. Do not edit by hand.
 
 - Wear, the felt taking a set over time, chips under the wiper, temperature.
 - Dynamics: speed effects, lip chatter. A lip pushed against its own direction can jam and fold over; the model then stops and says so.
-- The brass scraper itself (it is held 0.2 mm above the strip and does not touch it here).
+- The brass scraper itself (its underside is 0.2 mm above the base top; it does not touch the strip here).
+- Gravity. Across the 176 mm open slot the strip bends like a thin plate under its own weight: a hand estimate gives about 0.2 mm more sag with the edges held flat, up to 0.9 mm with the edges free to turn. The real strip in the middle is lower than shown.
+- Any set or curl the strip has from the roll.
+
+<!-- sim-results:start (generated by doqs sim run) -->
+
+Run: 2026-12-09T20:14:07Z, stage `all`, model `default`, commit `97ffba7ff5`.
+
+| Criterion | Result | Limit | Requirement | Pass |
+| --------- | ------ | ----- | ----------- | ---- |
+| Felt, soft end: strip push-down under the wiper | 0.00145 | max 0.1 |  | yes |
+| Felt, firm end: strip push-down under the wiper | 0.00837 | max 0.1 |  | yes |
+| HEMW B1 at 0.5 mm: strip push-down under the wiper | 0.01718 | max 0.1 |  | yes |
+| Fast route (strip response) against the full run with springs | 0.9218 | min 0.95, max 1.05 |  | **no** |
+| Felt section against the hand formula (width x stress) | 0.99 | min 0.97, max 1.03 |  | yes |
+
+| Parameter | Value | Unit |
+| --------- | ----- | ---- |
+| strip_pull | 270 | N |
+| scraper_gap | 0.2 | mm |
+| felt_press | 0.5 | mm |
+
+<!-- sim-results:end -->

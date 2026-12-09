@@ -51,7 +51,8 @@
 - Rubber lip at small press-in against the cantilever formula 3EI/L³: ratio 1.000.
 - Fast route against one full non-linear run (HEMW B1, 1.0 mm): ratio 0.922. The fast route
   gives 8 % more push-down, so it is on the safe side. The plan aimed at 5 %.
-- Mesh and front length: see the case summary (`results/wiper-strip-deflection/summary.md`).
+- Strip mesh halved, and 600 mm of strip in front instead of 300 mm: the push-down changes by
+  less than 3 %, and the sag before the wiper by less than 0.5 %.
 
 ## Not confirmed
 

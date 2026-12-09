@@ -31,13 +31,13 @@ svg{--bg:#fff;--t1:#191919;--t2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--zone:rgba(1
 <text x="833.1" y="246.0" class="f t2" text-anchor="middle">175</text>
 <line class="axis" x1="70" x2="940" y1="230" y2="230"/>
 <text x="505.0" y="264.0" class="f t2" text-anchor="middle"></text>
-<text class="f t2" text-anchor="middle" transform="translate(26,155.0) rotate(-90)">strip top - 40 (mm)</text>
+<text class="f t2" text-anchor="middle" transform="translate(26,155.0) rotate(-90)">height above base (mm)</text>
 <line class="axis" stroke-dasharray="6 4" style="stroke:var(--t2)" x1="70" x2="940" y1="97.3" y2="97.3"/>
-<text x="936.0" y="92.3" class="f t2" text-anchor="end" font-size="11">brass scraper underside (+0.2)</text>
+<text x="505.0" y="92.3" class="f t2" text-anchor="middle" font-size="11">brass scraper underside (+0.2)</text>
 <line class="axis" stroke-dasharray="6 4" style="stroke:var(--t2)" x1="70" x2="940" y1="146.9" y2="146.9"/>
-<text x="936.0" y="141.9" class="f t2" text-anchor="end" font-size="11">lowest point of the free wiper (-0.5)</text>
+<text x="505.0" y="141.9" class="f t2" text-anchor="middle" font-size="11">lowest point of the free wiper (-0.5)</text>
 <line class="axis" stroke-dasharray="6 4" style="stroke:var(--t2)" x1="70" x2="940" y1="182.3" y2="182.3"/>
-<text x="936.0" y="177.3" class="f t2" text-anchor="end" font-size="11">lowest point of the free wiper (-1)</text>
+<text x="505.0" y="177.3" class="f t2" text-anchor="middle" font-size="11">lowest point of the free wiper (-1)</text>
 <polyline class="line" style="stroke:var(--s0)" points="70.0,109.0 72.8,109.7 75.6,110.5 78.4,111.2 81.3,112.1 84.1,113.0 86.9,114.1 89.7,115.3 92.5,116.7 102.2,122.5 111.8,129.0 121.5,135.6 131.2,141.8 140.8,147.5 150.5,152.6 160.2,157.3 169.8,161.5 179.5,165.5 189.2,169.4 198.8,173.2 208.5,176.9 218.2,180.4 227.9,183.7 237.5,186.7 247.2,189.3 256.6,191.5 265.9,193.4 275.3,195.0 284.7,196.4 294.1,197.5 308.1,199.0 322.2,200.1 336.2,201.0 350.3,201.8 364.4,202.4 378.4,202.9 392.5,203.4 406.6,203.7 420.6,204.0 434.7,204.3 448.8,204.5 462.8,204.6 476.9,204.7 490.9,204.8 505.0,204.8 519.1,204.8 533.1,204.7 547.2,204.6 561.2,204.5 575.3,204.3 589.4,204.0 603.4,203.7 617.5,203.4 631.6,202.9 645.6,202.4 659.7,201.8 673.8,201.0 687.8,200.1 701.9,199.0 715.9,197.5 725.3,196.4 734.7,195.0 744.1,193.4 753.4,191.5 762.8,189.3 772.5,186.7 782.1,183.7 791.8,180.4 801.5,176.9 811.2,173.2 820.8,169.4 830.5,165.5 840.2,161.5 849.8,157.3 859.5,152.6 869.2,147.5 878.8,141.8 888.5,135.6 898.2,129.0 907.8,122.5 917.5,116.7 920.3,115.3 923.1,114.1 925.9,113.0 928.8,112.1 931.6,111.2 934.4,110.5 937.2,109.7 940.0,109.0"/>
 <circle class="hit" cx="70.0" cy="109.0" r="6"><title>felt-soft: y 12.2 mm, strip top 40.035 mm</title></circle>
 <circle class="hit" cx="72.8" cy="109.7" r="6"><title>felt-soft: y 12.8 mm, strip top 40.025 mm</title></circle>
