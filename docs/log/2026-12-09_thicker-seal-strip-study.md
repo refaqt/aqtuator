@@ -19,7 +19,7 @@ else blocks a thicker strip?
   pocket could go to 5 mm. These are estimates, not a VDI 2230 calculation.
 - **A 0.25 mm strip works at today's pull of 270 N**, in one of two layouts:
   - a pocket 2 mm deep, with rollers 2 and 3 each 4 mm further inward (47 % fatigue margin);
-  - a pocket 3 mm deep, with rollers 2 and 3 where they are (40 % margin).
+  - a pocket 3 mm deep: rollers 2 and 3 and the flat top 3 mm lower, not moved inward (40 % margin).
   A 0.2 mm strip needs a pocket of 1 to 2 mm.
 - **No higher pull is needed.** At 270 N the stress at the strip end is 40 % lower with 0.25 mm
   than today. The preload screw and the hole stay as they are.
@@ -29,6 +29,22 @@ else blocks a thicker strip?
 - **Blocker: the roller bearings.** The NSK F692ZZ has a static rating of 98 N. Each bearing of
   rollers 1 and 4 carries about 95 N today, and 123 to 161 N with a 0.25 mm strip. The rollers
   need a stronger bearing. This also concerns today's design.
+
+## Follow-up: the strip seal page, and two other layouts
+
+- **The strip seal page was right.** Niels Bosmans ran it for 0.25 mm at 270 N in its default
+  layout: the arch rose 3.07 mm above rollers 2 and 3 and hit carriage-top. The same solver gives
+  the same result. The study's "OK" was for rollers 2 and 3 *3 mm lower* in the pocket layout, not
+  for today's height. The earlier wording "rollers where they are" was misleading and is corrected.
+  A drawing of six layouts now shows this
+  ([`thickness_strip.svg`](../../modules/compact-stage/simulation/results/strip-seal-fit/thickness_strip.svg)).
+- **Rollers at today's height, only moved inward, do not work.** The strip touches the ceiling until
+  about 18 mm inward. The motor cable slot allows about 8 mm.
+- **Rollers outward and down along today's slope, with carriage-bottom kept, do not work.** The strip
+  lies on carriage-bottom. A rounded edge (R 40 to 80 mm) and a cut-back lower slope free it, but the
+  fatigue margin is below zero for 0.25 mm, and only 13 to 16 % for 0.2 mm.
+- So the rollers and the flat top must go down together: the magnet track pocket stays the way.
+  A small radius (about 5 mm) on the edge of the flat top is still worth adding.
 
 ## Work done
 

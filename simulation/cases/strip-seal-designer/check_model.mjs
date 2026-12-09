@@ -12,11 +12,14 @@
 // 5. With the carriage channel, the strip stays between the two carriage
 //    halves, and the forces still add up to zero.
 // 6. The plastic pad on the ceiling sits only in the middle, as wide as set.
+// 7. A fixed carriage-bottom (edgeA, flatH) with its edge on roller 2 gives the
+//    same floor and the same strip as the default channel; a rounded edge only
+//    takes material away.
 
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkSolver, shape, screwCurve, channel, carriageFriction, DEFAULTS } from "./strip_model.js";
+import { checkSolver, shape, screwCurve, channel, carriageFriction, layout, DEFAULTS } from "./strip_model.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 let failed = 0;
@@ -94,6 +97,28 @@ for (const w of [10, 30]) {
 const s54 = shape(DEFAULTS, 54 / DEFAULTS.width);
 const [fLo, fHi] = carriageFriction(DEFAULTS, s54);
 check(fLo > 0 && fHi >= fLo, `friction on the carriage at 54 N: ${fLo.toFixed(1)} to ${fHi.toFixed(1)} N`);
+
+{
+  const base = { ...DEFAULTS, liner: 0, linerWidth: 0 };
+  const fixed = { ...base, edgeA: base.a, flatH: layout(base).lift - (base.stick23 ?? base.stick) };
+  const c0 = channel(base), c1 = channel(fixed);
+  let worst = 0;
+  for (let x = 0; x <= 2 * base.a + base.b; x += 0.5) {
+    const f0 = c0.floor(x), f1 = c1.floor(x);
+    if (!!f0 !== !!f1) worst = Infinity;
+    else if (f0) worst = Math.max(worst, Math.abs(f0.h - f1.h));
+  }
+  check(worst < 1e-9, `fixed carriage-bottom on roller 2 equals the default floor: largest difference ${worst.toExponential(1)} mm`);
+  const s0 = shape(base, 1.45), s1 = shape(fixed, 1.45);
+  check(Math.abs(s0.rMin / s1.rMin - 1) < 1e-6, `same strip with the fixed carriage-bottom: radius ${s0.rMin.toFixed(2)} and ${s1.rMin.toFixed(2)} mm`);
+  const cr = channel({ ...fixed, edgeR: 20 });
+  let higher = false;
+  for (let x = 0; x <= 2 * base.a + base.b; x += 0.25) {
+    const f1 = c1.floor(x), fr = cr.floor(x);
+    if (fr && (!f1 || fr.h > f1.h + 1e-9)) higher = true;
+  }
+  check(!higher, "a rounded edge (R 20 mm) never adds material to carriage-bottom");
+}
 
 if (failed) {
   console.log(`\n${failed} check(s) failed`);

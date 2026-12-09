@@ -305,6 +305,22 @@ export const hasLiner = (p) => p.liner > 0 && (p.linerWidth ?? 0) > 0;
 //               short strip of p.linerWidth in the middle of the flat ceiling.
 //   floor(x):   top of carriage-bottom
 // Returns null where a surface does not reach. kind: "liner" or "alu".
+// Optional: carriage-bottom that stays in place while rollers 2 and 3 move.
+//   edgeA:  distance from roller 1 to the edge between the slope and the flat top
+//   flatH:  height of the flat top above the profile
+//   edgeR:  radius that rounds that edge, tangent to both faces (0: sharp)
+//   reliefTo, reliefDepth: the slope is this much lower up to reliefTo from roller 1
+// Unset (edgeA null): the slope and the flat top follow rollers 2 and 3, as before.
+function fixedFloor(p, d, tan) {
+  let h = d < p.edgeA ? p.flatH - tan * (p.edgeA - d) : p.flatH;
+  if (p.edgeR > 0) {
+    const th = Math.atan(tan), lt = p.edgeR * Math.tan(th / 2), xc = p.edgeA + lt;
+    if (d > p.edgeA - lt * Math.cos(th) && d < xc) h = p.flatH - p.edgeR + Math.sqrt(p.edgeR ** 2 - (d - xc) ** 2);
+  }
+  if (p.reliefTo != null && d < p.reliefTo) h -= p.reliefDepth ?? 0;
+  return h < 0 ? null : { h, kind: "alu", slope: d < p.edgeA };
+}
+
 export function channel(p) {
   const tan = Math.tan((p.slope ?? 0) * Math.PI / 180);
   const { lift, rollers } = layout(p);
@@ -323,6 +339,7 @@ export function channel(p) {
   const floor = (x) => {
     if (x < 0 || x > rollers[3]) return null;
     const d = Math.min(x, rollers[3] - x);
+    if (p.edgeA != null) return fixedFloor(p, d, tan);
     if (d < p.a) {
       const h = lift - stick23 - tan * (p.a - d);
       return h < 0 ? null : { h, kind: "alu", slope: true };   // below the base: no carriage there

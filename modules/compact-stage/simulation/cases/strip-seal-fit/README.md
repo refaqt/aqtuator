@@ -140,7 +140,7 @@ The strip pocket is as deep as the strip, so the strip top stays at z 40.
 The full table (drop 0 to 4 mm, shift 0 to 12 mm) is printed by the script.
 
 - **A 0.25 mm strip works at today's pull of 270 N** with a drop of 2 mm and a shift of 4 mm, or
-  with a drop of 3 mm alone. The gaps at 270 N are the same as today: 0.50 mm to carriage-top at
+  with a drop of 3 mm alone (rollers 2 and 3 and the flat top 3 mm lower, not moved inward). The gaps at 270 N are the same as today: 0.50 mm to carriage-top at
   rollers 1 and 4, about 0.1 mm to carriage-bottom next to rollers 2 and 3.
 - **No higher pull is needed.** At 270 N, the stress at the strip end (see below) goes with pull
   divided by thickness, so it is 40 % lower at 0.25 mm than today. The preload screw and the hole
@@ -154,6 +154,63 @@ The full table (drop 0 to 4 mm, shift 0 to 12 mm) is printed by the script.
   the line from roller 1 to roller 2 put the strip on carriage-bottom near roller 1 at every pull up
   to about 500 N (0.2 mm) and 1080 N (0.25 mm). Where carriage-bottom cannot follow the 19.44°
   plane (above the end-stop dampers), its top must follow the strip with a gap.
+
+![The 0.25 mm strip at 270 N in six layouts](../../results/strip-seal-fit/thickness_strip.svg)
+
+*The 0.25 mm strip at 270 N, drawn from `thickness_fig.mjs`. The strip is solved without carriage
+walls, so a contact shows as the strip crossing a carriage face. A: the strip seal page in its
+default layout. B: today's CAD. C: a 3 mm pocket. D: a 2 mm pocket and 4 mm inward. E and F: the
+alternatives below. Heights are drawn 4 times larger than lengths.*
+
+**Check it on the strip seal page.** The page has no pocket input. Set the thickness to 0.25 mm,
+"Height 2/3 above 1/4" to −1.5 mm (today 1.5 mm, minus the 3 mm drop) and the pull to about 270 N.
+The arch then stays about 2.4 mm under the ceiling. In its default layout (1.85 mm), the page shows
+the arch 3.07 mm above rollers 2 and 3 and into the ceiling: panel A, which is right.
+
+### Alternatives that do not work (`alternatives.mjs`)
+
+```bash
+node modules/compact-stage/simulation/cases/strip-seal-fit/alternatives.mjs
+```
+
+It takes about 90 seconds and writes `alternatives.json`. Strip 0.25 mm, pull 270 N, unless noted.
+
+**Rollers 2 and 3 at today's height, only moved inward.** With a 3 mm pocket the forcer and the flat
+top of carriage-bottom can go 3 mm lower, but the rollers stay where they are.
+
+| Inward move | Free strip: room under the ceiling | With walls: push from carriage-top | Pulls that work |
+| --- | --- | --- | --- |
+| 0 mm | −1.24 mm (contact) | 27 N | none |
+| 4 mm | −0.87 mm | 21 N | none |
+| 8 mm (the most the cable slot allows) | −0.56 mm | 12 N | 420 to 460 N |
+| 12 mm | −0.30 mm | 6 N | 360 to 680 N |
+| 20 mm | +0.15 mm | 0 | 240 to 800 N |
+
+The strip touches the ceiling in the middle until about 18 mm inward. Lowering the flat top changes
+nothing: the contact is above the strip. The 420 N that works at 8 mm puts 167 N on each bearing of
+roller 1 (C0r 98 N), and it is more than the about 273 N that the M4 preload screw gives (case
+eccentric-insert-preload). Panel E.
+
+**Rollers 2 and 3 outward and down along today's slope, carriage-bottom kept.** The rollers move
+outward and 0.35 mm down per mm, so they stick out of the slope face as today. The flat top stays at
+z 51.5.
+
+- Sharp edge: from 2 mm outward the strip lies on the edge between the slope and the flat top, now
+  higher than the rollers. Carriage-bottom carries 220 N (0.15 mm) or 520 N (0.25 mm) at 270 N.
+- Edge rounded R 40 or 80 mm: the strip clears the ceiling from 4 mm outward, but 0.25 mm still
+  presses about 160 N on the lower slope, about 10 mm from roller 1. That contact is also there today.
+- Rounded R 80 mm and the lower slope cut 2 mm deeper: the strip is free (panel F), but the fatigue
+  margin is −2 to −4 % and no pull up to 800 N meets the rule. Roller 1 carries about 790 N. For
+  0.2 mm, only 140 to 200 N works, with 13 to 16 % margin at 270 N.
+- Why: the strip still climbs at 19.44°, and the span from roller 1 to roller 2 gets shorter
+  (36.8 to 32.8 mm at 4 mm outward). The strip must bend as much in a shorter length, and roller 1
+  must press it flat harder. Only lowering the rollers *and* the flat top makes the climb gentler.
+
+A small radius on the edge between the slope and the flat top (about 5 mm) is still good in the pocket
+layouts: the strip never runs over a sharp corner.
+
+The solver has optional inputs for a carriage-bottom that stays in place: `edgeA`, `flatH`, `edgeR`,
+`reliefTo` and `reliefDepth` (`strip_model.js`). Unset, nothing changes; `check_model.mjs` checks this.
 
 ### How deep can the pocket be?
 

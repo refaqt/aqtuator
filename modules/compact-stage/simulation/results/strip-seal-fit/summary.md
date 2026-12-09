@@ -14,11 +14,17 @@ Case: [`cases/strip-seal-fit/`](../../cases/strip-seal-fit/).
 
 A 0.25 mm strip works at today's pull of 270 N when the magnet tracks sit in a pocket 2 mm deep
 and rollers 2 and 3 move 4 mm inward (pulls 120 to 560 N work, 47 % fatigue margin at 270 N), or
-in a pocket 3 mm deep alone (80 to 500 N, 40 %). A 0.2 mm strip needs a pocket of 1 to 2 mm.
+in a pocket 3 mm deep, with rollers 2 and 3 and the flat top 3 mm lower but not moved inward (80 to 500 N, 40 %). A 0.2 mm strip needs a pocket of 1 to 2 mm.
 Carriage-top keeps its ceiling. In EN AW-7075-T651 the M5 magnet track screws keep enough thread
 with a 3 mm pocket, for every screw class.
 
 Blocker: the NSK F692ZZ roller bearings (C0r 98 N) already carry about 95 N each today, and 123 to
 161 N with a 0.25 mm strip. Not checked yet: the base floor bend, the CAD collisions and the bend
 of carriage-bottom. Data: `thickness_sweep.csv`, `thickness.json`. Details: the case README,
-section "Thicker strip".
+section "Thicker strip". Drawing: `thickness_strip.svg`.
+
+Two other layouts do not work for 0.25 mm (`alternatives.json`). Rollers at today's height, only
+moved inward: the strip touches the ceiling until about 18 mm inward, and the cable slot allows about
+8 mm. Rollers outward and down along today's slope, with carriage-bottom kept: the strip lies on
+carriage-bottom. With the edge rounded and the lower slope cut back it is free, but the fatigue margin
+is below zero.
