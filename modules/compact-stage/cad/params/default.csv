@@ -140,6 +140,8 @@ rail_pin_land_h,3.5,mm,design,Niels Bosmans 2026-12-08; THK 515-3E A1-543 (SSR15
 rail_pin_csk_gap,0.1,mm,design,Niels Bosmans 2026-12-07,How much deeper the countersink is than the head at its working height. The head loads the pin before it can seat in the countersink
 rail_pin_land_w,12.5,mm,design,Niels Bosmans 2026-12-07,Distance from the rail side face to the far edge of an inner land. The countersink ends 1.8 mm before it
 rail_land_corner_r,3,mm,design,6 mm end mill,Radius of the inside vertical corners where an inner land meets the end wall or the end wall step
+rail_end_corner_r,4,mm,design,Niels Bosmans 2026-12-09 (8 mm end mill),Radius of the notch at each end of the reference rail shoulder and of the floor fillet at each end of the outer pin-side land. A notch and not a fillet at the shoulder: the 418 mm rail ends 1 mm from the end wall and must touch the shoulder to its end
+cavity_relief_r,6,mm,design,base Sketch (value of the existing model),Radius of the half-circle relief at each corner of the base cavity. The shoulder and the outer land fill it up to their top
 rail_pin_count,7,,design,Niels Bosmans 2026-12-07 (one pin at each rail screw),Number of pins in each pin row: one at each of the 7 rail screws
 rail_pin_axis,=rail_pin_d / 2 * (2 + 2 ** 0.5) + rail_pin_screw_d / 2 - (rail_pin_land_h - rail_pin_screw_k),mm,,,Distance from the rail side face to the axis of a pin screw. The head cone then touches the pin (case eccentric-insert-preload rail_pin.py geometry)
 rail_pin_groove_w,=rail_pin_axis,mm,,,Distance from the rail side face to the pin-side edge of a land. The edge lies on the screw axis: the half of each countersink on the pin side is cut away to the floor so it cannot block the head (Niels Bosmans 2026-12-08)
