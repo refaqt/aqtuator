@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2025-2026 Refaqt (BE 0804.145.539) and contributors -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seal strip and wiper: push-down across the width</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Seal strip and wiper</h1>
+    <p class="sub">How far does the wiper push the seal strip down, across the width of the compact stage?
+      Gmsh and CalculiX run on this PC.</p>
+  </div>
+  <p id="server" class="pill" role="status">Connecting to app.py…</p>
+</header>
+
+<div id="offline" class="banner" hidden>
+  <h2>Start app.py first</h2>
+  <p>This page needs the small program that runs Gmsh and CalculiX on this PC. In PowerShell, from the
+    repository root:</p>
+  <pre><code>python modules/compact-stage/simulation/cases/wiper-strip-deflection/app.py</code></pre>
+  <p>It opens <a href="http://127.0.0.1:8765">http://127.0.0.1:8765</a> by itself. Opening this file
+    straight from disk does not work.</p>
+</div>
+
+<main id="main" hidden>
+  <form id="form" class="inputs" novalidate>
+    <section class="card" aria-labelledby="h-strip">
+      <h2 id="h-strip">Strip</h2>
+      <div class="grid2">
+        <label class="wide">Material <select id="s-material"></select></label>
+        <label>Thickness (mm) <input id="s-t" type="number" step="0.01" min="0.05" max="0.6" required></label>
+        <label>Pull, whole strip (N) <input id="s-pull" type="number" step="5" min="20" max="1000" required></label>
+        <label>Strip in front of the carriage (mm) <input id="s-front" type="number" step="50" min="150" max="1000" required></label>
+        <label>Mesh <select id="s-mesh"><option value="normal">normal</option><option value="fine">fine (slower, for a check)</option></select></label>
+      </div>
+      <p class="hint" id="strip-hint"></p>
+    </section>
+
+    <section aria-labelledby="h-wipers">
+      <div class="row">
+        <h2 id="h-wipers">Wipers</h2>
+        <span class="row"><button type="button" id="reset" class="ghost">Defaults</button>
+        <button type="button" id="add" class="ghost">Add a wiper</button></span>
+      </div>
+      <p class="hint">Up to 4 wipers, shown side by side. Each is pressed on the same strip. The page keeps your
+        inputs in this browser; "Defaults" brings back the values of case.toml.</p>
+      <div id="wipers"></div>
+    </section>
+
+    <div class="actions">
+      <button type="submit" id="run" class="primary">Run</button>
+      <button type="button" id="check" class="ghost" aria-describedby="check-hint">Check wiper 1 (slow)</button>
+      <p id="form-error" class="error" role="alert" hidden></p>
+    </div>
+    <p id="check-hint" class="hint">Run uses the fast route: the strip response to unit loads, then the wiper curve.
+      "Check wiper 1" lays the strip in again and presses it with wiper 1 in one full non-linear run (about 15 min),
+      to test the fast route.</p>
+  </form>
+
+  <section class="results" aria-labelledby="h-results">
+    <h2 id="h-results" class="sr-only">Results</h2>
+    <div id="empty" class="state">
+      <h3>No result yet</h3>
+      <p>Set the strip and the wipers, then press <strong>Run</strong>. A wiper section takes a few minutes the
+        first time. The strip takes longer the first time for a new thickness, pull or material; after that it
+        comes from the cache and a new wiper is quick.</p>
+    </div>
+    <div id="busy" class="state" hidden aria-live="polite">
+      <h3 id="busy-title">Running…</h3>
+      <div class="bar" role="progressbar" aria-labelledby="busy-title" aria-valuemin="0" aria-valuemax="100">
+        <div id="bar-fill"></div></div>
+      <p id="busy-text" class="hint"></p>
+      <button type="button" id="cancel" class="ghost">Cancel</button>
+      <details><summary>CalculiX messages</summary><pre id="log"></pre></details>
+    </div>
+    <div id="failed" class="state error-box" hidden role="alert">
+      <h3>The run stopped</h3>
+      <p id="failed-text"></p>
+      <p class="hint">Change the inputs and press Run again. The messages above the error show where it stopped.</p>
+      <details><summary>CalculiX messages</summary><pre id="failed-log"></pre></details>
+    </div>
+    <div id="out" hidden>
+      <p id="stale" class="note warn-note" hidden>The inputs changed since this result. Press Run to update it.</p>
+      <div id="cards" class="cards"></div>
+      <figure class="fig">
+        <div class="row">
+          <figcaption>Strip across the width at the wiper</figcaption>
+          <div class="seg" role="group" aria-label="Lines in the figure">
+            <button type="button" id="show-worst" aria-pressed="true">Worst direction per wiper</button>
+            <button type="button" id="show-all" aria-pressed="false">Every direction</button>
+          </div>
+        </div>
+        <div id="fig-cross" class="svgbox"></div>
+        <div class="row">
+          <button type="button" id="dl-svg" class="ghost">Save figure (SVG)</button>
+          <button type="button" id="dl-csv" class="ghost">Save push-down (CSV)</button>
+        </div>
+      </figure>
+      <div id="per-run"></div>
+      <p id="check-out" class="note" hidden></p>
+    </div>
+  </section>
+</main>
+<template id="wiper-tpl">
+  <fieldset class="card wiper">
+    <legend class="wlegend">Wiper</legend>
+    <div class="row">
+      <label class="grow">Name <input data-k="name" maxlength="40" required></label>
+      <button type="button" class="ghost remove">Remove</button>
+    </div>
+    <p class="sub-h">Shape and material</p>
+    <div class="grid2">
+      <label class="wide">Section <select data-k="shape">
+        <option value="rect">Rectangle (felt strip)</option>
+        <option value="hemw_b">Hennig HEMW B (moulded lip)</option>
+        <option value="polygon">Any shape (points)</option></select></label>
+      <label class="wide">Material <select data-k="material_key"></select></label>
+    </div>
+    <div class="shape rect grid2">
+      <label>Width along the travel (mm) <input data-k="w" type="number" step="0.5" min="0.5" max="20"></label>
+      <label>Height (mm) <input data-k="h" type="number" step="0.5" min="0.5" max="20"></label>
+    </div>
+    <div class="shape hemw_b">
+      <div class="grid2">
+        <label>H, height (mm) <input data-k="H" type="number" step="0.1"></label>
+        <label>S, body height (mm) <input data-k="S" type="number" step="0.1"></label>
+        <label>W, body width (mm) <input data-k="W" type="number" step="0.1"></label>
+        <label>T, width to the lip tip (mm) <input data-k="T" type="number" step="0.1"></label>
+      </div>
+      <details><summary>Lip and insert (estimated from the drawing)</summary>
+        <div class="grid2">
+          <label>Lip root u (mm) <input data-k="lip_root_u" type="number" step="0.05"></label>
+          <label>Body cut v (mm) <input data-k="body_cut_v" type="number" step="0.05"></label>
+          <label>Tip face height (mm) <input data-k="tip_face_h" type="number" step="0.05"></label>
+          <label>Insert u from, to (mm) <input data-k="insert_u" placeholder="1.55 2.35"></label>
+          <label>Insert v from, to (mm) <input data-k="insert_v" placeholder="3.6 9.3"></label>
+        </div>
+      </details>
+    </div>
+    <div class="shape polygon">
+      <label>Points, one "u v" per line, counter-clockwise (u along the travel, v up)
+        <textarea data-k="points" rows="5" spellcheck="false"></textarea></label>
+      <label>Clamped edges, one "u0 v0 u1 v1" per line (held by the carriage)
+        <textarea data-k="clamped" rows="3" spellcheck="false"></textarea></label>
+    </div>
+    <div class="custom grid2" hidden>
+      <label>Kind <select data-k="c_kind"><option value="rubber">rubber</option><option value="felt">felt</option>
+        <option value="elastic">elastic</option></select></label>
+      <label class="c rubber">Shore A <input data-k="c_shore" type="number" step="1" min="30" max="95"></label>
+      <label class="c rubber elastic">E (MPa, optional for rubber) <input data-k="c_E" type="number" step="0.1"></label>
+      <label class="c elastic">Poisson's ratio <input data-k="c_nu" type="number" step="0.01" value="0.3"></label>
+      <label class="c felt wide">Felt table: strain and stress (kPa), one "strain stress" per line
+        <textarea data-k="c_table" rows="4" spellcheck="false">0 0
+0.1 6.9
+0.2 17.7
+0.3 35.6</textarea></label>
+    </div>
+    <p class="sub-h">How it is pressed and placed</p>
+    <div class="grid2">
+      <label>Press-in below the strip top (mm) <input data-k="press" type="number" step="0.05" min="0.05" max="3" required></label>
+      <label>Friction coefficient <input data-k="mu" type="number" step="0.05" min="0" max="2" required></label>
+      <label>Position x0 from the carriage end face (mm) <input data-k="x0" type="number" step="0.1"></label>
+      <label class="wide">Section u points <select data-k="dir"><option value="1">into the carriage (+x)</option>
+        <option value="-1">out of the carriage (−x)</option></select></label>
+    </div>
+    <p class="hint mat-note"></p>
+  </fieldset>
+</template>
+<script src="app.js"></script>
+</body>
+</html>

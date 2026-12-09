@@ -254,3 +254,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-08 | [Soft wiper behind the brass scraper: own designs dropped, a bought wiper next](2026-12-08_wiper-behind-the-brass-scraper.md) | engineering, cad, simulation, purchasing | 9 |
 | 2026-12-08 | [THK SSR guides, lands from end wall to end wall, half countersinks](2026-12-08_thk-guides-and-half-countersinks.md) | cad, engineering, simulation | 1 |
 | 2026-12-09 | [Millable ends of the rail shoulder and the outer land in the base](2026-12-09_millable-rail-ends-in-the-base.md) | cad | 2 |
+| 2026-12-09 | [Wiper and seal strip model: push-down across the width of the stage](2026-12-09_wiper-strip-deflection.md) | engineering, simulation, software |  |

@@ -15,6 +15,7 @@ build them. Studies that are not about one stage family stay in the repository-w
 | [`strip-pull`](cases/strip-pull/) | Python and Node | How far must the strip ends move for a given pull, and how hard does a 0.15 mm strip press on carriage-top? |
 | [`strip-end-insert`](cases/strip-end-insert/) | Python with cadquery-ocp (no FreeCAD) and scipy | Does the corner insert concept for the strip ends fit the base and the carriage (with corner pockets and a spring end), and how does its pull spread across the strip? |
 | [`strip-seal-fit`](cases/strip-seal-fit/) | Node | How far must seal strip rollers 2 and 3 go down, and which pull keeps the strip off both carriage halves with an infinite fatigue life? |
+| [`wiper-strip-deflection`](cases/wiper-strip-deflection/) | Python with numpy, Gmsh and CalculiX (from FreeCAD 1.1); local page `app.py` | How far does a wiper (felt or a moulded lip, any material and cross-section) push the seal strip down across the width of the stage, with the two real top rollers? |
 
 Results summaries belong in `results/<case-slug>/summary.md`. Heavy outputs
 (`results/<case>/exports/`) are gitignored.
