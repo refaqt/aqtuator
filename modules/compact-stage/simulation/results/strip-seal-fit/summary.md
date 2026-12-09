@@ -9,3 +9,16 @@ The preload screw sits 6.5 mm from the base end, with the magnet ring cut in two
 strip end then carries the 270 N with a factor of 2.7 to yield. At 4.5 mm it would yield.
 
 Case: [`cases/strip-seal-fit/`](../../cases/strip-seal-fit/).
+
+## Thicker strip (2026-12-09)
+
+A 0.25 mm strip works at today's pull of 270 N when the magnet tracks sit in a pocket 2 mm deep
+and rollers 2 and 3 move 4 mm inward (pulls 120 to 560 N work, 47 % fatigue margin at 270 N), or
+in a pocket 3 mm deep alone (80 to 500 N, 40 %). A 0.2 mm strip needs a pocket of 1 to 2 mm.
+Carriage-top keeps its ceiling. In EN AW-7075-T651 the M5 magnet track screws keep enough thread
+with a 3 mm pocket, for every screw class.
+
+Blocker: the NSK F692ZZ roller bearings (C0r 98 N) already carry about 95 N each today, and 123 to
+161 N with a 0.25 mm strip. Not checked yet: the base floor bend, the CAD collisions and the bend
+of carriage-bottom. Data: `thickness_sweep.csv`, `thickness.json`. Details: the case README,
+section "Thicker strip".
