@@ -104,6 +104,170 @@ leaves only 1 mm of aluminium between the M4 thread and the slot face at 10 mm; 
 
 The load is static: the preload screws come out once the corner screws are tight.
 
+## Thicker strip: 0.2 or 0.25 mm (2026-12-09)
+
+Can the strip be 0.2 or 0.25 mm thick? A thicker strip pushes back harder on the wiper. Today it
+would touch carriage-top, or it would need a much higher pull. The idea: sink the two magnet tracks
+into a pocket in the base floor. Then the forcer, the middle of carriage-bottom and rollers 2 and 3
+all go down by the pocket depth (the drop). Rollers 2 and 3 can also move inward, towards each
+other (the shift). Both make the strip slope from roller 1 to roller 2 lower.
+
+```bash
+node modules/compact-stage/simulation/cases/strip-seal-fit/thickness.mjs
+python modules/compact-stage/simulation/cases/strip-seal-fit/stator_thread.py
+```
+
+`thickness.mjs` takes about 90 seconds. It writes `thickness_sweep.csv` and `thickness.json` to
+[`results/strip-seal-fit/`](../../results/strip-seal-fit/). It uses the same solver and the same
+choice rule as `fit.mjs`. Carriage-top keeps its ceiling at z 53.5 and its 19.44° slopes.
+Carriage-bottom keeps its 19.44° slope and its flat top at the height of the roller 2 and 3 tops.
+The strip pocket is as deep as the strip, so the strip top stays at z 40.
+
+### The strip
+
+| Strip | Layout | Pulls that meet the choice rule | Fatigue margin at 270 N | Force on rollers 1 (one place) |
+| --- | --- | --- | --- | --- |
+| 0.15 mm | today (no drop) | 200 to 340 N | 32 % | 380 N |
+| 0.20 mm | today | none | contact | — |
+| 0.20 mm | drop 1 mm | 140 to 340 N | 29 % | 512 N |
+| 0.20 mm | drop 2 mm | 80 to 480 N | 42 % | 466 N |
+| 0.25 mm | today | none | contact | — |
+| 0.25 mm | drop 2 mm | 160 to 320 N | 25 % | 643 N |
+| 0.25 mm | drop 2 mm, shift 4 mm | 120 to 560 N | 47 % | 548 N |
+| 0.25 mm | drop 3 mm | 80 to 500 N | 40 % | 578 N |
+| 0.25 mm | drop 3 mm, shift 4 mm | 60 to 820 N | 65 % | 492 N |
+
+The full table (drop 0 to 4 mm, shift 0 to 12 mm) is printed by the script.
+
+- **A 0.25 mm strip works at today's pull of 270 N** with a drop of 2 mm and a shift of 4 mm, or
+  with a drop of 3 mm alone (rollers 2 and 3 and the flat top 3 mm lower, not moved inward). The gaps at 270 N are the same as today: 0.50 mm to carriage-top at
+  rollers 1 and 4, about 0.1 mm to carriage-bottom next to rollers 2 and 3.
+- **No higher pull is needed.** At 270 N, the stress at the strip end (see below) goes with pull
+  divided by thickness, so it is 40 % lower at 0.25 mm than today. The preload screw and the hole
+  stay as they are.
+- The fatigue limit at 0.25 mm is the value Alleima measured (775 MPa). At 0.15 mm it is
+  extrapolated.
+- **The limit is the arch over rollers 2 and 3 under the flat ceiling of carriage-top.** Do not
+  lower that ceiling with the rollers. A run with the ceiling lowered too needed 280 N or more for
+  0.25 mm.
+- **Carriage-bottom must not get a gentler flat slope.** A run with carriage-bottom sloped along
+  the line from roller 1 to roller 2 put the strip on carriage-bottom near roller 1 at every pull up
+  to about 500 N (0.2 mm) and 1080 N (0.25 mm). Where carriage-bottom cannot follow the 19.44°
+  plane (above the end-stop dampers), its top must follow the strip with a gap.
+
+![The 0.25 mm strip at 270 N in six layouts](../../results/strip-seal-fit/thickness_strip.svg)
+
+*The 0.25 mm strip at 270 N, drawn from `thickness_fig.mjs`. The strip is solved without carriage
+walls, so a contact shows as the strip crossing a carriage face. A: the strip seal page in its
+default layout. B: today's CAD. C: a 3 mm pocket. D: a 2 mm pocket and 4 mm inward. E and F: the
+alternatives below. Heights are drawn 4 times larger than lengths.*
+
+**Check it on the strip seal page.** The page has no pocket input. Set the thickness to 0.25 mm,
+"Height 2/3 above 1/4" to −1.5 mm (today 1.5 mm, minus the 3 mm drop) and the pull to about 270 N.
+The arch then stays about 2.4 mm under the ceiling. In its default layout (1.85 mm), the page shows
+the arch 3.07 mm above rollers 2 and 3 and into the ceiling: panel A, which is right.
+
+### Alternatives that do not work (`alternatives.mjs`)
+
+```bash
+node modules/compact-stage/simulation/cases/strip-seal-fit/alternatives.mjs
+```
+
+It takes about 90 seconds and writes `alternatives.json`. Strip 0.25 mm, pull 270 N, unless noted.
+
+**Rollers 2 and 3 at today's height, only moved inward.** With a 3 mm pocket the forcer and the flat
+top of carriage-bottom can go 3 mm lower, but the rollers stay where they are.
+
+| Inward move | Free strip: room under the ceiling | With walls: push from carriage-top | Pulls that work |
+| --- | --- | --- | --- |
+| 0 mm | −1.24 mm (contact) | 27 N | none |
+| 4 mm | −0.87 mm | 21 N | none |
+| 8 mm (the most the cable slot allows) | −0.56 mm | 12 N | 420 to 460 N |
+| 12 mm | −0.30 mm | 6 N | 360 to 680 N |
+| 20 mm | +0.15 mm | 0 | 240 to 800 N |
+
+The strip touches the ceiling in the middle until about 18 mm inward. Lowering the flat top changes
+nothing: the contact is above the strip. The 420 N that works at 8 mm puts 167 N on each bearing of
+roller 1 (C0r 98 N), and it is more than the about 273 N that the M4 preload screw gives (case
+eccentric-insert-preload). Panel E.
+
+**Rollers 2 and 3 outward and down along today's slope, carriage-bottom kept.** The rollers move
+outward and 0.35 mm down per mm, so they stick out of the slope face as today. The flat top stays at
+z 51.5.
+
+- Sharp edge: from 2 mm outward the strip lies on the edge between the slope and the flat top, now
+  higher than the rollers. Carriage-bottom carries 220 N (0.15 mm) or 520 N (0.25 mm) at 270 N.
+- Edge rounded R 40 or 80 mm: the strip clears the ceiling from 4 mm outward, but 0.25 mm still
+  presses about 160 N on the lower slope, about 10 mm from roller 1. That contact is also there today.
+- Rounded R 80 mm and the lower slope cut 2 mm deeper: the strip is free (panel F), but the fatigue
+  margin is −2 to −4 % and no pull up to 800 N meets the rule. Roller 1 carries about 790 N. For
+  0.2 mm, only 140 to 200 N works, with 13 to 16 % margin at 270 N.
+- Why: the strip still climbs at 19.44°, and the span from roller 1 to roller 2 gets shorter
+  (36.8 to 32.8 mm at 4 mm outward). The strip must bend as much in a shorter length, and roller 1
+  must press it flat harder. Only lowering the rollers *and* the flat top makes the climb gentler.
+
+A small radius on the edge between the slope and the flat top (about 5 mm) is still good in the pocket
+layouts: the strip never runs over a sharp corner.
+
+The solver has optional inputs for a carriage-bottom that stays in place: `edgeA`, `flatH`, `edgeR`,
+`reliefTo` and `reliefDepth` (`strip_model.js`). Unset, nothing changes; `check_model.mjs` checks this.
+
+### How deep can the pocket be?
+
+The M5 screws of the magnet tracks go into threads tapped through the floor. The floor under the
+tracks is 9.5 mm: 10 mm, less the 0.5 mm recess in the base bottom. About 1 mm is lost at the start
+and the exit of the thread. So a pocket of depth p leaves 8.5 − p mm of thread. Base alloy:
+EN AW-7075-T651 (Niels Bosmans, 2026-12-09), Rm 530 MPa (EN 485-2, 25 to 50 mm plate).
+
+| Screw class | Breaks at | Thread for a thread stronger than the screw | Deepest pocket |
+| --- | --- | --- | --- |
+| 8.8 | 11.4 kN | 3.5 mm | 5.0 mm |
+| 10.9 | 14.8 kN | 4.5 mm | 4.0 mm |
+| 12.9 | 17.3 kN | 5.3 mm | 3.2 mm |
+
+**A 3 mm pocket works with every screw class** and leaves 6.5 mm of floor. The real load is far
+below these values: the 963 N attraction of the forcer is about 240 N per screw. The thread shear
+estimate uses τ = 0.6 Rm and a factor 0.75: both are common estimates, not confirmed.
+
+### How far can rollers 2 and 3 move inward?
+
+Both must move by the same amount: one strip runs over both, and the stage is symmetric. Read from
+the assembly:
+
+- Roller 2 meets the motor cable slot in the top of carriage-bottom (x ≈ 179.7 mm on side b). Its
+  outer end is at 167.67 mm. With a wall, about 8 mm is the most.
+- Roller 3 alone has about 22 mm, up to the read head cable clamp (x 241.6 mm).
+- Rollers 2 and 3 sit above the guide blocks. Moving inward takes them away from the block screws.
+
+Plan for 4 mm. More needs the motor cable slot moved.
+
+### What else blocks this
+
+- **Roller bearings, a blocker.** NSK gives the F692ZZ a static load rating C0r of 98 N and a
+  dynamic rating Cr of 365 N (stoq table, from the NSK web table). Today each bearing of rollers 1
+  and 4 carries about 95 N (380 N over four bearings): C0r / load = 1.03. With 0.25 mm it carries
+  123 to 161 N (C0r / load 0.6 to 0.8). The rollers need a bearing with a higher rating, from the
+  maker's own table. This also needs a look for today's 0.15 mm strip. The roller forces come from
+  the model with an estimated magnet bed (20 N/mm³), so they must be checked.
+- **End-stop dampers.** They sit in the ends of carriage-bottom with their top at z 38. They can go
+  down by the pocket depth with the magnet tracks. Check in the CAD that carriage-bottom keeps a wall
+  over them.
+- **Base floor.** A 6.5 mm floor bends about (9.5 / 6.5)³ = 3.1 times more under the attraction.
+  Hand estimate, a 150 mm wide strip of floor between the rails (138 mm) with 963 N in the middle,
+  ends clamped: 17 µm at 9.5 mm, 35 µm at 7.5 mm, 54 µm at 6.5 mm (four times that with free ends).
+  This moves with the forcer. It must be checked with a finite element model against STG-05 and
+  STG-06. Not done.
+- **The wiper.** Over the 176 mm open slot, the pull gives most of the stiffness against the wiper.
+  The extra bending stiffness of a 0.25 mm strip must be added to the wiper estimate, not assumed.
+- **End ramp.** The strip bends once over the R15 ramp under the end clamp: E·t / 2R = 1540 MPa at
+  0.25 mm (1230 MPa at 0.2 mm), against Rp0.2 1975 MPa. A one-time load, so it is acceptable.
+- **CAD:** the magnet track holes (base `Hole001`) are plain 5.5 mm holes, but the architecture
+  says threaded M5. Fix this with the pocket.
+
+Not checked: collisions in the CAD (dampers, cable slots, block screws under rollers 2 and 3), the
+bend of carriage-bottom with a lower top, the base floor, and the strip pocket, clamp and scraper
+heights for a thicker strip.
+
 ## Limits
 
 - The fatigue limit of 903 MPa at 0.15 mm is extrapolated from the Alleima values measured at
