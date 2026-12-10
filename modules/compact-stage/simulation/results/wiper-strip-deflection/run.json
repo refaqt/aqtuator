@@ -1,33 +1,33 @@
 {
   "schema": "doqs-simulation-run-v1",
   "case": "modules/compact-stage/wiper-strip-deflection",
-  "started_utc": "2026-12-09T20:14:04Z",
-  "finished_utc": "2026-12-09T20:14:07Z",
+  "started_utc": "2026-12-10T09:18:45Z",
+  "finished_utc": "2026-12-10T09:18:49Z",
   "stage": "all",
   "tool": {
     "name": "gmsh-calculix",
     "version": "python 3.13.18, This is Version 2.24"
   },
-  "repository_commit": "97ffba7ff57ad988f7349ecad677582c113eb13c",
+  "repository_commit": "f5c450ffec3823bf49bb79cd32fd2f6358368048",
   "inputs": {
     "model": "default",
     "case": {
-      "README.md": "a81106fc41822689a09657445fba1c05097f2ba910f5dc2a27ca1bb916a0297d",
+      "README.md": "77f70621544e107562e8a0eff17a9c72e45407e32689f470df5af3d3747c1347",
       "app.py": "9f7ff15543c3b8269a91dcc0e0dfefd20ca0f6320c6781a5cdf5d555aa9756ee",
       "case.toml": "681c888476ff31dccd5c5fc7ddddd1a86587bb5d22c3dd061766371518efd313",
-      "checks.py": "3b06b75a268a2254464943bef3a691a3514b801c9075431e867f9fcda7a99d8c",
+      "checks.py": "9df7ff0219d5ed093eac381d5ac641367d557fc2ae2f64505f2f1f3e2a2debf2",
       "couple.py": "61e82a4cf61af346ff65bf65690a4cc869d800d69c0067b305b9c5879701ab9f",
-      "engine.py": "bd083c342eaf55da8785ae98ee4aafc74f4709be749bfe34f277b70e2545356a",
+      "engine.py": "47ff3db023951b3289e94dff85c8ec998bd621cb7c293051f35cbaa8ba2815a8",
       "figs.py": "94aeec2b5d5f41472df1f2a16129c153585371b870ad6c6ae98c1c47221c6bea",
       "materials.py": "362ad3a0505d24bf26a1d1a26b6328f5f8dbb8f4006fd605bd5b9aeed57ee1e3",
       "run.py": "c26cc3b9f0d00e66b12e469ba982eaa7ab099fc695b4130dce282dd2ce4293dc",
       "sections.py": "024f098a1fde217d93c4df0f61b97251e862368c5009ad1e8c9cd6e1770e6e00",
       "strip_fe.py": "ea3b25760f851a3e2446d59780aba7fa9821f4dc7e4d3eeab8b0b019037609fd",
-      "tools.py": "ad8d7b1e3981d0636df81c5bfbcdb3ad49254d6853d5dd9bc6e3475f4655ef31",
-      "web/app.js": "277ff1deeb9b5093b930762f09cd7f1df6e8b3810cd738b6c57922792b719195",
-      "web/index.html": "b03ded2709db612caa96fd052d905f336192dbd9a164f0e501f2931635527d48",
-      "web/style.css": "1a02d3b42b0ea00cc6425119d9ffa7047c193fd8055886b246525c6eae5966d7",
-      "wiper_fe.py": "13a7b21f86f4c82b5e54c4e327bfd88417bd17b4ce96b1722594b454a4551e94"
+      "tools.py": "7fd5fdd94c730c8a9ffef317ee9834ea28b42260c9d304e75ddfc3da83716e5d",
+      "web/app.js": "b006ead95d34e4fb5b1f29272d94339d7e5ab6cad4b742fe8458eb7b462a2f4d",
+      "web/index.html": "7fc9753c568f9dfe1af28c4a91a7dfb4060c24cf3534bb867710a6aa578c3db6",
+      "web/style.css": "751715818e249a249d31078d7df6dbb209cea461bbf01a378967ca9784cae7f5",
+      "wiper_fe.py": "1308558b16200240f0a804b88f6c08a436e2f3baa250f82b72714a1803503101"
     },
     "params": {
       "strip_pull": {
