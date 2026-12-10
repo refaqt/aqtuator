@@ -738,6 +738,32 @@ package CompactStage {
         attribute grooveDepth : LengthValue = 1.1 [mm];
     }
 
+    port def LubePortInterface_v1 {
+        doc /*
+         * The grease port on the end face of a THK SSR15XV1UU block: the
+         * plain 4 mm hole of the drive-in grease nipple PB1021B. The nipple
+         * has a 4 mm pin, 4.5 mm long (THK sheet A24-36). The hole axis is
+         * 4.5 mm under the block top, on the centre line (N in catalogue
+         * 515-3E, A1-114 and A1-115). An Indunorm Adapter-PB1021-M5 takes
+         * the place of the nipple; its 7 mm pin goes into the hole. Whether
+         * the hole takes the full 7 mm is not confirmed. In the CAD, the
+         * frame IF_lube_port of the block joins the frame IF_block of the
+         * adapter.
+         */
+        attribute holeDiameter : LengthValue = 4 [mm];
+    }
+
+    port def LubeFittingPortInterface_v1 {
+        doc /*
+         * M5 internal thread, 5 mm long, in the outer end of the Indunorm
+         * Adapter-PB1021-M5, for a tube fitting such as Indunorm
+         * Schmieranschluss-M5-G or -M5-W (Indunorm Zubehör catalogue 2014,
+         * pages 10 to 12). The frame IF_port of the adapter sits on its
+         * outer end face, Z out of the hole. No fitting is in the CAD yet.
+         */
+        attribute threadDepth : LengthValue = 5 [mm];
+    }
+
     port def FittingPortInterface_v1 {
         doc /*
          * M5 thread tapped in the printed head of the cooling block, 5 mm
@@ -913,6 +939,7 @@ package CompactStage {
          * four.
          */
         port mountTop : ~BlockMountInterface_v3;
+        port lubePort : LubePortInterface_v1;
     }
 
     part def Forcer {
@@ -1078,6 +1105,10 @@ package CompactStage {
         part spacerEnd : WiperSpacer;
         part feltStart : WiperFelt;
         part feltEnd : WiperFelt;
+        part lubeAdapterAStart : LubeAdapter;
+        part lubeAdapterAEnd : LubeAdapter;
+        part lubeAdapterBStart : LubeAdapter;
+        part lubeAdapterBEnd : LubeAdapter;
 
         // Interfaces of the whole stage
         port machineMount : BaseMountInterface_v1;
@@ -1125,6 +1156,12 @@ package CompactStage {
         connect carriageBottom.blockAEndMount to blockAEnd.mountTop;
         connect carriageBottom.blockBStartMount to blockBStart.mountTop;
         connect carriageBottom.blockBEndMount to blockBEnd.mountTop;
+
+        // LubeAdapter: one in the grease nipple hole of each guide block
+        connect blockAStart.lubePort to lubeAdapterAStart.block;
+        connect blockAEnd.lubePort to lubeAdapterAEnd.block;
+        connect blockBStart.lubePort to lubeAdapterBStart.block;
+        connect blockBEnd.lubePort to lubeAdapterBEnd.block;
         connect carriageBottom.forcerMount to forcer.mountTop;
         connect carriageBottom.motorPlugPassage to forcer.cablePlug;
 
@@ -1334,6 +1371,19 @@ package CompactStage {
          * cad/parts/wiper-felt/. Two per stage.
          */
         port carriageTop : ~EndWiperInterface_v1;
+    }
+
+    part def LubeAdapter {
+        doc /*
+         * Lubrication Adapter, bought:
+         * stoq:indunorm/grease-nipple-adapter#Adapter-PB1021-M5. From the
+         * parts library in modules/stoq/. It goes into the grease nipple
+         * hole of a guide block in place of the THK nipple, and takes an
+         * M5 tube fitting. The stage has four, one on each block, pointing
+         * to the carriage centre like the nipples did.
+         */
+        port block : ~LubePortInterface_v1;
+        port port : LubeFittingPortInterface_v1;
     }
 
     // ---------------------------------------------------------------------

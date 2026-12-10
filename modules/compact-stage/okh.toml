@@ -132,3 +132,8 @@ sysml  = "WiperFelt"
 
 [[hasComponent]]
 component = "https://github.com/refaqt/aqtuator/blob/main/modules/compact-stage/modules/drive-wiring/okh.toml"
+
+[[bought-part]]
+bom   = "MEC-021"
+part  = "stoq:indunorm/grease-nipple-adapter#Adapter-PB1021-M5"
+sysml = "LubeAdapter"
