@@ -1,0 +1,102 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Checks the cable files against pin tables typed in again from the makers' documents.
+
+The expected tables below are written from the documents, not copied from the YAML files, so a
+typing error in one of them shows up as a failure. Run from the repository root:
+
+    python -m unittest discover -s modules/compact-stage/modules/drive-wiring/tests -v
+"""
+
+import unittest
+from pathlib import Path
+
+import yaml
+
+MODULE = Path(__file__).resolve().parents[1]
+CABLES = MODULE / "manufacturing" / "cables"
+CABINET = MODULE / "manufacturing" / "cabinet"
+
+
+def links(path: Path) -> set[tuple[str, str, str, str]]:
+    """Every wire as (left connector, left pin, right connector, right pin)."""
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    cables = data.get("cables", {})
+    result = set()
+    for conn_set in data["connections"]:
+        names = [next(iter(item)) if isinstance(item, dict) else item for item in conn_set]
+        index = next(i for i, name in enumerate(names) if name in cables)
+        left, right = conn_set[index - 1], conn_set[index + 1]
+        if not (isinstance(left, dict) and isinstance(right, dict)):
+            continue  # a simple connector such as a shield clamp
+        (lname, lpins), = left.items()
+        (rname, rpins), = right.items()
+        for lp, rp in zip(lpins, rpins):
+            result.add((lname, str(lp), rname, str(rp)))
+    return result
+
+
+class FeedbackCable(unittest.TestCase):
+    def test_rsf_plug_to_cn7(self):
+        # RSF MC 15 catalogue, page 03, BiSS/Cu, 15-pin D-sub:
+        #   UP 4, sensor UP 12, 0 V 2, sensor 0 V 10, SLO+ 5, SLO- 13, MA+ 8, MA- 15.
+        # Inovance SV680N-INT User Guide EN B00, CN7, p. 128:
+        #   DATA+ 5, DATA- 10, CLK+ 14, CLK- 15, +5 V 8, GND 9.
+        rsf = {"MA+": 8, "MA-": 15, "SLO+": 5, "SLO-": 13, "UP": 4, "SUP": 12, "0V": 2, "S0V": 10}
+        cn7 = {"MA+": 14, "MA-": 15, "SLO+": 5, "SLO-": 10, "UP": 8, "SUP": 8, "0V": 9, "S0V": 9}
+        expected = {("X4", str(rsf[s]), "X5", str(cn7[s])) for s in rsf}
+        expected.add(("X4", "Hood", "X5", "Housing"))
+        self.assertEqual(links(CABLES / "feedback-cable.yml"), expected)
+
+
+class LamotionAdapter(unittest.TestCase):
+    def test_lamotion_plug_to_rsf_layout(self):
+        # LAMOTION ABS data sheet V1.44, page 06, "-M" layout of the D-sub male plug:
+        #   5 V 4 and 5, 0 V 8 and 9, MA+ 2, MA- 3, SLO+ 6, SLO- 7.
+        # The other end copies the RSF layout (see the test above).
+        expected = {
+            ("X6", "2", "X7", "8"), ("X6", "3", "X7", "15"),
+            ("X6", "6", "X7", "5"), ("X6", "7", "X7", "13"),
+            ("X6", "4", "X7", "4"), ("X6", "5", "X7", "12"),
+            ("X6", "8", "X7", "2"), ("X6", "9", "X7", "10"),
+            ("X6", "Hood", "X7", "Hood"),
+        }
+        self.assertEqual(links(CABLES / "lamotion-adapter.yml"), expected)
+
+
+class MotorCable(unittest.TestCase):
+    def test_mk21_plug_to_drive(self):
+        # Saho Robot MK21 wiring sheet, 2025-12-16: A1 U, A2 V, A3 W, A4 PE, 1 and 2 thermal switch.
+        # Inovance User Guide p. 92 (U V W PE) and p. 132 (CN8: 1 PTC, 2 COM-).
+        expected = {
+            ("X1", "A1", "X2", "U"), ("X1", "A2", "X2", "V"),
+            ("X1", "A3", "X2", "W"), ("X1", "A4", "X2", "PE"),
+            ("X1", "1", "X3", "1"), ("X1", "2", "X3", "2"),
+        }
+        self.assertEqual(links(CABLES / "motor-cable.yml"), expected)
+
+
+class BenchCabinet(unittest.TestCase):
+    def setUp(self):
+        self.links = links(CABINET / "bench-cabinet.yml")
+
+    def test_main_circuit_goes_through_the_contactor(self):
+        self.assertIn(("K1", "2/T1", "A1", "L1"), self.links)
+        self.assertIn(("K1", "4/T2", "A1", "L2"), self.links)
+
+    def test_control_power_does_not_go_through_the_contactor(self):
+        self.assertIn(("Z1", "L'", "A1", "L1C"), self.links)
+        self.assertIn(("Z1", "N'", "A1", "L2C"), self.links)
+
+    def test_sto_inputs_get_24_v_only_through_the_emergency_stop(self):
+        # CN6, User Guide p. 126: 2 internal 24 V, 3 STO1, 4 STO2.
+        self.assertIn(("S1", "12", "CN6", "3"), self.links)
+        self.assertIn(("S1", "22", "CN6", "4"), self.links)
+        direct = {link for link in self.links if link[0] == "CN6" and link[2] == "CN6"}
+        self.assertEqual(direct, set(), "STO must not be bridged straight to 24 V")
+
+    def test_drive_is_earthed(self):
+        self.assertIn(("A1", "PE", "PE", "3"), self.links)
+
+
+if __name__ == "__main__":
+    unittest.main()

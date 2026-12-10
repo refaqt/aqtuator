@@ -88,6 +88,7 @@ td.num{font-variant-numeric:tabular-nums;font-family:var(--font-mono);font-size:
 <header style="display:flex;flex-direction:column;gap:8px">
   <h1>MK21 to Inovance SV680N Cabling</h1>
   <p class="lead">All electronics, cables and plugs the AQTUATOR CS stage needs to connect the MAXWELL MK21 motor (with its standard D-sub plug) and either the RSF AK MC 15 B or the LAMOTION ABS read head to an Inovance SV680NS5R5I-GINT drive. This is the drive in the Act in Time quote S11404 of 3 December 2026. Status: 3 December 2026, from the Inovance SV680N-INT Series Servo Drive User Guide EN B00 (PS00021314), the RSF and LAMOTION data sheets and the Saho Robot wiring sheet of the MK21. Page numbers are the numbers printed on the pages of the User Guide.</p>
+  <p class="note"><b>Update 10 December 2026:</b> the design now lives in <code>modules/compact-stage/modules/drive-wiring/</code>. Its WireViz files (cables) and its bench cabinet file are the source; its README shows the drawings on GitHub. This page is kept as the first overview. The LAMOTION head ordered from Saho is <b>AL26B100-05MUL</b> (26 bit, 100 nm, 0.5 m cable, 9-pin D-sub), not the AL32B050-30MUL in the parts library: same pins and supply, but set the data length H00.43 = 26 for it.</p>
 </header>
 
 <section>

@@ -1,0 +1,26 @@
+Id	Description	Qty	Unit	Designators
+1	Connector, Contactor Schneider LC1D09P7 (coil 230 VAC), 8 pins	1		K1
+2	Connector, EMC filter Schaffner FN2090-8-06, 5 pins	1		Z1
+3	Connector, Emergency stop button, 3 NC contacts, 6 pins	1		S1
+4	Connector, Fuse holder, 2 poles, 12 A fuses, 4 pins	1		F1
+5	Connector, Mains plug, 230 VAC single phase, TN system, 3 pins	1		X0
+6	Connector, PE bar of the cabinet, 4 pins	1		PE
+7	Connector, SV680N CN6 STO plug (in the box), 4 pins	1		CN6
+8	Connector, SV680NS5R5I-GINT power plug (spring plug, in the box), 6 pins	1		A1
+9	Connector, Start button, 1 NO contact, 2 pins	1		S2
+10	Wire, Coil return, self-hold bridge and PE wires, 0.75 mm², BU	0	m	W16
+11	Wire, Coil return, self-hold bridge and PE wires, 0.75 mm², GNYE	0	m	W16
+12	Wire, Coil return, self-hold bridge and PE wires, 0.75 mm², RD	0	m	W16
+13	Wire, Contactor coil circuit, 230 VAC, 0.75 mm², RD	0	m	W15
+14	Wire, Contactor to drive main circuit, 0.75 mm², BN	0	m	W13
+15	Wire, Contactor to drive main circuit, 0.75 mm², BU	0	m	W13
+16	Wire, Filter to contactor, 0.75 mm², BN	0	m	W12
+17	Wire, Filter to contactor, 0.75 mm², BU	0	m	W12
+18	Wire, Filter to drive control power (before the contactor), 0.75 mm², BN	0	m	W14
+19	Wire, Filter to drive control power (before the contactor), 0.75 mm², BU	0	m	W14
+20	Wire, Fuse to filter, 0.75 mm², BN	0	m	W11
+21	Wire, Fuse to filter, 0.75 mm², BU	0	m	W11
+22	Wire, Mains in, 0.75 mm², BN	0	m	W10
+23	Wire, Mains in, 0.75 mm², BU	0	m	W10
+24	Wire, Mains in, 0.75 mm², GNYE	0	m	W10
+25	Wire, STO wires, drive 24 V through the emergency stop, 0.5 mm², BU	0	m	W17

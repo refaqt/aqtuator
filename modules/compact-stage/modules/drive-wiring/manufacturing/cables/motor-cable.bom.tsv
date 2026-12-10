@@ -1,0 +1,7 @@
+Id	Description	Qty	Unit	Designators
+1	Cable, Motor power, 4 x 1 mm2, shielded (braid at least 85 %), 4 x 1 mm² shielded	0	m	W1
+2	Cable, PTC pair, 2 x 0.25 mm2 or more, own shield, 2 x 0.25 mm² shielded	0	m	W2
+3	Connector, CN8 brake and PTC plug of the drive, 2 x 3 spring plug, in the drive box, 6 pins	1		X3
+4	Connector, D-sub 9W4 socket (female), metal hood, mates the MK21 plug, 10 pins	1		X1
+5	Connector, Motor terminal plug of the drive, spring plug, in the drive box (terminal kit S6-C58), 4 pins	1		X2
+6	Connector, Shield clamp on the drive earth (PE)	1		

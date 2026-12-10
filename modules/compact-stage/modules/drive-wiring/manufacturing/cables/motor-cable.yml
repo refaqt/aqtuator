@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: CERN-OHL-S-2.0
+# Motor cable: MAXWELL MK21 plug to the Inovance SV680N motor terminal and CN8.
+# Drawn with WireViz (https://github.com/wireviz/WireViz). Render with ../../render.py.
+#
+# Sources (page numbers are the numbers printed on the page):
+# - MK21 plug pins: Saho Robot MK21 wiring sheet, 2025-12-16
+#   (docs/documentation/maxwell-mk21-motor-wiring-2025-12-16.xls): 9W4 male,
+#   A1 U, A2 V, A3 W, A4 PE, pins 1 and 2 the temperature switch (PTC), 3 to 5 empty.
+#   Motor wiring: 4 cores of 1 mm2, shielded.
+# - Drive: Inovance SV680N-INT User Guide EN B00 (PS00021314). Motor terminal U V W PE
+#   p. 92, cable size at least 0.52 mm2 for the S5R5 p. 96. CN8 p. 132: pin 1 PTC,
+#   pin 2 COM- (onboard 24 V return). The PTC input trips between 1.8 and 3.85 kOhm (p. 134).
+# - Shields at both ends, 360 degrees (User Guide p. 1555).
+# Tags follow IEC 81346 (-W cable, -X plug). Wire colours: see the notes; the cable is not chosen yet.
+
+metadata:
+  title: Motor cable, MK21 to SV680N (-W1, -W2)
+  pn: drive-wiring/motor-cable
+  description: MAXWELL MK21 D-sub 9W4 plug to the motor terminal and CN8 of the Inovance SV680NS5R5I-GINT
+
+connectors:
+  X1:
+    type: D-sub 9W4 socket (female), metal hood
+    subtype: mates the MK21 plug
+    pins: [A1, A2, A3, A4, 1, 2, 3, 4, 5, Hood]
+    pinlabels: [U, V, W, PE, PTC, PTC, '-', '-', '-', Shield]
+    notes: |-
+      Not chosen yet. Needs contacts for about 325 V DC (390 V DC braking),
+      2.0 A rms, 5.9 A rms for 1 s. Pins 3 to 5: empty in the MK21.
+  X2:
+    type: Motor terminal plug of the drive
+    subtype: spring plug, in the drive box (terminal kit S6-C58)
+    pins: [U, V, W, PE]
+    notes: Real order on the plug may differ; follow the marking on the drive.
+  X3:
+    type: CN8 brake and PTC plug of the drive
+    subtype: 2 x 3 spring plug, in the drive box
+    pins: [1, 2, 3, 4, 5, 6]
+    pinlabels: [PTC, COM-, '-', '-', '-', '-']
+    notes: Pins 3 to 6 are the brake pins. The MK21 has no brake, so they stay empty.
+  SH:
+    style: simple
+    type: Shield clamp on the drive earth (PE)
+
+cables:
+  W1:
+    type: Motor power, 4 x 1 mm2, shielded (braid at least 85 %)
+    wirecount: 4
+    gauge: 1 mm2
+    colors: [BK, BK, BK, GNYE]
+    wirelabels: [U, V, W, PE]
+    shield: true
+    notes: |-
+      Length not fixed yet. Cores marked U, V, W; PE green-yellow (IEC 60445).
+      Saho asks 4 x 1 mm2 shielded; Inovance asks at least 4 x 0.52 mm2.
+  W2:
+    type: PTC pair, 2 x 0.25 mm2 or more, own shield
+    wirecount: 2
+    gauge: 0.25 mm2
+    colors: [WH, BN]
+    wirelabels: [PTC, PTC]
+    shield: true
+    notes: |-
+      Own shield: the PTC sits in the motor coil, at the bus voltage.
+      A PTC has no polarity. Size: our choice, not from a data sheet.
+
+connections:
+  - - X1: [A1, A2, A3, A4]
+    - W1: [1, 2, 3, 4]
+    - X2: [U, V, W, PE]
+  - - X1: [Hood]
+    - W1: [s]
+    - SH
+  - - X1: [1, 2]
+    - W2: [1, 2]
+    - X3: [1, 2]
+  - - X1: [Hood]
+    - W2: [s]
+    - SH
