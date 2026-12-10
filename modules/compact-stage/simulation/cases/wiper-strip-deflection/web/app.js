@@ -315,6 +315,7 @@ function show(res) {
     cards.appendChild(d);
   }
   showCross(false);
+  View3D.show(res.view3d);
   const per = $("per-run"); per.innerHTML = "";
   for (const r of res.runs) {
     const det = document.createElement("details");

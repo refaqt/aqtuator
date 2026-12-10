@@ -30,6 +30,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import numpy as np  # noqa: E402
 import checks   # noqa: E402
 import engine   # noqa: E402
 import figs     # noqa: E402
@@ -191,7 +192,7 @@ def do_run(log, case, strip_req, runs):
     resp = engine.response(sres)
     g = case["settings"]["geometry"]
     lim = case["settings"]["limits"]["push_down_max"]
-    results, out_runs = [], []
+    results, out_runs, view_runs = [], [], []
     for r, w in zip(runs, wres):
         c = engine.couple_run(r, w, sres, resp, case, params)
         res = {"run": r, "wiper": w, "couple": c, "ys": sres["ys"]}
@@ -215,13 +216,29 @@ def do_run(log, case, strip_req, runs):
             "fig_top": figs.top(g, sres["xs"], sres["ys"], worst["field"],
                                 f"Push-down from above: {r['name']}, {engine.JOB_LABEL[kind_w]}") if worst else "",
         })
+        view_runs.append({"name": r["name"], "worst": kind_w, "jobs": {
+            k: {"label": v["label"], "push_max": v["push_max"], "x_contact": v["x_contact"],
+                "field": np.round(np.asarray(v["field"]), 5).tolist()}
+            for k, v in c["jobs"].items() if "push_max" in v}})
     log("done")
-    return {"limit": lim, "y": engine.full_width_y(sres["ys"], g), "ys_half": sres["ys"],
+    return {"view3d": view3d(g, sres, view_runs), "limit": lim, "y": engine.full_width_y(sres["ys"], g), "ys_half": sres["ys"],
             "runs": out_runs, "strip": strip_req, "strip_seconds": sres["seconds"],
             "fig_cross": figs.cross_section(g, figs.run_entries(g, results), lim,
                                             brass_gap=params.get("scraper_gap", 0.2)),
             "fig_cross_all": figs.cross_section(g, figs.run_entries(g, results, worst_only=False), lim,
                                                 "Every direction of travel", brass_gap=params.get("scraper_gap", 0.2))}
+
+
+def view3d(g, sres, view_runs):
+    """Data of the 3D view: the laid-in strip (half width, heights above the base top),
+    the wiper push-down of each run and direction on the same grid, and the rollers.
+    The page mirrors the half width about y_mid."""
+    z = np.asarray(sres["z_base"]) - g["base_top_z"]
+    rollers = [{"x": g[f"roller{k}_x"], "z": g[f"roller{k}_axis_z"] - g["base_top_z"],
+                "r": g["roller_r"], "y": g["roller_y"]} for k in (1, 2)]
+    return {"xs": np.round(np.asarray(sres["xs"]), 4).tolist(), "ys": list(sres["ys"]),
+            "z_base": np.round(z, 4).tolist(), "y_mid": g["y_mid"], "slot_y": g["slot_y"],
+            "rollers": rollers, "runs": view_runs}
 
 
 def do_check(log, case, strip_req, runs):
@@ -241,6 +258,12 @@ def do_check(log, case, strip_req, runs):
 # server
 
 class Handler(BaseHTTPRequestHandler):
+    # HTTP/1.1: the browser keeps the connection and closes it itself. With HTTP/1.0 the
+    # server closes it after the answer, and on Windows (Python 3.14, tested 2026-12-10) the
+    # last tens of kB of an answer over about 2 MB were lost (connection reset). Every
+    # answer must then carry its Content-Length, as _send does.
+    protocol_version = "HTTP/1.1"
+
     def log_message(self, fmt, *args):
         pass
 
@@ -256,6 +279,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split("?")[0]
         files = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+                 "/view3d.js": ("view3d.js", "text/javascript"),
                  "/style.css": ("style.css", "text/css")}
         if path in files:
             name, ctype = files[path]
@@ -275,13 +299,16 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         path = self.path.split("?")[0]
         if self.headers.get("Origin") not in (None, f"http://{self.headers.get('Host')}"):
+            self.close_connection = True        # the body is not read: do not reuse the connection
             return self._send(403, {"error": "requests from other sites are refused"})
         if path == "/api/cancel":
+            self.close_connection = True        # the body (if any) is not read
             tools.CANCEL.set()
             return self._send(200, {"ok": True})
         try:
             n = int(self.headers.get("Content-Length", 0))
             if n > 1_000_000:
+                self.close_connection = True
                 raise ValueError("request too large")
             body = json.loads(self.rfile.read(n) or b"{}")
             case, strip_req, runs = parse(body)

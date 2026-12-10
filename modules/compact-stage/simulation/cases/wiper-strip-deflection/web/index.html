@@ -105,6 +105,33 @@
           <button type="button" id="dl-csv" class="ghost">Save push-down (CSV)</button>
         </div>
       </figure>
+      <figure class="fig" id="v3" hidden>
+        <div class="row">
+          <figcaption>Strip in 3D, over the rollers</figcaption>
+          <div class="seg" role="group" aria-label="Colour of the strip" id="v3-mode">
+            <button type="button" data-mode="push" aria-pressed="true">Push-down by the wiper</button>
+            <button type="button" data-mode="height" aria-pressed="false">Height of the strip</button>
+          </div>
+        </div>
+        <div class="v3-controls">
+          <label>Run and direction <select id="v3-run"></select></label>
+          <label>Exaggerate the push-down <span class="v3-scale"><input id="v3-scale" type="range" min="0" max="3"
+            step="0.01" value="2" aria-describedby="v3-caption"><output id="v3-scale-out" for="v3-scale"></output></span></label>
+          <div class="seg" role="group" aria-label="View" id="v3-view">
+            <button type="button" data-view="3d" aria-pressed="true">3D</button>
+            <button type="button" data-view="side" aria-pressed="false">From the side</button>
+            <button type="button" data-view="top" aria-pressed="false">From above</button>
+          </div>
+        </div>
+        <div id="v3-viewer" class="v3-viewer" role="img"
+          aria-label="3D view of the seal strip over the two rollers, coloured by the chosen value"></div>
+        <div class="v3-legend"><span id="v3-min"></span><canvas id="v3-legend" width="260" height="14"
+          aria-hidden="true"></canvas><span id="v3-max"></span></div>
+        <p id="v3-note" class="hint"></p>
+        <p id="v3-caption" class="hint"></p>
+        <p class="hint">Drag to turn, right-drag to move, scroll to zoom; the view buttons put the camera back. The model holds the strip from 18 mm in front
+          of the carriage end face to 60 mm inside it.</p>
+      </figure>
       <div id="per-run"></div>
       <p id="check-out" class="note" hidden></p>
     </div>
@@ -175,6 +202,9 @@
     <p class="hint mat-note"></p>
   </fieldset>
 </template>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="view3d.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

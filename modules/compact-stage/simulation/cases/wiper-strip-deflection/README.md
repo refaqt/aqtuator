@@ -33,6 +33,14 @@ model stopped before the press-in needed shows an amber "extrapolated: not confi
 CalculiX fails on a wiper section in all three jobs, the page shows the CalculiX message and the
 path of its `wiper.log`, and nothing of that wiper is cached, so the next Run tries again.
 
+Below the cross-section, **Strip in 3D** shows the strip as the model lays it in, under roller 1
+and over roller 2 into the carriage (x −18 to 60 mm, both halves of the width). Choose a run and
+direction. The colour is the push-down by the wiper, or the height of the strip above the base top.
+The slider draws the push-down 1 to 1000 times larger; it starts at a factor that shows the
+largest push-down as about 2 mm. The laid-in shape itself is true to scale. The buttons "3D",
+"From the side" and "From above" set the camera. The view uses three.js from the internet
+(jsDelivr); without it, the page shows a note and the 2D figures still work.
+
 **The batch run** (the runs in `case.toml`, the checks and the report):
 
 ```
