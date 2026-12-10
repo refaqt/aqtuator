@@ -257,3 +257,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-09 | [Mounting frames no longer cover the compact stage, and CI keeps it that way](2026-12-09_frames-and-joints-hidden.md) | cad | 1 |
 | 2026-12-09 | [Thicker seal strip: the magnet tracks in a pocket make 0.25 mm possible](2026-12-09_thicker-seal-strip-study.md) | engineering, simulation |  |
 | 2026-12-10 | [Seal strip 0.25 mm with the top face of carriage-bottom kept: no layout with 1 mm walls](2026-12-10_strip-seal-roller-position.md) | engineering, simulation | 1 |
+| 2026-12-10 | [Roller bearings for the thicker seal strip: a needle sleeve on a 3 mm pin](2026-12-10_roller-bearings-for-the-thicker-strip.md) | engineering, purchasing |  |
