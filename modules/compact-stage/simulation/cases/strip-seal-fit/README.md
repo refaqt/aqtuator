@@ -278,7 +278,9 @@ roller 2 go (roller 3 mirrors it), and which pull, for the lowest load on the ro
 **Result (fatigue margin 10 %, rerun 2026-12-10): a layout with 1 mm of material everywhere now
 works,** but only with the pull held to about ±10 N. Roller 2 goes 0.56 mm inward and 1.0 mm down,
 the pull is 299 N, and each roller bearing carries 178 N. With a 20 % margin (the first run) no
-layout with 1 mm walls worked. The objective is the lowest bearing load: the optimiser searches for
+layout with 1 mm walls worked. With 0.1 mm room instead of 0.2 mm, the same walls take ±20 N on
+the pull: roller 2 0.25 mm in and 1.2 mm down, 270 N, 175 N per bearing (section "Room 0.1 mm
+instead of 0.2 mm"). The objective is the lowest bearing load: the optimiser searches for
 the smallest load, not for a load under a fixed limit.
 
 | Case | Roller 2 | Pull (pulls that pass) | Load per bearing | Fatigue margin | Slope of carriage-bottom |
@@ -312,6 +314,30 @@ limit: the margin is 13 % or more, where 10 % is wanted. The open-flange optima 
 20 % run, because there the fatigue limit was not binding either.
 
 ![The strip in three layouts](../../results/strip-seal-fit/roller_position.svg)
+
+### Room 0.1 mm instead of 0.2 mm
+
+The binding limit above is the 0.2 mm gap, so the same optimisation was run with 0.1 mm room to
+both carriage halves (`--gap 0.1`, 10 % fatigue margin, 1 mm walls everywhere unless noted):
+
+| Case | Roller 2 | Pull (pulls that pass) | Load per bearing | Fatigue margin | Slope of carriage-bottom |
+| --- | --- | --- | --- | --- | --- |
+| 1 mm walls, exact | 0.13 mm in, 1.25 mm down | 244 N (250 to 270 N) | 167 N | 20 % | 20.0°, edge 2 mm in |
+| 1 mm walls, pull ±10 N | 0.13 mm in, 1.25 mm down | 254 N | 170 N | 19 % | 20.0°, edge 2 mm in |
+| **1 mm walls, pull ±20 N** | **0.25 mm in, 1.2 mm down** | **270 N (250 to 300 N)** | **175 N** | **17 %** | **19.9°, edge 2 mm in** |
+| Outer flanges cut open, exact | 1.69 mm in, 1.25 mm down | 224 N (230 to 240 N) | 153 N | 31 % | 24.3°, edge 2 mm in |
+| Without CAD limits, exact | 7.44 mm in, 1.13 mm down | 176 N (180 to 190 N) | 116 N | 69 % | a vertical step: not buildable |
+
+- **0.1 mm buys pull tolerance, not much load.** With 1 mm walls, the load drops from 178 to 167 N
+  per bearing (6 %). But the layout now works with the pull anywhere from 250 to 300 N, so ±20 N is
+  enough, at today's pull of 270 N.
+- The ±20 N row comes from a run with the lower bound for roller 2 at −1.45 mm (the real CAD limit:
+  axle screw hole to the guide block pocket 2.48 + dz ≥ 1); the other rows use −1.25 mm. In that run
+  the exact case gave 168 N at 0.25 mm in and 1.2 mm down, 1 N more than the row above: the grid
+  steps fall differently. The first ±20 N run, with the bound at −1.25 mm, stopped at another point
+(0.88 mm in, 1.0 mm down, 299 N, 179 N per bearing). So the optimum is flat and the compass search
+can stop in a nearby dip: these loads are good to about 2 %.
+- Whether 0.1 mm is enough for the flatness and tolerances of the parts is not checked.
 
 ### The room for the strip
 
@@ -352,7 +378,7 @@ node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position.mjs -
 node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position.mjs --tag free_robust --theta 90 --band 20
 node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position.mjs --tag cad_w1_exact --side-wall 1 \
   --limits modules/compact-stage/simulation/results/strip-seal-fit/carriage_limits.json --dxmin -2.5 --dxmax 8 --dzmin -1.25 --dzmax 1
-node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position_fig.mjs free_robust cad_w1_band10 cad_open_exact
+node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position_fig.mjs cad_w1_band10 cad_w1_g01_dz145_robust cad_open_exact
 ```
 
 Each run takes 3 to 5 minutes and writes `roller_position_<tag>.json` and `_grid.csv`. The other

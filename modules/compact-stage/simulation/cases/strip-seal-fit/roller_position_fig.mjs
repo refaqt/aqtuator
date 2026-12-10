@@ -15,7 +15,7 @@ const X = (d) => X0 + (d - DMIN) * VX;
 let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${PW}" height="${PH * tags.length + 60}" font-family="Arial" font-size="13">
 <rect width="100%" height="100%" fill="white"/>
 <text x="${X0}" y="24" font-size="15" font-weight="bold">0.25 mm seal strip, roller 2 moved for the lowest bearing load. Half the strip; heights drawn 4 times larger.</text>
-<text x="${X0}" y="42" fill="#555">Red: strip at the pull, thin red: pull - and + the band. Grey: carriage-top (U). Green: carriage-bottom (L) with the new slope; light green: today's slope. Dashed: the gap the strip keeps (in each title).</text>`;
+<text x="${X0}" y="42" fill="#555">Red: strip at the pull; thin red: pull ± band. Grey: carriage-top. Green: carriage-bottom, new slope; light green: today's slope. Dashed: the gap.</text>`;
 tags.forEach((tag, row) => {
   const r = JSON.parse(readFileSync(new URL(`roller_position_${tag}.json`, OUT)));
   const o = r.optimum, sl = r.slope ?? r.slopeAtEmax, band = r.band ?? 0;

@@ -38,6 +38,8 @@ load. With a 10 % fatigue margin and 1 mm of material over every cut, the best l
 inward, 178 N per bearing (180 N with the pull held to ±10 N; nothing works with ±20 N). The INA
 HK0306-TV-A needle sleeve (C0r 840 N) carries this. With a 20 % margin, no layout with 1 mm walls
 worked; with the outer flanges of carriage-bottom cut open, 164 N per bearing at 277 N.
+With 0.1 mm room instead of 0.2 mm (1 mm walls, 10 % margin): roller 2 0.25 mm inward and 1.2 mm
+down, pull 270 N (250 to 300 N pass, so ±20 N is enough), slope 19.9°, 175 N per bearing.
 Data: `roller_position_*.json`, `carriage_limits.json`, `carriage_check_*.json`. Drawing:
 `roller_position.svg`. Details: the case README, section "Rollers 2 and 3 with the magnet tracks
 3 mm lower".

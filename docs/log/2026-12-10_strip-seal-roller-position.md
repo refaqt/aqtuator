@@ -20,6 +20,19 @@ counterbores.
 
 ## Outcome
 
+**Rerun with 0.1 mm room to the boundaries** (asked by Niels Bosmans, 10 % fatigue margin, 1 mm
+walls):
+
+- **The layout now takes the pull tolerance.** Roller 2 0.25 mm inward and 1.2 mm down, pull 270 N
+  (today's pull); pulls from 250 to 300 N pass, so ±20 N is enough. Slope 19.9° with the edge 2 mm
+  inward. 175 N per bearing, fatigue margin 17 %.
+- The load itself drops only a little: 167 N per bearing at the single best pull, against 178 N with
+  0.2 mm.
+- "Side wings" in the first report meant the outer flanges of carriage-bottom (16 mm wide, above the
+  base side walls). It is now called "outer flanges". It has nothing to do with the strip preload.
+- The shape model spreads the pull evenly over the strip width. The preload comes from one
+  countersunk screw in the middle of each strip end. Not checked, by choice of Niels Bosmans.
+
 **Rerun with a 10 % fatigue margin** (asked by Niels Bosmans after the first run):
 
 - **Now a layout with 1 mm of material everywhere works.** Roller 2 goes 0.56 mm inward and 1.0 mm
@@ -83,8 +96,8 @@ counterbores.
 
 ## Next steps
 
-1. Niels Bosmans decides if the 1 mm wall layout (roller 2 0.56 mm in, 1.0 mm down, slope 20.0°)
-   is the one to build, and if the pull can be held to ±10 N.
+1. Niels Bosmans decides if 0.1 mm room is enough for the part tolerances, and so if the 0.1 mm
+   layout (roller 2 0.25 mm in, 1.2 mm down, slope 19.9°, 270 N) is the one to build.
 2. Then change carriage-bottom in the CAD (roller cuts and slope) and rerun `carriage_check.py`.
 
 <details>
