@@ -1,0 +1,177 @@
+# SPDX-License-Identifier: CERN-OHL-S-2.0
+# Bench cabinet: 230 VAC to the Inovance SV680NS5R5I-GINT, with a fuse, an EMC filter, a contactor
+# with start and stop, and an emergency stop on the STO inputs.
+# This is a wiring list drawn with WireViz, not an IEC 60617 schematic. Render with ../../render.py.
+#
+# Sources (page numbers are the numbers printed on the page of the Inovance SV680N-INT User Guide
+# EN B00, PS00021314):
+# - Main circuit: L1, L2, L3; a 200 V drive on single phase uses any two of them (p. 92).
+#   Control power on L1C, L2C (p. 92). Cable sizes p. 96.
+# - Fuse 12 A for the S5R5 on single-phase 200 V (Table 23-1, p. 1523). Check its I2t against the
+#   input surge current (p. 1523; 9.3 A in the ratings, p. 1395).
+# - Contactor Schneider LC1D09 for the S5R5 on single-phase 200 V (Table 23-3, p. 1525). Inovance
+#   asks for a contactor so the main circuit can be switched off on its own (p. 94).
+# - EMC filter Schaffner FN2090-8-06 (Table 23-9, p. 1531), on the input side.
+# - CN6 (STO): 1 COM-, 2 internal 24 V, 3 STO1, 4 STO2 (p. 126).
+# - PE of the drive to the PE of the cabinet (p. 94). Grounding conductor 3.33 mm2 (p. 96).
+#
+# Our choices, not from a data sheet: a 2-pole fuse holder, the contactor coil at 230 VAC
+# (LC1D09P7), an emergency stop with 3 NC contacts, a start button with self-hold through the
+# contactor contact 13-14. The emergency stop on STO1 and STO2 is for the bench only: it has no
+# safety relay and no fault check, so it is not a safety function with a PL or a SIL.
+# A qualified electrician checks the cabinet before the first power-up.
+
+metadata:
+  title: Bench cabinet, 230 VAC to the SV680N (-W10 to -W17)
+  pn: drive-wiring/bench-cabinet
+  description: Mains plug, fuse, EMC filter, contactor with start and stop, emergency stop on STO, PE bar
+
+connectors:
+  X0:
+    type: Mains plug, 230 VAC single phase, TN system
+    pins: [L, N, PE]
+    notes: Inovance does not allow an IT system (p. 94).
+  F1:
+    type: Fuse holder, 2 poles, 12 A fuses
+    pins: [1, 2, 3, 4]
+    pinlabels: [L in, L out, N in, N out]
+  Z1:
+    type: EMC filter Schaffner FN2090-8-06
+    pins: [L, N, PE, L', N']
+    pinlabels: [line, line, earth, load, load]
+    notes: Mount on the bare metal plate next to the drive; short wires to the drive.
+  K1:
+    type: Contactor Schneider LC1D09P7 (coil 230 VAC)
+    pins: [1/L1, 2/T1, 3/L2, 4/T2, 13, 14, A1, A2]
+    pinlabels: [main, main, main, main, aux NO, aux NO, coil, coil]
+    notes: Coil voltage P7 is our choice. Inovance names LC1D09 (p. 1525).
+  S1:
+    type: Emergency stop button, 3 NC contacts
+    pins: [11, 12, 21, 22, 31, 32]
+    pinlabels: [STO1 ch, STO1 ch, STO2 ch, STO2 ch, coil, coil]
+  S2:
+    type: Start button, 1 NO contact
+    pins: [13, 14]
+  A1:
+    type: SV680NS5R5I-GINT power plug (spring plug, in the box)
+    pins: [L1, L2, L3, L1C, L2C, PE]
+    pinlabels: [main, main, empty, control, control, earth screw]
+  CN6:
+    type: SV680N CN6 STO plug (in the box)
+    pins: [1, 2, 3, 4]
+    pinlabels: [COM-, 24 V, STO1, STO2]
+  PE:
+    type: PE bar of the cabinet
+    pins: [1, 2, 3, 4]
+    pinlabels: [mains, filter, drive, motor shield clamp]
+
+cables:
+  W10:
+    category: bundle
+    type: Mains in
+    colors: [BN, BU, GNYE]
+    wirelabels: [L, N, PE]
+    gauge: 0.75 mm2
+  W11:
+    category: bundle
+    type: Fuse to filter
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 0.75 mm2
+  W12:
+    category: bundle
+    type: Filter to contactor
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 0.75 mm2
+  W13:
+    category: bundle
+    type: Contactor to drive main circuit
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 0.75 mm2
+  W14:
+    category: bundle
+    type: Filter to drive control power (before the contactor)
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 0.75 mm2
+  W15:
+    category: bundle
+    type: Contactor coil circuit, 230 VAC
+    colors: [RD, RD, RD, RD]
+    wirelabels: [L, stop, start, hold]
+    gauge: 0.75 mm2
+    notes: Coil circuit after the fuse and the filter. Coil A2 to N (W16).
+  W16:
+    category: bundle
+    type: Coil return, self-hold bridge and PE wires
+    colors: [BU, RD, GNYE, GNYE]
+    wirelabels: [N, hold, PE, PE]
+    gauge: 0.75 mm2
+    notes: Drive PE wire 3.33 mm2 or more (p. 96), not 0.75 mm2.
+  W17:
+    category: bundle
+    type: STO wires, drive 24 V through the emergency stop
+    colors: [BU, BU, BU, BU]
+    wirelabels: [24 V, STO1, 24 V, STO2]
+    gauge: 0.5 mm2
+    notes: Use dark blue for DC control wires (IEC 60204-1). Bench only, not a safety function.
+
+connections:
+  - - X0: [L, N]
+    - W10: [1, 2]
+    - F1: [1, 3]
+  - - X0: [PE]
+    - W10: [3]
+    - PE: [1]
+  - - F1: [2, 4]
+    - W11: [1, 2]
+    - Z1: [L, N]
+  - - Z1: [L', N']
+    - W12: [1, 2]
+    - K1: [1/L1, 3/L2]
+  - - K1: [2/T1, 4/T2]
+    - W13: [1, 2]
+    - A1: [L1, L2]
+  - - Z1: [L', N']
+    - W14: [1, 2]
+    - A1: [L1C, L2C]
+  # Coil circuit: L' -> S1 31-32 (stop) -> S2 13-14 (start) -> K1 A1; K1 13-14 holds; A2 -> N'
+  - - Z1: [L']
+    - W15: [1]
+    - S1: [31]
+  - - S1: [32]
+    - W15: [2]
+    - S2: [13]
+  - - S2: [14]
+    - W15: [3]
+    - K1: [A1]
+  - - S1: [32]
+    - W15: [4]
+    - K1: [13]
+  - - K1: [14]
+    - W16: [2]
+    - K1: [A1]
+  - - K1: [A2]
+    - W16: [1]
+    - Z1: [N']
+  - - Z1: [PE]
+    - W16: [3]
+    - PE: [2]
+  - - A1: [PE]
+    - W16: [4]
+    - PE: [3]
+  # STO: the drive's own 24 V through two NC contacts of the emergency stop
+  - - CN6: [2]
+    - W17: [1]
+    - S1: [11]
+  - - S1: [12]
+    - W17: [2]
+    - CN6: [3]
+  - - CN6: [2]
+    - W17: [3]
+    - S1: [21]
+  - - S1: [22]
+    - W17: [4]
+    - CN6: [4]

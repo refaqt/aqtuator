@@ -1,0 +1,15 @@
+# Module drive-wiring. Hardware licence; firmware/software is GPL-3.0 and
+# docs/media is CC BY-SA 4.0. See README.md / LICENSE.
+okhv = "OKH-LOSHv1.0"
+name = "Drive Wiring"
+repo = "https://github.com/refaqt/aqtuator/tree/main/modules/compact-stage/modules/drive-wiring"
+version = "0.1.0"
+license = "CERN-OHL-S-2.0"
+licensor = "Niels Bosmans"
+function = "Cables, plugs and the bench cabinet that connect the compact stage (MAXWELL MK21 motor, RSF or LAMOTION read head) to an Inovance SV680N servo drive."
+bom = "bom/bom.csv"
+
+# Interfaces of the whole module. They mirror the port defs in
+# architecture/drive-wiring.sysml. `doqs add-interface --outside` adds them.
+
+# Parts we make, one [[part]] each. `doqs scaffold part` adds them.

@@ -1,0 +1,5 @@
+# Independent values of this module, one per row. basis: requirement |
+# catalogue | estimated | measured | standard | simulation | design.
+# source names the reason: a requirement, a supplier part, a standard, a
+# simulation case or a design note. See doqs/docs/architecture.md.
+alias,value,unit,basis,source,description

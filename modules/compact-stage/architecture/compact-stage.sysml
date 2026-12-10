@@ -114,6 +114,52 @@ package CompactStage {
         attribute screwCount : Natural = 12;
     }
 
+    port def MotorConnectorInterface_v1 {
+        doc /*
+         * The electrical end of the motor: the D-sub 9W4 male plug at the
+         * end of the MK21 forcer cable. The cable runs through the motor
+         * cable clamp; the plug hangs outside the stage. The drive wiring
+         * (modules/drive-wiring) plugs a 9W4 socket onto it.
+         *
+         * Pins, from the Saho Robot MK21 wiring sheet of 2025-12-16
+         * (docs/documentation/maxwell-mk21-motor-wiring-2025-12-16.xls):
+         * A1 phase U, A2 phase V, A3 phase W, A4 protective earth (PE),
+         * 1 and 2 the motor temperature sensor, 3 to 5 empty (no Hall
+         * sensors). The sensor is three PTC in series, at most 30 V
+         * (see MaxwellMK21 in motor-drive.sysml). The plug housing
+         * carries the cable shield.
+         *
+         * The phases see the drive bus: about 325 V DC on 230 VAC, up to
+         * 390 V DC while braking. Current: 2.0 A rms continuous, 5.9 A rms
+         * for 1 s (MAXWELL MK2 data sheet).
+         */
+        attribute powerContactCount : Natural = 4;
+        attribute signalContactCount : Natural = 5;
+        attribute continuousCurrent : ElectricCurrentValue = 2.0 [A];  // rms
+        attribute peakCurrent : ElectricCurrentValue = 5.9 [A];        // rms, for 1 s
+    }
+
+    port def EncoderConnectorInterface_v1 {
+        doc /*
+         * The electrical end of the linear encoder: a 15-pin D-sub male
+         * plug (2 rows) at the end of the 0.5 m read head cable, with the
+         * RSF pin layout for BiSS C unidirectional (BiSS/Cu), from the RSF
+         * MC 15 catalogue, page 03:
+         * 4 UP (supply), 12 sensor UP, 2 0 V, 10 sensor 0 V,
+         * 5 SLO+, 13 SLO- (data), 8 MA+, 15 MA- (clock),
+         * housing: shield.
+         *
+         * The RSF AK MC 15 B head has this plug. The LAMOTION ABS head has
+         * a 9-pin plug; the adapter in modules/drive-wiring turns it into
+         * this interface, so the drive side does not change.
+         *
+         * Supply: 5 V from the drive. RSF: typically 100 mA at 5 V.
+         * LAMOTION: 5 V +-10 %, below 350 mA (data sheet V1.44, page 03).
+         */
+        attribute pinCount : Natural = 15;
+        attribute supplyVoltage : Real = 5.0;  // V DC, from the drive encoder port
+    }
+
     // ---------------------------------------------------------------------
     // Interfaces between the parts of the stage
     // ---------------------------------------------------------------------
@@ -877,6 +923,7 @@ package CompactStage {
          */
         port mountTop : ~ForcerMountInterface_v1;
         port cablePlug : ~MotorPlugPassageInterface_v1;
+        port motorConnector : MotorConnectorInterface_v1;
     }
 
     part def ReadHead {
@@ -888,6 +935,7 @@ package CompactStage {
          */
         port carriageMount : ~ReadheadMountInterface_v4;
         port scaleRead : ~ScaleReadInterface_v2;
+        port encoderConnector : EncoderConnectorInterface_v1;
     }
 
     part def Scale {
@@ -1036,6 +1084,11 @@ package CompactStage {
         port loadMount : CarriageMountInterface_v1;
         bind machineMount = base.machineMount;
         bind loadMount = carriageTop.loadMount;
+        // Electrical interfaces of the whole stage: the two plugs
+        port motorPower : MotorConnectorInterface_v1;
+        port encoderSignal : EncoderConnectorInterface_v1;
+        bind motorPower = forcer.motorConnector;
+        bind encoderSignal = readHead.encoderConnector;
 
         // The carriage
         connect carriageBottom.carriageJoint to carriageTop.carriageJoint;

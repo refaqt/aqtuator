@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: CERN-OHL-S-2.0
+# Adapter: LAMOTION ABS read head (9-pin D-sub) to the RSF pin layout of the feedback cable -W3.
+# With it, the LAMOTION head uses the same feedback cable as the RSF head.
+# Drawn with WireViz (https://github.com/wireviz/WireViz). Render with ../../render.py.
+#
+# Sources (page numbers are the numbers printed on the page):
+# - LAMOTION ABS read head data sheet V1.44 (in refaqt/stoq, modules/lamotion/docs/datasheets/),
+#   page 06, "-M" pin layout of the D-sub male plug: 5 V red 4 and 5; 0 V black and white 8 and 9;
+#   MA+ grey 2; MA- violet 3; SLO+ brown 6; SLO- green 7; shields on the housing.
+#   Page 03: supply 5 V +-10 %, below 350 mA. Page 07: clock MA 250 kHz to 10 MHz.
+#   Page 12: order code. The head ordered from Saho, AL26B100-05MUL, is: 26 bit, BiSS-C,
+#   100 nm, 0.5 m cable, 9-pin D-sub (M), standard type (U), cable out of the end (L).
+# - Feedback cable side: RSF BiSS/Cu layout, see feedback-cable.yml.
+# Fallback if the head does not start on CN7 power (log 2026-12-08): leave X7 pins 4 and 12
+# empty and feed X6 pins 4 and 5 from a 5 V SELV supply of at least 0.5 A, its 0 V joined to
+# X6 pins 8 and 9.
+
+metadata:
+  title: LAMOTION adapter, 9-pin to 15-pin D-sub (-W4)
+  pn: drive-wiring/lamotion-adapter
+  description: LAMOTION ABS head plug (DE-9 male) to the 15-pin D-sub socket X4 of the feedback cable
+
+connectors:
+  X6:
+    type: D-sub 9-pin socket (female), metal hood
+    subtype: takes the LAMOTION plug
+    pins: [2, 3, 6, 7, 4, 5, 8, 9, Hood]
+    pinlabels: [MA+, MA-, SLO+, SLO-, 5V, 5V, 0V, 0V, Shield]
+    notes: LAMOTION "-M" pin layout (data sheet V1.44, page 06). Pin 1 empty.
+  X7:
+    type: D-sub 15-pin plug (male, 2 rows), metal hood
+    subtype: into X4 of the feedback cable
+    pins: [8, 15, 5, 13, 4, 12, 2, 10, Hood]
+    pinlabels: [MA+, MA-, SLO+, SLO-, UP, Sensor UP, 0V, Sensor 0V, Shield]
+    notes: RSF BiSS/Cu pin layout, so -W3 does not change.
+
+cables:
+  W4:
+    type: Short adapter, shielded, 4 twisted pairs, 0.25 mm2
+    wirecount: 8
+    gauge: 0.25 mm2
+    colors: [GY, VT, BN, GN, RD, RD, BK, WH]
+    wirelabels: [MA+, MA-, SLO+, SLO-, 5V, 5V, 0V, 0V]
+    shield: true
+    notes: |-
+      Colours copy the LAMOTION head cable. Shield hood to hood.
+      Can also be built as a 15-pin to 9-pin solder adapter without cable.
+
+connections:
+  - - X6: [2, 3, 6, 7, 4, 5, 8, 9]
+    - W4: [1, 2, 3, 4, 5, 6, 7, 8]
+    - X7: [8, 15, 5, 13, 4, 12, 2, 10]
+  - - X6: [Hood]
+    - W4: [s]
+    - X7: [Hood]
