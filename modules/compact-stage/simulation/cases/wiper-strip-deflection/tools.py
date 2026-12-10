@@ -78,6 +78,9 @@ def run_ccx(job, work, threads=None, on_line=None, stall=None):
             f.write(f"\n*ERROR: stopped by run_ccx, no progress for {stall:.0f} s\n")
         if CANCEL.is_set():
             f.write("\n*ERROR: stopped by the user\n")
+        elif p.returncode != 0 and not stalled.is_set():
+            # a crash leaves no error text of CalculiX itself; say so, so ccx_failed sees it
+            f.write(f"\n*ERROR: CalculiX stopped with exit code {p.returncode} (it may have crashed)\n")
     if CANCEL.is_set():
         raise Cancelled("stopped by the user")
     return p.returncode

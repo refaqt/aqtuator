@@ -67,7 +67,11 @@ def lip_check(work_root, log=None, L=10.0, t=1.0, E=10.0, nu=0.3, tilt_deg=3.0, 
 def full_check(case, strip_req, res, sres, resp, work_root, log=None):
     """One non-linear strip run with the wiper loads of the fast route."""
     c = res["couple"]
-    kind, v = max(((k, v) for k, v in c["jobs"].items() if "push_max" in v), key=lambda kv: kv[1]["push_max"])
+    ok = [(k, v) for k, v in c["jobs"].items() if "push_max" in v]
+    if not ok:
+        return None, ("Full check: the wiper has no result in any direction, so there is nothing to check. "
+                      + " | ".join(f"{k}: {v.get('error', 'no result')}" for k, v in c["jobs"].items()))
+    kind, v = max(ok, key=lambda kv: kv[1]["push_max"])
     wr = engine.couple.row_weights(resp["rows"], *v["x_contact"])
     # each row on the node row it was in the strip run (by its x before the lay)
     x0 = {p["x"]: p["x0"] for p in sres["patches"]}

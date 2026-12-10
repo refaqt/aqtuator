@@ -29,7 +29,9 @@ straight from disk shows "Start app.py first". Stop it with Ctrl+C.
 On the page: up to 4 wipers side by side, a progress bar with the CalculiX messages, and a
 Cancel button that stops a long run (finished steps stay in the cache). The page keeps your last
 inputs in the browser; "Defaults" brings back the values of `case.toml`. A result whose wiper
-model stopped before the press-in needed shows an amber "extrapolated: not confirmed" verdict.
+model stopped before the press-in needed shows an amber "extrapolated: not confirmed" verdict. When
+CalculiX fails on a wiper section in all three jobs, the page shows the CalculiX message and the
+path of its `wiper.log`, and nothing of that wiper is cached, so the next Run tries again.
 
 **The batch run** (the runs in `case.toml`, the checks and the report):
 
@@ -100,8 +102,9 @@ All in `case.toml`, with a source for each value:
 2. A tilted elastic lip against the cantilever formula 3 E′ I / L³.
 3. The fast route (load patches added up) against one non-linear strip run with the same wiper
    loads. The plan aimed at 5 %; the default worst case gives 0.922, so the fast route
-   overestimates the push-down by 8 % (on the safe side). The page can run this for the first
-   wiper ("Check wiper 1 (slow)").
+   overestimates the push-down by 8 % (on the safe side). On the page, choose a wiper in the list
+   next to "Check (slow)" to run this check for it (about 15 minutes). It gives a ratio only; the
+   result of Run stays as it is.
 4. Optional (`CHECK_MESH=1`): strip mesh halved, and 600 mm of strip in front.
 
 ## Not confirmed

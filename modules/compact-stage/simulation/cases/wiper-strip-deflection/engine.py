@@ -133,7 +133,7 @@ def _edges(desc, U=None):
 def wiper(req, work_root, log=None):
     """Line force against press-in for the three jobs. Cached."""
     d, hit = _cached(work_root, "wiper", req)
-    if hit:
+    if hit and any(len(j["c"]) >= 2 for j in hit["jobs"].values()):
         _say(log, "wiper section: from the cache")
         return hit
     sec = sections.make(req["section"])
@@ -181,6 +181,10 @@ def wiper(req, work_root, log=None):
     for kind, j in jobs.items():
         if j.get("error"):
             _say(log, f"  {kind}: stopped at press-in {j.get('reach', 0):.3f} mm ({j['error'][:120]})")
+    if not any(len(j["c"]) >= 2 for j in jobs.values()):
+        # nothing to use: say why, and keep it out of the cache so the next run tries again
+        raise RuntimeError(f"The wiper section '{sec['label']}' failed in all three CalculiX jobs. "
+                           + " | ".join(f"{k}: {j.get('error') or 'no result'}" for k, j in jobs.items()))
     _save(d, result)
     _say(log, f"wiper section: done in {result['seconds']:.0f} s")
     return result

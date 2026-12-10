@@ -299,7 +299,8 @@ def solve(sec, mats, body_key, job_kind, press_max, mu, work, on_line=None, thre
         (Path(work) / "wiper.dat").unlink()
     # a diverging contact job can hang on one increment for hours: stop it after 4 min
     run_ccx("wiper", work, threads=threads, on_line=on_line, stall=240)
-    blocks = read_dat(Path(work) / "wiper.dat")
+    dat = Path(work) / "wiper.dat"
+    blocks = read_dat(dat) if dat.exists() else []
     reason = ccx_failed(work, "wiper")
     nodes = desc["nodes"]
     ref = desc["ref"]
@@ -323,8 +324,9 @@ def solve(sec, mats, body_key, job_kind, press_max, mu, work, on_line=None, thre
         out.append({"press": dv, "slide": r["u"][0], "force": fv, "friction": fu,
                     "contact_u": [min(cu), max(cu)] if cu else None, "U": U,
                     "time": r["time"]})
-    if reason and not out:
-        raise RuntimeError("CalculiX failed on the wiper section: " + reason)
+    if not out:
+        raise RuntimeError("CalculiX gave no result for the wiper section: "
+                           + (reason or "no output in wiper.dat") + f" (see {Path(work) / 'wiper.log'})")
     return {"desc": desc, "points": out, "error": reason, "kind": job_kind}
 
 

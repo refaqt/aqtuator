@@ -108,6 +108,7 @@ function addWiper(w, copy) {
   };
   f("shape").onchange = sync; ms.onchange = sync; f("c_kind").onchange = sync;
   node.querySelector(".remove").onclick = () => { node.remove(); renumber(); };
+  f("name").addEventListener("input", checkList);
   list.appendChild(node);
   sync();
   renumber();
@@ -118,6 +119,19 @@ function renumber() {
   const cards = [...$("wipers").children];
   cards.forEach((c, i) => { c.querySelector("legend").textContent = `Wiper ${i + 1}`; c.querySelector(".remove").hidden = cards.length === 1; });
   $("add").disabled = cards.length >= MAX_WIPERS;
+  checkList();
+}
+
+// the list next to "Check": one entry per wiper, kept in step with the names
+function checkList() {
+  const sel = $("check-which");
+  const keep = sel.value;
+  sel.innerHTML = "";
+  [...$("wipers").children].forEach((c, i) => {
+    const name = c.querySelector('[data-k="name"]').value.trim() || `wiper-${i + 1}`;
+    sel.add(new Option(`Wiper ${i + 1}: ${name}`, String(i)));
+  });
+  if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
 }
 
 // ---------------------------------------------------------------- collect
@@ -184,8 +198,13 @@ async function go(url) {
   }
   err.hidden = true;
   if (url === "/api/run") try { localStorage.setItem(STORE, JSON.stringify(body)); } catch (e) { /* private mode: not kept */ }
-  if (url === "/api/check") body.wipers = body.wipers.slice(0, 1);
-  setBusy(true, url === "/api/check" ? "Checking the first wiper with a full non-linear strip run…" : "Running…");
+  let title = "Running…";
+  if (url === "/api/check") {
+    const i = Number($("check-which").value) || 0;
+    body.wipers = [body.wipers[i]];
+    title = `Checking ${body.wipers[0].name} with a full non-linear strip run…`;
+  }
+  setBusy(true, title);
   try {
     const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const j = await r.json();
@@ -197,7 +216,7 @@ async function go(url) {
 }
 
 function setBusy(on, title) {
-  $("run").disabled = on; $("check").disabled = on;
+  $("run").disabled = on; $("check").disabled = on; $("check-which").disabled = on;
   $("run").textContent = on ? "Running…" : "Run";
   $("busy").hidden = !on;
   $("cancel").disabled = false; $("cancel").textContent = "Cancel";
@@ -336,7 +355,8 @@ function showCross(all) {
 function showCheck(r) {
   const p = $("check-out");
   p.hidden = false;
-  p.textContent = (r.ok ? "✓ Check passed. " : "✗ Check outside 0.95 to 1.05. ") + r.text;
+  p.textContent = (r.ratio == null ? "✗ The check could not run. " : r.ok ? "✓ Check passed. "
+    : "✗ Check outside 0.95 to 1.05. ") + r.text;
   if ($("out").hidden) { $("out").hidden = false; $("empty").hidden = true; $("cards").innerHTML = ""; $("fig-cross").innerHTML = ""; }
   p.scrollIntoView({ behavior: "smooth" });
 }

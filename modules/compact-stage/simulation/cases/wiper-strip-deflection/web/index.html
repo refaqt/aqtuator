@@ -54,12 +54,16 @@
 
     <div class="actions">
       <button type="submit" id="run" class="primary">Run</button>
-      <button type="button" id="check" class="ghost" aria-describedby="check-hint">Check wiper 1 (slow)</button>
+      <span class="checkpick">
+        <select id="check-which" aria-label="Wiper to check with a full run"></select>
+        <button type="button" id="check" class="ghost" aria-describedby="check-hint">Check (slow)</button>
+      </span>
       <p id="form-error" class="error" role="alert" hidden></p>
     </div>
-    <p id="check-hint" class="hint">Run uses the fast route: the strip response to unit loads, then the wiper curve.
-      "Check wiper 1" lays the strip in again and presses it with wiper 1 in one full non-linear run (about 15 min),
-      to test the fast route.</p>
+    <p id="check-hint" class="hint">Run gives the result of every wiper by a fast route: the strip's response to
+      small test loads, combined with the wiper's force curve. "Check" tests that route for the wiper chosen in the
+      list: it lays the strip in again and presses it with that wiper's loads in one full run (about 15 min). It
+      gives a ratio, full run against fast route; it does not change the result of Run.</p>
   </form>
 
   <section class="results" aria-labelledby="h-results">
