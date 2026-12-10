@@ -383,6 +383,10 @@ margin is `MARGIN` in `roller_model.mjs` (1.1: 10 %).
   y 9 and 171 (today 2.18 mm there). Nowhere is it below 1 mm.
 - The M4 heads keep 6.05 mm of cover.
 
+The 0.5 mm wing wall optimum (`carriage_check_cad_w05_exact.json`) leaves 0.65 mm in the same side
+wing spots: it meets its own 0.5 mm rule, not the 1 mm rule. It gives no lower load, so the 1 mm
+layout is the better choice.
+
 ### What the CAD check found at the open-wing optimum
 
 - The roller cuts keep 5.7 mm to the counterbores, 1.48 mm from the axle screw hole to the guide
