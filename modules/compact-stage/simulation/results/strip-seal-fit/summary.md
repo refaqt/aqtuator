@@ -32,11 +32,12 @@ is below zero.
 ## Rollers 2 and 3 with the top face of carriage-bottom kept (2026-12-10)
 
 Magnet tracks and forcer 3 mm lower, carriage-top unchanged, top face of carriage-bottom kept at
-z 51.5, only its slope free (edge at most 2 mm inward), strip 0.25 mm. With 1 mm of material over
-every cut, no roller position and pull meets the limits (0.2 mm gap, 20 % fatigue margin). If the
-slope may cut through the side wings near the carriage ends, the best layout is: roller 2 2.06 mm
-inward and 1.0 mm down, pull 277 N (280 to 300 N pass), slope 24.3° with the edge 2 mm inward,
-164 N per bearing (today about 95 N, F692ZZ C0r 98 N). With a ±20 N tolerance on the pull nothing
-works. Data: `roller_position_*.json`, `carriage_limits.json`, `carriage_check_*.json`. Drawing:
+z 51.5, only its slope free (edge at most 2 mm inward), strip 0.25 mm. Objective: the lowest bearing
+load. With a 10 % fatigue margin and 1 mm of material over every cut, the best layout is: roller 2
+0.56 mm inward and 1.0 mm down, pull 299 N (300 to 340 N pass), slope 20.0° with the edge 1.95 mm
+inward, 178 N per bearing (180 N with the pull held to ±10 N; nothing works with ±20 N). The INA
+HK0306-TV-A needle sleeve (C0r 840 N) carries this. With a 20 % margin, no layout with 1 mm walls
+worked; with the side wings cut open, 164 N per bearing at 277 N.
+Data: `roller_position_*.json`, `carriage_limits.json`, `carriage_check_*.json`. Drawing:
 `roller_position.svg`. Details: the case README, section "Rollers 2 and 3 with the magnet tracks
 3 mm lower".

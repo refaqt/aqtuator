@@ -275,22 +275,32 @@ not change. Carriage-bottom keeps its top face at z 51.5. Only its slope may cha
 the edge between the slope and the top face may move at most 2 mm inward. Strip 0.25 mm. Where must
 roller 2 go (roller 3 mirrors it), and which pull, for the lowest load on the roller bearings?
 
-**Result: with 1 mm of material everywhere, no layout works.** It only works if the slope may cut
-through the side wings of carriage-bottom near its ends (outside the rails, d 11 to 18 mm), and then
-only with the pull held to about ±10 N:
+**Result (fatigue margin 10 %, rerun 2026-12-10): a layout with 1 mm of material everywhere now
+works,** but only with the pull held to about ±10 N. Roller 2 goes 0.56 mm inward and 1.0 mm down,
+the pull is 299 N, and each roller bearing carries 178 N. With a 20 % margin (the first run) no
+layout with 1 mm walls worked. The objective is the lowest bearing load: the optimiser searches for
+the smallest load, not for a load under a fixed limit.
 
-| Case | Roller 2 | Pull | Load per bearing | Slope of carriage-bottom |
-| --- | --- | --- | --- | --- |
-| Without CAD limits, exact | 7.44 mm in, 1.0 mm down | 208 N (only this pull) | 123 N | a vertical step: not buildable |
-| Without CAD limits, pull ±20 N | 7.44 mm in, 0.88 mm down | 250 N (230 to 290 N) | 135 N | a vertical step: not buildable |
-| CAD, 1.0 or 0.5 mm over the side wings | — | — | none works | — |
-| **CAD, side wings cut open, exact** | **2.06 mm in, 1.0 mm down** | **277 N (280 to 300 N)** | **164 N** | **24.3°, edge 2 mm in** |
-| CAD, side wings cut open, pull ±10 N | 2.06 mm in, 1.0 mm down | 287 N | 167 N | 24.3°, edge 2 mm in |
-| CAD, side wings cut open, pull ±20 N | — | — | none works | — |
+| Case | Roller 2 | Pull (pulls that pass) | Load per bearing | Fatigue margin | Slope of carriage-bottom |
+| --- | --- | --- | --- | --- | --- |
+| Without CAD limits, exact | 7.44 mm in, 1.0 mm down | 208 N (only this pull) | 123 N | 61 % | a vertical step: not buildable |
+| Without CAD limits, pull ±20 N | 7.44 mm in, 0.88 mm down | 250 N (230 to 290 N) | 135 N | 52 % | a vertical step: not buildable |
+| **CAD, 1.0 mm everywhere, exact** | **0.56 mm in, 1.0 mm down** | **299 N (300 to 340 N)** | **178 N** | **13 %** | **20.0°, edge 1.95 mm in** |
+| CAD, 1.0 mm everywhere, pull ±10 N | 0.56 mm in, 1.0 mm down | 309 N | 180 N | 13 % | 20.0°, edge 1.95 mm in |
+| CAD, 1.0 mm everywhere, pull ±20 N | — | — | none works | — | — |
+| CAD, 0.5 mm over the side wings, exact | 1.0 mm in, 1.0 mm down | 311 N (320 to 360 N) | 177 N | 14 % | 20.9°, edge 2 mm in |
+| CAD, 0.5 mm over the side wings, pull ±20 N | 1.0 mm in, 1.0 mm down | 331 N | 182 N | 13 % | 20.9°, edge 2 mm in |
+| CAD, side wings cut open, exact | 2.06 mm in, 1.0 mm down | 277 N (280 to 330 N) | 164 N | 23 % | 24.3°, edge 2 mm in |
+| CAD, side wings cut open, pull ±20 N | 2.06 mm in, 1.0 mm down | 297 N | 171 N | 21 % | 24.3°, edge 2 mm in |
 
-Load per bearing = force on one roller place / 4 (two rollers, two F692ZZ each); roller 1 carries
-the most. Today (0.15 mm strip) it is about 95 N; the F692ZZ is rated C0r 98 N. At the open-wing
-optimum the fatigue margin is 23 % (20 % wanted) and the gap to carriage-top is 0.20 mm.
+Load per bearing = force on one roller place / 4 (two rollers, two bearings each); roller 1
+carries the most. Today (0.15 mm strip) it is about 95 N. The bearings change to the INA
+HK0306-TV-A needle sleeve (C0r 840 N, see the
+[log of 2026-12-10](../../../../../docs/log/2026-12-10_roller-bearings-for-the-thicker-strip.md)),
+so every load here has a margin of more than 4.5 times. At each optimum the binding limit is the
+0.2 mm gap (to carriage-top in the middle, or to the top face of carriage-bottom), not the fatigue
+limit: the margin is 13 % or more, where 10 % is wanted. The side-wing optima do not change from the
+20 % run, because there the fatigue limit was not binding either.
 
 ![The strip in three layouts](../../results/strip-seal-fit/roller_position.svg)
 
@@ -321,25 +331,28 @@ The slope must stay on or above the CAD limit Zmin(d): the material over every c
 The M4 heads in the guide block counterbores (top z 40.0) need z 40.5 and never set the limit. The
 forcer pocket reaches under the slope only at end B (local y 143 to 165), so that end sets the limit.
 One plane through the edge, flat at z 39.5, can then be at most 21.4° steep (edge where it is today)
-to 20.0° (edge 2 mm in); with the side wings open, 26.6° to 24.3°. The strip needs about 24° or
-more, because roller 2 sits under the top face and the strip must climb over the pocket edge into the
-2 mm between the top face (51.5) and the ceiling (53.5).
+to 20.0° (edge 2 mm in); with the side wings open, 26.6° to 24.3°. With a 20 % fatigue margin the
+strip needed about 24° or more: roller 2 sits under the top face, and the strip must climb over the
+pocket edge into the 2 mm between the top face (51.5) and the ceiling (53.5). With 10 % margin a
+20.0° slope is enough, so the 1 mm walls hold.
 
 ### How it was optimised
 
 ```bash
 node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position.mjs --tag free_exact --theta 90
 node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position.mjs --tag free_robust --theta 90 --band 20
-node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position.mjs --tag cad_open_exact --side-wall open \
+node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position.mjs --tag cad_w1_exact --side-wall 1 \
   --limits modules/compact-stage/simulation/results/strip-seal-fit/carriage_limits.json --dxmin -2.5 --dxmax 8 --dzmin -1.25 --dzmax 1
-node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position_fig.mjs free_robust cad_open_exact cad_open_band10
+node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position_fig.mjs free_robust cad_w1_band10 cad_open_exact
 ```
 
-Each run takes 3 to 5 minutes and writes `roller_position_<tag>.json` and `_grid.csv`.
+Each run takes 3 to 5 minutes and writes `roller_position_<tag>.json` and `_grid.csv`. The other
+cases use `--side-wall 0.5` or `--side-wall open`, and `--band 10` or `--band 20`. The fatigue
+margin is `MARGIN` in `roller_model.mjs` (1.1: 10 %).
 
 - **Variables:** roller 2 inward dx, up dz, and the pull T. **Objective:** the highest load per
   bearing. **Limits:** 0.2 mm to U and L (top face corners checked exactly), Goodman amplitude
-  20 % below the fatigue limit (775 MPa at 0.25 mm) and infinite life, and a slope plane that fits
+  10 % below the fatigue limit (775 MPa at 0.25 mm) and infinite life, and a slope plane that fits
   (with CAD limits: above Zmin).
 - **Algorithm:** the roller forces rise with the pull at every point tried, so for each (dx, dz) the
   best pull is the lowest pull that passes (scan in 10 N, then bisection to 1 N). A full grid over

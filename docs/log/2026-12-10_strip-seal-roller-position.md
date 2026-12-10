@@ -14,11 +14,27 @@ slope and the top face may move at most 2 mm inward. Three steps:
    Check the CAD only after the mathematical optimum, then correct it.
 3. Bring the slope back to 0.2 mm from the strip.
 
-His choices: any slope angle; the stress limit is 20 % below the fatigue limit; the pull is
-optimised too; at least 1 mm of material between the moved roller pocket and the guide block screw
+His choices: any slope angle; the stress limit is 20 % below the fatigue limit (later changed to
+10 %, see below); the pull is optimised too; at least 1 mm of material between the moved roller pocket and the guide block screw
 counterbores.
 
 ## Outcome
+
+**Rerun with a 10 % fatigue margin** (asked by Niels Bosmans after the first run):
+
+- **Now a layout with 1 mm of material everywhere works.** Roller 2 goes 0.56 mm inward and 1.0 mm
+  down. Pull 299 N; pulls from 300 to 340 N pass. Slope 20.0° with the edge 1.95 mm inward. Each
+  roller bearing carries 178 N. With the pull held to ±10 N: 309 N and 180 N per bearing. With
+  ±20 N it does not work.
+- The INA HK0306-TV-A needle sleeve chosen the same day (C0r 840 N) carries this with a margin of
+  4.7 times. The NSK F692ZZ (C0r 98 N) could not.
+- The optimiser always looked for the lowest bearing load, not for a load under a fixed limit. The
+  limits are the 0.2 mm gaps, the fatigue margin and the CAD walls.
+- At the optimum the binding limit is the 0.2 mm gap, not fatigue: the fatigue margin is 13 %.
+- The cases without CAD limits and with open side wings do not change, because fatigue did not
+  bind there.
+
+**First run, 20 % fatigue margin:**
 
 - **With 1 mm of material over every cut in carriage-bottom, no layout works.** The 0.25 mm strip
   must climb over the roller pocket edge into the 2 mm between the top face (z 51.5) and the
@@ -59,15 +75,16 @@ counterbores.
 
 ## Open questions
 
-- Which way out? Lower the top face near rollers 2 and 3 (as on 2026-12-09), a slope in two planes,
+- Which way out, if the pull cannot be held to ±10 N? Lower the top face near rollers 2 and 3 (as on 2026-12-09), a slope in two planes,
   a shorter forcer pocket or O-ring groove at that end, cut the side wings open, or a 0.2 mm strip.
 - Can the pull be held to ±10 N? The preload screw sets it only to tens of newtons today.
 - The walls (1 mm over cuts, 0.5 mm over the M4 heads) are the agent's assumption.
 
 ## Next steps
 
-1. Niels Bosmans chooses the way out.
-2. Then run the same optimisation for that layout and check it in the CAD.
+1. Niels Bosmans decides if the 1 mm wall layout (roller 2 0.56 mm in, 1.0 mm down, slope 20.0°)
+   is the one to build, and if the pull can be held to ±10 N.
+2. Then change carriage-bottom in the CAD (roller cuts and slope) and rerun `carriage_check.py`.
 
 <details>
 <summary>Technical notes</summary>
@@ -80,6 +97,7 @@ counterbores.
 - First runs found two flaws, fixed before the final runs: a top face corner the 0.1 mm grid stepped
   over, and the moved roller pocket cut not reaching the top face in the CAD check.
 - The .FCStd is a Git LFS file; it was fetched into a scratch folder and only read.
+- The fatigue margin is `MARGIN` in `roller_model.mjs`: 1.1 since the rerun.
 - `check_model.mjs` and `bash doqs.sh check` pass. There are no unit tests for this case.
 
 </details>

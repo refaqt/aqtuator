@@ -23,8 +23,8 @@ export const ZLOW = 39.5;            // the slope ends flat at today's low end, 
 export const TOL = 0.005;            // mm: a re-solved strip differs by a few micrometres
 export const POCKET = [-5.5, 8];     // roller pocket opening in the top face, from the roller axis (Sketch013)
 export const GAP = 0.2;              // room the strip keeps to both carriage halves
-export const MARGIN = 1.2;           // 20 % below the fatigue limit (as fit.mjs)
-export const BEARINGS = 4;           // per roller place: rollers on sides a and b, two F692ZZ each
+export const MARGIN = 1.1;           // 10 % below the fatigue limit (asked on 2026-12-10; fit.mjs uses 20 %)
+export const BEARINGS = 4;           // per roller place: rollers on sides a and b, two bearings each
 
 // Step 1: the boundaries. The strip is symmetric, so d = distance from the nearest outer roller.
 export const U = (d) => (d < XS ? ROOF0 + TAN * d : CEIL);
