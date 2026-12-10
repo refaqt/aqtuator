@@ -31,7 +31,7 @@ counterbores.
 - The optimiser always looked for the lowest bearing load, not for a load under a fixed limit. The
   limits are the 0.2 mm gaps, the fatigue margin and the CAD walls.
 - At the optimum the binding limit is the 0.2 mm gap, not fatigue: the fatigue margin is 13 %.
-- The cases without CAD limits and with open side wings do not change, because fatigue did not
+- The cases without CAD limits and with open outer flanges do not change, because fatigue did not
   bind there.
 
 **First run, 20 % fatigue margin:**
@@ -40,8 +40,9 @@ counterbores.
   must climb over the roller pocket edge into the 2 mm between the top face (z 51.5) and the
   ceiling of carriage-top (z 53.5). That needs a slope of carriage-bottom of about 24° or more. The
   CAD allows at most 20 to 21°: the forcer pocket and its O-ring groove at one end (3 mm lower now)
-  and the side wings outside the rails are under the slope.
-- **It works only if the slope cuts through the side wings near the carriage ends.** Best layout:
+  and the outer flanges of carriage-bottom (16 mm wide, 11 mm thick, above the base side walls) are
+  under the slope.
+- **It works only if the slope cuts through the outer flanges near the carriage ends.** Best layout:
   roller 2 2.06 mm inward and 1.0 mm down, pull 277 N, slope 24.3° with the edge 2 mm inward. Each
   roller bearing then carries about 164 N (today about 95 N; the NSK F692ZZ is rated 98 N static).
   Fatigue margin 23 %. Only pulls from about 280 to 300 N pass, so the pull must be held to about
@@ -76,7 +77,7 @@ counterbores.
 ## Open questions
 
 - Which way out, if the pull cannot be held to ±10 N? Lower the top face near rollers 2 and 3 (as on 2026-12-09), a slope in two planes,
-  a shorter forcer pocket or O-ring groove at that end, cut the side wings open, or a 0.2 mm strip.
+  a shorter forcer pocket or O-ring groove at that end, cut the outer flanges open, or a 0.2 mm strip.
 - Can the pull be held to ±10 N? The preload screw sets it only to tens of newtons today.
 - The walls (1 mm over cuts, 0.5 mm over the M4 heads) are the agent's assumption.
 

@@ -1,11 +1,11 @@
 // Drawing of the optimised layouts of roller_position.mjs: the room for the strip (U above, L below,
-// with the fitted slope of carriage-bottom), the 0.2 mm bands, the rollers and the strip at the pull
+// with the fitted slope of carriage-bottom), the gap bands, the rollers and the strip at the pull
 // and at +/- the pull band. Half the strip (roller 1 to the middle); heights 4 times larger.
 // Run from the repository root, after roller_position.mjs:
 //   node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position_fig.mjs robust_t30 robust_t45
 // Writes results/strip-seal-fit/roller_position.svg.
 import { readFileSync, writeFileSync } from "node:fs";
-import { A0, CEIL, E0, END, GAP, L, SPAN, T_STRIP, TOP, U, Z23, evaluate } from "./roller_model.mjs";
+import { A0, CEIL, E0, END, GAP, L, SPAN, T_STRIP, TOP, U, Z23, evaluate, setGap } from "./roller_model.mjs";
 import { TAN } from "./layouts.mjs";
 
 const OUT = new URL("../../results/strip-seal-fit/", import.meta.url);
@@ -15,15 +15,16 @@ const X = (d) => X0 + (d - DMIN) * VX;
 let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${PW}" height="${PH * tags.length + 60}" font-family="Arial" font-size="13">
 <rect width="100%" height="100%" fill="white"/>
 <text x="${X0}" y="24" font-size="15" font-weight="bold">0.25 mm seal strip, roller 2 moved for the lowest bearing load. Half the strip; heights drawn 4 times larger.</text>
-<text x="${X0}" y="42" fill="#555">Red: strip at the pull, thin red: pull - and + the band. Grey: carriage-top (U). Green: carriage-bottom (L) with the new slope; light green: today's slope. Dashed: 0.2 mm bands.</text>`;
+<text x="${X0}" y="42" fill="#555">Red: strip at the pull, thin red: pull - and + the band. Grey: carriage-top (U). Green: carriage-bottom (L) with the new slope; light green: today's slope. Dashed: the gap the strip keeps (in each title).</text>`;
 tags.forEach((tag, row) => {
   const r = JSON.parse(readFileSync(new URL(`roller_position_${tag}.json`, OUT)));
   const o = r.optimum, sl = r.slope ?? r.slopeAtEmax, band = r.band ?? 0;
+  setGap(r.gap ?? 0.2);
   const x2 = A0 + o.dx, oy = 60 + row * PH;
   const Z = (z) => oy + PH - 25 - (z - ZMIN) * VZ;
   const poly = (pts, attrs) => `<polyline points="${pts.map(([d, z]) => `${X(d).toFixed(1)},${Z(z).toFixed(1)}`).join(" ")}" fill="none" ${attrs}/>`;
   svg += `<text x="${X0}" y="${oy + 14}" font-weight="bold">${tag}: roller 2 ${o.dx.toFixed(2)} mm inward, ${(-o.dz).toFixed(2)} mm down (axis z ${o.roller2.z.toFixed(2)}), ` +
-    `pull ${o.T} N (window ${r.pullWindow.join("-")} N), ${o.perBearing.toFixed(0)} N per bearing</text>`;
+    `pull ${o.T} N (window ${r.pullWindow.join("-")} N), ${o.perBearing.toFixed(0)} N per bearing, gap ${GAP} mm</text>`;
   svg += `<text x="${X0}" y="${oy + 31}" fill="#183">Slope of carriage-bottom: ${sl.angle.toFixed(1)} deg, edge ${(sl.e - E0).toFixed(2)} mm inward, flat at z 39.5 outward of d ${sl.dFlat.toFixed(1)} mm` +
     ` (steepest allowed here ${(sl.angleMax ?? r.theta).toFixed(1)} deg)${r.slope ? "" : " - NOT within the limit"}</text>`;
   // boundaries and bands

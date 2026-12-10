@@ -38,7 +38,7 @@ OFFSET = 24.0       # assembly z = carriage-bottom z + 24 (top face 27.5 local =
 D_END = 36.833 - 34  # strip d of the carriage end (local y 0); roller 2 axis at local y 34
 TOP_L, LOW_L = 27.5, 15.5   # top face and today's low end of the slope, local z
 STRIP_X = (104 - 185.6 / 2, 104 + 185.6 / 2)   # strip width across the carriage (local x)
-SIDE = (20.0, 188.0)   # local x: outside this the slope is over the side wings (underside at z 16.5)
+SIDE = (20.0, 188.0)   # local x: outside this the slope is over the outer flanges (underside at z 16.5)
 
 ROLLER = ["Pocket004", "Pocket021", "Pocket005", "Hole001"]
 FORCER = ["Pocket006", "Pocket007", "Pocket008", "Pocket011", "Pocket022", "Pocket023", "Pocket026",
@@ -233,7 +233,7 @@ def limits(base, tools, out):
     for y in ys:
         zt = min(TOP_L, LOW_L + 12 * y / 34)
         worst = (LOW_L, None)
-        side = (None, None)        # highest air top under the slope in the side wings (outside the rails)
+        side = (None, None)        # highest air top under the slope in the outer flanges (outside the rails)
         for yy in (y, 180 - y):
             for k in range(0, 93):
                 x = STRIP_X[0] + 1 + k * 2

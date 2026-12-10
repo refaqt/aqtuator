@@ -288,10 +288,19 @@ the smallest load, not for a load under a fixed limit.
 | **CAD, 1.0 mm everywhere, exact** | **0.56 mm in, 1.0 mm down** | **299 N (300 to 340 N)** | **178 N** | **13 %** | **20.0°, edge 1.95 mm in** |
 | CAD, 1.0 mm everywhere, pull ±10 N | 0.56 mm in, 1.0 mm down | 309 N | 180 N | 13 % | 20.0°, edge 1.95 mm in |
 | CAD, 1.0 mm everywhere, pull ±20 N | — | — | none works | — | — |
-| CAD, 0.5 mm over the side wings, exact | 1.0 mm in, 1.0 mm down | 311 N (320 to 360 N) | 177 N | 14 % | 20.9°, edge 2 mm in |
-| CAD, 0.5 mm over the side wings, pull ±20 N | 1.0 mm in, 1.0 mm down | 331 N | 182 N | 13 % | 20.9°, edge 2 mm in |
-| CAD, side wings cut open, exact | 2.06 mm in, 1.0 mm down | 277 N (280 to 330 N) | 164 N | 23 % | 24.3°, edge 2 mm in |
-| CAD, side wings cut open, pull ±20 N | 2.06 mm in, 1.0 mm down | 297 N | 171 N | 21 % | 24.3°, edge 2 mm in |
+| CAD, 0.5 mm over the outer flanges, exact | 1.0 mm in, 1.0 mm down | 311 N (320 to 360 N) | 177 N | 14 % | 20.9°, edge 2 mm in |
+| CAD, 0.5 mm over the outer flanges, pull ±20 N | 1.0 mm in, 1.0 mm down | 331 N | 182 N | 13 % | 20.9°, edge 2 mm in |
+| CAD, outer flanges cut open, exact | 2.06 mm in, 1.0 mm down | 277 N (280 to 330 N) | 164 N | 23 % | 24.3°, edge 2 mm in |
+| CAD, outer flanges cut open, pull ±20 N | 2.06 mm in, 1.0 mm down | 297 N | 171 N | 21 % | 24.3°, edge 2 mm in |
+
+**Outer flanges:** the two outer edges of carriage-bottom, about 16 mm wide (local x 0 to 16 and
+192 to 208), along its whole length. Their underside is at z 40.5, above the base side walls, so they
+are only 11 mm thick. They are still under the 185.6 mm strip, so the slope runs over them and cuts
+into them near the carriage ends. They have nothing to do with the strip preload.
+
+**Strip pull:** the shape model spreads the pull evenly over the 185.6 mm width. The real pull comes
+from one countersunk preload screw in the middle of each strip end, so near the ends it is higher in
+the middle than at the edges. This is not checked here.
 
 Load per bearing = force on one roller place / 4 (two rollers, two bearings each); roller 1
 carries the most. Today (0.15 mm strip) it is about 95 N. The bearings change to the INA
@@ -299,7 +308,7 @@ HK0306-TV-A needle sleeve (C0r 840 N, see the
 [log of 2026-12-10](../../../../../docs/log/2026-12-10_roller-bearings-for-the-thicker-strip.md)),
 so every load here has a margin of more than 4.5 times. At each optimum the binding limit is the
 0.2 mm gap (to carriage-top in the middle, or to the top face of carriage-bottom), not the fatigue
-limit: the margin is 13 % or more, where 10 % is wanted. The side-wing optima do not change from the
+limit: the margin is 13 % or more, where 10 % is wanted. The open-flange optima do not change from the
 20 % run, because there the fatigue limit was not binding either.
 
 ![The strip in three layouts](../../results/strip-seal-fit/roller_position.svg)
@@ -324,14 +333,14 @@ The slope must stay on or above the CAD limit Zmin(d): the material over every c
 (`carriage_limits.json`, from `carriage_check.py`):
 
     Zmin(d) = 39.5   for d < 11.3
-    Zmin(d) = 41.5   for 11.3 ≤ d < 17.8   side wings: underside z 40.5 + 1 mm (no limit if they may open)
+    Zmin(d) = 41.5   for 11.3 ≤ d < 17.8   outer flanges: underside z 40.5 + 1 mm (no limit if they may open)
     Zmin(d) = 42.0   for 17.8 ≤ d < 21.3   forcer pocket at end B, 3 mm lower: top z 41.0 + 1 mm
     Zmin(d) = 43.5   for d ≥ 21.3          forcer O-ring groove at end B, 3 mm lower: top z 42.5 + 1 mm
 
 The M4 heads in the guide block counterbores (top z 40.0) need z 40.5 and never set the limit. The
 forcer pocket reaches under the slope only at end B (local y 143 to 165), so that end sets the limit.
 One plane through the edge, flat at z 39.5, can then be at most 21.4° steep (edge where it is today)
-to 20.0° (edge 2 mm in); with the side wings open, 26.6° to 24.3°. With a 20 % fatigue margin the
+to 20.0° (edge 2 mm in); with the outer flanges open, 26.6° to 24.3°. With a 20 % fatigue margin the
 strip needed about 24° or more: roller 2 sits under the top face, and the strip must climb over the
 pocket edge into the 2 mm between the top face (51.5) and the ceiling (53.5). With 10 % margin a
 20.0° slope is enough, so the 1 mm walls hold.
@@ -379,21 +388,21 @@ margin is `MARGIN` in `roller_model.mjs` (1.1: 10 %).
 - The part stays one valid solid.
 - The roller cuts keep 4.2 mm to the counterbores. The axle screw hole keeps 1.48 mm to the guide
   block pocket below and 1.8 mm to the underside.
-- The thinnest material under the new slope is 1.11 mm, in the side wings at local x 16 and 192,
+- The thinnest material under the new slope is 1.11 mm, in the outer flanges at local x 16 and 192,
   y 9 and 171 (today 2.18 mm there). Nowhere is it below 1 mm.
 - The M4 heads keep 6.05 mm of cover.
 
-The 0.5 mm wing wall optimum (`carriage_check_cad_w05_exact.json`) leaves 0.65 mm in the same side
-wing spots: it meets its own 0.5 mm rule, not the 1 mm rule. It gives no lower load, so the 1 mm
+The 0.5 mm flange wall optimum (`carriage_check_cad_w05_exact.json`) leaves 0.65 mm in the same flange
+spots: it meets its own 0.5 mm rule, not the 1 mm rule. It gives no lower load, so the 1 mm
 layout is the better choice.
 
-### What the CAD check found at the open-wing optimum
+### What the CAD check found at the open-flange optimum
 
 - The roller cuts keep 5.7 mm to the counterbores, 1.48 mm from the axle screw hole to the guide
   block pocket below, 1.8 mm to the underside. The part stays one valid solid.
 - The M4 heads keep 4.7 mm of cover.
-- The slope cuts through the side wings at local x 12 to 16 and 192 to 196, local y 12 to 14 (and
-  166 to 168): a notch in each wing edge next to the slope. That is the price of this layout.
+- The slope cuts through the outer flanges at local x 12 to 16 and 192 to 196, local y 12 to 14 (and
+  166 to 168): a notch in each flange edge next to the slope. That is the price of this layout.
 - The slope also opens a little more of the recess for the base end wall bulge (`PreloadDent`),
   which today's slope already opens.
 
@@ -406,7 +415,7 @@ layout is the better choice.
   within about 280 to 300 N. With a ±20 N tolerance on the pull nothing works.
 - Ways out, not studied here: lower the top face of carriage-bottom near rollers 2 and 3, a slope in
   two planes (steep near the edge, gentle over the forcer), a shorter forcer pocket or O-ring groove at
-  end B, the side wings cut open, or a 0.2 mm strip.
+  end B, the outer flanges cut open, or a 0.2 mm strip.
 
 Not checked: the bend of carriage-bottom with the new slope and the notches, the forcer and cooling
 block after the 3 mm drop, the bearing choice, and the end-stop dampers. `carriage_check.py` lists at

@@ -18,7 +18,7 @@
 // Writes results/strip-seal-fit/roller_position_<tag>.json and roller_position_<tag>_grid.csv.
 import { writeFileSync } from "node:fs";
 import { TAN } from "./layouts.mjs";
-import { A0, E0, EMAX, END, GAP, MARGIN, POCKET, SPAN, T_STRIP, TOL, TOP, U, L, Z23, ZLOW, CEIL, ROOF0, XS, evaluate as model, loadLimits } from "./roller_model.mjs";
+import { A0, E0, EMAX, END, GAP, MARGIN, POCKET, setGap, SPAN, T_STRIP, TOL, TOP, U, L, Z23, ZLOW, CEIL, ROOF0, XS, evaluate as model, loadLimits } from "./roller_model.mjs";
 
 const OUT = new URL("../../results/strip-seal-fit/", import.meta.url);
 const arg = (name, dflt) => {
@@ -26,9 +26,10 @@ const arg = (name, dflt) => {
   return i > 0 ? process.argv[i + 1] : dflt;
 };
 const TAG = arg("tag", "free");
+setGap(+arg("gap", 0.2));            // mm the strip keeps to both carriage halves
 const BAND = +arg("band", 0);         // N: the strip must also pass at pull +/- BAND (0: exact optimum)
 const THETA = +arg("theta", 45);      // degrees: steepest slope of carriage-bottom allowed (CAD check sets it)
-const SIDE_WALL = arg("side-wall", "1") === "open" ? null : +arg("side-wall", "1");   // mm over the side wings
+const SIDE_WALL = arg("side-wall", "1") === "open" ? null : +arg("side-wall", "1");   // mm over the outer flanges of carriage-bottom
 const LIMITS = arg("limits", null) && loadLimits(arg("limits"), SIDE_WALL);   // CAD limits for the slope (carriage_check.py)
 // The slope is one plane through the edge (flat at z 39.5 outward). Without CAD limits its angle may be
 // up to THETA; with them, up to the steepest plane through the edge 2 mm inward that stays above z_min.

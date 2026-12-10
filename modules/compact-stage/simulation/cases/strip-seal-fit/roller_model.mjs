@@ -22,7 +22,8 @@ export const END = A0 - 34;          // carriage end, d 2.833 (slope 34 mm long 
 export const ZLOW = 39.5;            // the slope ends flat at today's low end, z 39.5: no deeper cut than today
 export const TOL = 0.005;            // mm: a re-solved strip differs by a few micrometres
 export const POCKET = [-5.5, 8];     // roller pocket opening in the top face, from the roller axis (Sketch013)
-export const GAP = 0.2;              // room the strip keeps to both carriage halves
+export let GAP = 0.2;                // room the strip keeps to both carriage halves (setGap changes it)
+export function setGap(g) { GAP = g; }
 export const MARGIN = 1.1;           // 10 % below the fatigue limit (asked on 2026-12-10; fit.mjs uses 20 %)
 export const BEARINGS = 4;           // per roller place: rollers on sides a and b, two bearings each
 
@@ -117,7 +118,7 @@ export function evaluate(dx, dz, T, start, floor = {}, theta = 90) {
 
 // The lowest slope height from carriage_check.py (LIMITS mode) as a step function of d: at each d
 // the higher of the two table rows around it (a safe side for a 0.5 mm table).
-// sideWall: material kept over the side wings (outside the rails); null: no limit there.
+// sideWall: material kept over the outer flanges of carriage-bottom (outside the rails); null: no limit there.
 export function loadLimits(path, sideWall = 1.0) {
   const t = JSON.parse(readFileSync(path)).table.map((r) => ({ ...r,
     z_min: sideWall == null || r.side_air_top == null ? r.z_min : Math.max(r.z_min, r.side_air_top + sideWall) }));
