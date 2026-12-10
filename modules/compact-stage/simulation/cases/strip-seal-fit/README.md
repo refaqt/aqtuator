@@ -337,6 +337,9 @@ both carriage halves (`--gap 0.1`, 10 % fatigue margin, 1 mm walls everywhere un
   steps fall differently. The first ±20 N run, with the bound at −1.25 mm, stopped at another point
 (0.88 mm in, 1.0 mm down, 299 N, 179 N per bearing). So the optimum is flat and the compass search
 can stop in a nearby dip: these loads are good to about 2 %.
+- CAD check of the ±20 N layout (`carriage_check_cad_w1_g01_dz145_robust.json`): every check
+  passes. Roller cuts 3.9 mm to the counterbores, axle screw hole 1.28 mm to the guide block pocket,
+  at least 1.15 mm under the new slope (outer flanges at local x 16 and 192), 6.07 mm over the M4 heads.
 - Whether 0.1 mm is enough for the flatness and tolerances of the parts is not checked.
 
 ### The room for the strip
