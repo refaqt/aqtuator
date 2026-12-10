@@ -71,7 +71,9 @@ def run_ccx(job, work, threads=None, on_line=None, stall=None):
                     return
                 time.sleep(1)
         threading.Thread(target=watch, daemon=True).start()
+        own_error = False                 # CalculiX wrote its own *ERROR text
         for line in p.stdout:
+            own_error = own_error or "*ERROR" in line
             f.write(line)
             if on_line:
                 on_line(line.rstrip())
@@ -80,7 +82,7 @@ def run_ccx(job, work, threads=None, on_line=None, stall=None):
             f.write(f"\n*ERROR: stopped by run_ccx, no progress for {stall:.0f} s\n")
         if CANCEL.is_set():
             f.write("\n*ERROR: stopped by the user\n")
-        elif p.returncode != 0 and not stalled.is_set():
+        elif p.returncode != 0 and not stalled.is_set() and not own_error:
             # a crash leaves no error text of CalculiX itself; say so, so ccx_failed sees it.
             # Windows gives the code unsigned (4294967295 is -1, a "stop" of CalculiX).
             code = p.returncode - 2 ** 32 if p.returncode >= 2 ** 31 else p.returncode
