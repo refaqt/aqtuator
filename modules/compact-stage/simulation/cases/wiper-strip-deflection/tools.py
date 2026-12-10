@@ -52,6 +52,8 @@ def run_ccx(job, work, threads=None, on_line=None, stall=None):
     log = Path(work) / (job + ".log")
     sta = Path(work) / (job + ".sta")
     stalled = threading.Event()
+    # SPOOLES appends to spooles.out: clear it, so an old message is not shown for this run
+    (Path(work) / "spooles.out").unlink(missing_ok=True)
     with open(log, "w", encoding="utf-8") as f:
         p = subprocess.Popen([ccx, "-i", job], cwd=work, stdout=subprocess.PIPE,
                              stderr=subprocess.STDOUT, env=env, text=True, errors="replace")
@@ -79,8 +81,16 @@ def run_ccx(job, work, threads=None, on_line=None, stall=None):
         if CANCEL.is_set():
             f.write("\n*ERROR: stopped by the user\n")
         elif p.returncode != 0 and not stalled.is_set():
-            # a crash leaves no error text of CalculiX itself; say so, so ccx_failed sees it
-            f.write(f"\n*ERROR: CalculiX stopped with exit code {p.returncode} (it may have crashed)\n")
+            # a crash leaves no error text of CalculiX itself; say so, so ccx_failed sees it.
+            # Windows gives the code unsigned (4294967295 is -1, a "stop" of CalculiX).
+            code = p.returncode - 2 ** 32 if p.returncode >= 2 ** 31 else p.returncode
+            # the SPOOLES solver writes some messages only to spooles.out, for example
+            # "matrix found to be singular"; CalculiX then stops with -1 and no text
+            spo = Path(work) / "spooles.out"
+            note = [ln.strip() for ln in spo.read_text(encoding="utf-8", errors="replace").splitlines()
+                    if ln.strip()] if spo.exists() else []
+            why = f": {note[0]} (in {spo.name})" if note else " (it may have crashed)"
+            f.write(f"\n*ERROR: CalculiX stopped with exit code {code}{why}\n")
     if CANCEL.is_set():
         raise Cancelled("stopped by the user")
     return p.returncode

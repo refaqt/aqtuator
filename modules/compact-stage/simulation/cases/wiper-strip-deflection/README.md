@@ -130,3 +130,6 @@ All in `case.toml`, with a source for each value:
   away at once made CalculiX diverge; with only the weak magnet springs during the lay,
   CalculiX did not converge); no restart files (CalculiX 2.24 crashed reading the restart of
   this model), so each strip job lays the strip in again.
+- The felt card is `*HYPERFOAM, N=2` with a second term of zero: the same law as N=1.
+  CalculiX 2.22, which FreeCAD 1.1 for Windows ships, stops on `N=1` ("matrix found to be
+  singular" in `spooles.out`).

@@ -42,6 +42,26 @@ Two more lessons on convergence:
 - A job that stops making progress can hang for a long time. The case runner now stops a job
   whose status file has not changed for 240 s.
 
+## Added on 2026-12-10: the felt wipers failed on Windows
+
+On a Windows laptop every felt wiper section stopped after about 2 s, in all three jobs. The
+same case runs on Linux. The cause was the CalculiX version, not the threads, the path or the
+contact:
+
+- FreeCAD 1.1 for Windows ships CalculiX **2.22**. The Linux machine has 2.24. Run `ccx -v`
+  before you compare results between machines.
+- CalculiX 2.22 cannot solve `*HYPERFOAM, N=1`. It stops at the first solve, even for a single
+  cube element with no contact. `*HYPERFOAM, N=2`, Ogden and neo-Hooke run.
+- The reason was hidden. The solver (SPOOLES) writes "matrix found to be singular" only to
+  `spooles.out`. CalculiX then stops with exit code -1, which Windows shows as 4294967295, and
+  the log has no error text.
+- The fix writes the same law as `N=2` with a second term of zero (`mu2 = 0`). On one cube in
+  compression, N=2 gives -0.0178708 N; the closed-form N=1 answer is -0.0178707 N. The case
+  runner now clears `spooles.out` before a job and shows its message when a job stops.
+- With the fix, the default run on Windows gives the Linux felt numbers (0.0014 and 0.0084 mm).
+  The rubber lip, whose deck did not change, gives about 2 % less with 2.22 (0.0168 against
+  0.0172 mm, 0.0781 against 0.0798 mm).
+
 ## Why it went wrong
 
 CalculiX gives few warnings for these cases. Some traps are in the manual only as a side remark;
@@ -52,7 +72,9 @@ others were found only by testing.
 Before a CalculiX contact model of a thin sheet or a soft body, test each new keyword on a
 model of a few elements first, and write every number in `*SPRING` tables with a decimal point
 and every `*BOUNDARY` line after `OP=NEW` with its value. Let go of a support by ramping a
-spring to zero, not by removing it.
+spring to zero, not by removing it. Test each material keyword on one element with the
+CalculiX of every machine that runs the case (FreeCAD 1.1 for Windows has 2.22). When a job
+stops with no error text, read `spooles.out` and the `.sta` file.
 
 ## Related
 

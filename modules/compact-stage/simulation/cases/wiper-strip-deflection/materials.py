@@ -6,7 +6,7 @@ Kinds:
 - "elastic": E (MPa), nu. Steel, brass, the strip.
 - "rubber": a neo-Hooke solid. E from E (MPa) or from shore_a with the Gent
   formula, nu close to 0.5. NBR, PU.
-- "felt": a Hyperfoam solid (N = 1), fitted to a compression table of nominal
+- "felt": a Hyperfoam solid (N = 1, written as N = 2 with mu2 = 0), fitted to a compression table of nominal
   strain and nominal stress (kPa). Felt has almost no side bulge, so nu ~ 0.
 """
 import math
@@ -75,8 +75,13 @@ def card(name, mat, a):
         a(f"{c10:.6g}, {2.0 / K:.6g}")
     elif kind == "felt":
         mu, alpha = fit_hyperfoam(mat["strain"], mat["stress_kpa"])
-        a("*HYPERFOAM, N=1")
-        a(f"{mu:.6g}, {alpha:.6g}, {float(mat.get('nu', 0.01)):.6g}")
+        nu = float(mat.get("nu", 0.01))
+        # The N = 1 law, written as N = 2 with a second term of zero (mu2 = 0): the same
+        # material. CalculiX 2.22 (FreeCAD 1.1 for Windows) stops on *HYPERFOAM, N=1 at the
+        # first solve ("matrix found to be singular", even for one cube element); N = 2 runs
+        # there and gives the exact N = 1 answer. CalculiX 2.24 runs both.
+        a("*HYPERFOAM, N=2")
+        a(f"{mu:.6g}, {alpha:.6g}, 0.0, {alpha:.6g}, {nu:.6g}, {nu:.6g}")
     else:
         raise ValueError(f"material {name}: unknown kind '{kind}'")
 
