@@ -1,0 +1,351 @@
+{
+ "candidate": {
+  "tag": "cad_open_exact",
+  "dx": 2.063,
+  "dz": -1,
+  "T": 277,
+  "e": 38.833,
+  "s": 0.4516364716192651,
+  "angle": 24.305670868004892,
+  "file": "modules/compact-stage/simulation/results/strip-seal-fit/roller_position_cad_open_exact.json"
+ },
+ "wall_rule": 1.0,
+ "cover_rule": 0.5,
+ "part_valid": true,
+ "part_volume": 456553,
+ "roller_to_counterbore": [
+  {
+   "roller_cut": "Pocket021",
+   "other": "Pocket010",
+   "wall": 5.715
+  },
+  {
+   "roller_cut": "Pocket004",
+   "other": "Pocket010",
+   "wall": 6.316
+  },
+  {
+   "roller_cut": "Pocket021",
+   "other": "Hole",
+   "wall": 7.465
+  },
+  {
+   "roller_cut": "Pocket004",
+   "other": "Hole",
+   "wall": 8.066
+  }
+ ],
+ "roller_nearest_cuts": [
+  {
+   "roller_cut": "Hole001",
+   "other": "Pocket009",
+   "wall": 1.479
+  },
+  {
+   "roller_cut": "Hole001",
+   "other": "Pocket",
+   "wall": 1.8
+  },
+  {
+   "roller_cut": "Pocket021",
+   "other": "Pocket",
+   "wall": 3.5
+  },
+  {
+   "roller_cut": "Pocket005",
+   "other": "Pocket",
+   "wall": 4.0
+  },
+  {
+   "roller_cut": "Pocket004",
+   "other": "Pocket009",
+   "wall": 5.5
+  },
+  {
+   "roller_cut": "Pocket021",
+   "other": "Pocket009",
+   "wall": 5.5
+  },
+  {
+   "roller_cut": "Pocket021",
+   "other": "Pocket010",
+   "wall": 5.715
+  },
+  {
+   "roller_cut": "Hole001",
+   "other": "Pocket013",
+   "wall": 5.789
+  }
+ ],
+ "roller_ok": true,
+ "roller_walls_below_rule": [],
+ "slope_points": 2779,
+ "slope_thinnest": [
+  {
+   "x": 12.2,
+   "y": 12.0,
+   "z_surface": 40.661,
+   "new": 0.146,
+   "today": 3.235
+  },
+  {
+   "x": 12.2,
+   "y": 168.0,
+   "z_surface": 40.661,
+   "new": 0.146,
+   "today": 3.235
+  },
+  {
+   "x": 16.2,
+   "y": 12.0,
+   "z_surface": 40.661,
+   "new": 0.146,
+   "today": 3.235
+  },
+  {
+   "x": 16.2,
+   "y": 168.0,
+   "z_surface": 40.661,
+   "new": 0.146,
+   "today": 3.235
+  },
+  {
+   "x": 192.2,
+   "y": 12.0,
+   "z_surface": 40.661,
+   "new": 0.146,
+   "today": 3.235
+  },
+  {
+   "x": 192.2,
+   "y": 168.0,
+   "z_surface": 40.661,
+   "new": 0.146,
+   "today": 3.235
+  },
+  {
+   "x": 196.2,
+   "y": 12.0,
+   "z_surface": 40.661,
+   "new": 0.146,
+   "today": 3.235
+  },
+  {
+   "x": 196.2,
+   "y": 168.0,
+   "z_surface": 40.661,
+   "new": 0.146,
+   "today": 3.235
+  }
+ ],
+ "slope_worse_than_today_and_below_wall": [
+  {
+   "x": 12.2,
+   "y": 12.0,
+   "z_surface": 40.661,
+   "new": 0.146,
+   "today": 3.235
+  },
+  {
+   "x": 12.2,
+   "y": 168.0,
+   "z_surface": 40.661,
+   "new": 0.146,
+   "today": 3.235
+  },
+  {
+   "x": 16.2,
+   "y": 12.0,
+   "z_surface": 40.661,
+   "new": 0.146,
+   "today": 3.235
+  },
+  {
+   "x": 16.2,
+   "y": 168.0,
+   "z_surface": 40.661,
+   "new": 0.146,
+   "today": 3.235
+  },
+  {
+   "x": 192.2,
+   "y": 12.0,
+   "z_surface": 40.661,
+   "new": 0.146,
+   "today": 3.235
+  },
+  {
+   "x": 192.2,
+   "y": 168.0,
+   "z_surface": 40.661,
+   "new": 0.146,
+   "today": 3.235
+  },
+  {
+   "x": 196.2,
+   "y": 12.0,
+   "z_surface": 40.661,
+   "new": 0.146,
+   "today": 3.235
+  },
+  {
+   "x": 196.2,
+   "y": 168.0,
+   "z_surface": 40.661,
+   "new": 0.146,
+   "today": 3.235
+  },
+  {
+   "x": 12.2,
+   "y": 13.0,
+   "z_surface": 41.112,
+   "new": 0.558,
+   "today": 3.588
+  },
+  {
+   "x": 12.2,
+   "y": 167.0,
+   "z_surface": 41.112,
+   "new": 0.558,
+   "today": 3.588
+  },
+  {
+   "x": 16.2,
+   "y": 13.0,
+   "z_surface": 41.112,
+   "new": 0.558,
+   "today": 3.588
+  },
+  {
+   "x": 16.2,
+   "y": 167.0,
+   "z_surface": 41.112,
+   "new": 0.558,
+   "today": 3.588
+  },
+  {
+   "x": 192.2,
+   "y": 13.0,
+   "z_surface": 41.112,
+   "new": 0.558,
+   "today": 3.588
+  },
+  {
+   "x": 192.2,
+   "y": 167.0,
+   "z_surface": 41.112,
+   "new": 0.558,
+   "today": 3.588
+  },
+  {
+   "x": 196.2,
+   "y": 13.0,
+   "z_surface": 41.112,
+   "new": 0.558,
+   "today": 3.588
+  },
+  {
+   "x": 196.2,
+   "y": 167.0,
+   "z_surface": 41.112,
+   "new": 0.558,
+   "today": 3.588
+  },
+  {
+   "x": 12.2,
+   "y": 14.0,
+   "z_surface": 41.564,
+   "new": 0.97,
+   "today": 3.941
+  },
+  {
+   "x": 12.2,
+   "y": 166.0,
+   "z_surface": 41.564,
+   "new": 0.97,
+   "today": 3.941
+  },
+  {
+   "x": 16.2,
+   "y": 14.0,
+   "z_surface": 41.564,
+   "new": 0.97,
+   "today": 3.941
+  },
+  {
+   "x": 16.2,
+   "y": 166.0,
+   "z_surface": 41.564,
+   "new": 0.97,
+   "today": 3.941
+  }
+ ],
+ "slope_ok": false,
+ "heads": [
+  {
+   "x": 186.0,
+   "y": 21.0,
+   "seat_z": 36.0,
+   "head_top_z": 40.0,
+   "slope_z": 44.73,
+   "cover": 4.73
+  },
+  {
+   "x": 160.0,
+   "y": 21.0,
+   "seat_z": 36.0,
+   "head_top_z": 40.0,
+   "slope_z": 44.73,
+   "cover": 4.73
+  },
+  {
+   "x": 48.0,
+   "y": 21.0,
+   "seat_z": 36.0,
+   "head_top_z": 40.0,
+   "slope_z": 44.73,
+   "cover": 4.73
+  },
+  {
+   "x": 22.0,
+   "y": 21.0,
+   "seat_z": 36.0,
+   "head_top_z": 40.0,
+   "slope_z": 44.73,
+   "cover": 4.73
+  },
+  {
+   "x": 186.0,
+   "y": 159.0,
+   "seat_z": 36.0,
+   "head_top_z": 40.0,
+   "slope_z": 44.73,
+   "cover": 4.73
+  },
+  {
+   "x": 160.0,
+   "y": 159.0,
+   "seat_z": 36.0,
+   "head_top_z": 40.0,
+   "slope_z": 44.73,
+   "cover": 4.73
+  },
+  {
+   "x": 22.0,
+   "y": 159.0,
+   "seat_z": 36.0,
+   "head_top_z": 40.0,
+   "slope_z": 44.73,
+   "cover": 4.73
+  },
+  {
+   "x": 48.0,
+   "y": 159.0,
+   "seat_z": 36.0,
+   "head_top_z": 40.0,
+   "slope_z": 44.73,
+   "cover": 4.73
+  }
+ ],
+ "heads_ok": true
+}
