@@ -1,0 +1,16 @@
+{
+ "tag": "cad_w1_exact",
+ "feasible": false,
+ "band": 0,
+ "theta": 21.412969474871765,
+ "limits": "modules/compact-stage/simulation/results/strip-seal-fit/carriage_limits.json",
+ "sideWall": 1,
+ "bounds": {
+  "dxmin": -2.5,
+  "dxmax": 8,
+  "dzmin": -1.25,
+  "dzmax": 1,
+  "tmin": 40,
+  "tmax": 800
+ }
+}

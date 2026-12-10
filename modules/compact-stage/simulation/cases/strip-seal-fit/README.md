@@ -268,6 +268,122 @@ Not checked: collisions in the CAD (dampers, cable slots, block screws under rol
 bend of carriage-bottom with a lower top, the base floor, and the strip pocket, clamp and scraper
 heights for a thicker strip.
 
+## Rollers 2 and 3 with the magnet tracks 3 mm lower (2026-12-10)
+
+New layout: the forcer and the magnet tracks go 3 mm down (pocket in the base). Carriage-top does
+not change. Carriage-bottom keeps its top face at z 51.5. Only its slope may change: any angle, but
+the edge between the slope and the top face may move at most 2 mm inward. Strip 0.25 mm. Where must
+roller 2 go (roller 3 mirrors it), and which pull, for the lowest load on the roller bearings?
+
+**Result: with 1 mm of material everywhere, no layout works.** It only works if the slope may cut
+through the side wings of carriage-bottom near its ends (outside the rails, d 11 to 18 mm), and then
+only with the pull held to about ±10 N:
+
+| Case | Roller 2 | Pull | Load per bearing | Slope of carriage-bottom |
+| --- | --- | --- | --- | --- |
+| Without CAD limits, exact | 7.44 mm in, 1.0 mm down | 208 N (only this pull) | 123 N | a vertical step: not buildable |
+| Without CAD limits, pull ±20 N | 7.44 mm in, 0.88 mm down | 250 N (230 to 290 N) | 135 N | a vertical step: not buildable |
+| CAD, 1.0 or 0.5 mm over the side wings | — | — | none works | — |
+| **CAD, side wings cut open, exact** | **2.06 mm in, 1.0 mm down** | **277 N (280 to 300 N)** | **164 N** | **24.3°, edge 2 mm in** |
+| CAD, side wings cut open, pull ±10 N | 2.06 mm in, 1.0 mm down | 287 N | 167 N | 24.3°, edge 2 mm in |
+| CAD, side wings cut open, pull ±20 N | — | — | none works | — |
+
+Load per bearing = force on one roller place / 4 (two rollers, two F692ZZ each); roller 1 carries
+the most. Today (0.15 mm strip) it is about 95 N; the F692ZZ is rated C0r 98 N. At the open-wing
+optimum the fatigue margin is 23 % (20 % wanted) and the gap to carriage-top is 0.20 mm.
+
+![The strip in three layouts](../../results/strip-seal-fit/roller_position.svg)
+
+### The room for the strip
+
+d is the distance from roller 1 along the strip, z the assembly height, both in mm. The strip is
+symmetric about the middle (d = 92.83). The strip keeps 0.2 mm to both boundaries.
+
+Upper boundary, carriage-top (does not change):
+
+    U(d) = 40.5 + 0.3530·d     for 0 ≤ d < 28.38   (slope 19.44°)
+    U(d) = 53.5                for 28.38 ≤ d
+
+Lower boundary, carriage-bottom, with the edge at e (36.83 ≤ e ≤ 38.83) and the slope tan s:
+
+    L(d) = max(39.5, 51.5 − s·(e − d))   for 2.83 ≤ d < e   (the slope, flat at today's low end)
+    L(d) = 51.5                          for d ≥ e          (the top face)
+    no floor in the roller pocket opening, x2 − 5.5 < d < x2 + 8 (x2 = roller 2 axis)
+
+The slope must stay on or above the CAD limit Zmin(d): the material over every cut below it
+(`carriage_limits.json`, from `carriage_check.py`):
+
+    Zmin(d) = 39.5   for d < 11.3
+    Zmin(d) = 41.5   for 11.3 ≤ d < 17.8   side wings: underside z 40.5 + 1 mm (no limit if they may open)
+    Zmin(d) = 42.0   for 17.8 ≤ d < 21.3   forcer pocket at end B, 3 mm lower: top z 41.0 + 1 mm
+    Zmin(d) = 43.5   for d ≥ 21.3          forcer O-ring groove at end B, 3 mm lower: top z 42.5 + 1 mm
+
+The M4 heads in the guide block counterbores (top z 40.0) need z 40.5 and never set the limit. The
+forcer pocket reaches under the slope only at end B (local y 143 to 165), so that end sets the limit.
+One plane through the edge, flat at z 39.5, can then be at most 21.4° steep (edge where it is today)
+to 20.0° (edge 2 mm in); with the side wings open, 26.6° to 24.3°. The strip needs about 24° or
+more, because roller 2 sits under the top face and the strip must climb over the pocket edge into the
+2 mm between the top face (51.5) and the ceiling (53.5).
+
+### How it was optimised
+
+```bash
+node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position.mjs --tag free_exact --theta 90
+node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position.mjs --tag free_robust --theta 90 --band 20
+node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position.mjs --tag cad_open_exact --side-wall open \
+  --limits modules/compact-stage/simulation/results/strip-seal-fit/carriage_limits.json --dxmin -2.5 --dxmax 8 --dzmin -1.25 --dzmax 1
+node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position_fig.mjs free_robust cad_open_exact cad_open_band10
+```
+
+Each run takes 3 to 5 minutes and writes `roller_position_<tag>.json` and `_grid.csv`.
+
+- **Variables:** roller 2 inward dx, up dz, and the pull T. **Objective:** the highest load per
+  bearing. **Limits:** 0.2 mm to U and L (top face corners checked exactly), Goodman amplitude
+  20 % below the fatigue limit (775 MPa at 0.25 mm) and infinite life, and a slope plane that fits
+  (with CAD limits: above Zmin).
+- **Algorithm:** the roller forces rise with the pull at every point tried, so for each (dx, dz) the
+  best pull is the lowest pull that passes (scan in 10 N, then bisection to 1 N). A full grid over
+  (dx, dz) in 0.5 × 0.25 mm finds the best region (the solver has contacts, so no gradients), then a
+  compass search refines (dx, dz, T) down to 0.05 mm and 1 N.
+- **Robust variant (`--band`):** the pull is set only to tens of newtons. Every limit must then also
+  hold at the pull ± the band, and the load counts at the pull + the band.
+- **Slope fit (step 3):** at the optimum, the steepest plane through (e, 51.5) that stays 0.2 mm
+  under the strip is s* = max over d of (51.5 − underside(d) + 0.2) / (e − d). It touches the
+  0.2 mm band at one point. The smallest edge move e that fits is used.
+- **CAD check afterwards (`carriage_check.py`, FreeCAD, read-only):** the roller cuts of all four
+  places moved by (dx, dz), the forcer cuts 3 mm lower, and the new slope cut into the real
+  carriage-bottom. It measures the walls from the roller cuts to every other cut, the material
+  under the slope against today, and the cover over the screw heads. With `LIMITS=` it writes Zmin.
+  The CAD limits then go back into the optimisation as bounds: dx −2.5 to 8 mm (lip to the counterbore
+  3.68 + dx ≥ 1; pocket to the motor cable slot 9.3 − dx ≥ 1), dz ≥ −1.25 mm (axle screw hole to the
+  guide block pocket 2.48 + dz ≥ 1), and the slope above Zmin.
+
+### What the CAD check found at the open-wing optimum
+
+- The roller cuts keep 5.7 mm to the counterbores, 1.48 mm from the axle screw hole to the guide
+  block pocket below, 1.8 mm to the underside. The part stays one valid solid.
+- The M4 heads keep 4.7 mm of cover.
+- The slope cuts through the side wings at local x 12 to 16 and 192 to 196, local y 12 to 14 (and
+  166 to 168): a notch in each wing edge next to the slope. That is the price of this layout.
+- The slope also opens a little more of the recess for the base end wall bulge (`PreloadDent`),
+  which today's slope already opens.
+
+### What this means
+
+- A 0.25 mm strip with the top face kept at z 51.5 has very little room: 2 mm between the top face
+  and the ceiling, and the strip must climb over the roller pocket edge. The study of 2026-12-09 lowered
+  the top face with the rollers; that is what made it work.
+- The best layout loads each bearing with about 164 N, 1.7 times today, and the pull must stay
+  within about 280 to 300 N. With a ±20 N tolerance on the pull nothing works.
+- Ways out, not studied here: lower the top face of carriage-bottom near rollers 2 and 3, a slope in
+  two planes (steep near the edge, gentle over the forcer), a shorter forcer pocket or O-ring groove at
+  end B, the side wings cut open, or a 0.2 mm strip.
+
+Not checked: the bend of carriage-bottom with the new slope and the notches, the forcer and cooling
+block after the 3 mm drop, the bearing choice, and the end-stop dampers. `carriage_check.py` lists at
+most the 20 thinnest points under the slope. Four of the 154 cross-sections for Zmin failed to build
+(rows d 19.8 and 27.8, both ends); the rows around them, 0.5 mm away, are used.
+
 ## Limits
 
 - The fatigue limit of 903 MPa at 0.15 mm is extrapolated from the Alleima values measured at
