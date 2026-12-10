@@ -208,7 +208,7 @@ for (const a of around) console.log(`  dx ${f2(a.dx)} dz ${f2(a.dz)} T ${a.T}: $
   (a.g1 != null ? ` (g top ${f2(a.g1)}, g bottom ${f2(a.g2)}, g fatigue ${f1(a.g3)}, slope ${f1(a.angle)} deg)` : ""));
 console.log(`Today's slope (19.44 deg, edge d ${E0}): smallest gap to the strip ${f2(result.todaySlope.gapBottom)} mm at d ${f1(result.todaySlope.at)}`);
 if (slope) console.log(`Fitted slope: edge d ${f2(slope.e)} (${f2(slope.e - E0)} mm inward), ${f2(slope.angle)} deg, ` +
-  `touches the 0.2 mm band at d ${f1(slope.dTouch)} (z ${f2(slope.zTouch)}), flat at z ${ZLOW} outward of d ${f1(slope.dFlat)}, ` +
+  `touches the ${GAP} mm band at d ${f1(slope.dTouch)} (z ${f2(slope.zTouch)}), flat at z ${ZLOW} outward of d ${f1(slope.dFlat)}, ` +
   `z ${f2(slope.zPocket)} where it meets the roller pocket`);
 else console.log(`No slope with the edge within 2 mm meets the 0.2 mm gap (edge 2 mm inward: ` +
   `${f2(slopeAtEmax.angle)} deg needed, ${f2(slopeAtEmax.angleMax)} deg allowed, gap ${f2(slopeAtEmax.gapBottom)} mm at d ${f1(slopeAtEmax.gapAt)}).`);
