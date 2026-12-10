@@ -371,6 +371,18 @@ margin is `MARGIN` in `roller_model.mjs` (1.1: 10 %).
   3.68 + dx ≥ 1; pocket to the motor cable slot 9.3 − dx ≥ 1), dz ≥ −1.25 mm (axle screw hole to the
   guide block pocket 2.48 + dz ≥ 1), and the slope above Zmin.
 
+### What the CAD check found at the 1 mm wall optimum (10 % margin)
+
+`carriage_check_cad_w1_exact.json`: roller 2 0.56 mm in, 1.0 mm down, slope 20.0° with the edge
+1.95 mm inward. Every check passes.
+
+- The part stays one valid solid.
+- The roller cuts keep 4.2 mm to the counterbores. The axle screw hole keeps 1.48 mm to the guide
+  block pocket below and 1.8 mm to the underside.
+- The thinnest material under the new slope is 1.11 mm, in the side wings at local x 16 and 192,
+  y 9 and 171 (today 2.18 mm there). Nowhere is it below 1 mm.
+- The M4 heads keep 6.05 mm of cover.
+
 ### What the CAD check found at the open-wing optimum
 
 - The roller cuts keep 5.7 mm to the counterbores, 1.48 mm from the axle screw hole to the guide
