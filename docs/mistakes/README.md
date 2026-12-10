@@ -48,5 +48,6 @@ The table below is generated. Update it with `./doqs.sh mistakes`, or
 | 2026-12-09 | [CalculiX contact model of the seal strip: traps that cost runs](2026-12-09_calculix-contact-model-traps.md) | Before a CalculiX contact model of a thin sheet or a soft body, test each new keyword on a model of a few elements first, and write every number in … |
 | 2026-12-09 | [The rail shoulder and the outer land ended at a corner relief with a sharp corner](2026-12-09_shoulder-and-land-ended-at-a-corner-relief.md) | When a new pad, land or pocket meets an existing wall, run a corner check on the resulting solid, not only on the new sketch: find every vertical … |
 | 2026-12-10 | [A background stash pop took someone else's stash](2026-12-10_background-stash-pop-took-another-stash.md) | Never use `git stash` in a command that can run long or in the background. To compare a check with and without a change, run the check in a separate … |
+| 2026-12-10 | [The 3D strip model looked wrong because it showed one line only, and a model with full-width rollers was used for edge rollers](2026-12-10_strip-shape-shown-on-one-line-only.md) | **When a model result goes against a simple test, first print the model at the same places and in the same way as the test, before you search for an … |
 
 <!-- mistakes-index:end -->

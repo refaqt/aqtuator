@@ -8,7 +8,7 @@ of 1 mm or more puts the strip on the flat top of carriage-bottom.
 The preload screw sits 6.5 mm from the base end, with the magnet ring cut in two around it. The
 strip end then carries the 270 N with a factor of 2.7 to yield. At 4.5 mm it would yield.
 
-Case: [`cases/strip-seal-fit/`](../../cases/strip-seal-fit/).
+Case: [`cases/strip-seal-fit/`](../../cases/strip-seal-design/legacy/strip-seal-fit/).
 
 ## Thicker strip (2026-12-09)
 

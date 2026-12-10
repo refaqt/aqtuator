@@ -49,7 +49,7 @@ else blocks a thicker strip?
 ## Work done
 
 - Added `thickness.mjs` to the case
-  [`strip-seal-fit`](../../modules/compact-stage/simulation/cases/strip-seal-fit/README.md): a sweep
+  [`strip-seal-fit`](../../modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-fit/README.md): a sweep
   over strip thickness (0.15, 0.2, 0.25 mm), pocket depth (0 to 4 mm) and inward shift of rollers 2
   and 3 (0 to 12 mm), with the solver and the choice rule of the 2026-10-29 study. It reproduces
   today's point (200 to 340 N, 32 % margin at 270 N).

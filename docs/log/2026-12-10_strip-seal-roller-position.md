@@ -76,7 +76,7 @@ walls):
   forcer cuts 3 mm lower and the new slope. It also writes the lowest allowed slope height Zmin(d),
   which goes back into the optimisation.
 - Section "Rollers 2 and 3 with the magnet tracks 3 mm lower" in the case README
-  ([strip-seal-fit](../../modules/compact-stage/simulation/cases/strip-seal-fit/README.md)), with the
+  ([strip-seal-fit](../../modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-fit/README.md)), with the
   piecewise boundaries, and a drawing
   ([roller_position.svg](../../modules/compact-stage/simulation/results/strip-seal-fit/roller_position.svg)).
 

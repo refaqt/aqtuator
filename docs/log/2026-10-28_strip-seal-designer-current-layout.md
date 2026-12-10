@@ -39,7 +39,7 @@ this contact for several plastics. The rollers stick out only 0.5 mm from each c
   The page shows it in a new tile and in the force table.
 - Updated the case README with the new inputs, the sources and the results.
 
-Full tables: [case README](../../simulation/cases/strip-seal-designer/README.md#results-at-the-defaults).
+Full tables: [case README](../../modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-designer/README.md#results-at-the-defaults).
 
 ## Decisions Made
 
@@ -85,7 +85,7 @@ No design decision. The 0.5 mm plastic strip and PTFE are only the starting valu
   of the matrix.
 - Contact forces on a 0.05 mm grid: 29.0 N on the plastic and 2.4 N on carriage-bottom, against
   28.9 N and 1.9 N on the 0.1 mm grid.
-- `node simulation/cases/strip-seal-designer/check_model.mjs`: all checks pass, with new checks
+- `node modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-designer/check_model.mjs`: all checks pass, with new checks
   that the strip stays in the channel and that the forces add up to zero. The page was loaded in
   Chromium with no errors.
 - Friction sources: Engineering ToolBox (PTFE on steel 0.05–0.2; aluminium on mild steel 0.47

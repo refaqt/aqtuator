@@ -12,7 +12,7 @@ can the radius go.
 ## Work Done
 
 - Built a model of the strip under pull, lying on the profile and held only by the rollers, in
-  [`simulation/cases/strip-seal-preload/`](../../simulation/cases/strip-seal-preload/).
+  [`modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-preload/`](../../modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-preload/).
   Results: [summary](../../simulation/results/strip-seal-preload/summary.md).
 - Collected data for 304. EN 10151 sells 1.4301 strip only up to Rm 1300 to 1500 MPa, while
   1.4310 goes to 1900 to 2200 MPa. ASTM A666 stops 304 at half hard, yield at least 760 MPa.
