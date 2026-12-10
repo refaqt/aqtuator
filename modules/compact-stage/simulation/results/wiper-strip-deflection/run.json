@@ -1,0 +1,135 @@
+{
+  "schema": "doqs-simulation-run-v1",
+  "case": "modules/compact-stage/wiper-strip-deflection",
+  "started_utc": "2026-12-10T10:06:01Z",
+  "finished_utc": "2026-12-10T10:06:04Z",
+  "stage": "all",
+  "tool": {
+    "name": "gmsh-calculix",
+    "version": "python 3.13.18, This is Version 2.24"
+  },
+  "repository_commit": "d0fc8b838d66042d40cd15139e059cc4e902d3f1",
+  "inputs": {
+    "model": "default",
+    "case": {
+      "README.md": "c85c60fbdcb034688e03ee911f3561605864e320c5d3e00780057c9e9deac057",
+      "app.py": "9f7ff15543c3b8269a91dcc0e0dfefd20ca0f6320c6781a5cdf5d555aa9756ee",
+      "case.toml": "681c888476ff31dccd5c5fc7ddddd1a86587bb5d22c3dd061766371518efd313",
+      "checks.py": "9df7ff0219d5ed093eac381d5ac641367d557fc2ae2f64505f2f1f3e2a2debf2",
+      "couple.py": "61e82a4cf61af346ff65bf65690a4cc869d800d69c0067b305b9c5879701ab9f",
+      "engine.py": "47ff3db023951b3289e94dff85c8ec998bd621cb7c293051f35cbaa8ba2815a8",
+      "figs.py": "94aeec2b5d5f41472df1f2a16129c153585371b870ad6c6ae98c1c47221c6bea",
+      "materials.py": "d3bc06fa57380b36720e226f617cca9c61ba712fc5e2cad1f0bea4dea58bb42c",
+      "run.py": "c26cc3b9f0d00e66b12e469ba982eaa7ab099fc695b4130dce282dd2ce4293dc",
+      "sections.py": "024f098a1fde217d93c4df0f61b97251e862368c5009ad1e8c9cd6e1770e6e00",
+      "strip_fe.py": "ea3b25760f851a3e2446d59780aba7fa9821f4dc7e4d3eeab8b0b019037609fd",
+      "tools.py": "42ec1ba3b3d1686167678175da758ac9bc84a0f5af1aa24c2a13badd35d8915b",
+      "web/app.js": "b006ead95d34e4fb5b1f29272d94339d7e5ab6cad4b742fe8458eb7b462a2f4d",
+      "web/index.html": "7fc9753c568f9dfe1af28c4a91a7dfb4060c24cf3534bb867710a6aa578c3db6",
+      "web/style.css": "751715818e249a249d31078d7df6dbb209cea461bbf01a378967ca9784cae7f5",
+      "wiper_fe.py": "1308558b16200240f0a804b88f6c08a436e2f3baa250f82b72714a1803503101"
+    },
+    "params": {
+      "strip_pull": {
+        "value": "270",
+        "unit": "N"
+      },
+      "scraper_gap": {
+        "value": "0.2",
+        "unit": "mm"
+      },
+      "felt_press": {
+        "value": "0.5",
+        "unit": "mm"
+      }
+    },
+    "files": {}
+  },
+  "values": {
+    "felt-soft_push_down_max_mm": 0.00145,
+    "felt-soft_force_per_wiper_n": 0.612,
+    "felt-soft_gap_brass_min_mm": 0.265,
+    "felt-soft_gap_brass_max_mm": 1.7345,
+    "felt-soft_touch_from_y_mm": 182.0,
+    "felt-soft_roller1_force_min_n": 75.449,
+    "felt-soft_beyond_wiper_reach": false,
+    "felt-firm_push_down_max_mm": 0.00837,
+    "felt-firm_force_per_wiper_n": 3.6,
+    "felt-firm_gap_brass_min_mm": 0.2676,
+    "felt-firm_gap_brass_max_mm": 1.7357,
+    "felt-firm_touch_from_y_mm": 182.0,
+    "felt-firm_roller1_force_min_n": 75.365,
+    "felt-firm_beyond_wiper_reach": false,
+    "hemw-b1-0.5_push_down_max_mm": 0.01718,
+    "hemw-b1-0.5_force_per_wiper_n": 6.334,
+    "hemw-b1-0.5_gap_brass_min_mm": 0.2653,
+    "hemw-b1-0.5_gap_brass_max_mm": 1.7371,
+    "hemw-b1-0.5_touch_from_y_mm": 182.0,
+    "hemw-b1-0.5_roller1_force_min_n": 75.329,
+    "hemw-b1-0.5_beyond_wiper_reach": true,
+    "hemw-b1-1.0_push_down_max_mm": 0.07981,
+    "hemw-b1-1.0_force_per_wiper_n": 20.507,
+    "hemw-b1-1.0_gap_brass_min_mm": 0.2677,
+    "hemw-b1-1.0_gap_brass_max_mm": 1.7517,
+    "hemw-b1-1.0_touch_from_y_mm": 171.0,
+    "hemw-b1-1.0_roller1_force_min_n": 74.159,
+    "hemw-b1-1.0_beyond_wiper_reach": true,
+    "felt_check_ratio": 0.99,
+    "lip_check_ratio": 0.9996,
+    "full_check_ratio": 0.9218,
+    "mesh_mesh_halved_ratio_felt-soft": 0.9998,
+    "mesh_mesh_halved_ratio_felt-firm": 1.0046,
+    "mesh_mesh_halved_ratio_hemw-b1-0.5": 1.0284,
+    "mesh_mesh_halved_ratio_hemw-b1-1.0": 0.9893,
+    "mesh_mesh_halved_ratio_sag": 0.9969,
+    "mesh_600_mm_in_front_ratio_felt-soft": 0.9962,
+    "mesh_600_mm_in_front_ratio_felt-firm": 0.9962,
+    "mesh_600_mm_in_front_ratio_hemw-b1-0.5": 0.9961,
+    "mesh_600_mm_in_front_ratio_hemw-b1-1.0": 0.997,
+    "mesh_600_mm_in_front_ratio_sag": 1.0036
+  },
+  "verdicts": [
+    {
+      "name": "Felt, soft end: strip push-down under the wiper",
+      "value": "felt-soft_push_down_max_mm",
+      "result": 0.00145,
+      "requirement": "",
+      "max": 0.1,
+      "pass": true
+    },
+    {
+      "name": "Felt, firm end: strip push-down under the wiper",
+      "value": "felt-firm_push_down_max_mm",
+      "result": 0.00837,
+      "requirement": "",
+      "max": 0.1,
+      "pass": true
+    },
+    {
+      "name": "HEMW B1 at 0.5 mm: strip push-down under the wiper",
+      "value": "hemw-b1-0.5_push_down_max_mm",
+      "result": 0.01718,
+      "requirement": "",
+      "max": 0.1,
+      "pass": true
+    },
+    {
+      "name": "Fast route (strip response) against the full run with springs",
+      "value": "full_check_ratio",
+      "result": 0.9218,
+      "requirement": "",
+      "max": 1.05,
+      "min": 0.95,
+      "pass": false
+    },
+    {
+      "name": "Felt section against the hand formula (width x stress)",
+      "value": "felt_check_ratio",
+      "result": 0.99,
+      "requirement": "",
+      "max": 1.03,
+      "min": 0.97,
+      "pass": true
+    }
+  ]
+}
