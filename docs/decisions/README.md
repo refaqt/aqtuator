@@ -53,3 +53,4 @@ Template: [`.agents/templates/adr.md`](../../.agents/templates/adr.md).
 | 2026-12-08 | [The soft wiper behind the brass scraper will be a bought part](2026-12-08_bought-wiper-behind-the-brass-scraper.md) |
 | 2026-12-08 | [A felt strip behind the brass scraper, for now](2026-12-08_felt-wiper-behind-the-brass-scraper.md) |
 | 2026-12-10 | [One seal strip design tool, with a full model on the PC and a simplified model on the web](2026-12-10_one-seal-strip-design-tool-with-two-modes.md) |
+| 2026-12-10 | [The drive wiring is a sub-module of the compact stage, written as WireViz files](2026-12-10_drive-wiring-as-code.md) |

@@ -23,6 +23,16 @@ name        = "CarriageMountInterface"
 version     = "1.0"
 description = "Top face of carriage-top, where the load screws onto the stage. Twelve M5 blind threaded holes, 80 mm pitch, in rows at x = ±80 and ±100 mm (STG-14 grid). The outer rows fit the base of a second stage turned 90 degrees, for a cross table. A 0.5 mm recess, 150 mm square, in the middle."
 
+[[provides-interface]]
+name        = "MotorConnectorInterface"
+version     = "1.0"
+description = "D-sub 9W4 male plug at the end of the MK21 forcer cable: A1 U, A2 V, A3 W, A4 PE, pins 1 and 2 the motor PTC (three in series), 3 to 5 empty, shield on the housing. Drive bus about 325 V DC; 2.0 A rms continuous, 5.9 A rms for 1 s."
+
+[[provides-interface]]
+name        = "EncoderConnectorInterface"
+version     = "1.0"
+description = "15-pin D-sub male plug at the end of the 0.5 m read head cable, RSF BiSS/Cu pin layout: 4 UP, 12 sensor UP, 2 0 V, 10 sensor 0 V, 5/13 SLO+/-, 8/15 MA+/-, shield on the housing. 5 V supply from the drive. The LAMOTION head reaches it through the adapter in modules/drive-wiring."
+
 # Parts we make. Bought parts come from the parts library in modules/stoq/.
 [[part]]
 name = "Base"
@@ -119,3 +129,6 @@ name   = "Wiper Felt"
 source = ["cad/parts/wiper-felt/wiper-felt.FCStd"]
 bom    = "MEC-019"
 sysml  = "WiperFelt"
+
+[[hasComponent]]
+component = "https://github.com/refaqt/aqtuator/blob/main/modules/compact-stage/modules/drive-wiring/okh.toml"

@@ -260,3 +260,5 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-10 | [Seal strip 0.25 mm with the top face of carriage-bottom kept: 1 mm walls work with a 10 % fatigue margin, ±20 N pull with 0.1 mm room](2026-12-10_strip-seal-roller-position.md) | engineering, simulation | 1 |
 | 2026-12-10 | [Roller bearings for the thicker seal strip: a needle sleeve on a 3 mm pin](2026-12-10_roller-bearings-for-the-thicker-strip.md) | engineering, purchasing |  |
 | 2026-12-10 | [One seal strip design tool: 3D bending over the edge rollers, wiper, preload hole and an optimiser](2026-12-10_seal-strip-design-tool.md) | engineering, simulation, software |  |
+| 2026-12-10 | [Drive wiring for the Inovance SV680N, the MK21 and both read heads](2026-12-10_drive-wiring-design.md) | engineering, hardware |  |
+| 2026-12-10 | [Laser interferometer measurement of the compact stage: no public day price; KU Leuven first, price request drafted](2026-12-10_laser-interferometer-measurement-providers.md) | engineering, measurement, purchasing |  |

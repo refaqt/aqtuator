@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: CERN-OHL-S-2.0
+# Feedback cable: read head plug at the stage to the encoder port CN7 of the Inovance SV680N.
+# One cable for both read heads. The RSF AK MC 15 B plugs in directly. The LAMOTION ABS
+# head plugs in through the adapter -W4 (lamotion-adapter.yml).
+# Drawn with WireViz (https://github.com/wireviz/WireViz). Render with ../../render.py.
+#
+# Sources (page numbers are the numbers printed on the page):
+# - RSF MC 15 catalogue, page 03, "Pin assignments", BiSS/Cu, 15-pin D-sub:
+#   UP 4, sensor UP 12, 0 V 2, sensor 0 V 10, SLO+ 5, SLO- 13, MA+ 8, MA- 15.
+#   Supply 3.6 to 14 V, typically 100 mA at 5 V.
+# - Inovance SV680N-INT User Guide EN B00, CN7 p. 128: 5 PS1+/DATA+, 10 PS1-/DATA-,
+#   14 PS2+/CLK+, 15 PS2-/CLK-, 8 +5 V (load below 200 mA), 9 GND, housing PE (shield).
+#   Cable length at 200 mA: 8 m at 26 AWG, 15 m at 24 AWG (p. 130).
+# - Cable: LAPP UNITRONIC LiYCY (TP) 4 x 2 x 0.25 mm2, article 0035802. LAMOTION confirmed on
+#   2026-12-08 that its head runs on CN7 power through this cable, 3 to 5 m long.
+#   Core colours: DIN 47100 is assumed. Not confirmed: check the LAPP data sheet.
+# CN7 has no sense input, so the RSF sense wires are joined to the supply wires at CN7.
+
+metadata:
+  title: Feedback cable, read head to SV680N CN7 (-W3)
+  pn: drive-wiring/feedback-cable
+  description: 15-pin D-sub socket for the RSF plug (or the LAMOTION adapter) to the CN7 encoder port
+
+connectors:
+  X4:
+    type: D-sub 15-pin socket (female, 2 rows), metal hood
+    subtype: at the stage; takes the RSF plug or the adapter -W4
+    pins: [8, 15, 5, 13, 4, 12, 2, 10, Hood]
+    pinlabels: [MA+, MA-, SLO+, SLO-, UP, Sensor UP, 0V, Sensor 0V, Shield]
+    hide_disconnected_pins: true
+    notes: RSF BiSS/Cu pin layout (RSF MC 15 catalogue, page 03).
+  X5:
+    type: D-sub 15-pin high density plug (male, 3 rows), metal hood
+    subtype: into CN7 of the drive
+    pins: [14, 15, 5, 10, 8, 9, Housing]
+    pinlabels: [PS2+/CLK+, PS2-/CLK-, PS1+/DATA+, PS1-/DATA-, +5V, GND, PE]
+    notes: |-
+      Not in the drive box. Check on the real drive that CN7 is a socket.
+      Pins 1 to 4, 6, 7, 11 to 13 (A/B/Z and Hall) stay empty.
+
+cables:
+  W3:
+    type: LAPP UNITRONIC LiYCY (TP) 4 x 2 x 0.25 mm2 (0035802)
+    wirecount: 8
+    gauge: 0.25 mm2
+    color_code: DIN
+    wirelabels: [MA+, MA-, SLO+, SLO-, 5V, 5V sense, 0V, 0V sense]
+    shield: true
+    notes: |-
+      3 to 5 m, not fixed yet. One twisted pair each for MA, SLO, 5 V and 0 V.
+      Colours from DIN 47100: not confirmed on the LAPP data sheet.
+
+connections:
+  - - X4: [8, 15, 5, 13, 4, 12, 2, 10]
+    - W3: [1, 2, 3, 4, 5, 6, 7, 8]
+    - X5: [14, 15, 5, 10, 8, 8, 9, 9]
+  - - X4: [Hood]
+    - W3: [s]
+    - X5: [Housing]

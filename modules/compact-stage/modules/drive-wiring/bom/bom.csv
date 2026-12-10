@@ -1,0 +1,25 @@
+id,name,spec,category,qty,unit,unit_mass_g,equiv_class,brand,brand_pn,part,notes
+ELC-001,Servo Drive,"SV680N-INT EtherCAT servo drive, 1 phase 200-240 VAC, 5.5 A rms continuous, 16.9 A rms max, brake resistor 50 ohm 50 W inside, STO",electrical,1,pc,,,Inovance,SV680NS5R5I-GINT,stoq:inovance/sv680n#SV680NS5R5I-GINT,"A1. Ordered: maqers PO-2026-0004 (Act in Time). Ships with terminal kit S6-C58 (mains, motor, CN6, CN8 spring plugs; CN1 plug; P-D jumper), Inovance SV680N-INT User Guide EN B00 p. 79-80."
+ELC-002,Motor Socket,"D-sub 9W4 female, 4 power + 5 signal contacts, metal hood; contacts for about 325 V DC (390 V DC braking), 2.0 A rms continuous, 5.9 A rms for 1 s",electrical,1,pc,,,,,,"X1, mates the MK21 plug. Not chosen: voltage rating and hood size (MK21 cable 6.8 to 9.3 mm) not confirmed."
+ELC-003,Motor Power Cable,"4 x 1 mm2, shielded, braid at least 85 %, PE core green-yellow",electrical,5,m,,,,,,W1. Saho asks 4 x 1 mm2 shielded; Inovance SV680N-INT User Guide EN B00 p. 96 asks at least 0.52 mm2. Length not fixed: 5 m assumed.
+ELC-004,Thermal Sensor Cable,"1 pair, 0.25 mm2 or more, shielded",electrical,5,m,,,,,,"W2, motor PTC to CN8 pins 1 and 2. Own shield. Size is a design choice. Length as W1."
+ELC-005,Feedback Cable,"LAPP UNITRONIC LiYCY (TP) 4 x 2 x 0.25 mm2, braided screen",electrical,5,m,,,LAPP,0035802,,"W3. LAMOTION confirmed on 2026-12-08 that its head runs on CN7 power through this cable, 3 to 5 m. Up to 15 m at 24 AWG (Inovance SV680N-INT User Guide EN B00 p. 130). Core colours DIN 47100 assumed, not confirmed."
+ELC-006,Feedback Socket,"D-sub 15-pin standard (2 rows), female, solder cups, metal hood",electrical,1,pc,,,,,,"X4, at the stage. Takes the RSF plug or the adapter W4."
+ELC-007,Encoder Port Plug,"D-sub 15-pin high density (3 rows), male, solder cups, metal hood",electrical,1,pc,,,,,,"X5, into CN7 (Inovance SV680N-INT User Guide EN B00 p. 128). Not in the drive box. Check on the real drive that CN7 is a socket."
+ELC-008,Adapter Socket,"D-sub 9-pin, female, solder cups, metal hood",electrical,1,pc,,,,,,"X6, takes the LAMOTION AL26B100-05MUL plug."
+ELC-009,Adapter Plug,"D-sub 15-pin standard (2 rows), male, solder cups, metal hood",electrical,1,pc,,,,,,"X7, into X4."
+ELC-010,Adapter Cable,"4 twisted pairs, 0.25 mm2, shielded",electrical,0.2,m,,,LAPP,0035802,,W4. An offcut of ELC-005 is fine. Length is a design choice.
+ELC-011,Mains Fuse,"Fuse 12 A, I2t to withstand the drive input surge current many times",electrical,2,pc,,,,,,"F1, one in L and one in N. 12 A: Inovance SV680N-INT User Guide EN B00 Table 23-1, p. 1523. Check I2t against the 9.3 A surge (p. 1395). Type not chosen."
+ELC-012,Fuse Holder,"Fuse holder, 2 poles, DIN rail, for ELC-011",electrical,1,pc,,,,,,F1. Two poles is a design choice.
+ELC-013,EMC Filter,Single-phase EMC filter for the S5R5 drive,electrical,1,pc,,,Schaffner,FN2090-8-06,,"Z1. Inovance SV680N-INT User Guide EN B00 Table 23-9, p. 1531. Needed for EN IEC 61800-3."
+ELC-014,Contactor,"Contactor 9 A, coil 230 VAC, 1 NO auxiliary contact",electrical,1,pc,,,Schneider,LC1D09P7,,"K1. LC1D09: Inovance SV680N-INT User Guide EN B00 Table 23-3, p. 1525; a contactor on the main circuit: p. 94. Coil P7 (230 VAC) is a design choice."
+ELC-015,Emergency Stop Button,"Emergency stop push button, red mushroom on yellow, 3 NC contacts",electrical,1,pc,,,,,,"S1. Two NC on STO1 and STO2, one NC in the contactor coil. Bench only: not a safety function."
+ELC-016,Start Button,"Push button, 1 NO contact",electrical,1,pc,,,,,,S2. Starts K1; K1 13-14 holds it.
+ELC-017,PE Bar,"Protective earth bar, at least 4 terminals",electrical,1,pc,,,,,,"Mains PE, filter PE, drive PE, motor shield clamp."
+ELC-018,Shield Clamp,360 degree cable shield clamp on the earthed mounting plate,electrical,2,pc,,,,,,SH. For W1 and W2 at the drive (Inovance SV680N-INT User Guide EN B00 p. 1555).
+ELC-019,Mains Cord,"Mains cord with plug, 3 x 0.75 mm2 or more, 230 VAC",electrical,1,pc,,,,,,"X0, W10. TN system only (Inovance SV680N-INT User Guide EN B00 p. 94)."
+ELC-020,Cabinet Wire,"Single core wire 0.75 mm2, flexible, brown, blue and red, with ferrules",electrical,10,m,,,,,,"W11 to W16. Inovance SV680N-INT User Guide EN B00 p. 96: L1, L2 and L1C, L2C 0.75 mm2. Length estimated."
+ELC-021,Earth Wire,"Single core wire 4 mm2, flexible, green-yellow, with ferrules",electrical,2,m,,,,,,Drive PE to the PE bar. Inovance SV680N-INT User Guide EN B00 p. 96 asks 3.33 mm2; 4 mm2 is the next standard size.
+ELC-022,STO Wire,"Single core wire 0.5 mm2, flexible, dark blue, with ferrules",electrical,3,m,,,,,,W17. Dark blue for DC control wires (IEC 60204-1).
+ELC-023,EtherCAT Cable,"Cat 5e or better, shielded, RJ-45",electrical,1,pc,,,,,,To CN3 (Inovance SV680N-INT User Guide EN B00 p. 1402). Length not fixed.
+ELC-024,Setup Cable,"USB-C, shielded, with ferrite ring, at most 3 m",electrical,1,pc,,,,,,"To CN5, for InoDriverShop on a Windows laptop (Inovance SV680N-INT User Guide EN B00 p. 125)."

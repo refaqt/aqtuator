@@ -1,0 +1,2 @@
+# Tools for render.py. Graphviz must be installed separately (see README.md).
+wireviz==0.4.1
