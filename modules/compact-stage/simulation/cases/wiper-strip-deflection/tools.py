@@ -3,8 +3,11 @@
 """Small helpers shared by the wiper and strip models: find Gmsh and CalculiX,
 run them, and read the CalculiX .dat file.
 
-The pattern of find_tool() is the one of cases/eccentric-insert-preload/fea.py.
+The case needs only the two programs gmsh and ccx, of any source: FreeCAD ships
+both, but a separate Gmsh or CalculiX works the same.
 """
+import functools
+import glob
 import os
 import re
 import shutil
@@ -13,21 +16,63 @@ import threading
 import time
 from pathlib import Path
 
+# install folders searched after the environment variable and the PATH; {exe} is
+# gmsh or ccx. Any version: the newest one wins (see _version_key).
+_SEARCH = [
+    "C:/Program Files/FreeCAD*/bin/{exe}.exe",
+    "C:/Program Files (x86)/FreeCAD*/bin/{exe}.exe",
+    "{LOCALAPPDATA}/Programs/FreeCAD*/bin/{exe}.exe",
+    "C:/Program Files/gmsh*/{exe}.exe",
+    "C:/Program Files/CalculiX*/**/{exe}*.exe",
+    "/opt/freecad/bin/{exe}",
+    "/usr/lib/freecad/bin/{exe}",
+    "/Applications/FreeCAD*.app/Contents/Resources/bin/{exe}",
+]
+
+
+def _version_key(path):
+    """Sort key: the version numbers in the folder names, so FreeCAD 26.3 comes
+    before a folder left by FreeCAD 1.1."""
+    return [int(n) for n in re.findall(r"\d+", str(Path(path).parent))]
+
 
 def find_tool(name, env):
-    """Gmsh or CalculiX: from an environment variable, the PATH, or FreeCAD."""
+    """Gmsh or CalculiX (name "gmsh" or "ccx"): the program in the environment
+    variable env, else on the PATH, else the newest one in the install folders."""
     if os.environ.get(env):
-        return os.environ[env]
+        path = os.environ[env]
+        if not Path(path).is_file() and not shutil.which(path):
+            raise RuntimeError(f"{env} is set to {path}, but that program does not exist")
+        return path
     found = shutil.which(name)
     if found:
         return found
-    candidates = [Path("/opt/freecad/bin") / name,
-                  Path("C:/Program Files/FreeCAD 1.1/bin") / (name + ".exe"),
-                  Path("C:/Program Files/FreeCAD 1.0/bin") / (name + ".exe")]
-    for c in candidates:
-        if c.is_file():
-            return str(c)
-    raise RuntimeError(f"{name} not found: install FreeCAD 1.1, or set {env} to the program")
+    local = os.environ.get("LOCALAPPDATA", "")
+    hits = []
+    for pattern in _SEARCH:
+        if "{LOCALAPPDATA}" in pattern and not local:
+            continue
+        hits += glob.glob(pattern.format(exe=name, LOCALAPPDATA=local), recursive=True)
+    hits = [h for h in hits if Path(h).is_file() and Path(h).stem.lower().startswith(name)]
+    if hits:
+        return str(Path(max(hits, key=_version_key)))
+    raise RuntimeError(f"{name} not found. Install FreeCAD (it ships gmsh and ccx), or put {name} "
+                       f"on the PATH, or set {env} to the program")
+
+
+@functools.lru_cache(maxsize=None)
+def tool_version(name, env):
+    """One line such as "CalculiX 2.23" or "Gmsh 4.15.2", for the report and the cache key."""
+    exe = find_tool(name, env)
+    flag = "-v" if name == "ccx" else "--version"
+    try:
+        p = subprocess.run([exe, flag], capture_output=True, text=True, timeout=30)
+        text = (p.stdout or "") + (p.stderr or "")
+    except (OSError, subprocess.TimeoutExpired):
+        return f"{name} (version unknown)"
+    m = re.search(r"Version\s+(\S+)", text) if name == "ccx" else re.search(r"(\d+\.\d+\.\d+)", text)
+    label = "CalculiX" if name == "ccx" else "Gmsh"
+    return f"{label} {m.group(1)}" if m else f"{name} (version unknown)"
 
 
 class Cancelled(Exception):

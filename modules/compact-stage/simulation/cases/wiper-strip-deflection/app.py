@@ -10,8 +10,8 @@ Then open http://127.0.0.1:8765 (it opens by itself). The page runs Gmsh and
 CalculiX on this PC through this program, so the page only works while this
 program runs. It listens on this PC only (127.0.0.1). Stop it with Ctrl+C.
 
-Needs Python 3.11 or newer with numpy (pip install numpy), and FreeCAD 1.1 for
-gmsh and ccx (or set GMSH and CCX to the programs). Results are cached in
+Needs Python 3.11 or newer with numpy (pip install numpy), and gmsh and ccx:
+FreeCAD of any version ships both, or set GMSH and CCX to the programs. Results are cached in
 results/wiper-strip-deflection/work/: a second wiper on the same strip is quick.
 """
 import argparse
@@ -310,6 +310,8 @@ def main():
     print(f"Wiper and strip page: {url}  (this PC only; Ctrl+C stops it)")
     for t in tools:
         print("  uses", t)
+    if tools:
+        print("  versions:", engine.solvers())
     print("  cache:", WORK)
     if not a.no_browser:
         threading.Timer(0.5, lambda: webbrowser.open(url)).start()

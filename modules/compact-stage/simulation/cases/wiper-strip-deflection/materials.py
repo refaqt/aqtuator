@@ -77,9 +77,10 @@ def card(name, mat, a):
         mu, alpha = fit_hyperfoam(mat["strain"], mat["stress_kpa"])
         nu = float(mat.get("nu", 0.01))
         # The N = 1 law, written as N = 2 with a second term of zero (mu2 = 0): the same
-        # material. CalculiX 2.22 (FreeCAD 1.1 for Windows) stops on *HYPERFOAM, N=1 at the
-        # first solve ("matrix found to be singular", even for one cube element); N = 2 runs
-        # there and gives the exact N = 1 answer. CalculiX 2.24 runs both.
+        # material. CalculiX 2.22 and 2.23 for Windows (FreeCAD 1.1 and 26.3) stop on
+        # *HYPERFOAM, N=1 at the first solve ("matrix found to be singular", even for one
+        # cube element); N = 2 runs there and gives the exact N = 1 answer. CalculiX 2.24 on
+        # Linux runs both, with the same curves.
         a("*HYPERFOAM, N=2")
         a(f"{mu:.6g}, {alpha:.6g}, 0.0, {alpha:.6g}, {nu:.6g}, {nu:.6g}")
     else:

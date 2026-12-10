@@ -8,8 +8,8 @@
    loads under the wiper (CalculiX). The slow stage; cached per strip.
 3. couple(): the wiper against the strip, in Python (milliseconds).
 
-A stage is cached in work/<stage>-<hash of its inputs>/result.json, so the same
-inputs never run twice. Delete work/ to run everything again.
+A stage is cached in work/<stage>-<hash of its inputs and the solver versions>/result.json,
+so the same inputs never run twice with the same Gmsh and CalculiX. Delete work/ to run everything again.
 """
 import concurrent.futures as cf
 import copy
@@ -37,9 +37,18 @@ def load_case():
     return tomllib.loads((HERE / "case.toml").read_text(encoding="utf-8"))
 
 
+def solvers():
+    """The Gmsh and CalculiX versions in use, for example "Gmsh 4.15.2, CalculiX 2.23".
+    Part of the cache key: another solver version gives (slightly) other results."""
+    try:
+        return f"{tools.tool_version('gmsh', 'GMSH')}, {tools.tool_version('ccx', 'CCX')}"
+    except RuntimeError:         # a tool is missing: the run itself will say so
+        return "tools not found"
+
+
 def digest(obj):
     text = json.dumps(obj, sort_keys=True, default=float)
-    return hashlib.sha1(f"{VERSION}:{text}".encode()).hexdigest()[:12]
+    return hashlib.sha1(f"{VERSION}:{solvers()}:{text}".encode()).hexdigest()[:12]
 
 
 def _cached(work_root, stage, req):

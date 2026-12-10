@@ -61,6 +61,10 @@ contact:
 - With the fix, the default run on Windows gives the Linux felt numbers (0.0014 and 0.0084 mm).
   The rubber lip, whose deck did not change, gives about 2 % less with 2.22 (0.0168 against
   0.0172 mm, 0.0781 against 0.0798 mm).
+- FreeCAD 26.3 for Windows ships CalculiX 2.23. It also stops on `N=1` and runs `N=2`. With
+  2.23 the default run gives the Linux numbers: felt the same, the rubber lip 0.0172 mm (the same)
+  and 0.0801 against 0.0798 mm. The case now finds Gmsh and CalculiX of any FreeCAD version, or
+  from `GMSH`, `CCX` or the `PATH`, and the cache key holds the solver versions.
 
 ## Why it went wrong
 

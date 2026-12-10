@@ -43,9 +43,13 @@ or `python modules/compact-stage/simulation/cases/wiper-strip-deflection/run.py`
 parameters from `cad/params/default.csv`). Set `CHECK_MESH=1` to also run the mesh and front-length
 checks (two more strip runs).
 
-Needs Python 3.11 or newer with numpy (`pip install numpy`), and FreeCAD 1.1 for Gmsh and CalculiX
-(found in `C:/Program Files/FreeCAD 1.1/bin`, or set `GMSH` and `CCX`). On Linux, run
-`bash setup-fem.sh` once.
+Needs Python 3.11 or newer with numpy (`pip install numpy`), and the programs `gmsh` and `ccx`
+(CalculiX). They do not need FreeCAD itself, but FreeCAD of any version ships both. The case looks
+for them in this order: the environment variables `GMSH` and `CCX`, the `PATH`, then the newest
+FreeCAD, Gmsh or CalculiX in the usual install folders (for example
+`C:/Program Files/FreeCAD 26.3/bin`). On Linux, run `bash setup-fem.sh` once. The page and the
+summary show which versions run. The cache key holds the versions, so a new CalculiX runs the
+stages again.
 
 **Run times** (4 cores, measured on 2026-12-09): a wiper section takes about 5 minutes (three
 CalculiX jobs at once). The strip takes about 12 minutes the first time for a new thickness, pull,
@@ -131,5 +135,5 @@ All in `case.toml`, with a source for each value:
   CalculiX did not converge); no restart files (CalculiX 2.24 crashed reading the restart of
   this model), so each strip job lays the strip in again.
 - The felt card is `*HYPERFOAM, N=2` with a second term of zero: the same law as N=1.
-  CalculiX 2.22, which FreeCAD 1.1 for Windows ships, stops on `N=1` ("matrix found to be
-  singular" in `spooles.out`).
+  CalculiX 2.22 and 2.23 for Windows (in FreeCAD 1.1 and 26.3) stop on `N=1` ("matrix found
+  to be singular" in `spooles.out`).

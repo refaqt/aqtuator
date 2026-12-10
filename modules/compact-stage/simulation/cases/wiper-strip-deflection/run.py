@@ -15,8 +15,8 @@ run only redoes what changed. Set CHECK_MESH=1 to also run the mesh and front-le
 Writes results/wiper-strip-deflection/outputs.json (read by doqs), summary.md,
 and the figures fig_cross_section.svg, fig_wiper_<section>.svg and fig_top_<run>.svg.
 
-Needs Python 3.11 or newer with numpy, and gmsh and ccx (FreeCAD 1.1 ships both;
-see tools.find_tool).
+Needs Python 3.11 or newer with numpy, and gmsh and ccx: FreeCAD of any version
+ships both, or set GMSH and CCX to the programs (see tools.find_tool).
 """
 import concurrent.futures as cf
 import csv
@@ -116,14 +116,7 @@ def main():
 
 
 def tools_version():
-    import tools
-    try:
-        import subprocess
-        out = subprocess.run([tools.find_tool("ccx", "CCX"), "-v"], capture_output=True, text=True).stdout
-        ver = next((ln.strip() for ln in out.splitlines() if "Version" in ln), "ccx")
-    except Exception:            # noqa: BLE001 - only for the report
-        ver = "ccx"
-    return ver
+    return engine.solvers()
 
 
 def write_summary(case, params, strip_req, results, sres, chk, values):
@@ -184,6 +177,7 @@ def write_summary(case, params, strip_req, results, sres, chk, values):
           f"- Strip: {strip_req['material']} (E {strip_req['E']:.0f} MPa, nu {strip_req['nu']}), "
           f"t {strip_req['t']} mm, pull {strip_req['pull_n']:.0f} N, {strip_req['front']:.0f} mm in front of the carriage.",
           f"- Parameters: " + ", ".join(f"{k} = {v:g}" for k, v in params.items()) + ".",
+          f"- Solvers: {engine.solvers()}.",
           f"- Strip model: {sres['cfg']['model']}, {sres['seconds']:.0f} s.", ""]
     for res in results:
         w = res["wiper"]
