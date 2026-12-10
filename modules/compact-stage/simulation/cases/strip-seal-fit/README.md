@@ -268,6 +268,189 @@ Not checked: collisions in the CAD (dampers, cable slots, block screws under rol
 bend of carriage-bottom with a lower top, the base floor, and the strip pocket, clamp and scraper
 heights for a thicker strip.
 
+## Rollers 2 and 3 with the magnet tracks 3 mm lower (2026-12-10)
+
+New layout: the forcer and the magnet tracks go 3 mm down (pocket in the base). Carriage-top does
+not change. Carriage-bottom keeps its top face at z 51.5. Only its slope may change: any angle, but
+the edge between the slope and the top face may move at most 2 mm inward. Strip 0.25 mm. Where must
+roller 2 go (roller 3 mirrors it), and which pull, for the lowest load on the roller bearings?
+
+**Result (fatigue margin 10 %, rerun 2026-12-10): a layout with 1 mm of material everywhere now
+works,** but only with the pull held to about ±10 N. Roller 2 goes 0.56 mm inward and 1.0 mm down,
+the pull is 299 N, and each roller bearing carries 178 N. With a 20 % margin (the first run) no
+layout with 1 mm walls worked. With 0.1 mm room instead of 0.2 mm, the same walls take ±20 N on
+the pull: roller 2 0.25 mm in and 1.2 mm down, 270 N, 175 N per bearing (section "Room 0.1 mm
+instead of 0.2 mm"). The objective is the lowest bearing load: the optimiser searches for
+the smallest load, not for a load under a fixed limit.
+
+| Case | Roller 2 | Pull (pulls that pass) | Load per bearing | Fatigue margin | Slope of carriage-bottom |
+| --- | --- | --- | --- | --- | --- |
+| Without CAD limits, exact | 7.44 mm in, 1.0 mm down | 208 N (only this pull) | 123 N | 61 % | a vertical step: not buildable |
+| Without CAD limits, pull ±20 N | 7.44 mm in, 0.88 mm down | 250 N (230 to 290 N) | 135 N | 52 % | a vertical step: not buildable |
+| **CAD, 1.0 mm everywhere, exact** | **0.56 mm in, 1.0 mm down** | **299 N (300 to 340 N)** | **178 N** | **13 %** | **20.0°, edge 1.95 mm in** |
+| CAD, 1.0 mm everywhere, pull ±10 N | 0.56 mm in, 1.0 mm down | 309 N | 180 N | 13 % | 20.0°, edge 1.95 mm in |
+| CAD, 1.0 mm everywhere, pull ±20 N | — | — | none works | — | — |
+| CAD, 0.5 mm over the outer flanges, exact | 1.0 mm in, 1.0 mm down | 311 N (320 to 360 N) | 177 N | 14 % | 20.9°, edge 2 mm in |
+| CAD, 0.5 mm over the outer flanges, pull ±20 N | 1.0 mm in, 1.0 mm down | 331 N | 182 N | 13 % | 20.9°, edge 2 mm in |
+| CAD, outer flanges cut open, exact | 2.06 mm in, 1.0 mm down | 277 N (280 to 330 N) | 164 N | 23 % | 24.3°, edge 2 mm in |
+| CAD, outer flanges cut open, pull ±20 N | 2.06 mm in, 1.0 mm down | 297 N | 171 N | 21 % | 24.3°, edge 2 mm in |
+
+**Outer flanges:** the two outer edges of carriage-bottom, about 16 mm wide (local x 0 to 16 and
+192 to 208), along its whole length. Their underside is at z 40.5, above the base side walls, so they
+are only 11 mm thick. They are still under the 185.6 mm strip, so the slope runs over them and cuts
+into them near the carriage ends. They have nothing to do with the strip preload.
+
+**Strip pull:** the shape model spreads the pull evenly over the 185.6 mm width. The real pull comes
+from one countersunk preload screw in the middle of each strip end, so near the ends it is higher in
+the middle than at the edges. This is not checked here.
+
+Load per bearing = force on one roller place / 4 (two rollers, two bearings each); roller 1
+carries the most. Today (0.15 mm strip) it is about 95 N. The bearings change to the INA
+HK0306-TV-A needle sleeve (C0r 840 N, see the
+[log of 2026-12-10](../../../../../docs/log/2026-12-10_roller-bearings-for-the-thicker-strip.md)),
+so every load here has a margin of more than 4.5 times. At each optimum the binding limit is the
+0.2 mm gap (to carriage-top in the middle, or to the top face of carriage-bottom), not the fatigue
+limit: the margin is 13 % or more, where 10 % is wanted. The open-flange optima do not change from the
+20 % run, because there the fatigue limit was not binding either.
+
+![The strip in three layouts](../../results/strip-seal-fit/roller_position.svg)
+
+### Room 0.1 mm instead of 0.2 mm
+
+The binding limit above is the 0.2 mm gap, so the same optimisation was run with 0.1 mm room to
+both carriage halves (`--gap 0.1`, 10 % fatigue margin, 1 mm walls everywhere unless noted):
+
+| Case | Roller 2 | Pull (pulls that pass) | Load per bearing | Fatigue margin | Slope of carriage-bottom |
+| --- | --- | --- | --- | --- | --- |
+| 1 mm walls, exact | 0.13 mm in, 1.25 mm down | 244 N (250 to 270 N) | 167 N | 20 % | 20.0°, edge 2 mm in |
+| 1 mm walls, pull ±10 N | 0.13 mm in, 1.25 mm down | 254 N | 170 N | 19 % | 20.0°, edge 2 mm in |
+| **1 mm walls, pull ±20 N** | **0.25 mm in, 1.2 mm down** | **270 N (250 to 300 N)** | **175 N** | **17 %** | **19.9°, edge 2 mm in** |
+| Outer flanges cut open, exact | 1.69 mm in, 1.25 mm down | 224 N (230 to 240 N) | 153 N | 31 % | 24.3°, edge 2 mm in |
+| Without CAD limits, exact | 7.44 mm in, 1.13 mm down | 176 N (180 to 190 N) | 116 N | 69 % | a vertical step: not buildable |
+
+- **0.1 mm buys pull tolerance, not much load.** With 1 mm walls, the load drops from 178 to 167 N
+  per bearing (6 %). But the layout now works with the pull anywhere from 250 to 300 N, so ±20 N is
+  enough, at today's pull of 270 N.
+- The ±20 N row comes from a run with the lower bound for roller 2 at −1.45 mm (the real CAD limit:
+  axle screw hole to the guide block pocket 2.48 + dz ≥ 1); the other rows use −1.25 mm. In that run
+  the exact case gave 168 N at 0.25 mm in and 1.2 mm down, 1 N more than the row above: the grid
+  steps fall differently. The first ±20 N run, with the bound at −1.25 mm, stopped at another point
+(0.88 mm in, 1.0 mm down, 299 N, 179 N per bearing). So the optimum is flat and the compass search
+can stop in a nearby dip: these loads are good to about 2 %.
+- CAD check of the ±20 N layout (`carriage_check_cad_w1_g01_dz145_robust.json`): every check
+  passes. Roller cuts 3.9 mm to the counterbores, axle screw hole 1.28 mm to the guide block pocket,
+  at least 1.15 mm under the new slope (outer flanges at local x 16 and 192), 6.07 mm over the M4 heads.
+- Whether 0.1 mm is enough for the flatness and tolerances of the parts is not checked.
+
+### The room for the strip
+
+d is the distance from roller 1 along the strip, z the assembly height, both in mm. The strip is
+symmetric about the middle (d = 92.83). The strip keeps 0.2 mm to both boundaries.
+
+Upper boundary, carriage-top (does not change):
+
+    U(d) = 40.5 + 0.3530·d     for 0 ≤ d < 28.38   (slope 19.44°)
+    U(d) = 53.5                for 28.38 ≤ d
+
+Lower boundary, carriage-bottom, with the edge at e (36.83 ≤ e ≤ 38.83) and the slope tan s:
+
+    L(d) = max(39.5, 51.5 − s·(e − d))   for 2.83 ≤ d < e   (the slope, flat at today's low end)
+    L(d) = 51.5                          for d ≥ e          (the top face)
+    no floor in the roller pocket opening, x2 − 5.5 < d < x2 + 8 (x2 = roller 2 axis)
+
+The slope must stay on or above the CAD limit Zmin(d): the material over every cut below it
+(`carriage_limits.json`, from `carriage_check.py`):
+
+    Zmin(d) = 39.5   for d < 11.3
+    Zmin(d) = 41.5   for 11.3 ≤ d < 17.8   outer flanges: underside z 40.5 + 1 mm (no limit if they may open)
+    Zmin(d) = 42.0   for 17.8 ≤ d < 21.3   forcer pocket at end B, 3 mm lower: top z 41.0 + 1 mm
+    Zmin(d) = 43.5   for d ≥ 21.3          forcer O-ring groove at end B, 3 mm lower: top z 42.5 + 1 mm
+
+The M4 heads in the guide block counterbores (top z 40.0) need z 40.5 and never set the limit. The
+forcer pocket reaches under the slope only at end B (local y 143 to 165), so that end sets the limit.
+One plane through the edge, flat at z 39.5, can then be at most 21.4° steep (edge where it is today)
+to 20.0° (edge 2 mm in); with the outer flanges open, 26.6° to 24.3°. With a 20 % fatigue margin the
+strip needed about 24° or more: roller 2 sits under the top face, and the strip must climb over the
+pocket edge into the 2 mm between the top face (51.5) and the ceiling (53.5). With 10 % margin a
+20.0° slope is enough, so the 1 mm walls hold.
+
+### How it was optimised
+
+```bash
+node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position.mjs --tag free_exact --theta 90
+node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position.mjs --tag free_robust --theta 90 --band 20
+node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position.mjs --tag cad_w1_exact --side-wall 1 \
+  --limits modules/compact-stage/simulation/results/strip-seal-fit/carriage_limits.json --dxmin -2.5 --dxmax 8 --dzmin -1.25 --dzmax 1
+node modules/compact-stage/simulation/cases/strip-seal-fit/roller_position_fig.mjs cad_w1_band10 cad_w1_g01_dz145_robust cad_open_exact
+```
+
+Each run takes 3 to 5 minutes and writes `roller_position_<tag>.json` and `_grid.csv`. The other
+cases use `--side-wall 0.5` or `--side-wall open`, and `--band 10` or `--band 20`. The fatigue
+margin is `MARGIN` in `roller_model.mjs` (1.1: 10 %).
+
+- **Variables:** roller 2 inward dx, up dz, and the pull T. **Objective:** the highest load per
+  bearing. **Limits:** 0.2 mm to U and L (top face corners checked exactly), Goodman amplitude
+  10 % below the fatigue limit (775 MPa at 0.25 mm) and infinite life, and a slope plane that fits
+  (with CAD limits: above Zmin).
+- **Algorithm:** the roller forces rise with the pull at every point tried, so for each (dx, dz) the
+  best pull is the lowest pull that passes (scan in 10 N, then bisection to 1 N). A full grid over
+  (dx, dz) in 0.5 × 0.25 mm finds the best region (the solver has contacts, so no gradients), then a
+  compass search refines (dx, dz, T) down to 0.05 mm and 1 N.
+- **Robust variant (`--band`):** the pull is set only to tens of newtons. Every limit must then also
+  hold at the pull ± the band, and the load counts at the pull + the band.
+- **Slope fit (step 3):** at the optimum, the steepest plane through (e, 51.5) that stays 0.2 mm
+  under the strip is s* = max over d of (51.5 − underside(d) + 0.2) / (e − d). It touches the
+  0.2 mm band at one point. The smallest edge move e that fits is used.
+- **CAD check afterwards (`carriage_check.py`, FreeCAD, read-only):** the roller cuts of all four
+  places moved by (dx, dz), the forcer cuts 3 mm lower, and the new slope cut into the real
+  carriage-bottom. It measures the walls from the roller cuts to every other cut, the material
+  under the slope against today, and the cover over the screw heads. With `LIMITS=` it writes Zmin.
+  The CAD limits then go back into the optimisation as bounds: dx −2.5 to 8 mm (lip to the counterbore
+  3.68 + dx ≥ 1; pocket to the motor cable slot 9.3 − dx ≥ 1), dz ≥ −1.25 mm (axle screw hole to the
+  guide block pocket 2.48 + dz ≥ 1), and the slope above Zmin.
+
+### What the CAD check found at the 1 mm wall optimum (10 % margin)
+
+`carriage_check_cad_w1_exact.json`: roller 2 0.56 mm in, 1.0 mm down, slope 20.0° with the edge
+1.95 mm inward. Every check passes.
+
+- The part stays one valid solid.
+- The roller cuts keep 4.2 mm to the counterbores. The axle screw hole keeps 1.48 mm to the guide
+  block pocket below and 1.8 mm to the underside.
+- The thinnest material under the new slope is 1.11 mm, in the outer flanges at local x 16 and 192,
+  y 9 and 171 (today 2.18 mm there). Nowhere is it below 1 mm.
+- The M4 heads keep 6.05 mm of cover.
+
+The 0.5 mm flange wall optimum (`carriage_check_cad_w05_exact.json`) leaves 0.65 mm in the same flange
+spots: it meets its own 0.5 mm rule, not the 1 mm rule. It gives no lower load, so the 1 mm
+layout is the better choice.
+
+### What the CAD check found at the open-flange optimum
+
+- The roller cuts keep 5.7 mm to the counterbores, 1.48 mm from the axle screw hole to the guide
+  block pocket below, 1.8 mm to the underside. The part stays one valid solid.
+- The M4 heads keep 4.7 mm of cover.
+- The slope cuts through the outer flanges at local x 12 to 16 and 192 to 196, local y 12 to 14 (and
+  166 to 168): a notch in each flange edge next to the slope. That is the price of this layout.
+- The slope also opens a little more of the recess for the base end wall bulge (`PreloadDent`),
+  which today's slope already opens.
+
+### What this means
+
+- A 0.25 mm strip with the top face kept at z 51.5 has very little room: 2 mm between the top face
+  and the ceiling, and the strip must climb over the roller pocket edge. The study of 2026-12-09 lowered
+  the top face with the rollers; that is what made it work.
+- The best layout loads each bearing with about 164 N, 1.7 times today, and the pull must stay
+  within about 280 to 300 N. With a ±20 N tolerance on the pull nothing works.
+- Ways out, not studied here: lower the top face of carriage-bottom near rollers 2 and 3, a slope in
+  two planes (steep near the edge, gentle over the forcer), a shorter forcer pocket or O-ring groove at
+  end B, the outer flanges cut open, or a 0.2 mm strip.
+
+Not checked: the bend of carriage-bottom with the new slope and the notches, the forcer and cooling
+block after the 3 mm drop, the bearing choice, and the end-stop dampers. `carriage_check.py` lists at
+most the 20 thinnest points under the slope. Four of the 154 cross-sections for Zmin failed to build
+(rows d 19.8 and 27.8, both ends); the rows around them, 0.5 mm away, are used.
+
 ## Limits
 
 - The fatigue limit of 903 MPa at 0.15 mm is extrapolated from the Alleima values measured at

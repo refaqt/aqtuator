@@ -1,0 +1,796 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 600" width="980" height="600" role="img" aria-label="Strip across the width of the stage, at the wiper">
+<style>
+.f{font:12px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;fill:var(--t1)}
+svg{--bg:#fff;--t1:#191919;--t2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--zone:rgba(11,11,11,0.05);--ink:#191919;--s0:#257de0;--s1:#f47230;--s2:#00b894;--s3:#f2a600;--s4:#ee7fac;--s5:#008a17;--s6:#6a4ce2;--s7:#ec4647;}
+@media (prefers-color-scheme: dark){svg:where(:not(.light)){--bg:#191919;--t1:#efefef;--t2:#9c9c9c;--grid:#303030;--axis:#474747;--zone:rgba(255,255,255,0.07);--ink:#efefef;--s0:#338ced;--s1:#e76624;--s2:#00a888;--s3:#d28e05;--s4:#e24d8b;--s5:#0aac23;--s6:#9887ef;--s7:#eb6263;}}
+.t2{fill:var(--t2)} .grid{stroke:var(--grid);stroke-width:1} .axis{stroke:var(--axis);stroke-width:1}
+.zone{fill:var(--zone)} .line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.hit{fill:transparent;stroke:none} .hit:hover{fill:var(--axis)}
+</style>
+<rect width="980" height="600" style="fill:var(--bg)"/>
+<text x="70.0" y="26.0" class="f" text-anchor="start" font-size="15" font-weight="600">Strip across the width of the stage, at the wiper</text>
+<text x="70.0" y="44.0" class="f t2" text-anchor="start">Left half mirrored from the model (the stage is symmetric). Grey bands: top rollers. Dashed lines: edges of the open slot.</text>
+<rect class="zone" x="792.3" y="80" width="86.2" height="150"/>
+<text x="835.5" y="76.0" class="f t2" text-anchor="middle" font-size="11">top roller</text>
+<rect class="zone" x="131.4" y="80" width="86.2" height="150"/>
+<text x="174.5" y="76.0" class="f t2" text-anchor="middle" font-size="11">top roller</text>
+<line class="axis" stroke-dasharray="3 3" x1="92.5" x2="92.5" y1="80" y2="230"/>
+<text x="92.5" y="76.0" class="f t2" text-anchor="middle" font-size="11">slot edge</text>
+<line class="axis" stroke-dasharray="3 3" x1="917.5" x2="917.5" y1="80" y2="230"/>
+<text x="917.5" y="76.0" class="f t2" text-anchor="middle" font-size="11">slot edge</text>
+<line class="grid" x1="70" x2="940" y1="182.3" y2="182.3"/>
+<text x="64.0" y="186.3" class="f t2" text-anchor="end">-1.00</text>
+<line class="grid" x1="70" x2="940" y1="111.5" y2="111.5"/>
+<text x="64.0" y="115.5" class="f t2" text-anchor="end">0.00</text>
+<text x="130.0" y="246.0" class="f t2" text-anchor="middle">25</text>
+<text x="247.2" y="246.0" class="f t2" text-anchor="middle">50</text>
+<text x="364.4" y="246.0" class="f t2" text-anchor="middle">75</text>
+<text x="481.6" y="246.0" class="f t2" text-anchor="middle">100</text>
+<text x="598.8" y="246.0" class="f t2" text-anchor="middle">125</text>
+<text x="715.9" y="246.0" class="f t2" text-anchor="middle">150</text>
+<text x="833.1" y="246.0" class="f t2" text-anchor="middle">175</text>
+<line class="axis" x1="70" x2="940" y1="230" y2="230"/>
+<text x="505.0" y="264.0" class="f t2" text-anchor="middle"></text>
+<text class="f t2" text-anchor="middle" transform="translate(26,155.0) rotate(-90)">height above base (mm)</text>
+<line class="axis" stroke-dasharray="6 4" style="stroke:var(--t2)" x1="70" x2="940" y1="97.3" y2="97.3"/>
+<text x="505.0" y="92.3" class="f t2" text-anchor="middle" font-size="11">brass scraper underside (+0.2)</text>
+<line class="axis" stroke-dasharray="6 4" style="stroke:var(--t2)" x1="70" x2="940" y1="146.9" y2="146.9"/>
+<text x="505.0" y="141.9" class="f t2" text-anchor="middle" font-size="11">lowest point of the free wiper (-0.5)</text>
+<line class="axis" stroke-dasharray="6 4" style="stroke:var(--t2)" x1="70" x2="940" y1="182.3" y2="182.3"/>
+<text x="505.0" y="177.3" class="f t2" text-anchor="middle" font-size="11">lowest point of the free wiper (-1)</text>
+<polyline class="line" style="stroke:var(--s0)" points="70.0,109.0 72.8,109.7 75.6,110.5 78.4,111.2 81.3,112.1 84.1,113.0 86.9,114.1 89.7,115.3 92.5,116.7 102.2,122.5 111.8,129.0 121.5,135.6 131.2,141.8 140.8,147.5 150.5,152.6 160.2,157.3 169.8,161.5 179.5,165.5 189.2,169.4 198.8,173.2 208.5,176.9 218.2,180.4 227.9,183.7 237.5,186.7 247.2,189.3 256.6,191.5 265.9,193.4 275.3,195.0 284.7,196.4 294.1,197.5 308.1,199.0 322.2,200.1 336.2,201.0 350.3,201.8 364.4,202.4 378.4,202.9 392.5,203.4 406.6,203.7 420.6,204.0 434.7,204.3 448.8,204.5 462.8,204.6 476.9,204.7 490.9,204.8 505.0,204.8 519.1,204.8 533.1,204.7 547.2,204.6 561.2,204.5 575.3,204.3 589.4,204.0 603.4,203.7 617.5,203.4 631.6,202.9 645.6,202.4 659.7,201.8 673.8,201.0 687.8,200.1 701.9,199.0 715.9,197.5 725.3,196.4 734.7,195.0 744.1,193.4 753.4,191.5 762.8,189.3 772.5,186.7 782.1,183.7 791.8,180.4 801.5,176.9 811.2,173.2 820.8,169.4 830.5,165.5 840.2,161.5 849.8,157.3 859.5,152.6 869.2,147.5 878.8,141.8 888.5,135.6 898.2,129.0 907.8,122.5 917.5,116.7 920.3,115.3 923.1,114.1 925.9,113.0 928.8,112.1 931.6,111.2 934.4,110.5 937.2,109.7 940.0,109.0"/>
+<circle class="hit" cx="70.0" cy="109.0" r="6"><title>felt-soft: y 12.2 mm, strip top 40.035 mm</title></circle>
+<circle class="hit" cx="72.8" cy="109.7" r="6"><title>felt-soft: y 12.8 mm, strip top 40.025 mm</title></circle>
+<circle class="hit" cx="75.6" cy="110.5" r="6"><title>felt-soft: y 13.4 mm, strip top 40.014 mm</title></circle>
+<circle class="hit" cx="78.4" cy="111.2" r="6"><title>felt-soft: y 14.0 mm, strip top 40.003 mm</title></circle>
+<circle class="hit" cx="81.3" cy="112.1" r="6"><title>felt-soft: y 14.6 mm, strip top 39.991 mm</title></circle>
+<circle class="hit" cx="84.1" cy="113.0" r="6"><title>felt-soft: y 15.2 mm, strip top 39.978 mm</title></circle>
+<circle class="hit" cx="86.9" cy="114.1" r="6"><title>felt-soft: y 15.8 mm, strip top 39.963 mm</title></circle>
+<circle class="hit" cx="89.7" cy="115.3" r="6"><title>felt-soft: y 16.4 mm, strip top 39.946 mm</title></circle>
+<circle class="hit" cx="92.5" cy="116.7" r="6"><title>felt-soft: y 17.0 mm, strip top 39.926 mm</title></circle>
+<circle class="hit" cx="102.2" cy="122.5" r="6"><title>felt-soft: y 19.1 mm, strip top 39.845 mm</title></circle>
+<circle class="hit" cx="111.8" cy="129.0" r="6"><title>felt-soft: y 21.1 mm, strip top 39.752 mm</title></circle>
+<circle class="hit" cx="121.5" cy="135.6" r="6"><title>felt-soft: y 23.2 mm, strip top 39.659 mm</title></circle>
+<circle class="hit" cx="131.2" cy="141.8" r="6"><title>felt-soft: y 25.2 mm, strip top 39.571 mm</title></circle>
+<circle class="hit" cx="140.8" cy="147.5" r="6"><title>felt-soft: y 27.3 mm, strip top 39.491 mm</title></circle>
+<circle class="hit" cx="150.5" cy="152.6" r="6"><title>felt-soft: y 29.4 mm, strip top 39.419 mm</title></circle>
+<circle class="hit" cx="160.2" cy="157.3" r="6"><title>felt-soft: y 31.4 mm, strip top 39.353 mm</title></circle>
+<circle class="hit" cx="169.8" cy="161.5" r="6"><title>felt-soft: y 33.5 mm, strip top 39.293 mm</title></circle>
+<circle class="hit" cx="179.5" cy="165.5" r="6"><title>felt-soft: y 35.6 mm, strip top 39.236 mm</title></circle>
+<circle class="hit" cx="189.2" cy="169.4" r="6"><title>felt-soft: y 37.6 mm, strip top 39.181 mm</title></circle>
+<circle class="hit" cx="198.8" cy="173.2" r="6"><title>felt-soft: y 39.7 mm, strip top 39.128 mm</title></circle>
+<circle class="hit" cx="208.5" cy="176.9" r="6"><title>felt-soft: y 41.8 mm, strip top 39.076 mm</title></circle>
+<circle class="hit" cx="218.2" cy="180.4" r="6"><title>felt-soft: y 43.8 mm, strip top 39.026 mm</title></circle>
+<circle class="hit" cx="227.9" cy="183.7" r="6"><title>felt-soft: y 45.9 mm, strip top 38.980 mm</title></circle>
+<circle class="hit" cx="237.5" cy="186.7" r="6"><title>felt-soft: y 47.9 mm, strip top 38.937 mm</title></circle>
+<circle class="hit" cx="247.2" cy="189.3" r="6"><title>felt-soft: y 50.0 mm, strip top 38.900 mm</title></circle>
+<circle class="hit" cx="256.6" cy="191.5" r="6"><title>felt-soft: y 52.0 mm, strip top 38.869 mm</title></circle>
+<circle class="hit" cx="265.9" cy="193.4" r="6"><title>felt-soft: y 54.0 mm, strip top 38.842 mm</title></circle>
+<circle class="hit" cx="275.3" cy="195.0" r="6"><title>felt-soft: y 56.0 mm, strip top 38.820 mm</title></circle>
+<circle class="hit" cx="284.7" cy="196.4" r="6"><title>felt-soft: y 58.0 mm, strip top 38.800 mm</title></circle>
+<circle class="hit" cx="294.1" cy="197.5" r="6"><title>felt-soft: y 60.0 mm, strip top 38.784 mm</title></circle>
+<circle class="hit" cx="308.1" cy="199.0" r="6"><title>felt-soft: y 63.0 mm, strip top 38.764 mm</title></circle>
+<circle class="hit" cx="322.2" cy="200.1" r="6"><title>felt-soft: y 66.0 mm, strip top 38.748 mm</title></circle>
+<circle class="hit" cx="336.2" cy="201.0" r="6"><title>felt-soft: y 69.0 mm, strip top 38.735 mm</title></circle>
+<circle class="hit" cx="350.3" cy="201.8" r="6"><title>felt-soft: y 72.0 mm, strip top 38.724 mm</title></circle>
+<circle class="hit" cx="364.4" cy="202.4" r="6"><title>felt-soft: y 75.0 mm, strip top 38.715 mm</title></circle>
+<circle class="hit" cx="378.4" cy="202.9" r="6"><title>felt-soft: y 78.0 mm, strip top 38.708 mm</title></circle>
+<circle class="hit" cx="392.5" cy="203.4" r="6"><title>felt-soft: y 81.0 mm, strip top 38.702 mm</title></circle>
+<circle class="hit" cx="406.6" cy="203.7" r="6"><title>felt-soft: y 84.0 mm, strip top 38.697 mm</title></circle>
+<circle class="hit" cx="420.6" cy="204.0" r="6"><title>felt-soft: y 87.0 mm, strip top 38.692 mm</title></circle>
+<circle class="hit" cx="434.7" cy="204.3" r="6"><title>felt-soft: y 90.0 mm, strip top 38.689 mm</title></circle>
+<circle class="hit" cx="448.8" cy="204.5" r="6"><title>felt-soft: y 93.0 mm, strip top 38.686 mm</title></circle>
+<circle class="hit" cx="462.8" cy="204.6" r="6"><title>felt-soft: y 96.0 mm, strip top 38.684 mm</title></circle>
+<circle class="hit" cx="476.9" cy="204.7" r="6"><title>felt-soft: y 99.0 mm, strip top 38.683 mm</title></circle>
+<circle class="hit" cx="490.9" cy="204.8" r="6"><title>felt-soft: y 102.0 mm, strip top 38.682 mm</title></circle>
+<circle class="hit" cx="505.0" cy="204.8" r="6"><title>felt-soft: y 105.0 mm, strip top 38.682 mm</title></circle>
+<circle class="hit" cx="519.1" cy="204.8" r="6"><title>felt-soft: y 108.0 mm, strip top 38.682 mm</title></circle>
+<circle class="hit" cx="533.1" cy="204.7" r="6"><title>felt-soft: y 111.0 mm, strip top 38.683 mm</title></circle>
+<circle class="hit" cx="547.2" cy="204.6" r="6"><title>felt-soft: y 114.0 mm, strip top 38.684 mm</title></circle>
+<circle class="hit" cx="561.2" cy="204.5" r="6"><title>felt-soft: y 117.0 mm, strip top 38.686 mm</title></circle>
+<circle class="hit" cx="575.3" cy="204.3" r="6"><title>felt-soft: y 120.0 mm, strip top 38.689 mm</title></circle>
+<circle class="hit" cx="589.4" cy="204.0" r="6"><title>felt-soft: y 123.0 mm, strip top 38.692 mm</title></circle>
+<circle class="hit" cx="603.4" cy="203.7" r="6"><title>felt-soft: y 126.0 mm, strip top 38.697 mm</title></circle>
+<circle class="hit" cx="617.5" cy="203.4" r="6"><title>felt-soft: y 129.0 mm, strip top 38.702 mm</title></circle>
+<circle class="hit" cx="631.6" cy="202.9" r="6"><title>felt-soft: y 132.0 mm, strip top 38.708 mm</title></circle>
+<circle class="hit" cx="645.6" cy="202.4" r="6"><title>felt-soft: y 135.0 mm, strip top 38.715 mm</title></circle>
+<circle class="hit" cx="659.7" cy="201.8" r="6"><title>felt-soft: y 138.0 mm, strip top 38.724 mm</title></circle>
+<circle class="hit" cx="673.8" cy="201.0" r="6"><title>felt-soft: y 141.0 mm, strip top 38.735 mm</title></circle>
+<circle class="hit" cx="687.8" cy="200.1" r="6"><title>felt-soft: y 144.0 mm, strip top 38.748 mm</title></circle>
+<circle class="hit" cx="701.9" cy="199.0" r="6"><title>felt-soft: y 147.0 mm, strip top 38.764 mm</title></circle>
+<circle class="hit" cx="715.9" cy="197.5" r="6"><title>felt-soft: y 150.0 mm, strip top 38.784 mm</title></circle>
+<circle class="hit" cx="725.3" cy="196.4" r="6"><title>felt-soft: y 152.0 mm, strip top 38.800 mm</title></circle>
+<circle class="hit" cx="734.7" cy="195.0" r="6"><title>felt-soft: y 154.0 mm, strip top 38.820 mm</title></circle>
+<circle class="hit" cx="744.1" cy="193.4" r="6"><title>felt-soft: y 156.0 mm, strip top 38.842 mm</title></circle>
+<circle class="hit" cx="753.4" cy="191.5" r="6"><title>felt-soft: y 158.0 mm, strip top 38.869 mm</title></circle>
+<circle class="hit" cx="762.8" cy="189.3" r="6"><title>felt-soft: y 160.0 mm, strip top 38.900 mm</title></circle>
+<circle class="hit" cx="772.5" cy="186.7" r="6"><title>felt-soft: y 162.1 mm, strip top 38.937 mm</title></circle>
+<circle class="hit" cx="782.1" cy="183.7" r="6"><title>felt-soft: y 164.1 mm, strip top 38.980 mm</title></circle>
+<circle class="hit" cx="791.8" cy="180.4" r="6"><title>felt-soft: y 166.2 mm, strip top 39.026 mm</title></circle>
+<circle class="hit" cx="801.5" cy="176.9" r="6"><title>felt-soft: y 168.2 mm, strip top 39.076 mm</title></circle>
+<circle class="hit" cx="811.2" cy="173.2" r="6"><title>felt-soft: y 170.3 mm, strip top 39.128 mm</title></circle>
+<circle class="hit" cx="820.8" cy="169.4" r="6"><title>felt-soft: y 172.4 mm, strip top 39.181 mm</title></circle>
+<circle class="hit" cx="830.5" cy="165.5" r="6"><title>felt-soft: y 174.4 mm, strip top 39.236 mm</title></circle>
+<circle class="hit" cx="840.2" cy="161.5" r="6"><title>felt-soft: y 176.5 mm, strip top 39.293 mm</title></circle>
+<circle class="hit" cx="849.8" cy="157.3" r="6"><title>felt-soft: y 178.6 mm, strip top 39.353 mm</title></circle>
+<circle class="hit" cx="859.5" cy="152.6" r="6"><title>felt-soft: y 180.6 mm, strip top 39.419 mm</title></circle>
+<circle class="hit" cx="869.2" cy="147.5" r="6"><title>felt-soft: y 182.7 mm, strip top 39.491 mm</title></circle>
+<circle class="hit" cx="878.8" cy="141.8" r="6"><title>felt-soft: y 184.8 mm, strip top 39.571 mm</title></circle>
+<circle class="hit" cx="888.5" cy="135.6" r="6"><title>felt-soft: y 186.8 mm, strip top 39.659 mm</title></circle>
+<circle class="hit" cx="898.2" cy="129.0" r="6"><title>felt-soft: y 188.9 mm, strip top 39.752 mm</title></circle>
+<circle class="hit" cx="907.8" cy="122.5" r="6"><title>felt-soft: y 190.9 mm, strip top 39.845 mm</title></circle>
+<circle class="hit" cx="917.5" cy="116.7" r="6"><title>felt-soft: y 193.0 mm, strip top 39.926 mm</title></circle>
+<circle class="hit" cx="920.3" cy="115.3" r="6"><title>felt-soft: y 193.6 mm, strip top 39.946 mm</title></circle>
+<circle class="hit" cx="923.1" cy="114.1" r="6"><title>felt-soft: y 194.2 mm, strip top 39.963 mm</title></circle>
+<circle class="hit" cx="925.9" cy="113.0" r="6"><title>felt-soft: y 194.8 mm, strip top 39.978 mm</title></circle>
+<circle class="hit" cx="928.8" cy="112.1" r="6"><title>felt-soft: y 195.4 mm, strip top 39.991 mm</title></circle>
+<circle class="hit" cx="931.6" cy="111.2" r="6"><title>felt-soft: y 196.0 mm, strip top 40.003 mm</title></circle>
+<circle class="hit" cx="934.4" cy="110.5" r="6"><title>felt-soft: y 196.6 mm, strip top 40.014 mm</title></circle>
+<circle class="hit" cx="937.2" cy="109.7" r="6"><title>felt-soft: y 197.2 mm, strip top 40.025 mm</title></circle>
+<circle class="hit" cx="940.0" cy="109.0" r="6"><title>felt-soft: y 197.8 mm, strip top 40.035 mm</title></circle>
+<polyline class="line" style="stroke:var(--s1)" points="70.0,109.0 72.8,109.7 75.6,110.5 78.4,111.2 81.3,112.1 84.1,113.0 86.9,114.1 89.7,115.3 92.5,116.7 102.2,122.5 111.8,129.0 121.5,135.6 131.2,141.8 140.8,147.5 150.5,152.6 160.2,157.3 169.8,161.5 179.5,165.5 189.2,169.4 198.8,173.2 208.5,176.9 218.2,180.4 227.9,183.7 237.5,186.7 247.2,189.3 256.6,191.5 265.9,193.4 275.3,195.0 284.7,196.4 294.1,197.5 308.1,199.0 322.2,200.1 336.2,201.0 350.3,201.8 364.4,202.4 378.4,202.9 392.5,203.4 406.6,203.7 420.6,204.0 434.7,204.3 448.8,204.5 462.8,204.6 476.9,204.7 490.9,204.8 505.0,204.8 519.1,204.8 533.1,204.7 547.2,204.6 561.2,204.5 575.3,204.3 589.4,204.0 603.4,203.7 617.5,203.4 631.6,202.9 645.6,202.4 659.7,201.8 673.8,201.0 687.8,200.1 701.9,199.0 715.9,197.5 725.3,196.4 734.7,195.0 744.1,193.4 753.4,191.5 762.8,189.3 772.5,186.7 782.1,183.7 791.8,180.4 801.5,176.9 811.2,173.2 820.8,169.4 830.5,165.5 840.2,161.5 849.8,157.3 859.5,152.6 869.2,147.5 878.8,141.8 888.5,135.6 898.2,129.0 907.8,122.5 917.5,116.7 920.3,115.3 923.1,114.1 925.9,113.0 928.8,112.1 931.6,111.2 934.4,110.5 937.2,109.7 940.0,109.0"/>
+<circle class="hit" cx="70.0" cy="109.0" r="6"><title>felt-firm: y 12.2 mm, strip top 40.035 mm</title></circle>
+<circle class="hit" cx="72.8" cy="109.7" r="6"><title>felt-firm: y 12.8 mm, strip top 40.025 mm</title></circle>
+<circle class="hit" cx="75.6" cy="110.5" r="6"><title>felt-firm: y 13.4 mm, strip top 40.014 mm</title></circle>
+<circle class="hit" cx="78.4" cy="111.2" r="6"><title>felt-firm: y 14.0 mm, strip top 40.003 mm</title></circle>
+<circle class="hit" cx="81.3" cy="112.1" r="6"><title>felt-firm: y 14.6 mm, strip top 39.991 mm</title></circle>
+<circle class="hit" cx="84.1" cy="113.0" r="6"><title>felt-firm: y 15.2 mm, strip top 39.978 mm</title></circle>
+<circle class="hit" cx="86.9" cy="114.1" r="6"><title>felt-firm: y 15.8 mm, strip top 39.963 mm</title></circle>
+<circle class="hit" cx="89.7" cy="115.3" r="6"><title>felt-firm: y 16.4 mm, strip top 39.946 mm</title></circle>
+<circle class="hit" cx="92.5" cy="116.7" r="6"><title>felt-firm: y 17.0 mm, strip top 39.926 mm</title></circle>
+<circle class="hit" cx="102.2" cy="122.5" r="6"><title>felt-firm: y 19.1 mm, strip top 39.845 mm</title></circle>
+<circle class="hit" cx="111.8" cy="129.0" r="6"><title>felt-firm: y 21.1 mm, strip top 39.752 mm</title></circle>
+<circle class="hit" cx="121.5" cy="135.6" r="6"><title>felt-firm: y 23.2 mm, strip top 39.659 mm</title></circle>
+<circle class="hit" cx="131.2" cy="141.8" r="6"><title>felt-firm: y 25.2 mm, strip top 39.571 mm</title></circle>
+<circle class="hit" cx="140.8" cy="147.5" r="6"><title>felt-firm: y 27.3 mm, strip top 39.491 mm</title></circle>
+<circle class="hit" cx="150.5" cy="152.6" r="6"><title>felt-firm: y 29.4 mm, strip top 39.419 mm</title></circle>
+<circle class="hit" cx="160.2" cy="157.3" r="6"><title>felt-firm: y 31.4 mm, strip top 39.353 mm</title></circle>
+<circle class="hit" cx="169.8" cy="161.5" r="6"><title>felt-firm: y 33.5 mm, strip top 39.293 mm</title></circle>
+<circle class="hit" cx="179.5" cy="165.5" r="6"><title>felt-firm: y 35.6 mm, strip top 39.236 mm</title></circle>
+<circle class="hit" cx="189.2" cy="169.4" r="6"><title>felt-firm: y 37.6 mm, strip top 39.181 mm</title></circle>
+<circle class="hit" cx="198.8" cy="173.2" r="6"><title>felt-firm: y 39.7 mm, strip top 39.128 mm</title></circle>
+<circle class="hit" cx="208.5" cy="176.9" r="6"><title>felt-firm: y 41.8 mm, strip top 39.076 mm</title></circle>
+<circle class="hit" cx="218.2" cy="180.4" r="6"><title>felt-firm: y 43.8 mm, strip top 39.026 mm</title></circle>
+<circle class="hit" cx="227.9" cy="183.7" r="6"><title>felt-firm: y 45.9 mm, strip top 38.980 mm</title></circle>
+<circle class="hit" cx="237.5" cy="186.7" r="6"><title>felt-firm: y 47.9 mm, strip top 38.937 mm</title></circle>
+<circle class="hit" cx="247.2" cy="189.3" r="6"><title>felt-firm: y 50.0 mm, strip top 38.900 mm</title></circle>
+<circle class="hit" cx="256.6" cy="191.5" r="6"><title>felt-firm: y 52.0 mm, strip top 38.869 mm</title></circle>
+<circle class="hit" cx="265.9" cy="193.4" r="6"><title>felt-firm: y 54.0 mm, strip top 38.842 mm</title></circle>
+<circle class="hit" cx="275.3" cy="195.0" r="6"><title>felt-firm: y 56.0 mm, strip top 38.820 mm</title></circle>
+<circle class="hit" cx="284.7" cy="196.4" r="6"><title>felt-firm: y 58.0 mm, strip top 38.800 mm</title></circle>
+<circle class="hit" cx="294.1" cy="197.5" r="6"><title>felt-firm: y 60.0 mm, strip top 38.784 mm</title></circle>
+<circle class="hit" cx="308.1" cy="199.0" r="6"><title>felt-firm: y 63.0 mm, strip top 38.764 mm</title></circle>
+<circle class="hit" cx="322.2" cy="200.1" r="6"><title>felt-firm: y 66.0 mm, strip top 38.748 mm</title></circle>
+<circle class="hit" cx="336.2" cy="201.0" r="6"><title>felt-firm: y 69.0 mm, strip top 38.735 mm</title></circle>
+<circle class="hit" cx="350.3" cy="201.8" r="6"><title>felt-firm: y 72.0 mm, strip top 38.724 mm</title></circle>
+<circle class="hit" cx="364.4" cy="202.4" r="6"><title>felt-firm: y 75.0 mm, strip top 38.715 mm</title></circle>
+<circle class="hit" cx="378.4" cy="202.9" r="6"><title>felt-firm: y 78.0 mm, strip top 38.708 mm</title></circle>
+<circle class="hit" cx="392.5" cy="203.4" r="6"><title>felt-firm: y 81.0 mm, strip top 38.702 mm</title></circle>
+<circle class="hit" cx="406.6" cy="203.7" r="6"><title>felt-firm: y 84.0 mm, strip top 38.697 mm</title></circle>
+<circle class="hit" cx="420.6" cy="204.0" r="6"><title>felt-firm: y 87.0 mm, strip top 38.692 mm</title></circle>
+<circle class="hit" cx="434.7" cy="204.3" r="6"><title>felt-firm: y 90.0 mm, strip top 38.689 mm</title></circle>
+<circle class="hit" cx="448.8" cy="204.5" r="6"><title>felt-firm: y 93.0 mm, strip top 38.686 mm</title></circle>
+<circle class="hit" cx="462.8" cy="204.6" r="6"><title>felt-firm: y 96.0 mm, strip top 38.684 mm</title></circle>
+<circle class="hit" cx="476.9" cy="204.7" r="6"><title>felt-firm: y 99.0 mm, strip top 38.683 mm</title></circle>
+<circle class="hit" cx="490.9" cy="204.8" r="6"><title>felt-firm: y 102.0 mm, strip top 38.682 mm</title></circle>
+<circle class="hit" cx="505.0" cy="204.8" r="6"><title>felt-firm: y 105.0 mm, strip top 38.682 mm</title></circle>
+<circle class="hit" cx="519.1" cy="204.8" r="6"><title>felt-firm: y 108.0 mm, strip top 38.682 mm</title></circle>
+<circle class="hit" cx="533.1" cy="204.7" r="6"><title>felt-firm: y 111.0 mm, strip top 38.683 mm</title></circle>
+<circle class="hit" cx="547.2" cy="204.6" r="6"><title>felt-firm: y 114.0 mm, strip top 38.684 mm</title></circle>
+<circle class="hit" cx="561.2" cy="204.5" r="6"><title>felt-firm: y 117.0 mm, strip top 38.686 mm</title></circle>
+<circle class="hit" cx="575.3" cy="204.3" r="6"><title>felt-firm: y 120.0 mm, strip top 38.689 mm</title></circle>
+<circle class="hit" cx="589.4" cy="204.0" r="6"><title>felt-firm: y 123.0 mm, strip top 38.692 mm</title></circle>
+<circle class="hit" cx="603.4" cy="203.7" r="6"><title>felt-firm: y 126.0 mm, strip top 38.697 mm</title></circle>
+<circle class="hit" cx="617.5" cy="203.4" r="6"><title>felt-firm: y 129.0 mm, strip top 38.702 mm</title></circle>
+<circle class="hit" cx="631.6" cy="202.9" r="6"><title>felt-firm: y 132.0 mm, strip top 38.708 mm</title></circle>
+<circle class="hit" cx="645.6" cy="202.4" r="6"><title>felt-firm: y 135.0 mm, strip top 38.715 mm</title></circle>
+<circle class="hit" cx="659.7" cy="201.8" r="6"><title>felt-firm: y 138.0 mm, strip top 38.724 mm</title></circle>
+<circle class="hit" cx="673.8" cy="201.0" r="6"><title>felt-firm: y 141.0 mm, strip top 38.735 mm</title></circle>
+<circle class="hit" cx="687.8" cy="200.1" r="6"><title>felt-firm: y 144.0 mm, strip top 38.748 mm</title></circle>
+<circle class="hit" cx="701.9" cy="199.0" r="6"><title>felt-firm: y 147.0 mm, strip top 38.764 mm</title></circle>
+<circle class="hit" cx="715.9" cy="197.5" r="6"><title>felt-firm: y 150.0 mm, strip top 38.784 mm</title></circle>
+<circle class="hit" cx="725.3" cy="196.4" r="6"><title>felt-firm: y 152.0 mm, strip top 38.800 mm</title></circle>
+<circle class="hit" cx="734.7" cy="195.0" r="6"><title>felt-firm: y 154.0 mm, strip top 38.820 mm</title></circle>
+<circle class="hit" cx="744.1" cy="193.4" r="6"><title>felt-firm: y 156.0 mm, strip top 38.842 mm</title></circle>
+<circle class="hit" cx="753.4" cy="191.5" r="6"><title>felt-firm: y 158.0 mm, strip top 38.869 mm</title></circle>
+<circle class="hit" cx="762.8" cy="189.3" r="6"><title>felt-firm: y 160.0 mm, strip top 38.900 mm</title></circle>
+<circle class="hit" cx="772.5" cy="186.7" r="6"><title>felt-firm: y 162.1 mm, strip top 38.937 mm</title></circle>
+<circle class="hit" cx="782.1" cy="183.7" r="6"><title>felt-firm: y 164.1 mm, strip top 38.980 mm</title></circle>
+<circle class="hit" cx="791.8" cy="180.4" r="6"><title>felt-firm: y 166.2 mm, strip top 39.026 mm</title></circle>
+<circle class="hit" cx="801.5" cy="176.9" r="6"><title>felt-firm: y 168.2 mm, strip top 39.076 mm</title></circle>
+<circle class="hit" cx="811.2" cy="173.2" r="6"><title>felt-firm: y 170.3 mm, strip top 39.128 mm</title></circle>
+<circle class="hit" cx="820.8" cy="169.4" r="6"><title>felt-firm: y 172.4 mm, strip top 39.181 mm</title></circle>
+<circle class="hit" cx="830.5" cy="165.5" r="6"><title>felt-firm: y 174.4 mm, strip top 39.236 mm</title></circle>
+<circle class="hit" cx="840.2" cy="161.5" r="6"><title>felt-firm: y 176.5 mm, strip top 39.293 mm</title></circle>
+<circle class="hit" cx="849.8" cy="157.3" r="6"><title>felt-firm: y 178.6 mm, strip top 39.353 mm</title></circle>
+<circle class="hit" cx="859.5" cy="152.6" r="6"><title>felt-firm: y 180.6 mm, strip top 39.419 mm</title></circle>
+<circle class="hit" cx="869.2" cy="147.5" r="6"><title>felt-firm: y 182.7 mm, strip top 39.491 mm</title></circle>
+<circle class="hit" cx="878.8" cy="141.8" r="6"><title>felt-firm: y 184.8 mm, strip top 39.571 mm</title></circle>
+<circle class="hit" cx="888.5" cy="135.6" r="6"><title>felt-firm: y 186.8 mm, strip top 39.659 mm</title></circle>
+<circle class="hit" cx="898.2" cy="129.0" r="6"><title>felt-firm: y 188.9 mm, strip top 39.752 mm</title></circle>
+<circle class="hit" cx="907.8" cy="122.5" r="6"><title>felt-firm: y 190.9 mm, strip top 39.845 mm</title></circle>
+<circle class="hit" cx="917.5" cy="116.7" r="6"><title>felt-firm: y 193.0 mm, strip top 39.926 mm</title></circle>
+<circle class="hit" cx="920.3" cy="115.3" r="6"><title>felt-firm: y 193.6 mm, strip top 39.946 mm</title></circle>
+<circle class="hit" cx="923.1" cy="114.1" r="6"><title>felt-firm: y 194.2 mm, strip top 39.963 mm</title></circle>
+<circle class="hit" cx="925.9" cy="113.0" r="6"><title>felt-firm: y 194.8 mm, strip top 39.978 mm</title></circle>
+<circle class="hit" cx="928.8" cy="112.1" r="6"><title>felt-firm: y 195.4 mm, strip top 39.991 mm</title></circle>
+<circle class="hit" cx="931.6" cy="111.2" r="6"><title>felt-firm: y 196.0 mm, strip top 40.003 mm</title></circle>
+<circle class="hit" cx="934.4" cy="110.5" r="6"><title>felt-firm: y 196.6 mm, strip top 40.014 mm</title></circle>
+<circle class="hit" cx="937.2" cy="109.7" r="6"><title>felt-firm: y 197.2 mm, strip top 40.025 mm</title></circle>
+<circle class="hit" cx="940.0" cy="109.0" r="6"><title>felt-firm: y 197.8 mm, strip top 40.035 mm</title></circle>
+<polyline class="line" style="stroke:var(--s2)" points="70.0,108.7 72.8,109.5 75.6,110.2 78.4,111.0 81.3,111.8 84.1,112.7 86.9,113.8 89.7,115.0 92.5,116.3 102.2,122.0 111.8,128.6 121.5,135.3 131.2,141.8 140.8,147.7 150.5,153.1 160.2,158.1 169.8,162.7 179.5,167.0 189.2,171.2 198.8,175.3 208.5,179.2 218.2,183.1 227.9,186.7 237.5,190.0 247.2,193.0 256.6,195.6 265.9,197.8 275.3,199.7 284.7,201.4 294.1,202.8 308.1,204.7 322.2,206.1 336.2,207.4 350.3,208.4 364.4,209.3 378.4,210.0 392.5,210.6 406.6,211.2 420.6,211.6 434.7,211.9 448.8,212.2 462.8,212.4 476.9,212.6 490.9,212.7 505.0,212.7 519.1,212.7 533.1,212.6 547.2,212.4 561.2,212.2 575.3,211.9 589.4,211.6 603.4,211.2 617.5,210.6 631.6,210.0 645.6,209.3 659.7,208.4 673.8,207.4 687.8,206.1 701.9,204.7 715.9,202.8 725.3,201.4 734.7,199.7 744.1,197.8 753.4,195.6 762.8,193.0 772.5,190.0 782.1,186.7 791.8,183.1 801.5,179.2 811.2,175.3 820.8,171.2 830.5,167.0 840.2,162.7 849.8,158.1 859.5,153.1 869.2,147.7 878.8,141.8 888.5,135.3 898.2,128.6 907.8,122.0 917.5,116.3 920.3,115.0 923.1,113.8 925.9,112.7 928.8,111.8 931.6,111.0 934.4,110.2 937.2,109.5 940.0,108.7"/>
+<circle class="hit" cx="70.0" cy="108.7" r="6"><title>hemw-b1-0.5: y 12.2 mm, strip top 40.039 mm</title></circle>
+<circle class="hit" cx="72.8" cy="109.5" r="6"><title>hemw-b1-0.5: y 12.8 mm, strip top 40.028 mm</title></circle>
+<circle class="hit" cx="75.6" cy="110.2" r="6"><title>hemw-b1-0.5: y 13.4 mm, strip top 40.018 mm</title></circle>
+<circle class="hit" cx="78.4" cy="111.0" r="6"><title>hemw-b1-0.5: y 14.0 mm, strip top 40.007 mm</title></circle>
+<circle class="hit" cx="81.3" cy="111.8" r="6"><title>hemw-b1-0.5: y 14.6 mm, strip top 39.995 mm</title></circle>
+<circle class="hit" cx="84.1" cy="112.7" r="6"><title>hemw-b1-0.5: y 15.2 mm, strip top 39.982 mm</title></circle>
+<circle class="hit" cx="86.9" cy="113.8" r="6"><title>hemw-b1-0.5: y 15.8 mm, strip top 39.967 mm</title></circle>
+<circle class="hit" cx="89.7" cy="115.0" r="6"><title>hemw-b1-0.5: y 16.4 mm, strip top 39.950 mm</title></circle>
+<circle class="hit" cx="92.5" cy="116.3" r="6"><title>hemw-b1-0.5: y 17.0 mm, strip top 39.931 mm</title></circle>
+<circle class="hit" cx="102.2" cy="122.0" r="6"><title>hemw-b1-0.5: y 19.1 mm, strip top 39.851 mm</title></circle>
+<circle class="hit" cx="111.8" cy="128.6" r="6"><title>hemw-b1-0.5: y 21.1 mm, strip top 39.758 mm</title></circle>
+<circle class="hit" cx="121.5" cy="135.3" r="6"><title>hemw-b1-0.5: y 23.2 mm, strip top 39.663 mm</title></circle>
+<circle class="hit" cx="131.2" cy="141.8" r="6"><title>hemw-b1-0.5: y 25.2 mm, strip top 39.572 mm</title></circle>
+<circle class="hit" cx="140.8" cy="147.7" r="6"><title>hemw-b1-0.5: y 27.3 mm, strip top 39.488 mm</title></circle>
+<circle class="hit" cx="150.5" cy="153.1" r="6"><title>hemw-b1-0.5: y 29.4 mm, strip top 39.412 mm</title></circle>
+<circle class="hit" cx="160.2" cy="158.1" r="6"><title>hemw-b1-0.5: y 31.4 mm, strip top 39.341 mm</title></circle>
+<circle class="hit" cx="169.8" cy="162.7" r="6"><title>hemw-b1-0.5: y 33.5 mm, strip top 39.277 mm</title></circle>
+<circle class="hit" cx="179.5" cy="167.0" r="6"><title>hemw-b1-0.5: y 35.6 mm, strip top 39.215 mm</title></circle>
+<circle class="hit" cx="189.2" cy="171.2" r="6"><title>hemw-b1-0.5: y 37.6 mm, strip top 39.157 mm</title></circle>
+<circle class="hit" cx="198.8" cy="175.3" r="6"><title>hemw-b1-0.5: y 39.7 mm, strip top 39.099 mm</title></circle>
+<circle class="hit" cx="208.5" cy="179.2" r="6"><title>hemw-b1-0.5: y 41.8 mm, strip top 39.043 mm</title></circle>
+<circle class="hit" cx="218.2" cy="183.1" r="6"><title>hemw-b1-0.5: y 43.8 mm, strip top 38.989 mm</title></circle>
+<circle class="hit" cx="227.9" cy="186.7" r="6"><title>hemw-b1-0.5: y 45.9 mm, strip top 38.937 mm</title></circle>
+<circle class="hit" cx="237.5" cy="190.0" r="6"><title>hemw-b1-0.5: y 47.9 mm, strip top 38.890 mm</title></circle>
+<circle class="hit" cx="247.2" cy="193.0" r="6"><title>hemw-b1-0.5: y 50.0 mm, strip top 38.848 mm</title></circle>
+<circle class="hit" cx="256.6" cy="195.6" r="6"><title>hemw-b1-0.5: y 52.0 mm, strip top 38.812 mm</title></circle>
+<circle class="hit" cx="265.9" cy="197.8" r="6"><title>hemw-b1-0.5: y 54.0 mm, strip top 38.781 mm</title></circle>
+<circle class="hit" cx="275.3" cy="199.7" r="6"><title>hemw-b1-0.5: y 56.0 mm, strip top 38.753 mm</title></circle>
+<circle class="hit" cx="284.7" cy="201.4" r="6"><title>hemw-b1-0.5: y 58.0 mm, strip top 38.730 mm</title></circle>
+<circle class="hit" cx="294.1" cy="202.8" r="6"><title>hemw-b1-0.5: y 60.0 mm, strip top 38.709 mm</title></circle>
+<circle class="hit" cx="308.1" cy="204.7" r="6"><title>hemw-b1-0.5: y 63.0 mm, strip top 38.684 mm</title></circle>
+<circle class="hit" cx="322.2" cy="206.1" r="6"><title>hemw-b1-0.5: y 66.0 mm, strip top 38.663 mm</title></circle>
+<circle class="hit" cx="336.2" cy="207.4" r="6"><title>hemw-b1-0.5: y 69.0 mm, strip top 38.645 mm</title></circle>
+<circle class="hit" cx="350.3" cy="208.4" r="6"><title>hemw-b1-0.5: y 72.0 mm, strip top 38.631 mm</title></circle>
+<circle class="hit" cx="364.4" cy="209.3" r="6"><title>hemw-b1-0.5: y 75.0 mm, strip top 38.618 mm</title></circle>
+<circle class="hit" cx="378.4" cy="210.0" r="6"><title>hemw-b1-0.5: y 78.0 mm, strip top 38.608 mm</title></circle>
+<circle class="hit" cx="392.5" cy="210.6" r="6"><title>hemw-b1-0.5: y 81.0 mm, strip top 38.599 mm</title></circle>
+<circle class="hit" cx="406.6" cy="211.2" r="6"><title>hemw-b1-0.5: y 84.0 mm, strip top 38.592 mm</title></circle>
+<circle class="hit" cx="420.6" cy="211.6" r="6"><title>hemw-b1-0.5: y 87.0 mm, strip top 38.586 mm</title></circle>
+<circle class="hit" cx="434.7" cy="211.9" r="6"><title>hemw-b1-0.5: y 90.0 mm, strip top 38.581 mm</title></circle>
+<circle class="hit" cx="448.8" cy="212.2" r="6"><title>hemw-b1-0.5: y 93.0 mm, strip top 38.577 mm</title></circle>
+<circle class="hit" cx="462.8" cy="212.4" r="6"><title>hemw-b1-0.5: y 96.0 mm, strip top 38.574 mm</title></circle>
+<circle class="hit" cx="476.9" cy="212.6" r="6"><title>hemw-b1-0.5: y 99.0 mm, strip top 38.572 mm</title></circle>
+<circle class="hit" cx="490.9" cy="212.7" r="6"><title>hemw-b1-0.5: y 102.0 mm, strip top 38.571 mm</title></circle>
+<circle class="hit" cx="505.0" cy="212.7" r="6"><title>hemw-b1-0.5: y 105.0 mm, strip top 38.570 mm</title></circle>
+<circle class="hit" cx="519.1" cy="212.7" r="6"><title>hemw-b1-0.5: y 108.0 mm, strip top 38.571 mm</title></circle>
+<circle class="hit" cx="533.1" cy="212.6" r="6"><title>hemw-b1-0.5: y 111.0 mm, strip top 38.572 mm</title></circle>
+<circle class="hit" cx="547.2" cy="212.4" r="6"><title>hemw-b1-0.5: y 114.0 mm, strip top 38.574 mm</title></circle>
+<circle class="hit" cx="561.2" cy="212.2" r="6"><title>hemw-b1-0.5: y 117.0 mm, strip top 38.577 mm</title></circle>
+<circle class="hit" cx="575.3" cy="211.9" r="6"><title>hemw-b1-0.5: y 120.0 mm, strip top 38.581 mm</title></circle>
+<circle class="hit" cx="589.4" cy="211.6" r="6"><title>hemw-b1-0.5: y 123.0 mm, strip top 38.586 mm</title></circle>
+<circle class="hit" cx="603.4" cy="211.2" r="6"><title>hemw-b1-0.5: y 126.0 mm, strip top 38.592 mm</title></circle>
+<circle class="hit" cx="617.5" cy="210.6" r="6"><title>hemw-b1-0.5: y 129.0 mm, strip top 38.599 mm</title></circle>
+<circle class="hit" cx="631.6" cy="210.0" r="6"><title>hemw-b1-0.5: y 132.0 mm, strip top 38.608 mm</title></circle>
+<circle class="hit" cx="645.6" cy="209.3" r="6"><title>hemw-b1-0.5: y 135.0 mm, strip top 38.618 mm</title></circle>
+<circle class="hit" cx="659.7" cy="208.4" r="6"><title>hemw-b1-0.5: y 138.0 mm, strip top 38.631 mm</title></circle>
+<circle class="hit" cx="673.8" cy="207.4" r="6"><title>hemw-b1-0.5: y 141.0 mm, strip top 38.645 mm</title></circle>
+<circle class="hit" cx="687.8" cy="206.1" r="6"><title>hemw-b1-0.5: y 144.0 mm, strip top 38.663 mm</title></circle>
+<circle class="hit" cx="701.9" cy="204.7" r="6"><title>hemw-b1-0.5: y 147.0 mm, strip top 38.684 mm</title></circle>
+<circle class="hit" cx="715.9" cy="202.8" r="6"><title>hemw-b1-0.5: y 150.0 mm, strip top 38.709 mm</title></circle>
+<circle class="hit" cx="725.3" cy="201.4" r="6"><title>hemw-b1-0.5: y 152.0 mm, strip top 38.730 mm</title></circle>
+<circle class="hit" cx="734.7" cy="199.7" r="6"><title>hemw-b1-0.5: y 154.0 mm, strip top 38.753 mm</title></circle>
+<circle class="hit" cx="744.1" cy="197.8" r="6"><title>hemw-b1-0.5: y 156.0 mm, strip top 38.781 mm</title></circle>
+<circle class="hit" cx="753.4" cy="195.6" r="6"><title>hemw-b1-0.5: y 158.0 mm, strip top 38.812 mm</title></circle>
+<circle class="hit" cx="762.8" cy="193.0" r="6"><title>hemw-b1-0.5: y 160.0 mm, strip top 38.848 mm</title></circle>
+<circle class="hit" cx="772.5" cy="190.0" r="6"><title>hemw-b1-0.5: y 162.1 mm, strip top 38.890 mm</title></circle>
+<circle class="hit" cx="782.1" cy="186.7" r="6"><title>hemw-b1-0.5: y 164.1 mm, strip top 38.937 mm</title></circle>
+<circle class="hit" cx="791.8" cy="183.1" r="6"><title>hemw-b1-0.5: y 166.2 mm, strip top 38.989 mm</title></circle>
+<circle class="hit" cx="801.5" cy="179.2" r="6"><title>hemw-b1-0.5: y 168.2 mm, strip top 39.043 mm</title></circle>
+<circle class="hit" cx="811.2" cy="175.3" r="6"><title>hemw-b1-0.5: y 170.3 mm, strip top 39.099 mm</title></circle>
+<circle class="hit" cx="820.8" cy="171.2" r="6"><title>hemw-b1-0.5: y 172.4 mm, strip top 39.157 mm</title></circle>
+<circle class="hit" cx="830.5" cy="167.0" r="6"><title>hemw-b1-0.5: y 174.4 mm, strip top 39.215 mm</title></circle>
+<circle class="hit" cx="840.2" cy="162.7" r="6"><title>hemw-b1-0.5: y 176.5 mm, strip top 39.277 mm</title></circle>
+<circle class="hit" cx="849.8" cy="158.1" r="6"><title>hemw-b1-0.5: y 178.6 mm, strip top 39.341 mm</title></circle>
+<circle class="hit" cx="859.5" cy="153.1" r="6"><title>hemw-b1-0.5: y 180.6 mm, strip top 39.412 mm</title></circle>
+<circle class="hit" cx="869.2" cy="147.7" r="6"><title>hemw-b1-0.5: y 182.7 mm, strip top 39.488 mm</title></circle>
+<circle class="hit" cx="878.8" cy="141.8" r="6"><title>hemw-b1-0.5: y 184.8 mm, strip top 39.572 mm</title></circle>
+<circle class="hit" cx="888.5" cy="135.3" r="6"><title>hemw-b1-0.5: y 186.8 mm, strip top 39.663 mm</title></circle>
+<circle class="hit" cx="898.2" cy="128.6" r="6"><title>hemw-b1-0.5: y 188.9 mm, strip top 39.758 mm</title></circle>
+<circle class="hit" cx="907.8" cy="122.0" r="6"><title>hemw-b1-0.5: y 190.9 mm, strip top 39.851 mm</title></circle>
+<circle class="hit" cx="917.5" cy="116.3" r="6"><title>hemw-b1-0.5: y 193.0 mm, strip top 39.931 mm</title></circle>
+<circle class="hit" cx="920.3" cy="115.0" r="6"><title>hemw-b1-0.5: y 193.6 mm, strip top 39.950 mm</title></circle>
+<circle class="hit" cx="923.1" cy="113.8" r="6"><title>hemw-b1-0.5: y 194.2 mm, strip top 39.967 mm</title></circle>
+<circle class="hit" cx="925.9" cy="112.7" r="6"><title>hemw-b1-0.5: y 194.8 mm, strip top 39.982 mm</title></circle>
+<circle class="hit" cx="928.8" cy="111.8" r="6"><title>hemw-b1-0.5: y 195.4 mm, strip top 39.995 mm</title></circle>
+<circle class="hit" cx="931.6" cy="111.0" r="6"><title>hemw-b1-0.5: y 196.0 mm, strip top 40.007 mm</title></circle>
+<circle class="hit" cx="934.4" cy="110.2" r="6"><title>hemw-b1-0.5: y 196.6 mm, strip top 40.018 mm</title></circle>
+<circle class="hit" cx="937.2" cy="109.5" r="6"><title>hemw-b1-0.5: y 197.2 mm, strip top 40.028 mm</title></circle>
+<circle class="hit" cx="940.0" cy="108.7" r="6"><title>hemw-b1-0.5: y 197.8 mm, strip top 40.039 mm</title></circle>
+<polyline class="line" style="stroke:var(--s3)" points="70.0,108.7 72.8,109.5 75.6,110.2 78.4,111.0 81.3,111.8 84.1,112.7 86.9,113.8 89.7,115.0 92.5,116.3 102.2,122.0 111.8,128.6 121.5,135.3 131.2,141.8 140.8,147.7 150.5,153.1 160.2,158.1 169.8,162.7 179.5,167.0 189.2,171.2 198.8,175.3 208.5,179.2 218.2,183.1 227.9,186.7 237.5,190.0 247.2,193.0 256.6,195.6 265.9,197.8 275.3,199.7 284.7,201.4 294.1,202.8 308.1,204.7 322.2,206.1 336.2,207.4 350.3,208.4 364.4,209.3 378.4,210.0 392.5,210.6 406.6,211.2 420.6,211.6 434.7,211.9 448.8,212.2 462.8,212.4 476.9,212.6 490.9,212.7 505.0,212.7 519.1,212.7 533.1,212.6 547.2,212.4 561.2,212.2 575.3,211.9 589.4,211.6 603.4,211.2 617.5,210.6 631.6,210.0 645.6,209.3 659.7,208.4 673.8,207.4 687.8,206.1 701.9,204.7 715.9,202.8 725.3,201.4 734.7,199.7 744.1,197.8 753.4,195.6 762.8,193.0 772.5,190.0 782.1,186.7 791.8,183.1 801.5,179.2 811.2,175.3 820.8,171.2 830.5,167.0 840.2,162.7 849.8,158.1 859.5,153.1 869.2,147.7 878.8,141.8 888.5,135.3 898.2,128.6 907.8,122.0 917.5,116.3 920.3,115.0 923.1,113.8 925.9,112.7 928.8,111.8 931.6,111.0 934.4,110.2 937.2,109.5 940.0,108.7"/>
+<circle class="hit" cx="70.0" cy="108.7" r="6"><title>hemw-b1-1.0: y 12.2 mm, strip top 40.039 mm</title></circle>
+<circle class="hit" cx="72.8" cy="109.5" r="6"><title>hemw-b1-1.0: y 12.8 mm, strip top 40.028 mm</title></circle>
+<circle class="hit" cx="75.6" cy="110.2" r="6"><title>hemw-b1-1.0: y 13.4 mm, strip top 40.018 mm</title></circle>
+<circle class="hit" cx="78.4" cy="111.0" r="6"><title>hemw-b1-1.0: y 14.0 mm, strip top 40.007 mm</title></circle>
+<circle class="hit" cx="81.3" cy="111.8" r="6"><title>hemw-b1-1.0: y 14.6 mm, strip top 39.995 mm</title></circle>
+<circle class="hit" cx="84.1" cy="112.7" r="6"><title>hemw-b1-1.0: y 15.2 mm, strip top 39.982 mm</title></circle>
+<circle class="hit" cx="86.9" cy="113.8" r="6"><title>hemw-b1-1.0: y 15.8 mm, strip top 39.967 mm</title></circle>
+<circle class="hit" cx="89.7" cy="115.0" r="6"><title>hemw-b1-1.0: y 16.4 mm, strip top 39.950 mm</title></circle>
+<circle class="hit" cx="92.5" cy="116.3" r="6"><title>hemw-b1-1.0: y 17.0 mm, strip top 39.931 mm</title></circle>
+<circle class="hit" cx="102.2" cy="122.0" r="6"><title>hemw-b1-1.0: y 19.1 mm, strip top 39.851 mm</title></circle>
+<circle class="hit" cx="111.8" cy="128.6" r="6"><title>hemw-b1-1.0: y 21.1 mm, strip top 39.758 mm</title></circle>
+<circle class="hit" cx="121.5" cy="135.3" r="6"><title>hemw-b1-1.0: y 23.2 mm, strip top 39.663 mm</title></circle>
+<circle class="hit" cx="131.2" cy="141.8" r="6"><title>hemw-b1-1.0: y 25.2 mm, strip top 39.572 mm</title></circle>
+<circle class="hit" cx="140.8" cy="147.7" r="6"><title>hemw-b1-1.0: y 27.3 mm, strip top 39.488 mm</title></circle>
+<circle class="hit" cx="150.5" cy="153.1" r="6"><title>hemw-b1-1.0: y 29.4 mm, strip top 39.412 mm</title></circle>
+<circle class="hit" cx="160.2" cy="158.1" r="6"><title>hemw-b1-1.0: y 31.4 mm, strip top 39.341 mm</title></circle>
+<circle class="hit" cx="169.8" cy="162.7" r="6"><title>hemw-b1-1.0: y 33.5 mm, strip top 39.277 mm</title></circle>
+<circle class="hit" cx="179.5" cy="167.0" r="6"><title>hemw-b1-1.0: y 35.6 mm, strip top 39.215 mm</title></circle>
+<circle class="hit" cx="189.2" cy="171.2" r="6"><title>hemw-b1-1.0: y 37.6 mm, strip top 39.157 mm</title></circle>
+<circle class="hit" cx="198.8" cy="175.3" r="6"><title>hemw-b1-1.0: y 39.7 mm, strip top 39.099 mm</title></circle>
+<circle class="hit" cx="208.5" cy="179.2" r="6"><title>hemw-b1-1.0: y 41.8 mm, strip top 39.043 mm</title></circle>
+<circle class="hit" cx="218.2" cy="183.1" r="6"><title>hemw-b1-1.0: y 43.8 mm, strip top 38.989 mm</title></circle>
+<circle class="hit" cx="227.9" cy="186.7" r="6"><title>hemw-b1-1.0: y 45.9 mm, strip top 38.937 mm</title></circle>
+<circle class="hit" cx="237.5" cy="190.0" r="6"><title>hemw-b1-1.0: y 47.9 mm, strip top 38.890 mm</title></circle>
+<circle class="hit" cx="247.2" cy="193.0" r="6"><title>hemw-b1-1.0: y 50.0 mm, strip top 38.848 mm</title></circle>
+<circle class="hit" cx="256.6" cy="195.6" r="6"><title>hemw-b1-1.0: y 52.0 mm, strip top 38.812 mm</title></circle>
+<circle class="hit" cx="265.9" cy="197.8" r="6"><title>hemw-b1-1.0: y 54.0 mm, strip top 38.781 mm</title></circle>
+<circle class="hit" cx="275.3" cy="199.7" r="6"><title>hemw-b1-1.0: y 56.0 mm, strip top 38.753 mm</title></circle>
+<circle class="hit" cx="284.7" cy="201.4" r="6"><title>hemw-b1-1.0: y 58.0 mm, strip top 38.730 mm</title></circle>
+<circle class="hit" cx="294.1" cy="202.8" r="6"><title>hemw-b1-1.0: y 60.0 mm, strip top 38.709 mm</title></circle>
+<circle class="hit" cx="308.1" cy="204.7" r="6"><title>hemw-b1-1.0: y 63.0 mm, strip top 38.684 mm</title></circle>
+<circle class="hit" cx="322.2" cy="206.1" r="6"><title>hemw-b1-1.0: y 66.0 mm, strip top 38.663 mm</title></circle>
+<circle class="hit" cx="336.2" cy="207.4" r="6"><title>hemw-b1-1.0: y 69.0 mm, strip top 38.645 mm</title></circle>
+<circle class="hit" cx="350.3" cy="208.4" r="6"><title>hemw-b1-1.0: y 72.0 mm, strip top 38.631 mm</title></circle>
+<circle class="hit" cx="364.4" cy="209.3" r="6"><title>hemw-b1-1.0: y 75.0 mm, strip top 38.618 mm</title></circle>
+<circle class="hit" cx="378.4" cy="210.0" r="6"><title>hemw-b1-1.0: y 78.0 mm, strip top 38.608 mm</title></circle>
+<circle class="hit" cx="392.5" cy="210.6" r="6"><title>hemw-b1-1.0: y 81.0 mm, strip top 38.599 mm</title></circle>
+<circle class="hit" cx="406.6" cy="211.2" r="6"><title>hemw-b1-1.0: y 84.0 mm, strip top 38.592 mm</title></circle>
+<circle class="hit" cx="420.6" cy="211.6" r="6"><title>hemw-b1-1.0: y 87.0 mm, strip top 38.586 mm</title></circle>
+<circle class="hit" cx="434.7" cy="211.9" r="6"><title>hemw-b1-1.0: y 90.0 mm, strip top 38.581 mm</title></circle>
+<circle class="hit" cx="448.8" cy="212.2" r="6"><title>hemw-b1-1.0: y 93.0 mm, strip top 38.577 mm</title></circle>
+<circle class="hit" cx="462.8" cy="212.4" r="6"><title>hemw-b1-1.0: y 96.0 mm, strip top 38.574 mm</title></circle>
+<circle class="hit" cx="476.9" cy="212.6" r="6"><title>hemw-b1-1.0: y 99.0 mm, strip top 38.572 mm</title></circle>
+<circle class="hit" cx="490.9" cy="212.7" r="6"><title>hemw-b1-1.0: y 102.0 mm, strip top 38.571 mm</title></circle>
+<circle class="hit" cx="505.0" cy="212.7" r="6"><title>hemw-b1-1.0: y 105.0 mm, strip top 38.570 mm</title></circle>
+<circle class="hit" cx="519.1" cy="212.7" r="6"><title>hemw-b1-1.0: y 108.0 mm, strip top 38.571 mm</title></circle>
+<circle class="hit" cx="533.1" cy="212.6" r="6"><title>hemw-b1-1.0: y 111.0 mm, strip top 38.572 mm</title></circle>
+<circle class="hit" cx="547.2" cy="212.4" r="6"><title>hemw-b1-1.0: y 114.0 mm, strip top 38.574 mm</title></circle>
+<circle class="hit" cx="561.2" cy="212.2" r="6"><title>hemw-b1-1.0: y 117.0 mm, strip top 38.577 mm</title></circle>
+<circle class="hit" cx="575.3" cy="211.9" r="6"><title>hemw-b1-1.0: y 120.0 mm, strip top 38.581 mm</title></circle>
+<circle class="hit" cx="589.4" cy="211.6" r="6"><title>hemw-b1-1.0: y 123.0 mm, strip top 38.586 mm</title></circle>
+<circle class="hit" cx="603.4" cy="211.2" r="6"><title>hemw-b1-1.0: y 126.0 mm, strip top 38.592 mm</title></circle>
+<circle class="hit" cx="617.5" cy="210.6" r="6"><title>hemw-b1-1.0: y 129.0 mm, strip top 38.599 mm</title></circle>
+<circle class="hit" cx="631.6" cy="210.0" r="6"><title>hemw-b1-1.0: y 132.0 mm, strip top 38.608 mm</title></circle>
+<circle class="hit" cx="645.6" cy="209.3" r="6"><title>hemw-b1-1.0: y 135.0 mm, strip top 38.618 mm</title></circle>
+<circle class="hit" cx="659.7" cy="208.4" r="6"><title>hemw-b1-1.0: y 138.0 mm, strip top 38.631 mm</title></circle>
+<circle class="hit" cx="673.8" cy="207.4" r="6"><title>hemw-b1-1.0: y 141.0 mm, strip top 38.645 mm</title></circle>
+<circle class="hit" cx="687.8" cy="206.1" r="6"><title>hemw-b1-1.0: y 144.0 mm, strip top 38.663 mm</title></circle>
+<circle class="hit" cx="701.9" cy="204.7" r="6"><title>hemw-b1-1.0: y 147.0 mm, strip top 38.684 mm</title></circle>
+<circle class="hit" cx="715.9" cy="202.8" r="6"><title>hemw-b1-1.0: y 150.0 mm, strip top 38.709 mm</title></circle>
+<circle class="hit" cx="725.3" cy="201.4" r="6"><title>hemw-b1-1.0: y 152.0 mm, strip top 38.730 mm</title></circle>
+<circle class="hit" cx="734.7" cy="199.7" r="6"><title>hemw-b1-1.0: y 154.0 mm, strip top 38.753 mm</title></circle>
+<circle class="hit" cx="744.1" cy="197.8" r="6"><title>hemw-b1-1.0: y 156.0 mm, strip top 38.781 mm</title></circle>
+<circle class="hit" cx="753.4" cy="195.6" r="6"><title>hemw-b1-1.0: y 158.0 mm, strip top 38.812 mm</title></circle>
+<circle class="hit" cx="762.8" cy="193.0" r="6"><title>hemw-b1-1.0: y 160.0 mm, strip top 38.848 mm</title></circle>
+<circle class="hit" cx="772.5" cy="190.0" r="6"><title>hemw-b1-1.0: y 162.1 mm, strip top 38.890 mm</title></circle>
+<circle class="hit" cx="782.1" cy="186.7" r="6"><title>hemw-b1-1.0: y 164.1 mm, strip top 38.937 mm</title></circle>
+<circle class="hit" cx="791.8" cy="183.1" r="6"><title>hemw-b1-1.0: y 166.2 mm, strip top 38.989 mm</title></circle>
+<circle class="hit" cx="801.5" cy="179.2" r="6"><title>hemw-b1-1.0: y 168.2 mm, strip top 39.043 mm</title></circle>
+<circle class="hit" cx="811.2" cy="175.3" r="6"><title>hemw-b1-1.0: y 170.3 mm, strip top 39.099 mm</title></circle>
+<circle class="hit" cx="820.8" cy="171.2" r="6"><title>hemw-b1-1.0: y 172.4 mm, strip top 39.157 mm</title></circle>
+<circle class="hit" cx="830.5" cy="167.0" r="6"><title>hemw-b1-1.0: y 174.4 mm, strip top 39.215 mm</title></circle>
+<circle class="hit" cx="840.2" cy="162.7" r="6"><title>hemw-b1-1.0: y 176.5 mm, strip top 39.277 mm</title></circle>
+<circle class="hit" cx="849.8" cy="158.1" r="6"><title>hemw-b1-1.0: y 178.6 mm, strip top 39.341 mm</title></circle>
+<circle class="hit" cx="859.5" cy="153.1" r="6"><title>hemw-b1-1.0: y 180.6 mm, strip top 39.412 mm</title></circle>
+<circle class="hit" cx="869.2" cy="147.7" r="6"><title>hemw-b1-1.0: y 182.7 mm, strip top 39.488 mm</title></circle>
+<circle class="hit" cx="878.8" cy="141.8" r="6"><title>hemw-b1-1.0: y 184.8 mm, strip top 39.572 mm</title></circle>
+<circle class="hit" cx="888.5" cy="135.3" r="6"><title>hemw-b1-1.0: y 186.8 mm, strip top 39.663 mm</title></circle>
+<circle class="hit" cx="898.2" cy="128.6" r="6"><title>hemw-b1-1.0: y 188.9 mm, strip top 39.758 mm</title></circle>
+<circle class="hit" cx="907.8" cy="122.0" r="6"><title>hemw-b1-1.0: y 190.9 mm, strip top 39.851 mm</title></circle>
+<circle class="hit" cx="917.5" cy="116.3" r="6"><title>hemw-b1-1.0: y 193.0 mm, strip top 39.931 mm</title></circle>
+<circle class="hit" cx="920.3" cy="115.0" r="6"><title>hemw-b1-1.0: y 193.6 mm, strip top 39.950 mm</title></circle>
+<circle class="hit" cx="923.1" cy="113.8" r="6"><title>hemw-b1-1.0: y 194.2 mm, strip top 39.967 mm</title></circle>
+<circle class="hit" cx="925.9" cy="112.7" r="6"><title>hemw-b1-1.0: y 194.8 mm, strip top 39.982 mm</title></circle>
+<circle class="hit" cx="928.8" cy="111.8" r="6"><title>hemw-b1-1.0: y 195.4 mm, strip top 39.995 mm</title></circle>
+<circle class="hit" cx="931.6" cy="111.0" r="6"><title>hemw-b1-1.0: y 196.0 mm, strip top 40.007 mm</title></circle>
+<circle class="hit" cx="934.4" cy="110.2" r="6"><title>hemw-b1-1.0: y 196.6 mm, strip top 40.018 mm</title></circle>
+<circle class="hit" cx="937.2" cy="109.5" r="6"><title>hemw-b1-1.0: y 197.2 mm, strip top 40.028 mm</title></circle>
+<circle class="hit" cx="940.0" cy="108.7" r="6"><title>hemw-b1-1.0: y 197.8 mm, strip top 40.039 mm</title></circle>
+<text x="70.0" y="274.0" class="f t2" text-anchor="start" font-size="11">Before the wiper: the strip as laid in by the rollers and the carriage (0: the base top). A wiper touches only where the strip is above its lowest point.</text>
+<rect class="zone" x="792.3" y="312" width="86.2" height="200"/>
+<rect class="zone" x="131.4" y="312" width="86.2" height="200"/>
+<line class="axis" stroke-dasharray="3 3" x1="92.5" x2="92.5" y1="312" y2="512"/>
+<line class="axis" stroke-dasharray="3 3" x1="917.5" x2="917.5" y1="312" y2="512"/>
+<line class="grid" x1="70" x2="940" y1="312.0" y2="312.0"/>
+<text x="64.0" y="316.0" class="f t2" text-anchor="end">0</text>
+<line class="grid" x1="70" x2="940" y1="355.5" y2="355.5"/>
+<text x="64.0" y="359.5" class="f t2" text-anchor="end">0.025</text>
+<line class="grid" x1="70" x2="940" y1="399.0" y2="399.0"/>
+<text x="64.0" y="403.0" class="f t2" text-anchor="end">0.05</text>
+<line class="grid" x1="70" x2="940" y1="442.4" y2="442.4"/>
+<text x="64.0" y="446.4" class="f t2" text-anchor="end">0.075</text>
+<line class="grid" x1="70" x2="940" y1="485.9" y2="485.9"/>
+<text x="64.0" y="489.9" class="f t2" text-anchor="end">0.1</text>
+<text x="130.0" y="528.0" class="f t2" text-anchor="middle">25</text>
+<text x="247.2" y="528.0" class="f t2" text-anchor="middle">50</text>
+<text x="364.4" y="528.0" class="f t2" text-anchor="middle">75</text>
+<text x="481.6" y="528.0" class="f t2" text-anchor="middle">100</text>
+<text x="598.8" y="528.0" class="f t2" text-anchor="middle">125</text>
+<text x="715.9" y="528.0" class="f t2" text-anchor="middle">150</text>
+<text x="833.1" y="528.0" class="f t2" text-anchor="middle">175</text>
+<line class="axis" x1="70" x2="940" y1="512" y2="512"/>
+<text x="505.0" y="546.0" class="f t2" text-anchor="middle">y across the stage (mm)</text>
+<text class="f t2" text-anchor="middle" transform="translate(26,412.0) rotate(-90)">push-down (mm, down)</text>
+<line class="axis" stroke-dasharray="6 4" style="stroke:var(--t2)" x1="70" x2="940" y1="485.9" y2="485.9"/>
+<text x="936.0" y="480.9" class="f t2" text-anchor="end" font-size="11">limit 0.1 mm</text>
+<polyline class="line" style="stroke:var(--s0)" points="70.0,312.6 72.8,312.7 75.6,312.7 78.4,312.8 81.3,312.9 84.1,312.9 86.9,313.0 89.7,313.1 92.5,313.3 102.2,313.7 111.8,314.2 121.5,314.5 131.2,314.5 140.8,314.4 150.5,314.1 160.2,313.9 169.8,313.6 179.5,313.4 189.2,313.2 198.8,313.1 208.5,313.0 218.2,312.9 227.9,312.8 237.5,312.8 247.2,312.7 256.6,312.7 265.9,312.6 275.3,312.6 284.7,312.6 294.1,312.6 308.1,312.5 322.2,312.5 336.2,312.5 350.3,312.5 364.4,312.4 378.4,312.4 392.5,312.4 406.6,312.4 420.6,312.4 434.7,312.4 448.8,312.4 462.8,312.4 476.9,312.4 490.9,312.4 505.0,312.4 519.1,312.4 533.1,312.4 547.2,312.4 561.2,312.4 575.3,312.4 589.4,312.4 603.4,312.4 617.5,312.4 631.6,312.4 645.6,312.4 659.7,312.5 673.8,312.5 687.8,312.5 701.9,312.5 715.9,312.6 725.3,312.6 734.7,312.6 744.1,312.6 753.4,312.7 762.8,312.7 772.5,312.8 782.1,312.8 791.8,312.9 801.5,313.0 811.2,313.1 820.8,313.2 830.5,313.4 840.2,313.6 849.8,313.9 859.5,314.1 869.2,314.4 878.8,314.5 888.5,314.5 898.2,314.2 907.8,313.7 917.5,313.3 920.3,313.1 923.1,313.0 925.9,312.9 928.8,312.9 931.6,312.8 934.4,312.7 937.2,312.7 940.0,312.6"/>
+<circle class="hit" cx="70.0" cy="312.6" r="6"><title>felt-soft: y 12.2 mm, push-down 0.0003 mm</title></circle>
+<circle class="hit" cx="72.8" cy="312.7" r="6"><title>felt-soft: y 12.8 mm, push-down 0.0004 mm</title></circle>
+<circle class="hit" cx="75.6" cy="312.7" r="6"><title>felt-soft: y 13.4 mm, push-down 0.0004 mm</title></circle>
+<circle class="hit" cx="78.4" cy="312.8" r="6"><title>felt-soft: y 14.0 mm, push-down 0.0004 mm</title></circle>
+<circle class="hit" cx="81.3" cy="312.9" r="6"><title>felt-soft: y 14.6 mm, push-down 0.0005 mm</title></circle>
+<circle class="hit" cx="84.1" cy="312.9" r="6"><title>felt-soft: y 15.2 mm, push-down 0.0005 mm</title></circle>
+<circle class="hit" cx="86.9" cy="313.0" r="6"><title>felt-soft: y 15.8 mm, push-down 0.0006 mm</title></circle>
+<circle class="hit" cx="89.7" cy="313.1" r="6"><title>felt-soft: y 16.4 mm, push-down 0.0007 mm</title></circle>
+<circle class="hit" cx="92.5" cy="313.3" r="6"><title>felt-soft: y 17.0 mm, push-down 0.0007 mm</title></circle>
+<circle class="hit" cx="102.2" cy="313.7" r="6"><title>felt-soft: y 19.1 mm, push-down 0.0010 mm</title></circle>
+<circle class="hit" cx="111.8" cy="314.2" r="6"><title>felt-soft: y 21.1 mm, push-down 0.0013 mm</title></circle>
+<circle class="hit" cx="121.5" cy="314.5" r="6"><title>felt-soft: y 23.2 mm, push-down 0.0014 mm</title></circle>
+<circle class="hit" cx="131.2" cy="314.5" r="6"><title>felt-soft: y 25.2 mm, push-down 0.0014 mm</title></circle>
+<circle class="hit" cx="140.8" cy="314.4" r="6"><title>felt-soft: y 27.3 mm, push-down 0.0014 mm</title></circle>
+<circle class="hit" cx="150.5" cy="314.1" r="6"><title>felt-soft: y 29.4 mm, push-down 0.0012 mm</title></circle>
+<circle class="hit" cx="160.2" cy="313.9" r="6"><title>felt-soft: y 31.4 mm, push-down 0.0011 mm</title></circle>
+<circle class="hit" cx="169.8" cy="313.6" r="6"><title>felt-soft: y 33.5 mm, push-down 0.0009 mm</title></circle>
+<circle class="hit" cx="179.5" cy="313.4" r="6"><title>felt-soft: y 35.6 mm, push-down 0.0008 mm</title></circle>
+<circle class="hit" cx="189.2" cy="313.2" r="6"><title>felt-soft: y 37.6 mm, push-down 0.0007 mm</title></circle>
+<circle class="hit" cx="198.8" cy="313.1" r="6"><title>felt-soft: y 39.7 mm, push-down 0.0006 mm</title></circle>
+<circle class="hit" cx="208.5" cy="313.0" r="6"><title>felt-soft: y 41.8 mm, push-down 0.0006 mm</title></circle>
+<circle class="hit" cx="218.2" cy="312.9" r="6"><title>felt-soft: y 43.8 mm, push-down 0.0005 mm</title></circle>
+<circle class="hit" cx="227.9" cy="312.8" r="6"><title>felt-soft: y 45.9 mm, push-down 0.0005 mm</title></circle>
+<circle class="hit" cx="237.5" cy="312.8" r="6"><title>felt-soft: y 47.9 mm, push-down 0.0004 mm</title></circle>
+<circle class="hit" cx="247.2" cy="312.7" r="6"><title>felt-soft: y 50.0 mm, push-down 0.0004 mm</title></circle>
+<circle class="hit" cx="256.6" cy="312.7" r="6"><title>felt-soft: y 52.0 mm, push-down 0.0004 mm</title></circle>
+<circle class="hit" cx="265.9" cy="312.6" r="6"><title>felt-soft: y 54.0 mm, push-down 0.0004 mm</title></circle>
+<circle class="hit" cx="275.3" cy="312.6" r="6"><title>felt-soft: y 56.0 mm, push-down 0.0003 mm</title></circle>
+<circle class="hit" cx="284.7" cy="312.6" r="6"><title>felt-soft: y 58.0 mm, push-down 0.0003 mm</title></circle>
+<circle class="hit" cx="294.1" cy="312.6" r="6"><title>felt-soft: y 60.0 mm, push-down 0.0003 mm</title></circle>
+<circle class="hit" cx="308.1" cy="312.5" r="6"><title>felt-soft: y 63.0 mm, push-down 0.0003 mm</title></circle>
+<circle class="hit" cx="322.2" cy="312.5" r="6"><title>felt-soft: y 66.0 mm, push-down 0.0003 mm</title></circle>
+<circle class="hit" cx="336.2" cy="312.5" r="6"><title>felt-soft: y 69.0 mm, push-down 0.0003 mm</title></circle>
+<circle class="hit" cx="350.3" cy="312.5" r="6"><title>felt-soft: y 72.0 mm, push-down 0.0003 mm</title></circle>
+<circle class="hit" cx="364.4" cy="312.4" r="6"><title>felt-soft: y 75.0 mm, push-down 0.0003 mm</title></circle>
+<circle class="hit" cx="378.4" cy="312.4" r="6"><title>felt-soft: y 78.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="392.5" cy="312.4" r="6"><title>felt-soft: y 81.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="406.6" cy="312.4" r="6"><title>felt-soft: y 84.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="420.6" cy="312.4" r="6"><title>felt-soft: y 87.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="434.7" cy="312.4" r="6"><title>felt-soft: y 90.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="448.8" cy="312.4" r="6"><title>felt-soft: y 93.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="462.8" cy="312.4" r="6"><title>felt-soft: y 96.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="476.9" cy="312.4" r="6"><title>felt-soft: y 99.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="490.9" cy="312.4" r="6"><title>felt-soft: y 102.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="505.0" cy="312.4" r="6"><title>felt-soft: y 105.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="519.1" cy="312.4" r="6"><title>felt-soft: y 108.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="533.1" cy="312.4" r="6"><title>felt-soft: y 111.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="547.2" cy="312.4" r="6"><title>felt-soft: y 114.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="561.2" cy="312.4" r="6"><title>felt-soft: y 117.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="575.3" cy="312.4" r="6"><title>felt-soft: y 120.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="589.4" cy="312.4" r="6"><title>felt-soft: y 123.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="603.4" cy="312.4" r="6"><title>felt-soft: y 126.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="617.5" cy="312.4" r="6"><title>felt-soft: y 129.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="631.6" cy="312.4" r="6"><title>felt-soft: y 132.0 mm, push-down 0.0002 mm</title></circle>
+<circle class="hit" cx="645.6" cy="312.4" r="6"><title>felt-soft: y 135.0 mm, push-down 0.0003 mm</title></circle>
+<circle class="hit" cx="659.7" cy="312.5" r="6"><title>felt-soft: y 138.0 mm, push-down 0.0003 mm</title></circle>
+<circle class="hit" cx="673.8" cy="312.5" r="6"><title>felt-soft: y 141.0 mm, push-down 0.0003 mm</title></circle>
+<circle class="hit" cx="687.8" cy="312.5" r="6"><title>felt-soft: y 144.0 mm, push-down 0.0003 mm</title></circle>
+<circle class="hit" cx="701.9" cy="312.5" r="6"><title>felt-soft: y 147.0 mm, push-down 0.0003 mm</title></circle>
+<circle class="hit" cx="715.9" cy="312.6" r="6"><title>felt-soft: y 150.0 mm, push-down 0.0003 mm</title></circle>
+<circle class="hit" cx="725.3" cy="312.6" r="6"><title>felt-soft: y 152.0 mm, push-down 0.0003 mm</title></circle>
+<circle class="hit" cx="734.7" cy="312.6" r="6"><title>felt-soft: y 154.0 mm, push-down 0.0003 mm</title></circle>
+<circle class="hit" cx="744.1" cy="312.6" r="6"><title>felt-soft: y 156.0 mm, push-down 0.0004 mm</title></circle>
+<circle class="hit" cx="753.4" cy="312.7" r="6"><title>felt-soft: y 158.0 mm, push-down 0.0004 mm</title></circle>
+<circle class="hit" cx="762.8" cy="312.7" r="6"><title>felt-soft: y 160.0 mm, push-down 0.0004 mm</title></circle>
+<circle class="hit" cx="772.5" cy="312.8" r="6"><title>felt-soft: y 162.1 mm, push-down 0.0004 mm</title></circle>
+<circle class="hit" cx="782.1" cy="312.8" r="6"><title>felt-soft: y 164.1 mm, push-down 0.0005 mm</title></circle>
+<circle class="hit" cx="791.8" cy="312.9" r="6"><title>felt-soft: y 166.2 mm, push-down 0.0005 mm</title></circle>
+<circle class="hit" cx="801.5" cy="313.0" r="6"><title>felt-soft: y 168.2 mm, push-down 0.0006 mm</title></circle>
+<circle class="hit" cx="811.2" cy="313.1" r="6"><title>felt-soft: y 170.3 mm, push-down 0.0006 mm</title></circle>
+<circle class="hit" cx="820.8" cy="313.2" r="6"><title>felt-soft: y 172.4 mm, push-down 0.0007 mm</title></circle>
+<circle class="hit" cx="830.5" cy="313.4" r="6"><title>felt-soft: y 174.4 mm, push-down 0.0008 mm</title></circle>
+<circle class="hit" cx="840.2" cy="313.6" r="6"><title>felt-soft: y 176.5 mm, push-down 0.0009 mm</title></circle>
+<circle class="hit" cx="849.8" cy="313.9" r="6"><title>felt-soft: y 178.6 mm, push-down 0.0011 mm</title></circle>
+<circle class="hit" cx="859.5" cy="314.1" r="6"><title>felt-soft: y 180.6 mm, push-down 0.0012 mm</title></circle>
+<circle class="hit" cx="869.2" cy="314.4" r="6"><title>felt-soft: y 182.7 mm, push-down 0.0014 mm</title></circle>
+<circle class="hit" cx="878.8" cy="314.5" r="6"><title>felt-soft: y 184.8 mm, push-down 0.0014 mm</title></circle>
+<circle class="hit" cx="888.5" cy="314.5" r="6"><title>felt-soft: y 186.8 mm, push-down 0.0014 mm</title></circle>
+<circle class="hit" cx="898.2" cy="314.2" r="6"><title>felt-soft: y 188.9 mm, push-down 0.0013 mm</title></circle>
+<circle class="hit" cx="907.8" cy="313.7" r="6"><title>felt-soft: y 190.9 mm, push-down 0.0010 mm</title></circle>
+<circle class="hit" cx="917.5" cy="313.3" r="6"><title>felt-soft: y 193.0 mm, push-down 0.0007 mm</title></circle>
+<circle class="hit" cx="920.3" cy="313.1" r="6"><title>felt-soft: y 193.6 mm, push-down 0.0007 mm</title></circle>
+<circle class="hit" cx="923.1" cy="313.0" r="6"><title>felt-soft: y 194.2 mm, push-down 0.0006 mm</title></circle>
+<circle class="hit" cx="925.9" cy="312.9" r="6"><title>felt-soft: y 194.8 mm, push-down 0.0005 mm</title></circle>
+<circle class="hit" cx="928.8" cy="312.9" r="6"><title>felt-soft: y 195.4 mm, push-down 0.0005 mm</title></circle>
+<circle class="hit" cx="931.6" cy="312.8" r="6"><title>felt-soft: y 196.0 mm, push-down 0.0004 mm</title></circle>
+<circle class="hit" cx="934.4" cy="312.7" r="6"><title>felt-soft: y 196.6 mm, push-down 0.0004 mm</title></circle>
+<circle class="hit" cx="937.2" cy="312.7" r="6"><title>felt-soft: y 197.2 mm, push-down 0.0004 mm</title></circle>
+<circle class="hit" cx="940.0" cy="312.6" r="6"><title>felt-soft: y 197.8 mm, push-down 0.0003 mm</title></circle>
+<polyline class="line" style="stroke:var(--s1)" points="70.0,315.6 72.8,315.9 75.6,316.3 78.4,316.6 81.3,317.1 84.1,317.5 86.9,318.1 89.7,318.7 92.5,319.4 102.2,322.1 111.8,324.6 121.5,326.2 131.2,326.6 140.8,325.8 150.5,324.4 160.2,322.8 169.8,321.3 179.5,320.1 189.2,319.0 198.8,318.2 208.5,317.6 218.2,317.1 227.9,316.7 237.5,316.3 247.2,316.1 256.6,315.9 265.9,315.7 275.3,315.5 284.7,315.4 294.1,315.2 308.1,315.1 322.2,314.9 336.2,314.8 350.3,314.7 364.4,314.6 378.4,314.5 392.5,314.4 406.6,314.4 420.6,314.3 434.7,314.2 448.8,314.2 462.8,314.1 476.9,314.1 490.9,314.1 505.0,314.1 519.1,314.1 533.1,314.1 547.2,314.1 561.2,314.2 575.3,314.2 589.4,314.3 603.4,314.4 617.5,314.4 631.6,314.5 645.6,314.6 659.7,314.7 673.8,314.8 687.8,314.9 701.9,315.1 715.9,315.2 725.3,315.4 734.7,315.5 744.1,315.7 753.4,315.9 762.8,316.1 772.5,316.3 782.1,316.7 791.8,317.1 801.5,317.6 811.2,318.2 820.8,319.0 830.5,320.1 840.2,321.3 849.8,322.8 859.5,324.4 869.2,325.8 878.8,326.6 888.5,326.2 898.2,324.6 907.8,322.1 917.5,319.4 920.3,318.7 923.1,318.1 925.9,317.5 928.8,317.1 931.6,316.6 934.4,316.3 937.2,315.9 940.0,315.6"/>
+<circle class="hit" cx="70.0" cy="315.6" r="6"><title>felt-firm: y 12.2 mm, push-down 0.0021 mm</title></circle>
+<circle class="hit" cx="72.8" cy="315.9" r="6"><title>felt-firm: y 12.8 mm, push-down 0.0023 mm</title></circle>
+<circle class="hit" cx="75.6" cy="316.3" r="6"><title>felt-firm: y 13.4 mm, push-down 0.0025 mm</title></circle>
+<circle class="hit" cx="78.4" cy="316.6" r="6"><title>felt-firm: y 14.0 mm, push-down 0.0027 mm</title></circle>
+<circle class="hit" cx="81.3" cy="317.1" r="6"><title>felt-firm: y 14.6 mm, push-down 0.0029 mm</title></circle>
+<circle class="hit" cx="84.1" cy="317.5" r="6"><title>felt-firm: y 15.2 mm, push-down 0.0032 mm</title></circle>
+<circle class="hit" cx="86.9" cy="318.1" r="6"><title>felt-firm: y 15.8 mm, push-down 0.0035 mm</title></circle>
+<circle class="hit" cx="89.7" cy="318.7" r="6"><title>felt-firm: y 16.4 mm, push-down 0.0038 mm</title></circle>
+<circle class="hit" cx="92.5" cy="319.4" r="6"><title>felt-firm: y 17.0 mm, push-down 0.0042 mm</title></circle>
+<circle class="hit" cx="102.2" cy="322.1" r="6"><title>felt-firm: y 19.1 mm, push-down 0.0058 mm</title></circle>
+<circle class="hit" cx="111.8" cy="324.6" r="6"><title>felt-firm: y 21.1 mm, push-down 0.0073 mm</title></circle>
+<circle class="hit" cx="121.5" cy="326.2" r="6"><title>felt-firm: y 23.2 mm, push-down 0.0082 mm</title></circle>
+<circle class="hit" cx="131.2" cy="326.6" r="6"><title>felt-firm: y 25.2 mm, push-down 0.0084 mm</title></circle>
+<circle class="hit" cx="140.8" cy="325.8" r="6"><title>felt-firm: y 27.3 mm, push-down 0.0079 mm</title></circle>
+<circle class="hit" cx="150.5" cy="324.4" r="6"><title>felt-firm: y 29.4 mm, push-down 0.0071 mm</title></circle>
+<circle class="hit" cx="160.2" cy="322.8" r="6"><title>felt-firm: y 31.4 mm, push-down 0.0062 mm</title></circle>
+<circle class="hit" cx="169.8" cy="321.3" r="6"><title>felt-firm: y 33.5 mm, push-down 0.0054 mm</title></circle>
+<circle class="hit" cx="179.5" cy="320.1" r="6"><title>felt-firm: y 35.6 mm, push-down 0.0046 mm</title></circle>
+<circle class="hit" cx="189.2" cy="319.0" r="6"><title>felt-firm: y 37.6 mm, push-down 0.0041 mm</title></circle>
+<circle class="hit" cx="198.8" cy="318.2" r="6"><title>felt-firm: y 39.7 mm, push-down 0.0036 mm</title></circle>
+<circle class="hit" cx="208.5" cy="317.6" r="6"><title>felt-firm: y 41.8 mm, push-down 0.0032 mm</title></circle>
+<circle class="hit" cx="218.2" cy="317.1" r="6"><title>felt-firm: y 43.8 mm, push-down 0.0029 mm</title></circle>
+<circle class="hit" cx="227.9" cy="316.7" r="6"><title>felt-firm: y 45.9 mm, push-down 0.0027 mm</title></circle>
+<circle class="hit" cx="237.5" cy="316.3" r="6"><title>felt-firm: y 47.9 mm, push-down 0.0025 mm</title></circle>
+<circle class="hit" cx="247.2" cy="316.1" r="6"><title>felt-firm: y 50.0 mm, push-down 0.0023 mm</title></circle>
+<circle class="hit" cx="256.6" cy="315.9" r="6"><title>felt-firm: y 52.0 mm, push-down 0.0022 mm</title></circle>
+<circle class="hit" cx="265.9" cy="315.7" r="6"><title>felt-firm: y 54.0 mm, push-down 0.0021 mm</title></circle>
+<circle class="hit" cx="275.3" cy="315.5" r="6"><title>felt-firm: y 56.0 mm, push-down 0.0020 mm</title></circle>
+<circle class="hit" cx="284.7" cy="315.4" r="6"><title>felt-firm: y 58.0 mm, push-down 0.0020 mm</title></circle>
+<circle class="hit" cx="294.1" cy="315.2" r="6"><title>felt-firm: y 60.0 mm, push-down 0.0019 mm</title></circle>
+<circle class="hit" cx="308.1" cy="315.1" r="6"><title>felt-firm: y 63.0 mm, push-down 0.0018 mm</title></circle>
+<circle class="hit" cx="322.2" cy="314.9" r="6"><title>felt-firm: y 66.0 mm, push-down 0.0017 mm</title></circle>
+<circle class="hit" cx="336.2" cy="314.8" r="6"><title>felt-firm: y 69.0 mm, push-down 0.0016 mm</title></circle>
+<circle class="hit" cx="350.3" cy="314.7" r="6"><title>felt-firm: y 72.0 mm, push-down 0.0015 mm</title></circle>
+<circle class="hit" cx="364.4" cy="314.6" r="6"><title>felt-firm: y 75.0 mm, push-down 0.0015 mm</title></circle>
+<circle class="hit" cx="378.4" cy="314.5" r="6"><title>felt-firm: y 78.0 mm, push-down 0.0014 mm</title></circle>
+<circle class="hit" cx="392.5" cy="314.4" r="6"><title>felt-firm: y 81.0 mm, push-down 0.0014 mm</title></circle>
+<circle class="hit" cx="406.6" cy="314.4" r="6"><title>felt-firm: y 84.0 mm, push-down 0.0014 mm</title></circle>
+<circle class="hit" cx="420.6" cy="314.3" r="6"><title>felt-firm: y 87.0 mm, push-down 0.0013 mm</title></circle>
+<circle class="hit" cx="434.7" cy="314.2" r="6"><title>felt-firm: y 90.0 mm, push-down 0.0013 mm</title></circle>
+<circle class="hit" cx="448.8" cy="314.2" r="6"><title>felt-firm: y 93.0 mm, push-down 0.0013 mm</title></circle>
+<circle class="hit" cx="462.8" cy="314.1" r="6"><title>felt-firm: y 96.0 mm, push-down 0.0012 mm</title></circle>
+<circle class="hit" cx="476.9" cy="314.1" r="6"><title>felt-firm: y 99.0 mm, push-down 0.0012 mm</title></circle>
+<circle class="hit" cx="490.9" cy="314.1" r="6"><title>felt-firm: y 102.0 mm, push-down 0.0012 mm</title></circle>
+<circle class="hit" cx="505.0" cy="314.1" r="6"><title>felt-firm: y 105.0 mm, push-down 0.0012 mm</title></circle>
+<circle class="hit" cx="519.1" cy="314.1" r="6"><title>felt-firm: y 108.0 mm, push-down 0.0012 mm</title></circle>
+<circle class="hit" cx="533.1" cy="314.1" r="6"><title>felt-firm: y 111.0 mm, push-down 0.0012 mm</title></circle>
+<circle class="hit" cx="547.2" cy="314.1" r="6"><title>felt-firm: y 114.0 mm, push-down 0.0012 mm</title></circle>
+<circle class="hit" cx="561.2" cy="314.2" r="6"><title>felt-firm: y 117.0 mm, push-down 0.0013 mm</title></circle>
+<circle class="hit" cx="575.3" cy="314.2" r="6"><title>felt-firm: y 120.0 mm, push-down 0.0013 mm</title></circle>
+<circle class="hit" cx="589.4" cy="314.3" r="6"><title>felt-firm: y 123.0 mm, push-down 0.0013 mm</title></circle>
+<circle class="hit" cx="603.4" cy="314.4" r="6"><title>felt-firm: y 126.0 mm, push-down 0.0014 mm</title></circle>
+<circle class="hit" cx="617.5" cy="314.4" r="6"><title>felt-firm: y 129.0 mm, push-down 0.0014 mm</title></circle>
+<circle class="hit" cx="631.6" cy="314.5" r="6"><title>felt-firm: y 132.0 mm, push-down 0.0014 mm</title></circle>
+<circle class="hit" cx="645.6" cy="314.6" r="6"><title>felt-firm: y 135.0 mm, push-down 0.0015 mm</title></circle>
+<circle class="hit" cx="659.7" cy="314.7" r="6"><title>felt-firm: y 138.0 mm, push-down 0.0015 mm</title></circle>
+<circle class="hit" cx="673.8" cy="314.8" r="6"><title>felt-firm: y 141.0 mm, push-down 0.0016 mm</title></circle>
+<circle class="hit" cx="687.8" cy="314.9" r="6"><title>felt-firm: y 144.0 mm, push-down 0.0017 mm</title></circle>
+<circle class="hit" cx="701.9" cy="315.1" r="6"><title>felt-firm: y 147.0 mm, push-down 0.0018 mm</title></circle>
+<circle class="hit" cx="715.9" cy="315.2" r="6"><title>felt-firm: y 150.0 mm, push-down 0.0019 mm</title></circle>
+<circle class="hit" cx="725.3" cy="315.4" r="6"><title>felt-firm: y 152.0 mm, push-down 0.0020 mm</title></circle>
+<circle class="hit" cx="734.7" cy="315.5" r="6"><title>felt-firm: y 154.0 mm, push-down 0.0020 mm</title></circle>
+<circle class="hit" cx="744.1" cy="315.7" r="6"><title>felt-firm: y 156.0 mm, push-down 0.0021 mm</title></circle>
+<circle class="hit" cx="753.4" cy="315.9" r="6"><title>felt-firm: y 158.0 mm, push-down 0.0022 mm</title></circle>
+<circle class="hit" cx="762.8" cy="316.1" r="6"><title>felt-firm: y 160.0 mm, push-down 0.0023 mm</title></circle>
+<circle class="hit" cx="772.5" cy="316.3" r="6"><title>felt-firm: y 162.1 mm, push-down 0.0025 mm</title></circle>
+<circle class="hit" cx="782.1" cy="316.7" r="6"><title>felt-firm: y 164.1 mm, push-down 0.0027 mm</title></circle>
+<circle class="hit" cx="791.8" cy="317.1" r="6"><title>felt-firm: y 166.2 mm, push-down 0.0029 mm</title></circle>
+<circle class="hit" cx="801.5" cy="317.6" r="6"><title>felt-firm: y 168.2 mm, push-down 0.0032 mm</title></circle>
+<circle class="hit" cx="811.2" cy="318.2" r="6"><title>felt-firm: y 170.3 mm, push-down 0.0036 mm</title></circle>
+<circle class="hit" cx="820.8" cy="319.0" r="6"><title>felt-firm: y 172.4 mm, push-down 0.0041 mm</title></circle>
+<circle class="hit" cx="830.5" cy="320.1" r="6"><title>felt-firm: y 174.4 mm, push-down 0.0046 mm</title></circle>
+<circle class="hit" cx="840.2" cy="321.3" r="6"><title>felt-firm: y 176.5 mm, push-down 0.0054 mm</title></circle>
+<circle class="hit" cx="849.8" cy="322.8" r="6"><title>felt-firm: y 178.6 mm, push-down 0.0062 mm</title></circle>
+<circle class="hit" cx="859.5" cy="324.4" r="6"><title>felt-firm: y 180.6 mm, push-down 0.0071 mm</title></circle>
+<circle class="hit" cx="869.2" cy="325.8" r="6"><title>felt-firm: y 182.7 mm, push-down 0.0079 mm</title></circle>
+<circle class="hit" cx="878.8" cy="326.6" r="6"><title>felt-firm: y 184.8 mm, push-down 0.0084 mm</title></circle>
+<circle class="hit" cx="888.5" cy="326.2" r="6"><title>felt-firm: y 186.8 mm, push-down 0.0082 mm</title></circle>
+<circle class="hit" cx="898.2" cy="324.6" r="6"><title>felt-firm: y 188.9 mm, push-down 0.0073 mm</title></circle>
+<circle class="hit" cx="907.8" cy="322.1" r="6"><title>felt-firm: y 190.9 mm, push-down 0.0058 mm</title></circle>
+<circle class="hit" cx="917.5" cy="319.4" r="6"><title>felt-firm: y 193.0 mm, push-down 0.0042 mm</title></circle>
+<circle class="hit" cx="920.3" cy="318.7" r="6"><title>felt-firm: y 193.6 mm, push-down 0.0038 mm</title></circle>
+<circle class="hit" cx="923.1" cy="318.1" r="6"><title>felt-firm: y 194.2 mm, push-down 0.0035 mm</title></circle>
+<circle class="hit" cx="925.9" cy="317.5" r="6"><title>felt-firm: y 194.8 mm, push-down 0.0032 mm</title></circle>
+<circle class="hit" cx="928.8" cy="317.1" r="6"><title>felt-firm: y 195.4 mm, push-down 0.0029 mm</title></circle>
+<circle class="hit" cx="931.6" cy="316.6" r="6"><title>felt-firm: y 196.0 mm, push-down 0.0027 mm</title></circle>
+<circle class="hit" cx="934.4" cy="316.3" r="6"><title>felt-firm: y 196.6 mm, push-down 0.0025 mm</title></circle>
+<circle class="hit" cx="937.2" cy="315.9" r="6"><title>felt-firm: y 197.2 mm, push-down 0.0023 mm</title></circle>
+<circle class="hit" cx="940.0" cy="315.6" r="6"><title>felt-firm: y 197.8 mm, push-down 0.0021 mm</title></circle>
+<polyline class="line" style="stroke:var(--s2)" points="70.0,318.7 72.8,319.3 75.6,320.0 78.4,320.7 81.3,321.6 84.1,322.5 86.9,323.6 89.7,324.8 92.5,326.2 102.2,331.9 111.8,337.3 121.5,340.8 131.2,341.9 140.8,340.6 150.5,337.7 160.2,334.4 169.8,331.4 179.5,328.8 189.2,326.6 198.8,324.9 208.5,323.5 218.2,322.5 227.9,321.6 237.5,320.9 247.2,320.4 256.6,320.0 265.9,319.6 275.3,319.3 284.7,319.0 294.1,318.7 308.1,318.4 322.2,318.2 336.2,317.9 350.3,317.6 364.4,317.4 378.4,317.2 392.5,317.1 406.6,317.0 420.6,316.8 434.7,316.7 448.8,316.6 462.8,316.5 476.9,316.5 490.9,316.5 505.0,316.4 519.1,316.5 533.1,316.5 547.2,316.5 561.2,316.6 575.3,316.7 589.4,316.8 603.4,317.0 617.5,317.1 631.6,317.2 645.6,317.4 659.7,317.6 673.8,317.9 687.8,318.2 701.9,318.4 715.9,318.7 725.3,319.0 734.7,319.3 744.1,319.6 753.4,320.0 762.8,320.4 772.5,320.9 782.1,321.6 791.8,322.5 801.5,323.5 811.2,324.9 820.8,326.6 830.5,328.8 840.2,331.4 849.8,334.4 859.5,337.7 869.2,340.6 878.8,341.9 888.5,340.8 898.2,337.3 907.8,331.9 917.5,326.2 920.3,324.8 923.1,323.6 925.9,322.5 928.8,321.6 931.6,320.7 934.4,320.0 937.2,319.3 940.0,318.7"/>
+<circle class="hit" cx="70.0" cy="318.7" r="6"><title>hemw-b1-0.5: y 12.2 mm, push-down 0.0039 mm</title></circle>
+<circle class="hit" cx="72.8" cy="319.3" r="6"><title>hemw-b1-0.5: y 12.8 mm, push-down 0.0042 mm</title></circle>
+<circle class="hit" cx="75.6" cy="320.0" r="6"><title>hemw-b1-0.5: y 13.4 mm, push-down 0.0046 mm</title></circle>
+<circle class="hit" cx="78.4" cy="320.7" r="6"><title>hemw-b1-0.5: y 14.0 mm, push-down 0.0050 mm</title></circle>
+<circle class="hit" cx="81.3" cy="321.6" r="6"><title>hemw-b1-0.5: y 14.6 mm, push-down 0.0055 mm</title></circle>
+<circle class="hit" cx="84.1" cy="322.5" r="6"><title>hemw-b1-0.5: y 15.2 mm, push-down 0.0060 mm</title></circle>
+<circle class="hit" cx="86.9" cy="323.6" r="6"><title>hemw-b1-0.5: y 15.8 mm, push-down 0.0067 mm</title></circle>
+<circle class="hit" cx="89.7" cy="324.8" r="6"><title>hemw-b1-0.5: y 16.4 mm, push-down 0.0074 mm</title></circle>
+<circle class="hit" cx="92.5" cy="326.2" r="6"><title>hemw-b1-0.5: y 17.0 mm, push-down 0.0082 mm</title></circle>
+<circle class="hit" cx="102.2" cy="331.9" r="6"><title>hemw-b1-0.5: y 19.1 mm, push-down 0.0115 mm</title></circle>
+<circle class="hit" cx="111.8" cy="337.3" r="6"><title>hemw-b1-0.5: y 21.1 mm, push-down 0.0146 mm</title></circle>
+<circle class="hit" cx="121.5" cy="340.8" r="6"><title>hemw-b1-0.5: y 23.2 mm, push-down 0.0166 mm</title></circle>
+<circle class="hit" cx="131.2" cy="341.9" r="6"><title>hemw-b1-0.5: y 25.2 mm, push-down 0.0172 mm</title></circle>
+<circle class="hit" cx="140.8" cy="340.6" r="6"><title>hemw-b1-0.5: y 27.3 mm, push-down 0.0164 mm</title></circle>
+<circle class="hit" cx="150.5" cy="337.7" r="6"><title>hemw-b1-0.5: y 29.4 mm, push-down 0.0148 mm</title></circle>
+<circle class="hit" cx="160.2" cy="334.4" r="6"><title>hemw-b1-0.5: y 31.4 mm, push-down 0.0129 mm</title></circle>
+<circle class="hit" cx="169.8" cy="331.4" r="6"><title>hemw-b1-0.5: y 33.5 mm, push-down 0.0111 mm</title></circle>
+<circle class="hit" cx="179.5" cy="328.8" r="6"><title>hemw-b1-0.5: y 35.6 mm, push-down 0.0096 mm</title></circle>
+<circle class="hit" cx="189.2" cy="326.6" r="6"><title>hemw-b1-0.5: y 37.6 mm, push-down 0.0084 mm</title></circle>
+<circle class="hit" cx="198.8" cy="324.9" r="6"><title>hemw-b1-0.5: y 39.7 mm, push-down 0.0074 mm</title></circle>
+<circle class="hit" cx="208.5" cy="323.5" r="6"><title>hemw-b1-0.5: y 41.8 mm, push-down 0.0066 mm</title></circle>
+<circle class="hit" cx="218.2" cy="322.5" r="6"><title>hemw-b1-0.5: y 43.8 mm, push-down 0.0060 mm</title></circle>
+<circle class="hit" cx="227.9" cy="321.6" r="6"><title>hemw-b1-0.5: y 45.9 mm, push-down 0.0055 mm</title></circle>
+<circle class="hit" cx="237.5" cy="320.9" r="6"><title>hemw-b1-0.5: y 47.9 mm, push-down 0.0051 mm</title></circle>
+<circle class="hit" cx="247.2" cy="320.4" r="6"><title>hemw-b1-0.5: y 50.0 mm, push-down 0.0048 mm</title></circle>
+<circle class="hit" cx="256.6" cy="320.0" r="6"><title>hemw-b1-0.5: y 52.0 mm, push-down 0.0046 mm</title></circle>
+<circle class="hit" cx="265.9" cy="319.6" r="6"><title>hemw-b1-0.5: y 54.0 mm, push-down 0.0044 mm</title></circle>
+<circle class="hit" cx="275.3" cy="319.3" r="6"><title>hemw-b1-0.5: y 56.0 mm, push-down 0.0042 mm</title></circle>
+<circle class="hit" cx="284.7" cy="319.0" r="6"><title>hemw-b1-0.5: y 58.0 mm, push-down 0.0040 mm</title></circle>
+<circle class="hit" cx="294.1" cy="318.7" r="6"><title>hemw-b1-0.5: y 60.0 mm, push-down 0.0039 mm</title></circle>
+<circle class="hit" cx="308.1" cy="318.4" r="6"><title>hemw-b1-0.5: y 63.0 mm, push-down 0.0037 mm</title></circle>
+<circle class="hit" cx="322.2" cy="318.2" r="6"><title>hemw-b1-0.5: y 66.0 mm, push-down 0.0035 mm</title></circle>
+<circle class="hit" cx="336.2" cy="317.9" r="6"><title>hemw-b1-0.5: y 69.0 mm, push-down 0.0034 mm</title></circle>
+<circle class="hit" cx="350.3" cy="317.6" r="6"><title>hemw-b1-0.5: y 72.0 mm, push-down 0.0032 mm</title></circle>
+<circle class="hit" cx="364.4" cy="317.4" r="6"><title>hemw-b1-0.5: y 75.0 mm, push-down 0.0031 mm</title></circle>
+<circle class="hit" cx="378.4" cy="317.2" r="6"><title>hemw-b1-0.5: y 78.0 mm, push-down 0.0030 mm</title></circle>
+<circle class="hit" cx="392.5" cy="317.1" r="6"><title>hemw-b1-0.5: y 81.0 mm, push-down 0.0029 mm</title></circle>
+<circle class="hit" cx="406.6" cy="317.0" r="6"><title>hemw-b1-0.5: y 84.0 mm, push-down 0.0029 mm</title></circle>
+<circle class="hit" cx="420.6" cy="316.8" r="6"><title>hemw-b1-0.5: y 87.0 mm, push-down 0.0028 mm</title></circle>
+<circle class="hit" cx="434.7" cy="316.7" r="6"><title>hemw-b1-0.5: y 90.0 mm, push-down 0.0027 mm</title></circle>
+<circle class="hit" cx="448.8" cy="316.6" r="6"><title>hemw-b1-0.5: y 93.0 mm, push-down 0.0027 mm</title></circle>
+<circle class="hit" cx="462.8" cy="316.5" r="6"><title>hemw-b1-0.5: y 96.0 mm, push-down 0.0026 mm</title></circle>
+<circle class="hit" cx="476.9" cy="316.5" r="6"><title>hemw-b1-0.5: y 99.0 mm, push-down 0.0026 mm</title></circle>
+<circle class="hit" cx="490.9" cy="316.5" r="6"><title>hemw-b1-0.5: y 102.0 mm, push-down 0.0026 mm</title></circle>
+<circle class="hit" cx="505.0" cy="316.4" r="6"><title>hemw-b1-0.5: y 105.0 mm, push-down 0.0025 mm</title></circle>
+<circle class="hit" cx="519.1" cy="316.5" r="6"><title>hemw-b1-0.5: y 108.0 mm, push-down 0.0026 mm</title></circle>
+<circle class="hit" cx="533.1" cy="316.5" r="6"><title>hemw-b1-0.5: y 111.0 mm, push-down 0.0026 mm</title></circle>
+<circle class="hit" cx="547.2" cy="316.5" r="6"><title>hemw-b1-0.5: y 114.0 mm, push-down 0.0026 mm</title></circle>
+<circle class="hit" cx="561.2" cy="316.6" r="6"><title>hemw-b1-0.5: y 117.0 mm, push-down 0.0027 mm</title></circle>
+<circle class="hit" cx="575.3" cy="316.7" r="6"><title>hemw-b1-0.5: y 120.0 mm, push-down 0.0027 mm</title></circle>
+<circle class="hit" cx="589.4" cy="316.8" r="6"><title>hemw-b1-0.5: y 123.0 mm, push-down 0.0028 mm</title></circle>
+<circle class="hit" cx="603.4" cy="317.0" r="6"><title>hemw-b1-0.5: y 126.0 mm, push-down 0.0029 mm</title></circle>
+<circle class="hit" cx="617.5" cy="317.1" r="6"><title>hemw-b1-0.5: y 129.0 mm, push-down 0.0029 mm</title></circle>
+<circle class="hit" cx="631.6" cy="317.2" r="6"><title>hemw-b1-0.5: y 132.0 mm, push-down 0.0030 mm</title></circle>
+<circle class="hit" cx="645.6" cy="317.4" r="6"><title>hemw-b1-0.5: y 135.0 mm, push-down 0.0031 mm</title></circle>
+<circle class="hit" cx="659.7" cy="317.6" r="6"><title>hemw-b1-0.5: y 138.0 mm, push-down 0.0032 mm</title></circle>
+<circle class="hit" cx="673.8" cy="317.9" r="6"><title>hemw-b1-0.5: y 141.0 mm, push-down 0.0034 mm</title></circle>
+<circle class="hit" cx="687.8" cy="318.2" r="6"><title>hemw-b1-0.5: y 144.0 mm, push-down 0.0035 mm</title></circle>
+<circle class="hit" cx="701.9" cy="318.4" r="6"><title>hemw-b1-0.5: y 147.0 mm, push-down 0.0037 mm</title></circle>
+<circle class="hit" cx="715.9" cy="318.7" r="6"><title>hemw-b1-0.5: y 150.0 mm, push-down 0.0039 mm</title></circle>
+<circle class="hit" cx="725.3" cy="319.0" r="6"><title>hemw-b1-0.5: y 152.0 mm, push-down 0.0040 mm</title></circle>
+<circle class="hit" cx="734.7" cy="319.3" r="6"><title>hemw-b1-0.5: y 154.0 mm, push-down 0.0042 mm</title></circle>
+<circle class="hit" cx="744.1" cy="319.6" r="6"><title>hemw-b1-0.5: y 156.0 mm, push-down 0.0044 mm</title></circle>
+<circle class="hit" cx="753.4" cy="320.0" r="6"><title>hemw-b1-0.5: y 158.0 mm, push-down 0.0046 mm</title></circle>
+<circle class="hit" cx="762.8" cy="320.4" r="6"><title>hemw-b1-0.5: y 160.0 mm, push-down 0.0048 mm</title></circle>
+<circle class="hit" cx="772.5" cy="320.9" r="6"><title>hemw-b1-0.5: y 162.1 mm, push-down 0.0051 mm</title></circle>
+<circle class="hit" cx="782.1" cy="321.6" r="6"><title>hemw-b1-0.5: y 164.1 mm, push-down 0.0055 mm</title></circle>
+<circle class="hit" cx="791.8" cy="322.5" r="6"><title>hemw-b1-0.5: y 166.2 mm, push-down 0.0060 mm</title></circle>
+<circle class="hit" cx="801.5" cy="323.5" r="6"><title>hemw-b1-0.5: y 168.2 mm, push-down 0.0066 mm</title></circle>
+<circle class="hit" cx="811.2" cy="324.9" r="6"><title>hemw-b1-0.5: y 170.3 mm, push-down 0.0074 mm</title></circle>
+<circle class="hit" cx="820.8" cy="326.6" r="6"><title>hemw-b1-0.5: y 172.4 mm, push-down 0.0084 mm</title></circle>
+<circle class="hit" cx="830.5" cy="328.8" r="6"><title>hemw-b1-0.5: y 174.4 mm, push-down 0.0096 mm</title></circle>
+<circle class="hit" cx="840.2" cy="331.4" r="6"><title>hemw-b1-0.5: y 176.5 mm, push-down 0.0111 mm</title></circle>
+<circle class="hit" cx="849.8" cy="334.4" r="6"><title>hemw-b1-0.5: y 178.6 mm, push-down 0.0129 mm</title></circle>
+<circle class="hit" cx="859.5" cy="337.7" r="6"><title>hemw-b1-0.5: y 180.6 mm, push-down 0.0148 mm</title></circle>
+<circle class="hit" cx="869.2" cy="340.6" r="6"><title>hemw-b1-0.5: y 182.7 mm, push-down 0.0164 mm</title></circle>
+<circle class="hit" cx="878.8" cy="341.9" r="6"><title>hemw-b1-0.5: y 184.8 mm, push-down 0.0172 mm</title></circle>
+<circle class="hit" cx="888.5" cy="340.8" r="6"><title>hemw-b1-0.5: y 186.8 mm, push-down 0.0166 mm</title></circle>
+<circle class="hit" cx="898.2" cy="337.3" r="6"><title>hemw-b1-0.5: y 188.9 mm, push-down 0.0146 mm</title></circle>
+<circle class="hit" cx="907.8" cy="331.9" r="6"><title>hemw-b1-0.5: y 190.9 mm, push-down 0.0115 mm</title></circle>
+<circle class="hit" cx="917.5" cy="326.2" r="6"><title>hemw-b1-0.5: y 193.0 mm, push-down 0.0082 mm</title></circle>
+<circle class="hit" cx="920.3" cy="324.8" r="6"><title>hemw-b1-0.5: y 193.6 mm, push-down 0.0074 mm</title></circle>
+<circle class="hit" cx="923.1" cy="323.6" r="6"><title>hemw-b1-0.5: y 194.2 mm, push-down 0.0067 mm</title></circle>
+<circle class="hit" cx="925.9" cy="322.5" r="6"><title>hemw-b1-0.5: y 194.8 mm, push-down 0.0060 mm</title></circle>
+<circle class="hit" cx="928.8" cy="321.6" r="6"><title>hemw-b1-0.5: y 195.4 mm, push-down 0.0055 mm</title></circle>
+<circle class="hit" cx="931.6" cy="320.7" r="6"><title>hemw-b1-0.5: y 196.0 mm, push-down 0.0050 mm</title></circle>
+<circle class="hit" cx="934.4" cy="320.0" r="6"><title>hemw-b1-0.5: y 196.6 mm, push-down 0.0046 mm</title></circle>
+<circle class="hit" cx="937.2" cy="319.3" r="6"><title>hemw-b1-0.5: y 197.2 mm, push-down 0.0042 mm</title></circle>
+<circle class="hit" cx="940.0" cy="318.7" r="6"><title>hemw-b1-0.5: y 197.8 mm, push-down 0.0039 mm</title></circle>
+<polyline class="line" style="stroke:var(--s3)" points="70.0,318.1 72.8,321.6 75.6,325.3 78.4,329.4 81.3,333.8 84.1,338.8 86.9,344.4 89.7,350.9 92.5,358.2 102.2,386.6 111.8,414.5 121.5,435.7 131.2,447.8 140.8,450.8 150.5,447.0 160.2,439.4 169.8,430.0 179.5,419.6 189.2,408.7 198.8,397.9 208.5,388.2 218.2,380.3 227.9,373.9 237.5,369.1 247.2,365.2 256.6,362.3 265.9,359.8 275.3,357.8 284.7,356.1 294.1,354.4 308.1,352.3 322.2,350.6 336.2,348.9 350.3,347.4 364.4,346.2 378.4,344.9 392.5,343.9 406.6,343.0 420.6,342.0 434.7,341.3 448.8,340.7 462.8,340.1 476.9,339.7 490.9,339.5 505.0,339.3 519.1,339.5 533.1,339.7 547.2,340.1 561.2,340.7 575.3,341.3 589.4,342.0 603.4,343.0 617.5,343.9 631.6,344.9 645.6,346.2 659.7,347.4 673.8,348.9 687.8,350.6 701.9,352.3 715.9,354.4 725.3,356.1 734.7,357.8 744.1,359.8 753.4,362.3 762.8,365.2 772.5,369.1 782.1,373.9 791.8,380.3 801.5,388.2 811.2,397.9 820.8,408.7 830.5,419.6 840.2,430.0 849.8,439.4 859.5,447.0 869.2,450.8 878.8,447.8 888.5,435.7 898.2,414.5 907.8,386.6 917.5,358.2 920.3,350.9 923.1,344.4 925.9,338.8 928.8,333.8 931.6,329.4 934.4,325.3 937.2,321.6 940.0,318.1"/>
+<circle class="hit" cx="70.0" cy="318.1" r="6"><title>hemw-b1-1.0: y 12.2 mm, push-down 0.0035 mm</title></circle>
+<circle class="hit" cx="72.8" cy="321.6" r="6"><title>hemw-b1-1.0: y 12.8 mm, push-down 0.0055 mm</title></circle>
+<circle class="hit" cx="75.6" cy="325.3" r="6"><title>hemw-b1-1.0: y 13.4 mm, push-down 0.0077 mm</title></circle>
+<circle class="hit" cx="78.4" cy="329.4" r="6"><title>hemw-b1-1.0: y 14.0 mm, push-down 0.0100 mm</title></circle>
+<circle class="hit" cx="81.3" cy="333.8" r="6"><title>hemw-b1-1.0: y 14.6 mm, push-down 0.0125 mm</title></circle>
+<circle class="hit" cx="84.1" cy="338.8" r="6"><title>hemw-b1-1.0: y 15.2 mm, push-down 0.0154 mm</title></circle>
+<circle class="hit" cx="86.9" cy="344.4" r="6"><title>hemw-b1-1.0: y 15.8 mm, push-down 0.0186 mm</title></circle>
+<circle class="hit" cx="89.7" cy="350.9" r="6"><title>hemw-b1-1.0: y 16.4 mm, push-down 0.0223 mm</title></circle>
+<circle class="hit" cx="92.5" cy="358.2" r="6"><title>hemw-b1-1.0: y 17.0 mm, push-down 0.0265 mm</title></circle>
+<circle class="hit" cx="102.2" cy="386.6" r="6"><title>hemw-b1-1.0: y 19.1 mm, push-down 0.0429 mm</title></circle>
+<circle class="hit" cx="111.8" cy="414.5" r="6"><title>hemw-b1-1.0: y 21.1 mm, push-down 0.0589 mm</title></circle>
+<circle class="hit" cx="121.5" cy="435.7" r="6"><title>hemw-b1-1.0: y 23.2 mm, push-down 0.0711 mm</title></circle>
+<circle class="hit" cx="131.2" cy="447.8" r="6"><title>hemw-b1-1.0: y 25.2 mm, push-down 0.0781 mm</title></circle>
+<circle class="hit" cx="140.8" cy="450.8" r="6"><title>hemw-b1-1.0: y 27.3 mm, push-down 0.0798 mm</title></circle>
+<circle class="hit" cx="150.5" cy="447.0" r="6"><title>hemw-b1-1.0: y 29.4 mm, push-down 0.0776 mm</title></circle>
+<circle class="hit" cx="160.2" cy="439.4" r="6"><title>hemw-b1-1.0: y 31.4 mm, push-down 0.0732 mm</title></circle>
+<circle class="hit" cx="169.8" cy="430.0" r="6"><title>hemw-b1-1.0: y 33.5 mm, push-down 0.0678 mm</title></circle>
+<circle class="hit" cx="179.5" cy="419.6" r="6"><title>hemw-b1-1.0: y 35.6 mm, push-down 0.0619 mm</title></circle>
+<circle class="hit" cx="189.2" cy="408.7" r="6"><title>hemw-b1-1.0: y 37.6 mm, push-down 0.0556 mm</title></circle>
+<circle class="hit" cx="198.8" cy="397.9" r="6"><title>hemw-b1-1.0: y 39.7 mm, push-down 0.0494 mm</title></circle>
+<circle class="hit" cx="208.5" cy="388.2" r="6"><title>hemw-b1-1.0: y 41.8 mm, push-down 0.0438 mm</title></circle>
+<circle class="hit" cx="218.2" cy="380.3" r="6"><title>hemw-b1-1.0: y 43.8 mm, push-down 0.0393 mm</title></circle>
+<circle class="hit" cx="227.9" cy="373.9" r="6"><title>hemw-b1-1.0: y 45.9 mm, push-down 0.0356 mm</title></circle>
+<circle class="hit" cx="237.5" cy="369.1" r="6"><title>hemw-b1-1.0: y 47.9 mm, push-down 0.0328 mm</title></circle>
+<circle class="hit" cx="247.2" cy="365.2" r="6"><title>hemw-b1-1.0: y 50.0 mm, push-down 0.0306 mm</title></circle>
+<circle class="hit" cx="256.6" cy="362.3" r="6"><title>hemw-b1-1.0: y 52.0 mm, push-down 0.0289 mm</title></circle>
+<circle class="hit" cx="265.9" cy="359.8" r="6"><title>hemw-b1-1.0: y 54.0 mm, push-down 0.0275 mm</title></circle>
+<circle class="hit" cx="275.3" cy="357.8" r="6"><title>hemw-b1-1.0: y 56.0 mm, push-down 0.0263 mm</title></circle>
+<circle class="hit" cx="284.7" cy="356.1" r="6"><title>hemw-b1-1.0: y 58.0 mm, push-down 0.0254 mm</title></circle>
+<circle class="hit" cx="294.1" cy="354.4" r="6"><title>hemw-b1-1.0: y 60.0 mm, push-down 0.0244 mm</title></circle>
+<circle class="hit" cx="308.1" cy="352.3" r="6"><title>hemw-b1-1.0: y 63.0 mm, push-down 0.0232 mm</title></circle>
+<circle class="hit" cx="322.2" cy="350.6" r="6"><title>hemw-b1-1.0: y 66.0 mm, push-down 0.0222 mm</title></circle>
+<circle class="hit" cx="336.2" cy="348.9" r="6"><title>hemw-b1-1.0: y 69.0 mm, push-down 0.0212 mm</title></circle>
+<circle class="hit" cx="350.3" cy="347.4" r="6"><title>hemw-b1-1.0: y 72.0 mm, push-down 0.0203 mm</title></circle>
+<circle class="hit" cx="364.4" cy="346.2" r="6"><title>hemw-b1-1.0: y 75.0 mm, push-down 0.0196 mm</title></circle>
+<circle class="hit" cx="378.4" cy="344.9" r="6"><title>hemw-b1-1.0: y 78.0 mm, push-down 0.0189 mm</title></circle>
+<circle class="hit" cx="392.5" cy="343.9" r="6"><title>hemw-b1-1.0: y 81.0 mm, push-down 0.0183 mm</title></circle>
+<circle class="hit" cx="406.6" cy="343.0" r="6"><title>hemw-b1-1.0: y 84.0 mm, push-down 0.0178 mm</title></circle>
+<circle class="hit" cx="420.6" cy="342.0" r="6"><title>hemw-b1-1.0: y 87.0 mm, push-down 0.0173 mm</title></circle>
+<circle class="hit" cx="434.7" cy="341.3" r="6"><title>hemw-b1-1.0: y 90.0 mm, push-down 0.0169 mm</title></circle>
+<circle class="hit" cx="448.8" cy="340.7" r="6"><title>hemw-b1-1.0: y 93.0 mm, push-down 0.0165 mm</title></circle>
+<circle class="hit" cx="462.8" cy="340.1" r="6"><title>hemw-b1-1.0: y 96.0 mm, push-down 0.0161 mm</title></circle>
+<circle class="hit" cx="476.9" cy="339.7" r="6"><title>hemw-b1-1.0: y 99.0 mm, push-down 0.0159 mm</title></circle>
+<circle class="hit" cx="490.9" cy="339.5" r="6"><title>hemw-b1-1.0: y 102.0 mm, push-down 0.0158 mm</title></circle>
+<circle class="hit" cx="505.0" cy="339.3" r="6"><title>hemw-b1-1.0: y 105.0 mm, push-down 0.0157 mm</title></circle>
+<circle class="hit" cx="519.1" cy="339.5" r="6"><title>hemw-b1-1.0: y 108.0 mm, push-down 0.0158 mm</title></circle>
+<circle class="hit" cx="533.1" cy="339.7" r="6"><title>hemw-b1-1.0: y 111.0 mm, push-down 0.0159 mm</title></circle>
+<circle class="hit" cx="547.2" cy="340.1" r="6"><title>hemw-b1-1.0: y 114.0 mm, push-down 0.0161 mm</title></circle>
+<circle class="hit" cx="561.2" cy="340.7" r="6"><title>hemw-b1-1.0: y 117.0 mm, push-down 0.0165 mm</title></circle>
+<circle class="hit" cx="575.3" cy="341.3" r="6"><title>hemw-b1-1.0: y 120.0 mm, push-down 0.0169 mm</title></circle>
+<circle class="hit" cx="589.4" cy="342.0" r="6"><title>hemw-b1-1.0: y 123.0 mm, push-down 0.0173 mm</title></circle>
+<circle class="hit" cx="603.4" cy="343.0" r="6"><title>hemw-b1-1.0: y 126.0 mm, push-down 0.0178 mm</title></circle>
+<circle class="hit" cx="617.5" cy="343.9" r="6"><title>hemw-b1-1.0: y 129.0 mm, push-down 0.0183 mm</title></circle>
+<circle class="hit" cx="631.6" cy="344.9" r="6"><title>hemw-b1-1.0: y 132.0 mm, push-down 0.0189 mm</title></circle>
+<circle class="hit" cx="645.6" cy="346.2" r="6"><title>hemw-b1-1.0: y 135.0 mm, push-down 0.0196 mm</title></circle>
+<circle class="hit" cx="659.7" cy="347.4" r="6"><title>hemw-b1-1.0: y 138.0 mm, push-down 0.0203 mm</title></circle>
+<circle class="hit" cx="673.8" cy="348.9" r="6"><title>hemw-b1-1.0: y 141.0 mm, push-down 0.0212 mm</title></circle>
+<circle class="hit" cx="687.8" cy="350.6" r="6"><title>hemw-b1-1.0: y 144.0 mm, push-down 0.0222 mm</title></circle>
+<circle class="hit" cx="701.9" cy="352.3" r="6"><title>hemw-b1-1.0: y 147.0 mm, push-down 0.0232 mm</title></circle>
+<circle class="hit" cx="715.9" cy="354.4" r="6"><title>hemw-b1-1.0: y 150.0 mm, push-down 0.0244 mm</title></circle>
+<circle class="hit" cx="725.3" cy="356.1" r="6"><title>hemw-b1-1.0: y 152.0 mm, push-down 0.0254 mm</title></circle>
+<circle class="hit" cx="734.7" cy="357.8" r="6"><title>hemw-b1-1.0: y 154.0 mm, push-down 0.0263 mm</title></circle>
+<circle class="hit" cx="744.1" cy="359.8" r="6"><title>hemw-b1-1.0: y 156.0 mm, push-down 0.0275 mm</title></circle>
+<circle class="hit" cx="753.4" cy="362.3" r="6"><title>hemw-b1-1.0: y 158.0 mm, push-down 0.0289 mm</title></circle>
+<circle class="hit" cx="762.8" cy="365.2" r="6"><title>hemw-b1-1.0: y 160.0 mm, push-down 0.0306 mm</title></circle>
+<circle class="hit" cx="772.5" cy="369.1" r="6"><title>hemw-b1-1.0: y 162.1 mm, push-down 0.0328 mm</title></circle>
+<circle class="hit" cx="782.1" cy="373.9" r="6"><title>hemw-b1-1.0: y 164.1 mm, push-down 0.0356 mm</title></circle>
+<circle class="hit" cx="791.8" cy="380.3" r="6"><title>hemw-b1-1.0: y 166.2 mm, push-down 0.0393 mm</title></circle>
+<circle class="hit" cx="801.5" cy="388.2" r="6"><title>hemw-b1-1.0: y 168.2 mm, push-down 0.0438 mm</title></circle>
+<circle class="hit" cx="811.2" cy="397.9" r="6"><title>hemw-b1-1.0: y 170.3 mm, push-down 0.0494 mm</title></circle>
+<circle class="hit" cx="820.8" cy="408.7" r="6"><title>hemw-b1-1.0: y 172.4 mm, push-down 0.0556 mm</title></circle>
+<circle class="hit" cx="830.5" cy="419.6" r="6"><title>hemw-b1-1.0: y 174.4 mm, push-down 0.0619 mm</title></circle>
+<circle class="hit" cx="840.2" cy="430.0" r="6"><title>hemw-b1-1.0: y 176.5 mm, push-down 0.0678 mm</title></circle>
+<circle class="hit" cx="849.8" cy="439.4" r="6"><title>hemw-b1-1.0: y 178.6 mm, push-down 0.0732 mm</title></circle>
+<circle class="hit" cx="859.5" cy="447.0" r="6"><title>hemw-b1-1.0: y 180.6 mm, push-down 0.0776 mm</title></circle>
+<circle class="hit" cx="869.2" cy="450.8" r="6"><title>hemw-b1-1.0: y 182.7 mm, push-down 0.0798 mm</title></circle>
+<circle class="hit" cx="878.8" cy="447.8" r="6"><title>hemw-b1-1.0: y 184.8 mm, push-down 0.0781 mm</title></circle>
+<circle class="hit" cx="888.5" cy="435.7" r="6"><title>hemw-b1-1.0: y 186.8 mm, push-down 0.0711 mm</title></circle>
+<circle class="hit" cx="898.2" cy="414.5" r="6"><title>hemw-b1-1.0: y 188.9 mm, push-down 0.0589 mm</title></circle>
+<circle class="hit" cx="907.8" cy="386.6" r="6"><title>hemw-b1-1.0: y 190.9 mm, push-down 0.0429 mm</title></circle>
+<circle class="hit" cx="917.5" cy="358.2" r="6"><title>hemw-b1-1.0: y 193.0 mm, push-down 0.0265 mm</title></circle>
+<circle class="hit" cx="920.3" cy="350.9" r="6"><title>hemw-b1-1.0: y 193.6 mm, push-down 0.0223 mm</title></circle>
+<circle class="hit" cx="923.1" cy="344.4" r="6"><title>hemw-b1-1.0: y 194.2 mm, push-down 0.0186 mm</title></circle>
+<circle class="hit" cx="925.9" cy="338.8" r="6"><title>hemw-b1-1.0: y 194.8 mm, push-down 0.0154 mm</title></circle>
+<circle class="hit" cx="928.8" cy="333.8" r="6"><title>hemw-b1-1.0: y 195.4 mm, push-down 0.0125 mm</title></circle>
+<circle class="hit" cx="931.6" cy="329.4" r="6"><title>hemw-b1-1.0: y 196.0 mm, push-down 0.0100 mm</title></circle>
+<circle class="hit" cx="934.4" cy="325.3" r="6"><title>hemw-b1-1.0: y 196.6 mm, push-down 0.0077 mm</title></circle>
+<circle class="hit" cx="937.2" cy="321.6" r="6"><title>hemw-b1-1.0: y 197.2 mm, push-down 0.0055 mm</title></circle>
+<circle class="hit" cx="940.0" cy="318.1" r="6"><title>hemw-b1-1.0: y 197.8 mm, push-down 0.0035 mm</title></circle>
+<line x1="70" x2="88" y1="574" y2="574" style="stroke:var(--s0);stroke-width:3;stroke-linecap:round"/>
+<text x="94.0" y="578.0" class="f" text-anchor="start">felt-soft</text>
+<line x1="167" x2="185" y1="574" y2="574" style="stroke:var(--s1);stroke-width:3;stroke-linecap:round"/>
+<text x="191.0" y="578.0" class="f" text-anchor="start">felt-firm</text>
+<line x1="264" x2="282" y1="574" y2="574" style="stroke:var(--s2);stroke-width:3;stroke-linecap:round"/>
+<text x="288.0" y="578.0" class="f" text-anchor="start">hemw-b1-0.5</text>
+<line x1="375" x2="393" y1="574" y2="574" style="stroke:var(--s3);stroke-width:3;stroke-linecap:round"/>
+<text x="399.0" y="578.0" class="f" text-anchor="start">hemw-b1-1.0</text>
+</svg>

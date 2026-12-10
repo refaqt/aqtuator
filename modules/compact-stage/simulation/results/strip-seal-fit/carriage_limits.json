@@ -1,0 +1,1070 @@
+{
+ "wall": 1.0,
+ "cover": 0.5,
+ "head_k": 4.0,
+ "forcer_drop": 3.0,
+ "note": "z_min: the slope surface must stay at or above this height (assembly z) at d, between the rails. side_air_top: underside of the side wings under the slope; the wall there is an input of roller_position.mjs (--side-wall).",
+ "table": [
+  {
+   "d": 2.833,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 34.0,
+   "side_at": {
+    "x": 18.2,
+    "y": 180.0,
+    "today_wall": 5.5
+   }
+  },
+  {
+   "d": 3.333,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 34.0,
+   "side_at": {
+    "x": 18.2,
+    "y": 0.5,
+    "today_wall": 5.676
+   }
+  },
+  {
+   "d": 3.833,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 34.0,
+   "side_at": {
+    "x": 18.2,
+    "y": 1.0,
+    "today_wall": 5.853
+   }
+  },
+  {
+   "d": 4.333,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 34.0,
+   "side_at": {
+    "x": 18.2,
+    "y": 1.5,
+    "today_wall": 6.029
+   }
+  },
+  {
+   "d": 4.833,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 34.0,
+   "side_at": {
+    "x": 18.2,
+    "y": 2.0,
+    "today_wall": 6.206
+   }
+  },
+  {
+   "d": 5.333,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 34.0,
+   "side_at": {
+    "x": 18.2,
+    "y": 2.5,
+    "today_wall": 6.382
+   }
+  },
+  {
+   "d": 5.833,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 34.0,
+   "side_at": {
+    "x": 18.2,
+    "y": 3.0,
+    "today_wall": 6.559
+   }
+  },
+  {
+   "d": 6.333,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 34.0,
+   "side_at": {
+    "x": 18.2,
+    "y": 3.5,
+    "today_wall": 6.735
+   }
+  },
+  {
+   "d": 6.833,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 34.0,
+   "side_at": {
+    "x": 18.2,
+    "y": 4.0,
+    "today_wall": 6.912
+   }
+  },
+  {
+   "d": 7.333,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 34.0,
+   "side_at": {
+    "x": 18.2,
+    "y": 4.5,
+    "today_wall": 7.088
+   }
+  },
+  {
+   "d": 7.833,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 34.0,
+   "side_at": {
+    "x": 18.2,
+    "y": 5.0,
+    "today_wall": 7.265
+   }
+  },
+  {
+   "d": 8.333,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 34.0,
+   "side_at": {
+    "x": 18.2,
+    "y": 5.5,
+    "today_wall": 7.441
+   }
+  },
+  {
+   "d": 8.833,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 34.0,
+   "side_at": {
+    "x": 18.2,
+    "y": 6.0,
+    "today_wall": 7.618
+   }
+  },
+  {
+   "d": 9.333,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 34.0,
+   "side_at": {
+    "x": 18.2,
+    "y": 6.5,
+    "today_wall": 7.794
+   }
+  },
+  {
+   "d": 9.833,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 34.0,
+   "side_at": {
+    "x": 18.2,
+    "y": 7.0,
+    "today_wall": 7.971
+   }
+  },
+  {
+   "d": 10.333,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 34.0,
+   "side_at": {
+    "x": 18.2,
+    "y": 7.5,
+    "today_wall": 8.147
+   }
+  },
+  {
+   "d": 10.833,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 34.0,
+   "side_at": {
+    "x": 18.2,
+    "y": 8.0,
+    "today_wall": 8.324
+   }
+  },
+  {
+   "d": 11.333,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 16.2,
+    "y": 8.5,
+    "today_wall": 2.0
+   }
+  },
+  {
+   "d": 11.833,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 9.0,
+    "today_wall": 2.176
+   }
+  },
+  {
+   "d": 12.333,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 9.5,
+    "today_wall": 2.353
+   }
+  },
+  {
+   "d": 12.833,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 10.0,
+    "today_wall": 2.529
+   }
+  },
+  {
+   "d": 13.333,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 10.5,
+    "today_wall": 2.706
+   }
+  },
+  {
+   "d": 13.833,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 11.0,
+    "today_wall": 2.882
+   }
+  },
+  {
+   "d": 14.333,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 11.5,
+    "today_wall": 3.059
+   }
+  },
+  {
+   "d": 14.833,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 12.0,
+    "today_wall": 3.235
+   }
+  },
+  {
+   "d": 15.333,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 12.5,
+    "today_wall": 3.412
+   }
+  },
+  {
+   "d": 15.833,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 13.0,
+    "today_wall": 3.588
+   }
+  },
+  {
+   "d": 16.333,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 13.5,
+    "today_wall": 3.765
+   }
+  },
+  {
+   "d": 16.833,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 14.0,
+    "today_wall": 3.941
+   }
+  },
+  {
+   "d": 17.333,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 14.5,
+    "today_wall": 4.118
+   }
+  },
+  {
+   "d": 17.833,
+   "z_min": 42.0,
+   "at": {
+    "x": 62.2,
+    "y": 165.0,
+    "air_top": 41.0
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 15.0,
+    "today_wall": 4.294
+   }
+  },
+  {
+   "d": 18.333,
+   "z_min": 42.0,
+   "at": {
+    "x": 60.2,
+    "y": 164.5,
+    "air_top": 41.0
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 15.5,
+    "today_wall": 4.471
+   }
+  },
+  {
+   "d": 18.833,
+   "z_min": 42.0,
+   "at": {
+    "x": 60.2,
+    "y": 164.0,
+    "air_top": 41.0
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 16.0,
+    "today_wall": 4.647
+   }
+  },
+  {
+   "d": 19.333,
+   "z_min": 42.0,
+   "at": {
+    "x": 58.2,
+    "y": 163.5,
+    "air_top": 41.0
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 16.5,
+    "today_wall": 4.824
+   }
+  },
+  {
+   "d": 19.833,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": null,
+   "side_at": null
+  },
+  {
+   "d": 20.333,
+   "z_min": 42.0,
+   "at": {
+    "x": 58.2,
+    "y": 162.5,
+    "air_top": 41.0
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 17.5,
+    "today_wall": 5.176
+   }
+  },
+  {
+   "d": 20.833,
+   "z_min": 42.0,
+   "at": {
+    "x": 58.2,
+    "y": 162.0,
+    "air_top": 41.0
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 18.0,
+    "today_wall": 5.353
+   }
+  },
+  {
+   "d": 21.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 92.2,
+    "y": 161.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 18.5,
+    "today_wall": 5.529
+   }
+  },
+  {
+   "d": 21.833,
+   "z_min": 43.5,
+   "at": {
+    "x": 90.2,
+    "y": 161.0,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 19.0,
+    "today_wall": 5.706
+   }
+  },
+  {
+   "d": 22.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 88.2,
+    "y": 160.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 19.5,
+    "today_wall": 5.882
+   }
+  },
+  {
+   "d": 22.833,
+   "z_min": 43.5,
+   "at": {
+    "x": 88.2,
+    "y": 160.0,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 20.0,
+    "today_wall": 6.059
+   }
+  },
+  {
+   "d": 23.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 88.2,
+    "y": 159.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 20.5,
+    "today_wall": 6.235
+   }
+  },
+  {
+   "d": 23.833,
+   "z_min": 43.5,
+   "at": {
+    "x": 86.2,
+    "y": 159.0,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 21.0,
+    "today_wall": 6.412
+   }
+  },
+  {
+   "d": 24.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 86.2,
+    "y": 158.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 21.5,
+    "today_wall": 6.588
+   }
+  },
+  {
+   "d": 24.833,
+   "z_min": 43.5,
+   "at": {
+    "x": 86.2,
+    "y": 158.0,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 22.0,
+    "today_wall": 6.765
+   }
+  },
+  {
+   "d": 25.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 86.2,
+    "y": 157.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 22.5,
+    "today_wall": 6.941
+   }
+  },
+  {
+   "d": 25.833,
+   "z_min": 43.5,
+   "at": {
+    "x": 86.2,
+    "y": 157.0,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 23.0,
+    "today_wall": 7.118
+   }
+  },
+  {
+   "d": 26.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 86.2,
+    "y": 156.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 23.5,
+    "today_wall": 7.294
+   }
+  },
+  {
+   "d": 26.833,
+   "z_min": 43.5,
+   "at": {
+    "x": 86.2,
+    "y": 156.0,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 24.0,
+    "today_wall": 7.471
+   }
+  },
+  {
+   "d": 27.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 155.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 24.5,
+    "today_wall": 7.647
+   }
+  },
+  {
+   "d": 27.833,
+   "z_min": 39.5,
+   "at": null,
+   "side_air_top": null,
+   "side_at": null
+  },
+  {
+   "d": 28.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 154.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 25.5,
+    "today_wall": 8.0
+   }
+  },
+  {
+   "d": 28.833,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 154.0,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 26.0,
+    "today_wall": 8.176
+   }
+  },
+  {
+   "d": 29.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 153.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 26.5,
+    "today_wall": 8.353
+   }
+  },
+  {
+   "d": 29.833,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 153.0,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 27.0,
+    "today_wall": 8.529
+   }
+  },
+  {
+   "d": 30.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 152.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 27.5,
+    "today_wall": 8.706
+   }
+  },
+  {
+   "d": 30.833,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 152.0,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 28.0,
+    "today_wall": 8.882
+   }
+  },
+  {
+   "d": 31.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 151.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 28.5,
+    "today_wall": 9.059
+   }
+  },
+  {
+   "d": 31.833,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 151.0,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 29.0,
+    "today_wall": 9.235
+   }
+  },
+  {
+   "d": 32.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 150.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 29.5,
+    "today_wall": 9.412
+   }
+  },
+  {
+   "d": 32.833,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 150.0,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 30.0,
+    "today_wall": 9.588
+   }
+  },
+  {
+   "d": 33.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 149.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 30.5,
+    "today_wall": 9.765
+   }
+  },
+  {
+   "d": 33.833,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 149.0,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 31.0,
+    "today_wall": 9.941
+   }
+  },
+  {
+   "d": 34.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 148.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 31.5,
+    "today_wall": 10.118
+   }
+  },
+  {
+   "d": 34.833,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 148.0,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 32.0,
+    "today_wall": 10.294
+   }
+  },
+  {
+   "d": 35.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 147.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 32.5,
+    "today_wall": 10.471
+   }
+  },
+  {
+   "d": 35.833,
+   "z_min": 46.5,
+   "at": {
+    "x": 20.2,
+    "y": 33.0,
+    "air_top": 45.5
+   },
+   "side_air_top": 45.5,
+   "side_at": {
+    "x": 188.2,
+    "y": 33.0,
+    "today_wall": 5.647
+   }
+  },
+  {
+   "d": 36.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 146.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 33.5,
+    "today_wall": 10.824
+   }
+  },
+  {
+   "d": 36.833,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 146.0,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 34.0,
+    "today_wall": 11.0
+   }
+  },
+  {
+   "d": 37.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 145.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 192.2,
+    "y": 34.5,
+    "today_wall": 11.0
+   }
+  },
+  {
+   "d": 37.833,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 145.0,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 194.2,
+    "y": 35.0,
+    "today_wall": 11.0
+   }
+  },
+  {
+   "d": 38.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 144.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 194.2,
+    "y": 35.5,
+    "today_wall": 11.0
+   }
+  },
+  {
+   "d": 38.833,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 144.0,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 194.2,
+    "y": 36.0,
+    "today_wall": 11.0
+   }
+  },
+  {
+   "d": 39.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 143.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 194.2,
+    "y": 36.5,
+    "today_wall": 11.0
+   }
+  },
+  {
+   "d": 39.833,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 143.0,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 194.2,
+    "y": 37.0,
+    "today_wall": 11.0
+   }
+  },
+  {
+   "d": 40.333,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 142.5,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 194.2,
+    "y": 37.5,
+    "today_wall": 11.0
+   }
+  },
+  {
+   "d": 40.833,
+   "z_min": 43.5,
+   "at": {
+    "x": 84.2,
+    "y": 142.0,
+    "air_top": 42.5
+   },
+   "side_air_top": 40.5,
+   "side_at": {
+    "x": 194.2,
+    "y": 38.0,
+    "today_wall": 11.0
+   }
+  }
+ ],
+ "heads": [
+  {
+   "d0": 20.333,
+   "d1": 27.333,
+   "z_min": 40.5
+  },
+  {
+   "d0": 20.333,
+   "d1": 27.333,
+   "z_min": 40.5
+  },
+  {
+   "d0": 20.333,
+   "d1": 27.333,
+   "z_min": 40.5
+  },
+  {
+   "d0": 20.333,
+   "d1": 27.333,
+   "z_min": 40.5
+  },
+  {
+   "d0": 20.333,
+   "d1": 27.333,
+   "z_min": 40.5
+  },
+  {
+   "d0": 20.333,
+   "d1": 27.333,
+   "z_min": 40.5
+  },
+  {
+   "d0": 20.333,
+   "d1": 27.333,
+   "z_min": 40.5
+  },
+  {
+   "d0": 20.333,
+   "d1": 27.333,
+   "z_min": 40.5
+  }
+ ]
+}
