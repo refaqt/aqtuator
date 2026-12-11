@@ -3,14 +3,19 @@
 
 # eccentric-insert-preload
 
-This case holds two concepts to fix the guides sideways, so they do not micro-slip.
+This case holds three concepts to fix the guides sideways, so they do not micro-slip.
 
 1. **Rail pins (current design).** DIN 7 pins (Ø3 × 8 mm, one at each rail screw) push the rails sideways. The 90° cone of an
    ISO 10642 M4 countersunk screw pushes each pin. The reference rail rests on a full-length
    shoulder in the base; the second rail gets pins on both sides. Hand model: `rail_pin.py`, inputs
    in `[settings.rail_pin]` of `case.toml`. Run `python rail_pin.py --check` for the hand-worked
    point. Layout B (the THK needle roller layout) is the one to use.
-2. **Eccentric insert (not feasible, result of 2026-12-03).** It lines up the block, but gives no
+2. **Eccentric clamping screw (question of 2026-12-11).** One NBK SLEC-B screw in place of each
+   pin and its screw. Its off-centre head pushes the rail like a cam; a guide in an H8 bore takes
+   the side force. Hand model: `eccentric_screw.py`, inputs in `[settings.eccentric_screw]`.
+   Run `python eccentric_screw.py --check` for the hand-worked point. The friction values are
+   estimates: NBK gives no torque or force data.
+3. **Eccentric insert (not feasible, result of 2026-12-03).** It lines up the block, but gives no
    real preload. The rest of this README describes it.
 
 A concept to push each QEH15SA guide block sideways against its reference shoulder in

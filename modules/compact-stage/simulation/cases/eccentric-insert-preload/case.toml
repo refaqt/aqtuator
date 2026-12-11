@@ -1,17 +1,21 @@
-# Sideways fixing of the guides of the compact stage. Two concepts:
+# Sideways fixing of the guides of the compact stage. Three concepts:
 # 1. Cylinder pins that hold the rails, pushed by countersunk screws
 #    (concept of Niels Bosmans, 2026-12-07): rail_pin.py, [settings.rail_pin].
 # 2. Eccentric countersunk insert that pushes a QEH15SA guide block against the
 #    reference shoulder of carriage-bottom (2026-12-03): model.py, fea.py.
 #    Not feasible: it aligns the block but gives no real sideways preload.
+# 3. NBK SLEC-B eccentric clamping screw in place of each rail pin and its
+#    screw (Niels Bosmans, 2026-12-11): eccentric_screw.py,
+#    [settings.eccentric_screw]. Friction values are estimates.
 # Re-run with: doqs sim run modules/compact-stage/eccentric-insert-preload
 # Stages: all (analytical sweep + finite element runs), post (report again from
 # the finite element results in work/). See README.md.
 schema   = "doqs-simulation-case-v1"
-title    = "Sideways fixing of the guides: rail pins, and the eccentric insert (not feasible)"
+title    = "Sideways fixing of the guides: rail pins, eccentric clamping screws, and the eccentric insert (not feasible)"
 question = """Which sideways force can a 3 mm cylinder pin, pushed by the cone of an ISO 10642
 12.9 countersunk screw, put on a THK SSR15X rail, and does it stop micro-slip when the load pulls
-the carriage away from the reference shoulder? (Before: does an M4 screw in an eccentric
+the carriage away from the reference shoulder? Can an NBK SLEC-B eccentric clamping screw do the
+same job in place of each pin and its screw? (Before: does an M4 screw in an eccentric
 countersunk insert push the QEH15SA block against its shoulder? Answer: no real preload.)"""
 verifies = ["STG-13"]   # LateralLoad: the block joint must hold its share of the sideways load
 model    = "default"
@@ -122,6 +126,35 @@ rail_pitch     = 60.0
 M5 = { d = 5.0, pitch = 0.8, d2 = 4.480, d_s = 4.250, dk = 10.0, k = 3.1 }
 M4 = { d = 4.0, pitch = 0.7, d2 = 3.545, d_s = 3.343, dk = 8.2,  k = 2.48 }
 
+[settings.eccentric_screw]
+# NBK SLEC-B clamping screw with eccentric head and guide, in place of each rail
+# pin and its countersunk screw (question of Niels Bosmans, 2026-12-11). Sizes:
+# NBK catalogue page 696 (sent by Niels, 2026-12-11). The screw sits where the
+# pin is now: one at each rail screw, on the floor beside the rail. Fit values
+# of the rail, the blocks and the base come from [settings.rail_pin].
+screw          = "M4"    # design choice: M5 is too tall under the THK blocks, M3 gives a short contact
+screw_order    = ["M4", "M3", "M5"]
+c_tol          = 0.3     # mm, NBK installation dimension E: tolerance +0.3 / 0 (face from the bore axis)
+head_chamfer   = 0.3     # mm, edge break at the top and the bottom of the head: estimate, not confirmed (NBK CAD model)
+floor_t        = 10.0    # mm, base floor under the rails (RailMountInterface_v3)
+rp02_screw     = 940.0   # MPa, strength class 10.9 (NBK page 696), Rp0.2 min from ISO 898-1; that NBK applies ISO 898-1 to this screw is not confirmed
+# Friction: estimates, not confirmed. NBK page 696 gives no torque or force
+# data. Same values as the rail pin model: head on the rail side, and the guide
+# in its bore.
+mu             = 0.125
+mu_spread      = [0.08, 0.16]
+torques_nm     = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0]
+torque_design_nm = 0.4   # design choice: the lowest force (mu 0.16) stays above the 125 N needed per screw
+
+[settings.eccentric_screw.screws]
+# NBK page 696. D1 head diameter, L1 head height, L3 guide length, L2 thread
+# length, d guide diameter (g7, bore H8), e offset of the head, E bore axis to
+# the face (NBK adjustment range from E - 0.05 to E + 0.75 for M4: the same as
+# D1 / 2 - e to D1 / 2 + e). pitch: ISO 261 coarse thread.
+M3 = { D1 = 6.8, L1 = 2.5, L3 = 4.0, L2 = 6.0,  d = 3.35, e = 0.4, E = 3.1,  pitch = 0.5 }
+M4 = { D1 = 7.0, L1 = 3.0, L3 = 5.0, L2 = 7.0,  d = 4.5,  e = 0.4, E = 3.15, pitch = 0.7 }
+M5 = { D1 = 8.5, L1 = 4.0, L3 = 6.0, L2 = 10.0, d = 5.5,  e = 0.4, E = 3.9,  pitch = 0.8 }
+
 [settings.insert_options]
 # Insert materials compared. Yield in compression of hardened tool steel is not
 # in the maker sheets (not confirmed): the FE model takes it as elastic up to
@@ -211,3 +244,45 @@ name        = "Analytical and FE sideways force agree"
 value       = "fea_to_model_lateral_ratio"
 min         = 0.8
 max         = 1.25
+
+[[criterion]]
+name        = "Eccentric screw: the lowest preload (mu 0.16) holds its share of the 500 N sideways load"
+value       = "ecc_preload_min_to_need"
+min         = 1.0
+requirement = "STG-13"
+
+[[criterion]]
+name        = "Eccentric screw: head on the rail below first yield, highest preload plus the service load (friction estimated)"
+value       = "ecc_util_head_rail_service"
+max         = 1.0
+
+[[criterion]]
+name        = "Eccentric screw: guide pressure in the 7075 bore below yield, highest preload plus the service load"
+value       = "ecc_util_bore_service"
+max         = 1.0
+
+[[criterion]]
+name        = "Eccentric screw: guide below yield"
+value       = "ecc_util_guide_service"
+max         = 1.0
+
+[[criterion]]
+name        = "Eccentric screw: the rail force cannot turn the head back (lowest friction)"
+value       = "ecc_lock_ratio_min"
+min         = 1.0
+requirement = "STG-13"
+
+[[criterion]]
+name        = "Eccentric screw: equal-torque pair does not shift the second rail"
+value       = "ecc_pair_difference_to_rail_grip"
+max         = 1.0
+
+[[criterion]]
+name        = "Eccentric screw: head clears the guide blocks, head one thread pitch above the floor"
+value       = "ecc_block_clearance_mm"
+min         = 0.3
+
+[[criterion]]
+name        = "Eccentric screw: thread end stays inside the 10 mm floor"
+value       = "ecc_thread_protrusion_mm"
+max         = 0.0
