@@ -140,7 +140,7 @@ component = "https://github.com/refaqt/aqtuator/blob/main/modules/compact-stage/
 
 [[bought-part]]
 bom   = "MEC-021"
-part  = "stoq:indunorm/push-in-lube-fitting#Schmieranschluss-M5-G"
+part  = "stoq:indunorm/angled-push-in-lube-fitting#Schmieranschluss-M5-W"
 sysml = "LubeFitting"
 
 [[bought-part]]
