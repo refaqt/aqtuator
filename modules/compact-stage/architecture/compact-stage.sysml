@@ -744,24 +744,36 @@ package CompactStage {
          * plain 4 mm hole of the drive-in grease nipple PB1021B. The nipple
          * has a 4 mm pin, 4.5 mm long (THK sheet A24-36). The hole axis is
          * 4.5 mm under the block top, on the centre line (N in catalogue
-         * 515-3E, A1-114 and A1-115). An Indunorm Adapter-PB1021-M5 takes
-         * the place of the nipple; its 7 mm pin goes into the hole. Whether
-         * the hole takes the full 7 mm is not confirmed. In the CAD, the
-         * frame IF_lube_port of the block joins the frame IF_block of the
-         * adapter.
+         * 515-3E, A1-114 and A1-115). Our own lube elbow takes the place
+         * of the nipple; its pin is 4 mm x 4.5 mm, like the nipple pin. How
+         * tight the pin must be in the hole is not confirmed. In the CAD,
+         * the frame IF_lube_port of the block joins the frame IF_block of
+         * the lube elbow.
          */
         attribute holeDiameter : LengthValue = 4 [mm];
     }
 
     port def LubeFittingPortInterface_v1 {
         doc /*
-         * M5 internal thread, 5 mm long, in the outer end of the Indunorm
-         * Adapter-PB1021-M5, for a tube fitting such as Indunorm
-         * Schmieranschluss-M5-G or -M5-W (Indunorm Zubehör catalogue 2014,
-         * pages 10 to 12). The frame IF_port of the adapter sits on its
-         * outer end face, Z out of the hole. No fitting is in the CAD yet.
+         * M5 tapped hole, 5.5 mm deep (tap drill 4.2 mm), in the top face
+         * of the lube elbow, for the straight tube fitting Indunorm
+         * Schmieranschluss-M5-G (thread 3.5 mm, hex 8 mm, Indunorm Zubehör
+         * catalogue 2014, page 11). In the CAD, the frame IF_port of the
+         * elbow, on its top face with Z out of the hole, joins the frame
+         * IF_port of the fitting, on its seat face.
          */
-        attribute threadDepth : LengthValue = 5 [mm];
+        attribute threadDepth : LengthValue = 5.5 [mm];
+    }
+
+    port def LubeTubeInterface_v1 {
+        doc /*
+         * Push-in connection of the lube fitting for plastic tube of 4 mm
+         * outside diameter, such as Indunorm Kunststoffschlauch-4x0,75
+         * (Indunorm Zubehör catalogue 2014, pages 11 to 13). The frame
+         * IF_tube sits on the end face of the release collar, Z out of the
+         * fitting. No tube is in the CAD yet.
+         */
+        attribute tubeOutsideDiameter : LengthValue = 4 [mm];
     }
 
     port def FittingPortInterface_v1 {
@@ -1105,10 +1117,14 @@ package CompactStage {
         part spacerEnd : WiperSpacer;
         part feltStart : WiperFelt;
         part feltEnd : WiperFelt;
-        part lubeAdapterAStart : LubeAdapter;
-        part lubeAdapterAEnd : LubeAdapter;
-        part lubeAdapterBStart : LubeAdapter;
-        part lubeAdapterBEnd : LubeAdapter;
+        part lubeElbowAStart : LubeElbow;
+        part lubeElbowAEnd : LubeElbow;
+        part lubeElbowBStart : LubeElbow;
+        part lubeElbowBEnd : LubeElbow;
+        part lubeFittingAStart : LubeFitting;
+        part lubeFittingAEnd : LubeFitting;
+        part lubeFittingBStart : LubeFitting;
+        part lubeFittingBEnd : LubeFitting;
 
         // Interfaces of the whole stage
         port machineMount : BaseMountInterface_v1;
@@ -1157,11 +1173,15 @@ package CompactStage {
         connect carriageBottom.blockBStartMount to blockBStart.mountTop;
         connect carriageBottom.blockBEndMount to blockBEnd.mountTop;
 
-        // LubeAdapter: one in the grease nipple hole of each guide block
-        connect blockAStart.lubePort to lubeAdapterAStart.block;
-        connect blockAEnd.lubePort to lubeAdapterAEnd.block;
-        connect blockBStart.lubePort to lubeAdapterBStart.block;
-        connect blockBEnd.lubePort to lubeAdapterBEnd.block;
+        // LubeElbow: one in the grease nipple hole of each guide block, with a fitting on top
+        connect blockAStart.lubePort to lubeElbowAStart.block;
+        connect blockAEnd.lubePort to lubeElbowAEnd.block;
+        connect blockBStart.lubePort to lubeElbowBStart.block;
+        connect blockBEnd.lubePort to lubeElbowBEnd.block;
+        connect lubeElbowAStart.port to lubeFittingAStart.port;
+        connect lubeElbowAEnd.port to lubeFittingAEnd.port;
+        connect lubeElbowBStart.port to lubeFittingBStart.port;
+        connect lubeElbowBEnd.port to lubeFittingBEnd.port;
         connect carriageBottom.forcerMount to forcer.mountTop;
         connect carriageBottom.motorPlugPassage to forcer.cablePlug;
 
@@ -1373,17 +1393,29 @@ package CompactStage {
         port carriageTop : ~EndWiperInterface_v1;
     }
 
-    part def LubeAdapter {
+    part def LubeElbow {
         doc /*
-         * Lubrication Adapter, bought:
-         * stoq:indunorm/grease-nipple-adapter#Adapter-PB1021-M5. From the
-         * parts library in modules/stoq/. It goes into the grease nipple
-         * hole of a guide block in place of the THK nipple, and takes an
-         * M5 tube fitting. The stage has four, one on each block, pointing
-         * to the carriage centre like the nipples did.
+         * Lube elbow, made by us: a milled brass or steel block with a pin
+         * of 4 mm x 4.5 mm that goes into the grease nipple hole of a guide
+         * block in place of the THK nipple PB1021B, and an M5 hole on top for
+         * the lube fitting. A 2 mm bore joins them inside. CAD:
+         * cad/parts/lube-elbow/. Four per stage, one on each block. The
+         * fitting points up, into carriage-bottom, which needs a pocket that
+         * is not drawn yet.
          */
         port block : ~LubePortInterface_v1;
         port port : LubeFittingPortInterface_v1;
+    }
+
+    part def LubeFitting {
+        doc /*
+         * Lube Fitting, bought:
+         * stoq:indunorm/push-in-lube-fitting#Schmieranschluss-M5-G. From the
+         * parts library in modules/stoq/. A straight push-in fitting for 4 mm
+         * plastic tube, screwed into the top of the lube elbow.
+         */
+        port port : ~LubeFittingPortInterface_v1;
+        port tube : LubeTubeInterface_v1;
     }
 
     // ---------------------------------------------------------------------
