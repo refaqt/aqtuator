@@ -402,14 +402,15 @@
     const box = el("div", { class: "svgbox" }); box.innerHTML = wiperAll ? F.cross_all : F.cross; Wp.appendChild(box);
     // each direction of travel
     const t = el("table"), h = el("thead"), hr = el("tr");
-    for (const [x, c] of [["Strip moves", ""], ["Push-down (mm)", "num"], ["Force per wiper (N)", "num"], ["Friction (N)", "num"], ["Roller 1, half (N)", "num"], ["Note", ""]]) hr.appendChild(el("th", c ? { class: c } : null, x));
+    const r1 = (w.jobs || []).some((j) => j.roller1_n != null);       // only some wiper runs give it
+    for (const [x, c] of [["Strip moves", ""], ["Push-down (mm)", "num"], ["Force per wiper (N)", "num"], ["Friction (N)", "num"]].concat(r1 ? [["Roller 1, half (N)", "num"]] : [], [["Note", ""]])) hr.appendChild(el("th", c ? { class: c } : null, x));
     h.appendChild(hr); t.appendChild(h);
     const tb = el("tbody");
     for (const j of w.jobs || []) {
       const r = el("tr"); r.appendChild(el("td", null, j.label));
-      if (j.push_max == null) { const td = el("td", { colspan: 5 }, j.error || "no result"); r.appendChild(td); }
+      if (j.push_max == null) { const td = el("td", { colspan: r1 ? 5 : 4 }, j.error || "no result"); r.appendChild(td); }
       else {
-        for (const [v, n] of [[j.push_max, 4], [j.force_per_wiper, 2], [j.friction_per_wiper, 2], [j.roller1_n, 1]]) r.appendChild(el("td", { class: "num" }, fmt(v, n)));
+        for (const [v, n] of [[j.push_max, 4], [j.force_per_wiper, 2], [j.friction_per_wiper, 2]].concat(r1 ? [[j.roller1_n, 1]] : [])) r.appendChild(el("td", { class: "num" }, fmt(v, n)));
         const note = [];
         if (j.beyond_reach) note.push(`needs more press-in than the wiper model reached (${fmt(j.reach, 2)} mm): extrapolated`);
         if (j.wiper_error) note.push(`wiper model stopped at ${fmt(j.reach, 2)} mm (the lip jams or folds)`);

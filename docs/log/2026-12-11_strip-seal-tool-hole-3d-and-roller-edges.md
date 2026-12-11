@@ -26,7 +26,7 @@ All six are in the tool, on branch `claude/eloquent-meitner-ev5sh4`
 sleeve ends, a grid 16 times finer across the strip raises the peak by 2 % only (958 to
 980 MPa). Round sleeve ends of 0.2, 0.5 and 1 mm give 985, 986 and 979 MPa. The peak sits on
 the sleeve, 1 to 3 mm in from its inner end, above roller 1. A round end only lowers the stress
-right at the end (959 to 829 MPa). So the fatigue result (1.27 to 1.31 of the limit with the
+right at the end (959 to 829 MPa). So the fatigue result (1.27 to 1.31 times the limit, 1.40 to 1.44 with the
 margin, a fail) comes from how the strip bends over the rollers. A round sleeve end does not
 solve it. The strip model is a thin sheet, so it cannot show the local contact stress of a
 truly sharp edge in the steel surface. The edge radius is now an input; its default of 0.5 mm

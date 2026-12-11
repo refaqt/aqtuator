@@ -28,7 +28,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import design   # noqa: E402
 
-WORK = HERE.parent.parent / "results" / HERE.name / "work" / "surrogate"
+# one folder per model version, so a new model never reuses runs of the old one
+WORK = HERE.parent.parent / "results" / HERE.name / "work" / f"surrogate-{design.VERSION}"
+# grid across the strip at the sleeve ends: 0.6 mm instead of the default (a third of the
+# edge radius). The edge study (checks.py --edge, 2026-12-11) gives a peak stress 1.6 % lower
+# with 0.6 mm at a 0.5 mm edge, and the runs take much less time.
+GRID_EDGE = 0.6
 AXES = {
     "t": [0.15, 0.20, 0.25, 0.30],
     "pull": [110.0, 190.0, 270.0, 350.0, 430.0],
@@ -67,9 +72,9 @@ def run_line(points):
             continue
         t0 = time.time()
         try:
-            r = design.evaluate(dict(pt, mesh=2.0), parts=("strip", "wiper"))
+            r = design.evaluate(dict(pt, mesh=2.0), parts=("strip", "wiper"), grid_edge=GRID_EDGE)
             g = design.strip_cfg(design.fill(dict(pt)))["geometry"]
-            cfg, s, raw = design.solve_strip(design.fill(dict(pt, mesh=2.0)))
+            cfg, s, raw = design.solve_strip(design.fill(dict(pt, mesh=2.0)), grid_edge=GRID_EDGE)
             _, aux = design.strip_metrics(design.fill(dict(pt)), cfg, raw)
             fld = design.field_for_page(aux, g, N_X, N_Y)
             rec = {"point": pt, "strip": r["strip"], "wiper": {k: r.get("wiper", {}).get(k) for k in WIPER},
