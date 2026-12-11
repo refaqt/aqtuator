@@ -121,6 +121,7 @@ the drive for each payload.
 | Cooling block | 1 | Brings the cooling water from the forcer to the side of the carriage. Printed. | [`cad/parts/cooling-block/`](cad/parts/cooling-block/) |
 | Motor cable clamp | 1 | Holds the motor cable where it leaves the carriage. | [`cad/parts/motor-cable-clamp/`](cad/parts/motor-cable-clamp/) |
 | Read head cable clamp | 1 | Holds the encoder cable where it leaves the carriage. | [`cad/parts/read-head-cable-clamp/`](cad/parts/read-head-cable-clamp/) |
+| Lube elbow | 4 | Takes the place of the grease nipple of each guide block. Its 4 mm pin goes through the QZ lubricator into the nipple hole; the M5 hole on top takes the lubrication fitting. Milled brass or steel. | [`cad/parts/lube-elbow/`](cad/parts/lube-elbow/) |
 
 One seal strip roller is a sub-assembly: [`cad/assemblies/roller/`](cad/assemblies/roller/). The
 whole stage is [`cad/assemblies/compact-stage/`](cad/assemblies/compact-stage/).
@@ -133,7 +134,9 @@ numbers are from the SysML model and the bill of materials (BOM).
 | Part | Qty | Make and type |
 | --- | --- | --- |
 | Guide rail | 2 | THK SSR15X, 418 mm long, for M4 bolts (SSR15X-418LY) |
-| Guide block | 4 | THK SSR15XV1UU short block with end seals; grease nipples to the carriage centre |
+| Guide block | 4 | THK SSR15XV1UU short block with end seals; grease port to the carriage centre |
+| QZ lubricator | 4 | THK QZ on the end of each guide block that faces the carriage centre; makes the block 9.5 mm longer. Order the blocks with one QZ (order code not confirmed) |
+| Lubrication fitting | 4 | Indunorm Schmieranschluss-M5-G, straight push-in fitting for 4 mm tube, on top of each lube elbow |
 | Linear motor forcer | 1 | MAXWELL MK21, iron core, three phase |
 | Magnet track | 2 | MAXWELL MK2-180, 180 mm long |
 | Encoder read head | 1 | RSF Elektronik AK MC 15 B, absolute, BiSS C, 0.1 µm step |
@@ -146,7 +149,7 @@ numbers are from the SysML model and the bill of materials (BOM).
 | Screws | — | ISO 10642 countersunk screws: M4 preload screws, M4 rail pin screws, M3 clamp screws, M2.5 cooling block screws |
 
 The BOM in [`bom/bom.csv`](bom/bom.csv) lists the encoder, the dampers, the roller parts, the magnet
-strips, the cooling parts and some screws. It does not list the guide rails, the guide blocks and
+strips, the cooling parts, the lubrication fittings, the QZ lubricators and some screws. It does not list the guide rails, the guide blocks and
 the linear motor yet. The SysML model and the CAD assembly do hold them.
 
 ## Where to find what

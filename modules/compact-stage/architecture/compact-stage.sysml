@@ -738,6 +738,60 @@ package CompactStage {
         attribute grooveDepth : LengthValue = 1.1 [mm];
     }
 
+    port def LubePortInterface_v1 {
+        doc /*
+         * The grease port on the end face of a THK SSR15XV1UU block: the
+         * plain 4 mm hole of the drive-in grease nipple PB1021B. The nipple
+         * has a 4 mm pin, 4.5 mm long (THK sheet A24-36). The hole axis is
+         * 4.5 mm under the block top, on the centre line (N in catalogue
+         * 515-3E, A1-114 and A1-115). Our own lube elbow takes the place
+         * of the nipple; its pin is 4 mm x 4.5 mm, like the nipple pin. How
+         * tight the pin must be in the hole is not confirmed. In the CAD,
+         * the frame IF_lube_port of the block joins the frame IF_block of
+         * the QZ lubricator (since 2026-12-11; before, of the lube elbow).
+         */
+        attribute holeDiameter : LengthValue = 4 [mm];
+    }
+
+    port def LubePortInterface_v2 {
+        doc /*
+         * The grease port of a guide block with a THK QZ lubricator on its
+         * end: a 4 mm hole on the nipple axis, through the 9.5 mm QZ and on
+         * into the 4.5 mm nipple hole of the block (catalogue 515-3E, A1-114
+         * and A1-592). THK said by phone on 2026-12-11 that the port may go
+         * through the QZ; this is not yet in writing. The hole size in the
+         * QZ is our estimate. Changed from v1: the port is on the outer face
+         * of the QZ, so the pin that goes in must be 14 mm long, not 4.5 mm.
+         * In the CAD, the frame IF_lube_port of the QZ joins the frame
+         * IF_block of the lube elbow.
+         */
+        attribute holeDiameter : LengthValue = 4 [mm];
+        attribute holeDepth : LengthValue = 14 [mm];
+    }
+
+    port def LubeFittingPortInterface_v1 {
+        doc /*
+         * M5 tapped hole, 5.5 mm deep (tap drill 4.2 mm), in the top face
+         * of the lube elbow, for the straight tube fitting Indunorm
+         * Schmieranschluss-M5-G (thread 3.5 mm, hex 8 mm, Indunorm Zubehör
+         * catalogue 2014, page 11). In the CAD, the frame IF_port of the
+         * elbow, on its top face with Z out of the hole, joins the frame
+         * IF_port of the fitting, on its seat face.
+         */
+        attribute threadDepth : LengthValue = 5.5 [mm];
+    }
+
+    port def LubeTubeInterface_v1 {
+        doc /*
+         * Push-in connection of the lube fitting for plastic tube of 4 mm
+         * outside diameter, such as Indunorm Kunststoffschlauch-4x0,75
+         * (Indunorm Zubehör catalogue 2014, pages 11 to 13). The frame
+         * IF_tube sits on the end face of the release collar, Z out of the
+         * fitting. No tube is in the CAD yet.
+         */
+        attribute tubeOutsideDiameter : LengthValue = 4 [mm];
+    }
+
     port def FittingPortInterface_v1 {
         doc /*
          * M5 thread tapped in the printed head of the cooling block, 5 mm
@@ -910,9 +964,11 @@ package CompactStage {
          * A bought guide block: THK SSR15XV1UU, the short SSR block with
          * end seals and a grease nipple. It runs on the SSR15X rail. It
          * comes from the parts library in modules/stoq/. The stage has
-         * four.
+         * four. Each is ordered with a THK QZ lubricator on the end that
+         * faces the middle of the carriage (the QzLubricator part).
          */
         port mountTop : ~BlockMountInterface_v3;
+        port lubePort : LubePortInterface_v1;
     }
 
     part def Forcer {
@@ -1078,6 +1134,18 @@ package CompactStage {
         part spacerEnd : WiperSpacer;
         part feltStart : WiperFelt;
         part feltEnd : WiperFelt;
+        part qzAStart : QzLubricator;
+        part qzAEnd : QzLubricator;
+        part qzBStart : QzLubricator;
+        part qzBEnd : QzLubricator;
+        part lubeElbowAStart : LubeElbow;
+        part lubeElbowAEnd : LubeElbow;
+        part lubeElbowBStart : LubeElbow;
+        part lubeElbowBEnd : LubeElbow;
+        part lubeFittingAStart : LubeFitting;
+        part lubeFittingAEnd : LubeFitting;
+        part lubeFittingBStart : LubeFitting;
+        part lubeFittingBEnd : LubeFitting;
 
         // Interfaces of the whole stage
         port machineMount : BaseMountInterface_v1;
@@ -1125,6 +1193,21 @@ package CompactStage {
         connect carriageBottom.blockAEndMount to blockAEnd.mountTop;
         connect carriageBottom.blockBStartMount to blockBStart.mountTop;
         connect carriageBottom.blockBEndMount to blockBEnd.mountTop;
+
+        // QzLubricator: one on the centre end of each guide block
+        connect blockAStart.lubePort to qzAStart.block;
+        connect blockAEnd.lubePort to qzAEnd.block;
+        connect blockBStart.lubePort to qzBStart.block;
+        connect blockBEnd.lubePort to qzBEnd.block;
+        // LubeElbow: one through each QZ into the grease nipple hole, with a fitting on top
+        connect qzAStart.lubePort to lubeElbowAStart.block;
+        connect qzAEnd.lubePort to lubeElbowAEnd.block;
+        connect qzBStart.lubePort to lubeElbowBStart.block;
+        connect qzBEnd.lubePort to lubeElbowBEnd.block;
+        connect lubeElbowAStart.port to lubeFittingAStart.port;
+        connect lubeElbowAEnd.port to lubeFittingAEnd.port;
+        connect lubeElbowBStart.port to lubeFittingBStart.port;
+        connect lubeElbowBEnd.port to lubeFittingBEnd.port;
         connect carriageBottom.forcerMount to forcer.mountTop;
         connect carriageBottom.motorPlugPassage to forcer.cablePlug;
 
@@ -1334,6 +1417,45 @@ package CompactStage {
          * cad/parts/wiper-felt/. Two per stage.
          */
         port carriageTop : ~EndWiperInterface_v1;
+    }
+
+    part def LubeElbow {
+        doc /*
+         * Lube elbow, made by us: a milled brass or steel block with a pin
+         * of 4 mm x 14 mm that goes through the QZ lubricator into the grease
+         * nipple hole of a guide block in place of the THK nipple PB1021B,
+         * and an M5 hole on top for
+         * the lube fitting. A 2 mm bore joins them inside. CAD:
+         * cad/parts/lube-elbow/. Four per stage, one on each block. The
+         * fitting points up, into carriage-bottom, which needs a pocket that
+         * is not drawn yet.
+         */
+        port block : ~LubePortInterface_v2;
+        port port : LubeFittingPortInterface_v1;
+    }
+
+    part def QzLubricator {
+        doc /*
+         * QZ Lubricator, bought: stoq:thk/qz-lubricator#SSR15X-QZ. THK fits
+         * it on the end of the guide block that faces the middle of the
+         * carriage. It feeds oil to the rail raceway, beside the grease. It
+         * makes the block 9.5 mm longer (catalogue 515-3E, A1-114 and
+         * A1-592). The grease port goes through it. The THK order code for
+         * a block with a QZ on one end only is not confirmed.
+         */
+        port block : ~LubePortInterface_v1;
+        port lubePort : LubePortInterface_v2;
+    }
+
+    part def LubeFitting {
+        doc /*
+         * Lube Fitting, bought:
+         * stoq:indunorm/push-in-lube-fitting#Schmieranschluss-M5-G. From the
+         * parts library in modules/stoq/. A straight push-in fitting for 4 mm
+         * plastic tube, screwed into the top of the lube elbow.
+         */
+        port port : ~LubeFittingPortInterface_v1;
+        port tube : LubeTubeInterface_v1;
     }
 
     // ---------------------------------------------------------------------
