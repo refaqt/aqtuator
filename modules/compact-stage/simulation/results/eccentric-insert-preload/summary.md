@@ -66,6 +66,54 @@ pin (300 MPa used), the hardness of the rail side, and the VDI 2230 slip factor 
 alternating load. The case shows "stale" in `doqs check`: the full run needs the finite element
 results in `work/`, which are not in Git.
 
+## Eccentric clamping screw: method
+
+Question of 2026-12-11: can one NBK SLEC-B clamping screw take the place of each rail pin and
+its countersunk screw? The head of this screw is off its axis by 0.4 mm. A ground guide under the
+head sits in an H8 bore in the floor. Turning the screw moves the side of the head against the
+rail like a cam.
+
+- **Hand model** (`eccentric_screw.py`, inputs in `[settings.eccentric_screw]`). Sizes from the
+  NBK catalogue, page 696. The torque is taken by the cam lever (0.4 mm × sin θ), the friction of
+  the head on the rail and the friction of the guide in its bore. The guide is a rigid pin in the
+  bore. Hertz line contact of the head on the rail, as for the pins.
+- **Every combination** of friction (0.08, 0.125, 0.16), bore position (NBK tolerance +0.3 mm)
+  and head height (on the floor, or one thread pitch above it) is checked at the design torque.
+  "Service" adds the 125 N share of the 500 N side load to the highest preload.
+- **The friction values are estimates.** Page 696 gives no torque or force data. The model also
+  assumes the head does not seat on the floor; this is not confirmed by NBK.
+
+## Eccentric clamping screw: result
+
+Run of 2026-12-11 with SLEC-M4-B at 0.4 N·m. Not part of a full `doqs sim run` yet.
+
+- **About the same force as a pin, at about half the torque.** 265 N at 0.4 N·m (µ 0.125); a pin
+  gives 273 N at 0.75 N·m. Over all friction and tolerance cases: 193 to 433 N. The lowest force is
+  1.5 times the 125 N needed per screw.
+- **The screw does not turn back.** Friction holds the head 1.9 times or more against the turning
+  moment of the rail force.
+- **Equal torque on both sides of the second rail:** the two forces can differ by 239 N (pins:
+  235 N). One rail screw grips 354 N, so the rail does not shift (ratio 0.68).
+- **The guide and the bore are not the limit:** 41 % of the 7075 yield in the bore, 14 % in the
+  guide.
+- **The limit is the contact of the head on the rail.** The contact band is short: 1.85 mm (the
+  head is 3 mm high, the flat side of the rail starts 0.85 mm above the floor, 0.3 mm edge break
+  estimated). At the highest preload (433 N, µ 0.08) the contact is at first yield (100 %); with
+  the service load it reaches 113 %. At the nominal force it is at 78 %. First yield of the
+  10.9 head is the limit used here; the hardness of the rail side is not confirmed.
+- **Fails: the thread comes out under the base.** Guide 5 mm and thread 7 mm need 12 mm. The
+  floor is 10 mm, so the thread end stands 2.0 mm below the base underside. NBK does not offer a
+  shorter screw (page 696).
+- **Fits under the blocks:** 0.8 mm free, even with the head one pitch (0.7 mm) above the floor.
+- **The lands must be cut back.** The head reaches 7.35 mm from the rail side. The pin-side edge
+  of each land is at 6.10 mm now.
+- **Other sizes:** M3 ends flush with the base underside, but its contact band is 1.35 mm and the
+  contact reaches 137 % in service. M5 hits the guide blocks (−0.3 mm).
+
+**Not confirmed:** all friction values, the edge break of the head, whether the head seats on the
+floor, that ISO 898-1 class 10.9 values apply to the NBK screw, and the hardness of the rail side.
+Ask NBK for torque and force data.
+
 ## Older concept: eccentric insert (not feasible)
 
 Result of 2026-12-03: it lines up the block, but it gives no real preload against the

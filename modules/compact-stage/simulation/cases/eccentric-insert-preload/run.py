@@ -11,8 +11,9 @@ Stages (DOQS_STAGE):
   not change since its result in work/ is reused; set FEA_FORCE=1 to run all.
 - `post`: report again from the finite element results in work/.
 
-Every stage also runs the rail pin model (rail_pin.py), which needs no
-finite element run. `python3 rail_pin.py` runs it alone.
+Every stage also runs the rail pin model (rail_pin.py) and the eccentric
+clamping screw model (eccentric_screw.py), which need no finite element run.
+`python3 rail_pin.py` and `python3 eccentric_screw.py` run them alone.
 
 Writes results/eccentric-insert-preload/outputs.json (read by doqs), and
 results/eccentric-insert-preload/web.json (read by the results page export).
@@ -38,6 +39,7 @@ WORK = RESULTS / "work"
 STAGE = os.environ.get("DOQS_STAGE", "all")
 sys.path.insert(0, str(HERE))
 
+import eccentric_screw  # noqa: E402
 import fea    # noqa: E402
 import model  # noqa: E402
 import post   # noqa: E402
@@ -281,6 +283,7 @@ def all_fea(preload):
 
 def main():
     pin_values, pin_res = rail_pin.main()
+    ecc_values, ecc_res = eccentric_screw.main()
     ana = analytical()
     p = ana["params"]
     preload = ana["sweep"][0]["preload_n"]
@@ -314,8 +317,9 @@ def main():
         "mesh_check_shear_change": round(fine["screw_shear_n"] / ref_coarse["screw_shear_n"] - 1, 4),
         "mesh_check_exit_vm_change": round(fine["screw_exit"]["vm_mpa"] / ref_coarse["screw_exit"]["vm_mpa"] - 1, 4),
     }
-    values = {**pin_values, **values}
+    values = {**pin_values, **ecc_values, **values}
     web = {"analytical": ana, "fea": {k: v for k, v in fe.items()}, "values": values, "rail_pin": pin_res,
+           "eccentric_screw": ecc_res,
            "settings": S, "fea_settings": F}
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / "web.json").write_text(json.dumps(web, separators=(",", ":"), default=str))

@@ -266,3 +266,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-11 | [Our own lube elbow and an Indunorm fitting on each guide block](2026-12-11_lube-elbow-and-fitting-on-the-guide-blocks.md) | mechanical engineering, purchasing | 3 |
 | 2026-12-11 | [A QZ lubricator on the centre end of each guide block](2026-12-11_qz-lubricator-on-the-guide-blocks.md) | mechanical engineering, purchasing | 4 |
 | 2026-12-11 | [Seal strip tool: the preload hole in 3D dents at the first pull; the stress peak at the rollers is real, not made by the sharp sleeve edge](2026-12-11_strip-seal-tool-hole-3d-and-roller-edges.md) | engineering, simulation, software |  |
+| 2026-12-11 | [Eccentric clamping screw in place of the rail pins](2026-12-11_eccentric-clamping-screw-for-the-rails.md) | engineering, simulation |  |
