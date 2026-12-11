@@ -4,7 +4,7 @@
 
 The strip end is a solid sheet (bricks through the thickness), half of it: the pull line
 is a symmetry plane. The pull acts on the far end. There is no screw body and no contact
-search (the idea of Niels Bosmans, 2026-12-11):
+search (this set-up was asked for on 2026-12-11):
 
 - Screw: every node of the hole wall, and of the top face near the hole, has a one-sided
   link (CalculiX GAPUNI) along the normal of the 90 degree cone of the ISO 10642 head.

@@ -67,7 +67,7 @@ python modules/compact-stage/simulation/cases/strip-seal-design/run.py --optimiz
 
 | File | What it does |
 | --- | --- |
-| `strip3d.py` | The strip in 3D: a thin sheet with large deflection, pulled over the roller sleeves, with contact to the carriage and the base, gravity and the magnets. Our own solver: about 1 minute for a first run, seconds for the next one |
+| `strip3d.py` | The strip in 3D: a thin sheet with large deflection, pulled over the roller sleeves, with contact to the carriage and the base, gravity and the magnets. Our own solver: about 3 to 4 minutes for a first run (the grid is finer at the sleeve ends since 2026-12-11), seconds for the next one |
 | `life.py` | Fatigue of the strip (rainflow count, Goodman, Basquin) |
 | `screw3d.py` | The hole for the preload screw in 3D (see below). About 5 minutes the first time, then stored |
 | `screw_fe.py` | The hole for the preload screw as a sheet in 2D: contact model in CalculiX, steel with yield, load and unload. Kept as a check against the Hertz formula |
@@ -93,6 +93,49 @@ patches. It also served as the reference for the new strip model.
 - **Grid size.** A finer grid changes the main results by a few percent (`python checks.py --grid`).
 
 The steel strip itself is not measured yet.
+
+## The preload hole in 3D
+
+`screw3d.py` models the strip end round the countersunk preload screw as a solid sheet (half
+of it, cut on the pull line). It has no screw body:
+
+- **Screw.** The nodes of the hole edge may slide along the 90° cone of the ISO 10642 head, but
+  not into it. No friction.
+- **Support.** The base holds the underside of the strip in z, outside the countersink and
+  before the cavity in the base. Inside the countersink the strip has no support.
+- **Load.** The full pull, then back to 2 % of it. What stays is the permanent deformation.
+
+First result for the default design (270 N pull, 0.25 mm strip, 2026-12-11): the cone pushes
+the hole edge down with about the same force as the pull. Between the hole edge and the edge of
+the countersink the strip has no support, so it bends down and yields. The hole edge goes down
+0.80 mm under load and 0.56 mm of that stays. The hole becomes 0.11 mm longer for good. So the
+strip gets a permanent dent into the countersink at the first pull. The sheet model in 2D did
+not show this, because it has no push down.
+
+Left out, so treat the numbers as a first estimate: friction on the cone (it lowers the push
+down), the end clamp on top of the strip, and the 7° slope of the ramp. The largest plastic
+strain sits at the sharp corner where the cone first touches, so that one number depends on
+the mesh. The hole growth and the dent depth depend on it much less.
+
+## The stress at the roller sleeve ends
+
+The CAD sleeve is a plain cut tube with a sharp end. A rigid support that ends in a sharp edge
+can make a stress peak in a thin plate that keeps rising when the grid gets finer. That peak
+would come from the model, not from the steel. So `python checks.py --edge` runs the sharp end
+on finer and finer grids, and then round ends of 0.2, 0.5 and 1 mm. The table is in
+`results/strip-seal-design/edge_study.md`.
+
+The study is running; its answer will be added here.
+
+The new input `roller_edge_r` (rollers group) sets the edge radius of the sleeve. Its default,
+0.5 mm, is **not confirmed**: measure the real sleeves.
+
+## Not ported from the old tools
+
+- The "Check (slow)" button of the old wiper page: a CalculiX run of about 15 minutes of the
+  whole wiper against the strip. Run `legacy/wiper-strip-deflection/` for it.
+- The simplified web model has no wiper figures and no 3D hole: the page says "run the full
+  model" there.
 
 ## Refresh the simplified model
 
