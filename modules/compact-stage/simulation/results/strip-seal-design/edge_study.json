@@ -1,0 +1,182 @@
+[
+ {
+  "edge_r": 0.0,
+  "grid_at_end": 2.4,
+  "grid": [
+   82,
+   22
+  ],
+  "stress_peak": 958.2910935729399,
+  "stress_peak_at": [
+   12.86338057217285,
+   166.3
+  ],
+  "stress_sleeve_end": 958.2910935729399,
+  "stress_elsewhere": 877.9847876578768,
+  "fatigue_amp": 981.183120232673,
+  "fatigue_use": 1.2660427357840942,
+  "fatigue_at_y": 166.3,
+  "roller1_force": 87.40373434318406,
+  "roller2_force": 69.81632666898058
+ },
+ {
+  "edge_r": 0.0,
+  "grid_at_end": 1.2,
+  "grid": [
+   82,
+   25
+  ],
+  "stress_peak": 956.7232298997224,
+  "stress_peak_at": [
+   12.860167743820178,
+   166.3
+  ],
+  "stress_sleeve_end": 956.7232298997224,
+  "stress_elsewhere": 949.0923178543374,
+  "fatigue_amp": 986.5961875547765,
+  "fatigue_use": 1.2730273387803568,
+  "fatigue_at_y": 166.3,
+  "roller1_force": 87.14332516522572,
+  "roller2_force": 69.51191180024543
+ },
+ {
+  "edge_r": 0.0,
+  "grid_at_end": 0.6,
+  "grid": [
+   82,
+   32
+  ],
+  "stress_peak": 959.565669524125,
+  "stress_peak_at": [
+   12.862861190668154,
+   167.67312885709467
+  ],
+  "stress_sleeve_end": 954.3633423189385,
+  "stress_elsewhere": 959.565669524125,
+  "fatigue_amp": 987.6010487218703,
+  "fatigue_use": 1.2743239338346712,
+  "fatigue_at_y": 167.67312885709467,
+  "roller1_force": 86.79572162997093,
+  "roller2_force": 69.21282310304738
+ },
+ {
+  "edge_r": 0.0,
+  "grid_at_end": 0.3,
+  "grid": [
+   82,
+   40
+  ],
+  "stress_peak": 963.9353406829475,
+  "stress_peak_at": [
+   12.861081863791165,
+   167.4889632137572
+  ],
+  "stress_sleeve_end": 949.2436335434078,
+  "stress_elsewhere": 963.9353406829475,
+  "fatigue_amp": 994.6632747962142,
+  "fatigue_use": 1.2834364836080183,
+  "fatigue_at_y": 167.4889632137572,
+  "roller1_force": 86.82298013778691,
+  "roller2_force": 69.11742932400428
+ },
+ {
+  "edge_r": 0.0,
+  "grid_at_end": 0.15,
+  "grid": [
+   82,
+   49
+  ],
+  "stress_peak": 979.7526196697692,
+  "stress_peak_at": [
+   12.861311777103296,
+   167.65384649946114
+  ],
+  "stress_sleeve_end": 970.6039576625163,
+  "stress_elsewhere": 979.7526196697692,
+  "fatigue_amp": 1010.190627918475,
+  "fatigue_use": 1.3034717779593226,
+  "fatigue_at_y": 167.65384649946114,
+  "roller1_force": 90.2680299253206,
+  "roller2_force": 69.30122189558453
+ },
+ {
+  "edge_r": 0.2,
+  "grid_at_end": 0.06666666666666667,
+  "grid": [
+   82,
+   59
+  ],
+  "stress_peak": 984.6369008120698,
+  "stress_peak_at": [
+   12.86096582142239,
+   167.8900922504562
+  ],
+  "stress_sleeve_end": 959.2603899814278,
+  "stress_elsewhere": 984.6369008120698,
+  "fatigue_amp": 1015.364740805893,
+  "fatigue_use": 1.3101480526527651,
+  "fatigue_at_y": 167.8900922504562,
+  "roller1_force": 90.23101959613278,
+  "roller2_force": 68.99993885004635
+ },
+ {
+  "edge_r": 0.5,
+  "grid_at_end": 0.16666666666666666,
+  "grid": [
+   82,
+   47
+  ],
+  "stress_peak": 985.914936245882,
+  "stress_peak_at": [
+   12.86151242452314,
+   168.4299015425
+  ],
+  "stress_sleeve_end": 918.078336122451,
+  "stress_elsewhere": 985.914936245882,
+  "fatigue_amp": 1017.1084469863616,
+  "fatigue_use": 1.3123979961114343,
+  "fatigue_at_y": 167.80994569932665,
+  "roller1_force": 89.54475421826423,
+  "roller2_force": 68.68047399183149
+ },
+ {
+  "edge_r": 1.0,
+  "grid_at_end": 0.3,
+  "grid": [
+   82,
+   40
+  ],
+  "stress_peak": 979.0096196391447,
+  "stress_peak_at": [
+   12.86075803385025,
+   168.9947150973252
+  ],
+  "stress_sleeve_end": 828.8136787362627,
+  "stress_elsewhere": 979.0096196391447,
+  "fatigue_amp": 1009.9363895591138,
+  "fatigue_use": 1.3031437284633727,
+  "fatigue_at_y": 168.14363794574328,
+  "roller1_force": 86.24129930350198,
+  "roller2_force": 68.08165364014624
+ },
+ {
+  "edge_r": 0.5,
+  "grid_at_end": 0.6,
+  "grid": [
+   82,
+   32
+  ],
+  "stress_peak": 970.2418431453307,
+  "stress_peak_at": [
+   12.858676208501612,
+   167.67312885709467
+  ],
+  "stress_sleeve_end": 905.9932210606246,
+  "stress_elsewhere": 970.2418431453307,
+  "fatigue_amp": 1003.0433353421356,
+  "fatigue_use": 1.2942494649575944,
+  "fatigue_at_y": 167.67312885709467,
+  "roller1_force": 86.34493784066102,
+  "roller2_force": 68.62721849536901
+ }
+]

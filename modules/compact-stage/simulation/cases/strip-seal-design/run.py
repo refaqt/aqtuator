@@ -37,6 +37,12 @@ def _value(text):
         return text
 
 
+def _deg(v):
+    """Angle of a force [x, z] from vertical, in degrees (+: towards +x)."""
+    import math
+    return f"{math.degrees(math.atan2(v[0], abs(v[1]))):+.0f}°"
+
+
 def _num(v, digits=3):
     return f"{v:.{digits}f}" if isinstance(v, float) else str(v)
 
@@ -60,9 +66,32 @@ def summary(res, chk, opt, seconds):
           f"{m['gap_bottom_at'][0]:.0f} mm and {abs(m['gap_bottom_at'][1] - 105):.0f} mm.",
           f"- Force per roller sleeve: {m['roller1_force']:.0f} N (rollers 1, 4), {m['roller2_force']:.0f} N (rollers 2, 3). "
           f"Per bearing: {m['bearing_load']:.0f} N.",
-          f"- Highest stress {m['stress_peak']:.0f} MPa. Fatigue amplitude {m['fatigue_amp']:.0f} MPa against a limit of "
+          f"- Direction of the force of the strip on a sleeve: roller 1 {_deg(m['roller1_vec'])}, roller 2 {_deg(m['roller2_vec'])} "
+          "from vertical (+: towards the carriage middle).",
+          f"- Highest stress {m['stress_peak']:.0f} MPa, {m['stress_peak_at'][0]:.1f} mm from the carriage end face and "
+          f"{m['stress_peak_at'][1] - 105 - p['roller_y']:+.1f} mm from the inner end of the roller sleeve. Within 1 mm of a sleeve "
+          f"end {m['stress_sleeve_end']:.0f} MPa, elsewhere {m['stress_elsewhere']:.0f} MPa. Sleeve ends rounded with "
+          f"{p['roller_edge_r']:g} mm (not confirmed).",
+          f"- Fatigue amplitude {m['fatigue_amp']:.0f} MPa against a limit of "
           f"{m['fatigue_limit']:.0f} MPa, worst at y = {m['fatigue_at_y']:.0f} mm.",
           f"- On the wiper line the strip middle is {m['wiper_line_low']:.2f} mm below the base top."]
+    s3 = res.get("screw3d")
+    if s3 and s3.get("collapse"):
+        L += ["", "## Preload hole in 3D (countersunk screw)", "",
+              f"- The model carried {s3['load_reached']:.0%} of the pull and then found no balance: the strip next to "
+              "the hole yields through. **The hole deforms permanently.**"]
+    elif s3:
+        L += ["", "## Preload hole in 3D (countersunk screw)", "",
+              f"- Highest stress under load {s3['von_mises_peak']:.0f} MPa; yield strength {s3['yield_strength']:.0f} MPa.",
+              f"- Largest permanent strain {100 * s3['plastic_strain_peak']:.2f} % (limit 0.2 %). "
+              f"The hole stays {s3['permanent_um']:.0f} µm longer after the load is taken away "
+              f"({s3['hole_growth_loaded_um']:.0f} µm under load).",
+              f"- The hole edge at the screw goes down {s3['corner_down_loaded_um']:.0f} µm under load and stays "
+              f"{s3['corner_down_permanent_um']:.0f} µm down. The cone touches the edge over ±{s3['contact_angle_deg']:.0f}°.",
+              f"- Verdict: {'the hole deforms permanently' if s3['permanent'] else 'no permanent deformation by the 0.2 % rule'}.",
+              "- Why: the 45° cone pushes the edge outwards and down with the same force. Between the hole and the "
+              f"countersink edge in the base ({s3['support_r_csk']:.2f} mm from the screw axis) the strip has no support.",
+              "- Left out: the 7° slope of the ramp, the end clamp on top, the slots round the clamp bosses, friction."]
     s = res.get("screw")
     if s and s.get("collapse"):
         L += ["", "## Preload hole (countersunk screw)", "",
@@ -70,7 +99,7 @@ def summary(res, chk, opt, seconds):
               f"the hole yields through. **The hole deforms permanently.**",
               f"- Hertz formula: {s['hertz_pressure']:.0f} MPa contact pressure; yield strength {s['yield_strength']:.0f} MPa."]
     elif s:
-        L += ["", "## Preload hole (countersunk screw)", "",
+        L += ["", "## Preload hole, sheet model (2D)", "",
               f"- Highest contact pressure {s['pressure_peak']:.0f} MPa (Hertz formula {s['hertz_pressure']:.0f} MPa); "
               f"yield strength {s['yield_strength']:.0f} MPa.",
               f"- Largest permanent strain {100 * s['plastic_strain_peak']:.3f} % (limit 0.2 %). "
@@ -98,6 +127,10 @@ def summary(res, chk, opt, seconds):
           "- The magnet pull under the strip edges (0.005 N/mm²) is an estimate.",
           "- The steel strip itself is not measured yet. Only the paper test confirms the shape across the width.",
           "- Wiper: felt stiffness, the HEMW lip shape and the friction values are not confirmed (see the README).",
+          "- The round edge at the ends of the roller sleeves (input roller_edge_r): the CAD sleeve is a plain cut tube. "
+          "See the edge study in the README for how much it matters.",
+          "- Preload hole in 3D: the countersink (9.82 mm at the base top) and the cavity edge come from the CAD logs of "
+          "2026-11-20 and 2026-11-24; the cone slides without friction.",
           "", f"Run time {seconds:.0f} s. Model: strip3d {res['model']['version']}, grid {res['model']['grid']}; {engine.solvers()}.", ""]
     return "\n".join(L)
 

@@ -1,6 +1,6 @@
 {
  "schema": "strip-seal-design-v1",
- "tool_version": "1.0",
+ "tool_version": "1.1",
  "how_to_use": "For each row with change true: set cad_parameter in modules/compact-stage/cad/params/default.csv to 'design'. A row without cad_parameter names the CAD feature to move instead. Then run the normal parameter sync in FreeCAD (never edit a .FCStd file directly) and ./doqs.sh pre-pr. The optimiser does not check the CAD geometry: check the pockets and walls after the change.",
  "parameters": [
   {
@@ -81,6 +81,16 @@
    "feature": "roller pockets across the width (sleeve y 166.3 to 184.7)",
    "cad_now": 61.3,
    "design": 61.3,
+   "change": false
+  },
+  {
+   "input": "roller_edge_r",
+   "label": "Round edge at each end of a roller sleeve",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "roller-sleeve ends: the CAD has a plain cut tube with sharp ends. 0.5 mm is not confirmed: set the edge on the sleeve drawing",
+   "cad_now": 0.5,
+   "design": 0.5,
    "change": false
   },
   {
@@ -216,42 +226,65 @@
  ],
  "results": {
   "strip": {
-   "gap_top": -0.00013403430048697373,
+   "gap_top": -0.00014180498700966382,
    "gap_top_at": [
-    75.00035749802335,
+    75.00037263230789,
     105.0
    ],
-   "gap_bottom": -0.0012095122218482857,
+   "gap_bottom": -0.0011788607430105458,
    "gap_bottom_at": [
-    49.09942257316082,
-    141.8
+    49.09925075745714,
+    144.60469162816347
    ],
-   "roller1_force": 86.01292340400823,
-   "roller2_force": 68.01457072855644,
-   "bearing_load": 43.00646170200412,
-   "carriage_top_force": 25.387824699429114,
-   "carriage_bottom_force": 22.501979203257157,
-   "end_draw_in": 2.0095400775781433,
-   "bump_roller1": 0.5191916932552942,
-   "bump_roller2": -0.09837842040602851,
+   "roller1_force": 89.54475421826423,
+   "roller2_force": 68.68047399183149,
+   "bearing_load": 44.772377109132115,
+   "roller1_vec": [
+    -15.753602098609681,
+    89.54475421826423
+   ],
+   "roller2_vec": [
+    15.612575854440706,
+    -68.68047399183149
+   ],
+   "carriage_top_vec": [
+    -0.0,
+    6.46164279382562
+   ],
+   "carriage_bottom_vec": [
+    0.197258209345002,
+    -5.791402263364861
+   ],
+   "carriage_top_force": 25.84657117530248,
+   "carriage_bottom_force": 23.165609053459445,
+   "end_draw_in": 2.008422564632871,
+   "bump_roller1": 0.499165907287221,
+   "bump_roller2": -0.09933843486086147,
    "wiper_line_x": 2.5999999999999996,
-   "wiper_line_low": 1.1614644510237397,
-   "wiper_line_edge": 0.12860582677785715,
-   "stress_peak": 1005.1832228520549,
-   "yield_use": 0.5089535305580025,
-   "fatigue_amp": 1038.2056953276197,
+   "wiper_line_low": 1.1509579875113545,
+   "wiper_line_edge": 0.09986289291088468,
+   "stress_peak_at": [
+    12.86151242452314,
+    168.4299015425
+   ],
+   "stress_sleeve_end": 918.078336122451,
+   "stress_elsewhere": 985.914936245882,
+   "roller_edge_r": 0.5,
+   "stress_peak": 985.914936245882,
+   "yield_use": 0.4991974360738643,
+   "fatigue_amp": 1017.1084469863616,
    "fatigue_limit": 775.0,
-   "fatigue_use": 1.3396202520356382,
-   "fatigue_life": 137532.0286319307,
-   "fatigue_at_y": 168.36,
+   "fatigue_use": 1.3123979961114343,
+   "fatigue_life": 165889.59603058622,
+   "fatigue_at_y": 167.80994569932665,
    "fatigue_extrapolated": false,
-   "radius_min": 26.381185233274685
+   "radius_min": 26.26806974599229
   },
   "checks": [
    {
     "key": "gap_top",
     "label": "Room to carriage-top",
-    "value": -0.00013403430048697373,
+    "value": -0.00014180498700966382,
     "min": 0.2,
     "unit": "mm",
     "ok": false
@@ -259,7 +292,7 @@
    {
     "key": "gap_bottom",
     "label": "Room to carriage-bottom",
-    "value": -0.0012095122218482857,
+    "value": -0.0011788607430105458,
     "min": 0.2,
     "unit": "mm",
     "ok": false
@@ -267,7 +300,7 @@
    {
     "key": "yield",
     "label": "Highest stress / yield strength",
-    "value": 0.5089535305580025,
+    "value": 0.4991974360738643,
     "max": 1.0,
     "unit": "",
     "ok": true
@@ -275,7 +308,7 @@
    {
     "key": "fatigue",
     "label": "Fatigue: Goodman amplitude / limit, with a margin of 1.1",
-    "value": 1.4735822772392022,
+    "value": 1.4436377957225779,
     "max": 1.0,
     "unit": "",
     "ok": false
@@ -283,15 +316,23 @@
    {
     "key": "bearing",
     "label": "Load per roller bearing / static rating (NSK F692ZZ, 98 N)",
-    "value": 0.4388414459388175,
+    "value": 0.4568609909095114,
     "max": 1.0,
     "unit": "",
     "ok": true
    },
    {
+    "key": "screw3d",
+    "label": "Preload hole in 3D: largest permanent strain / 0.2 % (the measure of the proof strength)",
+    "value": 194.9905,
+    "max": 1.0,
+    "unit": "",
+    "ok": false
+   },
+   {
     "key": "screw",
-    "label": "Preload hole: largest permanent strain / 0.2 % (the measure of the proof strength)",
-    "value": 0.46474955,
+    "label": "Preload hole, sheet model (2D): largest permanent strain / 0.2 %",
+    "value": 0.46474065,
     "max": 1.0,
     "unit": "",
     "ok": true
@@ -299,7 +340,7 @@
    {
     "key": "wiper",
     "label": "Wiper pushes the strip down",
-    "value": 0.0065746052735678635,
+    "value": 0.009098432875931825,
     "max": 0.1,
     "unit": "mm",
     "ok": true
@@ -307,21 +348,21 @@
   ],
   "model": {
    "name": "strip3d",
-   "version": "1.0",
+   "version": "1.1",
    "level": "full",
    "grid": [
     82,
-    23
+    47
    ],
    "warm_start": false,
-   "residual_n": 2.710166984875098e-06
+   "residual_n": 3.468766244500393e-05
   },
   "screw": {
-   "pressure_peak": 2350.3797201400607,
-   "von_mises_peak": 2333.729945100561,
-   "hole_growth_loaded_um": 23.161762999999997,
-   "permanent_um": 0.6086345200000001,
-   "plastic_strain_peak": 0.0009294991,
+   "pressure_peak": 2350.374712397951,
+   "von_mises_peak": 2333.7143004952836,
+   "hole_growth_loaded_um": 23.161753,
+   "permanent_um": 0.60863321,
+   "plastic_strain_peak": 0.0009294813,
    "n_elements": 5005,
    "plastic_zone_mm2": 0.0,
    "collapse": false,
@@ -335,17 +376,41 @@
    "permanent": false,
    "corner_flat_mm": 0.09987224906335508
   },
+  "screw3d": {
+   "von_mises_peak": 2420.4865886664193,
+   "plastic_strain_peak": 0.389981,
+   "hole_growth_loaded_um": 215.244,
+   "permanent_um": 106.78300000000002,
+   "corner_down_loaded_um": 801.436,
+   "corner_down_permanent_um": 562.025,
+   "corner_back_permanent_um": -538.0939999999999,
+   "contact_angle_deg": 31.273878100404282,
+   "contact_depth_mm": 0.0,
+   "n_links_closed": 41,
+   "n_elements": 5040,
+   "n_links": 318,
+   "collapse": false,
+   "load_reached": 1.0,
+   "permanent": true,
+   "pull": 270.0,
+   "yield_strength": 1975.0,
+   "plastic_strain_limit": 0.002,
+   "support_r_csk": 4.5575669154395815,
+   "ramp_drop": 0.10243308456041866
+  },
   "wiper": {
    "wiper": "Rectangle 4 x 4 mm",
    "material": "felt, Hyperfoam mu 164.1 kPa, alpha -1.31 (small-strain E 328 kPa)",
    "press": 0.5,
-   "push_max": 0.0065746052735678635,
-   "push_max_y": 185.53333333333333,
+   "mu": 0.3,
+   "limit": 0.1,
+   "push_max": 0.009098432875931825,
+   "push_max_y": 197.8,
    "worst_case": "strip sliding along -u of the section",
-   "force_per_wiper": 3.1553530326343724,
-   "friction_per_wiper": 0.9289277814565744,
-   "gap_brass_min": 0.32933429465950326,
-   "gap_brass_max": 1.7587932372869162,
+   "force_per_wiper": 4.490920328516278,
+   "friction_per_wiper": 1.3002565797713062,
+   "gap_brass_min": 0.2996476830642436,
+   "gap_brass_max": 1.7362385932778324,
    "extrapolated": false
   }
  }

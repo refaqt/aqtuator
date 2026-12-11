@@ -139,12 +139,26 @@ def _edges(desc, U=None):
     return out
 
 
-def wiper(req, work_root, log=None):
-    """Line force against press-in for the three jobs. Cached."""
+def wiper(req, work_root, log=None, progress=None):
+    """Line force against press-in for the three jobs. Cached.
+    progress: a progress.Progress; its stage "wiper" follows the three jobs."""
     d, hit = _cached(work_root, "wiper", req)
     if hit and any(len(j["c"]) >= 2 for j in hit["jobs"].values()):
         _say(log, "wiper section: from the cache")
+        if progress:
+            progress.cached("wiper")
         return hit
+    share = {k: 0.0 for k in WIPER_JOBS}
+    # total time of CalculiX at the end of each job: one step pressing, or the staircase
+    # of wiper_fe.build (8 levels, a press step and a slide step each)
+    t_end = {k: (1.0 if k == "static" else 16.0) for k in WIPER_JOBS}
+    if progress:
+        progress.start("wiper", "three CalculiX jobs")
+
+    def moved(kind, t):
+        share[kind] = max(share[kind], min(1.0, t / t_end[kind]))
+        if progress:
+            progress.set(sum(share.values()) / len(share), key="wiper")
     sec = sections.make(req["section"])
     mats = {"body": req["material"], "steel": req["insert"]}
     t0 = time.time()
@@ -163,7 +177,7 @@ def wiper(req, work_root, log=None):
                     _say(log, f"  {kind}: {line.strip().lower()}")
         try:
             r = wiper_fe.solve(sec, mats, "body", kind, req["press_max"], mu, work,
-                               on_line=on_line, h=req["h"], threads=1)
+                               on_line=on_line, h=req["h"], threads=1, on_time=lambda t: moved(kind, t))
         except RuntimeError as e:
             return kind, {"error": str(e), "c": [0.0], "f": [0.0], "ff": [0.0], "contact": []}
         c, f, ff, pts = wiper_fe.curve(r, kind)

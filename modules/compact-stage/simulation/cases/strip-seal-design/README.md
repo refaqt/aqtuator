@@ -13,8 +13,13 @@ It answers these questions for a strip thickness, a pull and a place of the roll
   the strip bends between them, along the travel and across the width.
 - **Room.** Does the strip keep room to carriage-top and carriage-bottom?
 - **Strength.** Yield, fatigue (bending back and forth at each roller), load on the roller bearings.
-- **Wiper.** How far does the wiper at the carriage end push the strip down?
-- **Preload screw.** Does the countersunk screw at the strip end deform the hole for good?
+- **Wiper.** How far does the wiper at the carriage end push the strip down? The page shows the
+  cross-section across the width, the wiper section free and pressed in, and a table per
+  direction of travel, as the old wiper tool did.
+- **Preload screw.** Does the countersunk screw at the strip end deform the hole for good? The
+  page shows the hole in 3D, under load and after unloading.
+- **Forces.** A side drawing shows the rollers, carriage-top, carriage-bottom and the strip, with
+  an arrow and a size for the force on each roller.
 
 The default is the current design, but with a 0.25 mm strip (the CAD has 0.15 mm).
 
@@ -31,6 +36,11 @@ model**: it interpolates between runs of the full model on a grid of strip thick
 the place of rollers 2 and 3. The page shows how far the simplified model is from the full model
 on test points that were kept apart. Outside the grid, and for inputs the grid does not cover,
 the page says "first estimate".
+
+A run on the PC shows how far it is in percent, with the stage and an estimate of the time
+left. The **Stop** button ends a Calculate or Optimization run and puts back the inputs and
+results from before the run. A stopped CalculiX run is not stored, so the next run starts it
+again.
 
 The PC needs Python 3.10 or newer with `numpy` and `scipy` (the `.bat` file installs them when
 they are missing). The wiper and the preload hole also need Gmsh and CalculiX, which come with
@@ -57,10 +67,13 @@ python modules/compact-stage/simulation/cases/strip-seal-design/run.py --optimiz
 
 | File | What it does |
 | --- | --- |
-| `strip3d.py` | The strip in 3D: a thin sheet with large deflection, pulled over the roller sleeves, with contact to the carriage and the base, gravity and the magnets. Our own solver: about 1 minute for a first run, seconds for the next one |
+| `strip3d.py` | The strip in 3D: a thin sheet with large deflection, pulled over the roller sleeves, with contact to the carriage and the base, gravity and the magnets. Our own solver: about 3 to 4 minutes for a first run (the grid is finer at the sleeve ends since 2026-12-11), seconds for the next one |
 | `life.py` | Fatigue of the strip (rainflow count, Goodman, Basquin) |
-| `screw_fe.py` | The hole for the preload screw: contact model in CalculiX, steel with yield, load and unload |
+| `screw3d.py` | The hole for the preload screw in 3D (see below). About 5 minutes the first time, then stored |
+| `screw_fe.py` | The hole for the preload screw as a sheet in 2D: contact model in CalculiX, steel with yield, load and unload. Kept as a check against the Hertz formula |
 | `wiper_fe.py`, `wiper_link.py`, `engine.py`, `couple.py`, `sections.py`, `materials.py` | The wiper cross-section in CalculiX and its push on the strip |
+| `figs.py` | The wiper figures (cross-section, section, push from above), moved here from the old wiper tool |
+| `progress.py` | The percent of a run and the place where Stop stops it |
 | `design.py` | All results and limits for one set of inputs; writes the design file |
 | `optimize.py` | The search behind the "Optimization" button |
 | `surrogate.py` | Runs the grid for the simplified model and writes `web/surrogate_data.js` |
@@ -80,6 +93,67 @@ patches. It also served as the reference for the new strip model.
 - **Grid size.** A finer grid changes the main results by a few percent (`python checks.py --grid`).
 
 The steel strip itself is not measured yet.
+
+## The preload hole in 3D
+
+`screw3d.py` models the strip end round the countersunk preload screw as a solid sheet (half
+of it, cut on the pull line). It has no screw body:
+
+- **Screw.** The nodes of the hole edge may slide along the 90° cone of the ISO 10642 head, but
+  not into it. No friction.
+- **Support.** The base holds the underside of the strip in z, outside the countersink and
+  before the cavity in the base. Inside the countersink the strip has no support.
+- **Load.** The full pull, then back to 2 % of it. What stays is the permanent deformation.
+
+First result for the default design (270 N pull, 0.25 mm strip, 2026-12-11): the cone pushes
+the hole edge down with about the same force as the pull. Between the hole edge and the edge of
+the countersink the strip has no support, so it bends down and yields. The hole edge goes down
+0.80 mm under load and 0.56 mm of that stays. The hole becomes 0.11 mm longer for good. So the
+strip gets a permanent dent into the countersink at the first pull. The sheet model in 2D did
+not show this, because it has no push down.
+
+Left out, so treat the numbers as a first estimate: friction on the cone (it lowers the push
+down), the end clamp on top of the strip, and the 7° slope of the ramp. The largest plastic
+strain sits at the sharp corner where the cone first touches, so that one number depends on
+the mesh. The hole growth and the dent depth depend on it much less.
+
+## The stress at the roller sleeve ends
+
+The CAD sleeve is a plain cut tube with a sharp end. A rigid support that ends in a sharp edge
+can make a stress peak in a thin plate that keeps rising when the grid gets finer. That peak
+would come from the model, not from the steel. So `python checks.py --edge` runs the sharp end
+on finer and finer grids, and then round ends of 0.2, 0.5 and 1 mm. The table is in
+`results/strip-seal-design/edge_study.md`.
+
+**Answer (2026-12-11): the peak is not made by the sharp edge.**
+
+| Sleeve end | Grid across at the end | Highest stress | Where, from the inner sleeve end | At the sleeve end |
+| --- | --- | --- | --- | --- |
+| sharp | 2.4 mm | 958 MPa | 0 mm | 958 MPa |
+| sharp | 0.15 mm | 980 MPa | 1.4 mm onto the sleeve | 971 MPa |
+| round, 0.2 mm | 0.07 mm | 985 MPa | 1.6 mm onto the sleeve | 959 MPa |
+| round, 0.5 mm | 0.17 mm | 986 MPa | 2.1 mm onto the sleeve | 918 MPa |
+| round, 1 mm | 0.3 mm | 979 MPa | 2.7 mm onto the sleeve | 829 MPa |
+
+A grid 16 times finer raises the peak by only 2 %, and a round end does not lower it. The peak
+sits on the sleeve, 1 to 3 mm in from its inner end, above roller 1: there the strip bends over
+the roller along the travel, and probably also across the width. A round end only lowers the stress right
+at the end of the sleeve. So the high stress, and the fatigue result, come from how the strip
+bends over the rollers. A round sleeve end does not solve them.
+
+One limit of the model: the strip model is a thin sheet. It cannot show the local contact
+stress that a truly sharp edge presses into the steel surface. A small round or chamfer on the
+sleeve end still makes sense against that wear.
+
+The new input `roller_edge_r` (rollers group) sets the edge radius of the sleeve. Its default,
+0.5 mm, is **not confirmed**: measure the real sleeves.
+
+## Not ported from the old tools
+
+- The "Check (slow)" button of the old wiper page: a CalculiX run of about 15 minutes of the
+  whole wiper against the strip. Run `legacy/wiper-strip-deflection/` for it.
+- The simplified web model has no wiper figures and no 3D hole: the page says "run the full
+  model" there.
 
 ## Refresh the simplified model
 

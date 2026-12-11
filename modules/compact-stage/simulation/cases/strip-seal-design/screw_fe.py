@@ -255,11 +255,11 @@ def _load_reached(work):
     return last
 
 
-def solve(work, p, mat, pull, plastic=True, threads=2, **mesh):
+def solve(work, p, mat, pull, plastic=True, threads=2, on_time=None, **mesh):
     work = Path(work)
     work.mkdir(parents=True, exist_ok=True)
     desc = build(work, p, mat, pull, plastic=plastic, **mesh)
-    tools.run_ccx("screw", work, threads=threads, stall=240)
+    tools.run_ccx("screw", work, threads=threads, stall=240, on_time=on_time)
     why = tools.ccx_failed(work, "screw")
     if why:
         reached = _load_reached(work)
@@ -300,7 +300,7 @@ def solve(work, p, mat, pull, plastic=True, threads=2, **mesh):
     return res
 
 
-def evaluate(p, case, work=None, log=None):
+def evaluate(p, case, work=None, log=None, progress=None):
     """The preload hole for the design inputs p. Cached by its inputs in work/."""
     import life
     S = case["settings"]
@@ -313,8 +313,12 @@ def evaluate(p, case, work=None, log=None):
     d = work / ("screw-" + hashlib.sha1(json.dumps(req, sort_keys=True).encode()).hexdigest()[:12])
     f = d / "result.json"
     if f.exists():
+        if progress:
+            progress.cached("screw")
         return json.loads(f.read_text(encoding="utf-8"))
-    res = solve(d, p, mat, p["pull"])
+    if progress:
+        progress.start("screw", "load and unload")
+    res = solve(d, p, mat, p["pull"], on_time=(lambda t: progress.set(t / 2, key="screw")) if progress else None)
     p0, b = hertz(p["pull"], p["t"], p["cone_r"], p["hole_d"] / 2, mat["E"], mat["nu"])
     if res.get("collapse"):
         # no numbers at the full pull; the strain is at least the end of the material curve

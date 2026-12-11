@@ -47,12 +47,16 @@ def segments(spec):
     return np.array(pts)
 
 
-def default_grid(g, front, h=1.0):
+def default_grid(g, front, h=1.0, edge_h=None):
     """Grid lines: fine near the rollers (h along the travel), coarser elsewhere, and
     0.35 h in a band around each roller: the strip touches a roller only at grid nodes,
     so wide cells would let it cut through the round surface (1 mm cells on a 5 mm
     radius: 0.025 mm). The zones snap to whole millimetres, so a small move of a roller
-    keeps the grid and a solved strip can start the next solve (warm start)."""
+    keeps the grid and a solved strip can start the next solve (warm start).
+
+    Across the strip the lines are edge_h apart at the two ends of the roller sleeve and
+    grow from there (by 30 % of the distance) to the normal spacing. The support of the
+    strip ends at a sleeve end, so the bending there needs a fine grid (checks.py --edge)."""
     half = g["strip_y_max"] - g["y_mid"]
     r0 = g["roller_y"][0] - g["y_mid"]
     x1, x2, rr = g["roller1_x"], g["roller2_x"], g["roller_r"]
@@ -60,8 +64,6 @@ def default_grid(g, front, h=1.0):
     xb = min(math.ceil((x2 + 12.0) / 5.0) * 5.0, g["x_mid"] - 5.0)
     band = lambda x: (max(xa, math.floor((x - rr - 1.0) / 2.0) * 2.0), min(xb, math.ceil((x + rr + 1.0) / 2.0) * 2.0))
     (a1, b1), (a2, b2) = band(x1), band(x2)
-    ya = max(10.0, math.floor((r0 - 14.0) / 2.0) * 2.0)
-    yb = max(ya + 4.0, math.floor((r0 - 4.0) / 2.0) * 2.0)
     spec = [[-front, -30.0, 6.0 * h], [-30.0, xa, 2.0 * h], [xa, a1, h], [a1, b1, 0.35 * h]]
     if a2 > b1:
         spec += [[b1, a2, h], [a2, b2, 0.35 * h]]
@@ -69,8 +71,27 @@ def default_grid(g, front, h=1.0):
         spec[-1][1] = b2
     spec += [[b2, xb, h], [xb, g["x_mid"], 2.5 * h]]
     xs = segments([sp_ for sp_ in spec if sp_[1] > sp_[0] + 1e-9])
-    ys = segments([[0.0, ya, 5.0 * h], [ya, yb, 2.0 * h], [yb, half, 1.2 * h]])
-    return xs, ys
+    ends = [g["roller_y"][0] - g["y_mid"], g["roller_y"][1] - g["y_mid"]]
+    he = min(1.2 * h, edge_h or 1.2 * h)
+
+    def size(y):
+        far = 5.0 * h if y < r0 - 14.0 else (2.0 * h if y < r0 - 4.0 else 1.2 * h)
+        return min(far, he + 0.3 * min(abs(y - e) for e in ends))
+    ys = [0.0]
+    pins = sorted(e for e in ends if 0.0 < e < half) + [half]
+    for pin in pins:                       # march to each sleeve end, so a line lies on it
+        a = ys[-1]
+        pts = [a]
+        while pts[-1] < pin - 1e-9:
+            pts.append(pts[-1] + size(pts[-1]))
+        n = max(1, len(pts) - 1)
+        if pts[-1] - pin > 0.5 * size(pin) and n > 1:
+            n -= 1
+        # stretch the marched points to end exactly on the pin
+        raw = np.array(pts[:n + 1])
+        raw = a + (raw - a) * (pin - a) / (raw[-1] - a)
+        ys.extend(raw[1:].tolist())
+    return xs, np.array(ys)
 
 
 def _trib(c):
@@ -98,7 +119,7 @@ class Strip:
                     "back_flat": False, "front": 108.5, "kc": 200.0, "lift_start": 12.5,
                     **o}
         if xs is None:
-            xs, ys = default_grid(g, self.opt["front"], h)
+            xs, ys = default_grid(g, self.opt["front"], h, self.opt.get("edge_h"))
         self.xs, self.ys = np.asarray(xs, float), np.asarray(ys, float)
         self.nx, self.ny = len(self.xs), len(self.ys)
         self.N = self.nx * self.ny
@@ -112,6 +133,7 @@ class Strip:
         self._topology()
         self._dofs()
         self.report = {}
+        self.tick = None                # tick(share done or None): progress, and the place to stop
 
     # -- grid bookkeeping -------------------------------------------------------
     def nid(self, i, j):
@@ -304,7 +326,7 @@ class Strip:
         x, s, z = P[:, 0], P[:, 1], P[:, 2] + zm
         down = (1 - lam) * o["lift_start"]
         E = 0.0
-        forces = {}
+        forces, fvec = {}, {}
         Fz = np.zeros(self.N)
 
         def add(name, gap, nvec, mask, k_area):
@@ -314,6 +336,7 @@ class Strip:
             idx = np.nonzero(act)[0]
             if len(idx) == 0:
                 forces[name] = 0.0
+                fvec[name] = [0.0, 0.0]
                 return
             k = k_area[idx]
             gp = gap[idx]
@@ -325,11 +348,16 @@ class Strip:
             trip.append((np.repeat(dof, 3, axis=1).ravel(), np.tile(dof, (1, 3)).ravel(), H.ravel()))
             E += 0.5 * float(np.sum(k * gp * gp))
             forces[name] = float(np.sum(-f[:, 2]))          # force of the body on the strip, z
+            fvec[name] = [float(np.sum(-f[:, 0])), float(np.sum(-f[:, 2]))]   # and its x and z parts
             Fz[idx] += -f[:, 2]
 
-        S_abs = s + g["y_mid"]
-        on_roller = (self.S + g["y_mid"] >= g["roller_y"][0] - 1e-9) & (self.S + g["y_mid"] <= g["roller_y"][1] + 1e-9)
-        R = g["roller_r"] + t / 2
+        Y0 = self.S + g["y_mid"]
+        on_roller = (Y0 >= g["roller_y"][0] - 1e-9) & (Y0 <= g["roller_y"][1] + 1e-9)
+        # a round edge of radius re at each sleeve end: the roller face falls away by up to re
+        re = float(g.get("roller_edge_r", 0.0))
+        e = np.minimum(Y0 - g["roller_y"][0], g["roller_y"][1] - Y0)
+        fall = np.where(e < re, re - np.sqrt(np.maximum(re * re - (re - np.maximum(e, 0.0)) ** 2, 0.0)), 0.0) if re > 0 else 0.0
+        R = g["roller_r"] + t / 2 - fall
         ka = kc * self.area
         for name, xc, zc in (("ROLL1", g["roller1_x"], g["roller1_axis_z"]),
                              ("ROLL2", g["roller2_x"], g["roller2_axis_z"] - down)):
@@ -363,6 +391,7 @@ class Strip:
             nv = np.tile(np.array([0.0, 0.0, 1.0]), (self.N, 1))
             add("BASE", P[:, 2], nv, ledge, ka)
         self._Fz = Fz
+        self._fvec = fvec
         return E, forces
 
     def _loads(self, q, grad):
@@ -429,6 +458,8 @@ class Strip:
         q = self.q
         nrm = self._normals(self._pos(q))
         for it in range(max_it):
+            if self.tick:
+                self.tick(None)
             E, grad, K = self._assemble(q, lam, nrm)
             r = self.Tm.T @ grad
             rn = float(np.max(np.abs(r)))
@@ -494,6 +525,8 @@ class Strip:
             n_solve += 1
             if ok:
                 lam = nxt
+                if self.tick:
+                    self.tick(lam)
                 if log:
                     log(f"  roller 2 at {lam:.3f} of its rise")
                 dl = min(dl * 1.5, 2.0 / steps)
@@ -531,7 +564,7 @@ class Strip:
         sb_y = -c * (kyy + self.nu * kxx)
         return {"xs": self.xs, "ys": self.ys, "u": q[0::3].reshape(shape), "v": q[1::3].reshape(shape), "w": w,
                 "kxx": kxx, "kyy": kyy, "nxx": nxx, "sb_x": sb_x, "sb_y": sb_y,
-                "forces": dict(self._forces), "fz": self._Fz.reshape(shape).copy(),
+                "forces": dict(self._forces), "fvec": dict(self._fvec), "fz": self._Fz.reshape(shape).copy(),
                 "end_travel": -float(q[0]), "energy": E,
                 "residual": float(np.max(np.abs(self.Tm.T @ grad))), "K": K}
 
