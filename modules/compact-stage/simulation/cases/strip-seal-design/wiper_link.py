@@ -13,6 +13,7 @@ import numpy as np
 import scipy.sparse.linalg as spla
 
 import engine
+import figs
 import strip_fe
 
 HERE = Path(__file__).resolve().parent
@@ -48,8 +49,9 @@ def strip_result(case, cfg, s, r):
                          "y1": pt["y1"], "q": pt["q"]} for pt in patches]}
 
 
-def evaluate(p, case, cfg, s, r, work=None, log=None):
-    """Push-down of the strip by the chosen wiper. Returns plain numbers and lists."""
+def evaluate(p, case, cfg, s, r, work=None, log=None, progress=None):
+    """Push-down of the strip by the chosen wiper. Returns plain numbers and lists, the
+    result of each direction of travel, and the figures of the old wiper page (SVG text)."""
     S = case["settings"]
     cad = p.get("_cad", {})
     params = {"felt_press": p["wiper_press"], "scraper_gap": cad.get("scraper_gap", 0.2), "strip_pull": p["pull"]}
@@ -59,14 +61,40 @@ def evaluate(p, case, cfg, s, r, work=None, log=None):
         raise KeyError(f"unknown wiper: {p['wiper_run']}")
     run = engine.copy_run(run, press=float(p["wiper_press"]))
     work = Path(work or (HERE.parent.parent / "results" / HERE.name / "work"))
-    wres = engine.wiper(engine.wiper_request(run, S["model"]["wiper_h"]), work, log)
+    wres = engine.wiper(engine.wiper_request(run, S["model"]["wiper_h"]), work, log, progress=progress)
     sres = strip_result(case, cfg, s, r)
     out = engine.couple_run(run, wres, sres, engine.response(sres), case, params)
     jobs = {k: v for k, v in out["jobs"].items() if "push_max" in v}
     if not jobs:
         return {"error": "; ".join(v.get("error", "") for v in out["jobs"].values()), "push_max": None}
     kind, worst = max(jobs.items(), key=lambda kv: kv[1]["push_max"])
-    return {"wiper": wres["label"], "material": wres["material"], "press": out["press"],
+    g = cfg["geometry"]
+    lim = S["limits"]["push_down_max"]
+    brass = params.get("scraper_gap", 0.2)
+    table = []
+    for k, v in out["jobs"].items():
+        row = {"kind": k, "label": engine.JOB_LABEL[k]}
+        if "push_max" not in v:
+            row["error"] = v.get("error") or "no result"
+        else:
+            row.update({q: v[q] for q in ("push_max", "push_max_y", "force_per_wiper", "friction_per_wiper",
+                                           "gap_brass_min", "gap_brass_max", "touch_y", "beyond_reach", "reach")})
+            row["wiper_error"] = bool(v.get("wiper_error"))
+            row["roller1_n"] = v["roller_force"]["ROLL1"][2] if "ROLL1" in v["roller_force"] else None
+        table.append(row)
+    one = [{"run": {"name": run["name"], "press": run["press"]}, "couple": out, "ys": sres["ys"]}]
+    name = f"{run['name']}"
+    figures = {
+        "cross": figs.cross_section(g, figs.run_entries(g, one), lim, brass_gap=brass),
+        "cross_all": figs.cross_section(g, figs.run_entries(g, one, worst_only=False), lim,
+                                        "Every direction of travel", brass_gap=brass),
+        "section": figs.wiper(wres, run["press"], f"Wiper section of {name}: {wres['label']}"),
+        "top": figs.top(g, sres["xs"], sres["ys"], worst["field"], f"Push-down from above: {name}, {engine.JOB_LABEL[kind]}"),
+    }
+    view = {"x": np.round(np.asarray(sres["xs"]), 3).tolist(), "y": np.round(np.asarray(sres["ys"]) - g["y_mid"], 3).tolist(),
+            "push": np.round(np.asarray(worst["field"]), 5).tolist()}
+    return {"wiper": wres["label"], "material": wres["material"], "press": out["press"], "mu": run["mu"],
+            "jobs": table, "figures": figures, "view": view, "limit": lim,
             "push_max": worst["push_max"], "push_max_y": worst["push_max_y"], "worst_case": worst["label"],
             "force_per_wiper": worst["force_per_wiper"], "friction_per_wiper": worst["friction_per_wiper"],
             "touch_y": worst["touch_y"], "gap_brass_min": worst["gap_brass_min"], "gap_brass_max": worst["gap_brass_max"],

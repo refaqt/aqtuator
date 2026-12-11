@@ -24,7 +24,7 @@ import strip3d
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[4]
 CAD_PARAMS = ROOT / "modules/compact-stage/cad/params/default.csv"
-VERSION = "1.0"
+VERSION = "1.1"
 BEARINGS_PER_SLEEVE = 2      # each roller sleeve turns on two bearings (decision 2026-10-28)
 
 
@@ -77,7 +77,14 @@ def fill(inputs):
     return d
 
 
-def strip_cfg(p, case=None):
+def edge_h(p):
+    """Grid spacing across the strip at the sleeve ends: a third of the edge radius, so
+    the round edge has a few grid lines; 0.3 mm for a sharp end (checks.py --edge)."""
+    re = float(p.get("roller_edge_r", 0.0))
+    return min(0.3, re / 3) if re > 0 else 0.3
+
+
+def strip_cfg(p, case=None, grid_edge=None):
     """The model settings of strip3d for the design inputs p."""
     case = case or load_case()
     S = case["settings"]
@@ -89,6 +96,7 @@ def strip_cfg(p, case=None):
         "strip_y_max": g["y_mid"] + p["width"] / 2,
         "roller_r": r,
         "roller_y": [g["y_mid"] + p["roller_y"], g["y_mid"] + p["roller_y"] + p["roller_len"]],
+        "roller_edge_r": float(p["roller_edge_r"]),
         "roller1_x": p["r1_x"],
         "roller1_axis_z": g["base_top_z"] + p["r1_bottom"] + r,
         "roller2_x": S["geometry"]["roller2_x"] + dx2,
@@ -104,7 +112,7 @@ def strip_cfg(p, case=None):
     return {"strip": {"t": p["t"], "E": float(mat["E"]), "nu": float(mat.get("nu", 0.3)), "pull_n": p["pull"]},
             "geometry": g,
             "options": {"carriage": bool(p["carriage"]), "base": True, "gravity": bool(p["gravity"]),
-                        "front": p["front"]}}
+                        "front": p["front"], "edge_h": grid_edge or edge_h(p)}}
 
 
 # ---------------------------------------------------------------------------
@@ -146,6 +154,13 @@ def strip_metrics(p, cfg, r):
     out["roller1_force"] = abs(f.get("ROLL1", 0.0))
     out["roller2_force"] = abs(f.get("ROLL2", 0.0))
     out["bearing_load"] = max(out["roller1_force"], out["roller2_force"]) / BEARINGS_PER_SLEEVE
+    fv = r.get("fvec", {})
+    # force of the strip on each body (x along the travel into the carriage, z up), per
+    # sleeve for the rollers and per quarter of the strip for the carriage halves
+    for name, key in (("ROLL1", "roller1_vec"), ("ROLL2", "roller2_vec"), ("CTOP", "carriage_top_vec"),
+                      ("CBOT", "carriage_bottom_vec")):
+        v = fv.get(name, [0.0, 0.0])
+        out[key] = [-v[0], -v[1]]
     out["carriage_top_force"] = 4 * abs(f.get("CTOP", 0.0))        # whole carriage
     out["carriage_bottom_force"] = 4 * abs(f.get("CBOT", 0.0))
     out["end_draw_in"] = float(-r["end_travel"])                  # mm the strip end moved towards the carriage
@@ -168,6 +183,14 @@ def strip_metrics(p, cfg, r):
     vm = 0.0
     for sx, sy in ((top, memy + r["sb_y"]), (bot, memy - r["sb_y"])):
         vm = max(vm, float(np.sqrt(sx * sx - sx * sy + sy * sy).max()))
+    vmf = np.maximum(*(np.sqrt(sx * sx - sx * sy + sy * sy) for sx, sy in ((top, memy + r["sb_y"]), (bot, memy - r["sb_y"]))))
+    i, j = np.unravel_index(int(np.argmax(vmf)), vmf.shape)
+    out["stress_peak_at"] = [float(xd[i, j]), float(Y[j])]
+    # the same, split: within 1 mm of a sleeve end (across), and everywhere else
+    near_end = np.min(np.abs(Y[:, None] - np.array(g["roller_y"])[None, :]), axis=1) <= 1.0 + 1e-9
+    out["stress_sleeve_end"] = float(vmf[:, near_end].max()) if near_end.any() else 0.0
+    out["stress_elsewhere"] = float(vmf[:, ~near_end].max()) if (~near_end).any() else 0.0
+    out["roller_edge_r"] = float(g.get("roller_edge_r", 0.0))
     mat = life.MATERIALS[p["material"]]
     out["stress_peak"] = vm
     out["yield_use"] = vm / mat["Rp02"]
@@ -187,10 +210,10 @@ def strip_metrics(p, cfg, r):
     mt = mat["measured_t"]
     out["fatigue_extrapolated"] = bool(mt and not (mt[0] <= t <= mt[1]))
     out["radius_min"] = float(1 / max(1e-9, np.abs(r["kxx"]).max()))
-    return out, {"xd": xd, "ztop": ztop, "Y": Y, "z1": z1, "z2": z2, "zw": zw, "top": top, "bot": bot}
+    return out, {"xd": xd, "ztop": ztop, "Y": Y, "z1": z1, "z2": z2, "zw": zw, "top": top, "bot": bot, "vm": vmf}
 
 
-def field_for_page(aux, g, n_x=90, n_y=30):
+def field_for_page(aux, g, n_x=90, n_y=None):
     """The strip surface on a fixed lattice, for the 3D view and for the simplified web
     model: x along the travel (from 40 mm in front of the carriage to its middle), y from
     the middle of the stage to the strip edge, z of the top face (mm), and the fibre
@@ -198,13 +221,14 @@ def field_for_page(aux, g, n_x=90, n_y=30):
     xd, ztop, Y = aux["xd"], aux["ztop"], aux["Y"]
     xl = np.concatenate([np.linspace(-40.0, 0.0, max(3, n_x // 6), endpoint=False),
                          np.linspace(0.0, g["x_mid"], n_x - max(3, n_x // 6))])
-    yl = np.linspace(0.0, Y[-1] - g["y_mid"], n_y)
+    # n_y None: the grid lines of the model across (fine at the sleeve ends)
+    yl = Y - g["y_mid"] if n_y is None else np.linspace(0.0, Y[-1] - g["y_mid"], n_y)
 
     def lat(a):
         cols = np.array([np.interp(xl, xd[:, j], a[:, j]) for j in range(xd.shape[1])]).T
         return np.array([np.interp(yl, Y - g["y_mid"], row) for row in cols])
     rnd = lambda a, k=3: np.round(a, k).tolist()
-    return {"x": rnd(xl), "y": rnd(yl), "z": rnd(lat(ztop)), "stress": rnd(lat(aux["top"]), 0),
+    return {"x": rnd(xl), "y": rnd(yl), "z": rnd(lat(ztop)), "stress": rnd(lat(aux["vm"]), 0),
             "across": {"y": rnd(Y - g["y_mid"]), "roller1": rnd(aux["z1"]), "roller2": rnd(aux["z2"]),
                        "wiper": rnd(aux["zw"])}}
 
@@ -212,9 +236,10 @@ def field_for_page(aux, g, n_x=90, n_y=30):
 _LAST = {}          # the last solved strip per grid, for a warm start
 
 
-def solve_strip(p, log=None, case=None, warm=True):
-    cfg = strip_cfg(p, case)
+def solve_strip(p, log=None, case=None, warm=True, grid_edge=None, tick=None):
+    cfg = strip_cfg(p, case, grid_edge)
     s = strip3d.Strip(cfg, h=float(p["mesh"]))
+    s.tick = tick
     key = (s.nx, s.ny, round(float(s.xs[0]), 3), round(float(s.ys[-1]), 3), p["carriage"])
     start = _LAST.get(key) if warm else None
     r = s.solve(log=log, start=start)
@@ -222,17 +247,35 @@ def solve_strip(p, log=None, case=None, warm=True):
     return cfg, s, r
 
 
-def evaluate(inputs=None, log=None, parts=("strip", "screw", "wiper"), work=None, warm=True):
+def evaluate(inputs=None, log=None, parts=("strip", "screw", "wiper"), work=None, warm=True, grid_edge=None,
+             progress=None):
     """All results for one set of design inputs.
 
-    parts: which models run. "strip": the 3D strip (always). "screw": the preload hole
-    (CalculiX, cached). "wiper": the wiper against the strip (CalculiX section model,
-    cached). Returns {"inputs", "strip", "field", "screw", "wiper", "checks", "model"}."""
+    parts: which models run. "strip": the 3D strip (always). "screw": the preload hole,
+    as a sheet in 2D and as a solid in 3D (CalculiX, cached). "wiper": the wiper against
+    the strip (CalculiX section model, cached). progress: a progress.Progress (percent
+    for the page, and the Stop button). Returns {"inputs", "strip", "field", "screw",
+    "screw3d", "wiper", "checks", "model"}."""
+    import progress as prog
     p = fill(inputs)
     case = load_case()
     say = log or (lambda m: None)
+    pr = progress or prog.Null()
+    for k in ("strip",) + (("screw", "screw3d") if "screw" in parts else ()) + \
+            (("wiper",) if "wiper" in parts and p["wiper_run"] != "none" else ()):
+        pr.stages.setdefault(k, {"w": prog.WEIGHT[k], "f": 0.0, "done": False, "text": ""})
     say("strip: 3D model")
-    cfg, s, r = solve_strip(p, log=None, case=case, warm=warm)
+    pr.start("strip", "laying the strip over the rollers")
+    n_it = [0]
+
+    def tick(lam):
+        # lam: share of the rise of roller 2 that is done. None: one Newton iteration, which
+        # only fills the first 3 % (the flat strip under the pull, or a warm start).
+        pr.check()
+        n_it[0] += 1
+        pr.set(0.03 * min(1.0, n_it[0] / 10) if lam is None else 0.03 + 0.97 * lam, key="strip")
+    cfg, s, r = solve_strip(p, log=None, case=case, warm=warm, grid_edge=grid_edge, tick=tick)
+    pr.finish("strip")
     m, aux = strip_metrics(p, cfg, r)
     res = {"inputs": {k: v for k, v in p.items() if not k.startswith("_")},
            "strip": m, "field": field_for_page(aux, cfg["geometry"]),
@@ -240,12 +283,18 @@ def evaluate(inputs=None, log=None, parts=("strip", "screw", "wiper"), work=None
                      "warm_start": bool(getattr(s, "warm", False)), "residual_n": r["residual"]}}
     if "screw" in parts:
         import screw_fe
-        say("preload hole: contact model (a few minutes the first time, then stored)")
-        res["screw"] = screw_fe.evaluate(p, case, work=work, log=log)
+        import screw3d
+        say("preload hole: sheet model (a few minutes the first time, then stored)")
+        res["screw"] = screw_fe.evaluate(p, case, work=work, log=log, progress=pr)
+        pr.finish("screw")
+        say("preload hole in 3D (about 5 minutes the first time, then stored)")
+        res["screw3d"] = screw3d.evaluate(p, case, work=work, log=log, progress=pr)
+        pr.finish("screw3d")
     if "wiper" in parts and p["wiper_run"] != "none":
         import wiper_link
         say("wiper: section model and its push on the strip")
-        res["wiper"] = wiper_link.evaluate(p, case, cfg, s, r, work=work, log=log)
+        res["wiper"] = wiper_link.evaluate(p, case, cfg, s, r, work=work, log=log, progress=pr)
+        pr.finish("wiper")
     res["checks"] = verdicts(p, res)
     return res
 
@@ -265,8 +314,12 @@ def verdicts(p, res):
         {"key": "bearing", "label": "Load per roller bearing / static rating (NSK F692ZZ, 98 N)",
          "value": m["bearing_load"] / BEARING_C0R, "max": 1.0, "unit": ""},
     ]
+    s3 = res.get("screw3d")
+    if s3 and "permanent" in s3:
+        out.append({"key": "screw3d", "label": "Preload hole in 3D: largest permanent strain / 0.2 % (the measure of the proof strength)",
+                    "value": s3["plastic_strain_peak"] / s3["plastic_strain_limit"], "max": 1.0, "unit": ""})
     if res.get("screw") and "permanent" in res["screw"]:
-        out.append({"key": "screw", "label": "Preload hole: largest permanent strain / 0.2 % (the measure of the proof strength)",
+        out.append({"key": "screw", "label": "Preload hole, sheet model (2D): largest permanent strain / 0.2 %",
                     "value": res["screw"]["plastic_strain_peak"] / res["screw"]["plastic_strain_limit"], "max": 1.0, "unit": ""})
     if res.get("wiper") and res["wiper"].get("push_max") is not None:
         out.append({"key": "wiper", "label": "Wiper pushes the strip down", "value": res["wiper"]["push_max"],
@@ -298,7 +351,7 @@ def cad_design(p_new, res=None):
            "parameters": rows}
     if res:
         out["results"] = {"strip": res["strip"], "checks": res["checks"], "model": res["model"]}
-        for k in ("screw", "wiper"):
+        for k in ("screw", "screw3d", "wiper"):
             if res.get(k):
                 out["results"][k] = {a: b for a, b in res[k].items() if not isinstance(b, (list, dict))}
     return out

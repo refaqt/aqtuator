@@ -292,13 +292,13 @@ def _safe(key):
     return "".join(c if c.isalnum() else "_" for c in key).upper()
 
 
-def solve(sec, mats, body_key, job_kind, press_max, mu, work, on_line=None, threads=None, **kw):
+def solve(sec, mats, body_key, job_kind, press_max, mu, work, on_line=None, threads=None, on_time=None, **kw):
     """Build, run and read one job. Returns curves and shapes."""
     desc = build(sec, mats, body_key, job_kind, press_max, mu, work, **kw)
     if (Path(work) / "wiper.dat").exists():
         (Path(work) / "wiper.dat").unlink()
     # a diverging contact job can hang on one increment for hours: stop it after 4 min
-    run_ccx("wiper", work, threads=threads, on_line=on_line, stall=240)
+    run_ccx("wiper", work, threads=threads, on_line=on_line, stall=240, on_time=on_time)
     dat = Path(work) / "wiper.dat"
     blocks = read_dat(dat) if dat.exists() else []
     reason = ccx_failed(work, "wiper")

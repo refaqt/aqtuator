@@ -13,8 +13,13 @@ It answers these questions for a strip thickness, a pull and a place of the roll
   the strip bends between them, along the travel and across the width.
 - **Room.** Does the strip keep room to carriage-top and carriage-bottom?
 - **Strength.** Yield, fatigue (bending back and forth at each roller), load on the roller bearings.
-- **Wiper.** How far does the wiper at the carriage end push the strip down?
-- **Preload screw.** Does the countersunk screw at the strip end deform the hole for good?
+- **Wiper.** How far does the wiper at the carriage end push the strip down? The page shows the
+  cross-section across the width, the wiper section free and pressed in, and a table per
+  direction of travel, as the old wiper tool did.
+- **Preload screw.** Does the countersunk screw at the strip end deform the hole for good? The
+  page shows the hole in 3D, under load and after unloading.
+- **Forces.** A side drawing shows the rollers, carriage-top, carriage-bottom and the strip, with
+  an arrow and a size for the force on each roller.
 
 The default is the current design, but with a 0.25 mm strip (the CAD has 0.15 mm).
 
@@ -31,6 +36,11 @@ model**: it interpolates between runs of the full model on a grid of strip thick
 the place of rollers 2 and 3. The page shows how far the simplified model is from the full model
 on test points that were kept apart. Outside the grid, and for inputs the grid does not cover,
 the page says "first estimate".
+
+A run on the PC shows how far it is in percent, with the stage and an estimate of the time
+left. The **Stop** button ends a Calculate or Optimization run and puts back the inputs and
+results from before the run. A stopped CalculiX run is not stored, so the next run starts it
+again.
 
 The PC needs Python 3.10 or newer with `numpy` and `scipy` (the `.bat` file installs them when
 they are missing). The wiper and the preload hole also need Gmsh and CalculiX, which come with
@@ -59,8 +69,11 @@ python modules/compact-stage/simulation/cases/strip-seal-design/run.py --optimiz
 | --- | --- |
 | `strip3d.py` | The strip in 3D: a thin sheet with large deflection, pulled over the roller sleeves, with contact to the carriage and the base, gravity and the magnets. Our own solver: about 1 minute for a first run, seconds for the next one |
 | `life.py` | Fatigue of the strip (rainflow count, Goodman, Basquin) |
-| `screw_fe.py` | The hole for the preload screw: contact model in CalculiX, steel with yield, load and unload |
+| `screw3d.py` | The hole for the preload screw in 3D (see below). About 5 minutes the first time, then stored |
+| `screw_fe.py` | The hole for the preload screw as a sheet in 2D: contact model in CalculiX, steel with yield, load and unload. Kept as a check against the Hertz formula |
 | `wiper_fe.py`, `wiper_link.py`, `engine.py`, `couple.py`, `sections.py`, `materials.py` | The wiper cross-section in CalculiX and its push on the strip |
+| `figs.py` | The wiper figures (cross-section, section, push from above), moved here from the old wiper tool |
+| `progress.py` | The percent of a run and the place where Stop stops it |
 | `design.py` | All results and limits for one set of inputs; writes the design file |
 | `optimize.py` | The search behind the "Optimization" button |
 | `surrogate.py` | Runs the grid for the simplified model and writes `web/surrogate_data.js` |

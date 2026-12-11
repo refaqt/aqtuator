@@ -93,7 +93,8 @@ the wiper time. Delete `work/` to run everything again.
    method) in milliseconds, for each of the three wiper jobs.
 
 `engine.py` runs these stages with the cache; `run.py` (batch) and `app.py` (page) both use it.
-`figs.py` draws the figures as SVG (no plotting package).
+`figs.py` draws the figures as SVG (no plotting package). It now lives in the new case folder
+(`../../figs.py`), next to the other models; the new tool shows the same figures.
 
 ## Inputs
 

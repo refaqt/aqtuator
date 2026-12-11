@@ -16,12 +16,22 @@
   };
   const state = { inputs: null, result: null, full: false, busy: false, opt: null };
 
+  // progress: true (a bar without a number) or {percent, stage, text, seconds_left}
   function status(text, kind, progress) {
     const s = $("status");
     s.className = "status" + (kind ? " " + kind : "");
     s.textContent = text;
-    if (progress) { const p = el("progress"); s.appendChild(el("br")); s.appendChild(p); }
+    if (!progress) return;
+    const box = el("div", { class: "prog" });
+    if (progress === true) { box.appendChild(el("progress")); s.appendChild(box); return; }
+    const pct = Math.max(0, Math.min(100, progress.percent || 0));
+    box.appendChild(el("progress", { max: 100, value: pct.toFixed(1), "aria-label": "Share of the calculation done" }));
+    box.appendChild(el("span", { class: "pct" }, pct.toFixed(0) + " %"));
+    const left = progress.seconds_left == null ? "" : `, about ${fmtTime(progress.seconds_left)} left (estimate)`;
+    box.appendChild(el("span", { class: "what" }, (progress.stage || "") + (progress.text ? ": " + progress.text : "") + left));
+    s.appendChild(box);
   }
+  const fmtTime = (s) => (s >= 90 ? Math.round(s / 60) + " min" : Math.round(s) + " s");
   const fail = (e) => { state.busy = false; setBusy(false); status("Error: " + (e && e.message ? e.message : e), "err"); };
   const fmt = (v, n) => (v == null || Number.isNaN(v) ? "–" : Number(v).toFixed(n == null ? 2 : n));
 
@@ -149,12 +159,132 @@
     ], { xlabel: "along the travel, from the carriage end face (mm)", ylabel: "strip top above the base top (mm)", label: "Strip height along the travel" });
   }
 
+  const kOf = () => Math.max(1, Math.round(Math.pow(200, +$("v-k").value / 100)));
   function draw3d(res) {
-    const info = View3D.draw($("viewer"), res.field, res.inputs, { scale: +$("v-scale").value, colour: $("v-colour").value, rollers: $("v-rollers").checked });
+    const k = kOf();
+    $("v-kout").textContent = k + " times larger";
+    let colour = $("v-colour").value;
+    const wv = res.wiper && res.wiper.view;
+    const notes = [];
+    if (colour === "stress" && !res.field.stress) { colour = "rel"; notes.push("The simplified model has no stress field: the colour shows the height compared with the roller line."); }
+    if (colour === "wiper" && !wv) { colour = "rel"; notes.push("The push-down by the wiper needs the full model: the colour shows the height compared with the roller line."); }
+    const info = View3D.draw($("viewer"), res.field, res.inputs, { k, colour, rollers: $("v-rollers").checked, wiper: wv }, res.strip);
+    // the size of the relative height, so the reader knows what is enlarged
+    const yc = res.inputs.roller_y + res.inputs.roller_len / 2, ref = View3D.refLine(res.field, yc);
+    let rmin = Infinity, rmax = -Infinity;
+    res.field.z.forEach((row, i) => row.forEach((z) => { rmin = Math.min(rmin, z - ref[i]); rmax = Math.max(rmax, z - ref[i]); }));
+    notes.unshift(`Height compared with the roller line: from ${fmt(rmin, 2)} to ${fmt(rmax, 2)} mm.`);
+    $("v-note").textContent = notes.join(" ");
     if (!info) return;
     View3D.legend($("v-legend"));
-    $("v-lo").textContent = info.byStress ? fmt(info.lo, 0) + " MPa" : fmt(info.lo - 40, 1) + " mm";
-    $("v-hi").textContent = info.byStress ? fmt(info.hi, 0) + " MPa" : fmt(info.hi - 40, 1) + " mm";
+    const unit = { stress: [0, " MPa"], wiper: [3, " mm"], rel: [2, " mm"], height: [1, " mm"] }[info.colour];
+    const off = info.colour === "height" ? 40 : 0;
+    $("v-lo").textContent = fmt(info.lo - off, unit[0]) + unit[1];
+    $("v-hi").textContent = fmt(info.hi - off, unit[0]) + unit[1];
+  }
+
+  // ---- side view with the force arrows (as the old strip seal designer) ------------------
+  function lineAt(f, y) {            // strip top on the lattice line nearest to y (quarter), x 0..105
+    const ref = View3D.refLine(f, y);
+    return f.x.map((x, i) => [x, ref[i] - 40]);
+  }
+  function rollerForce(res, k) {     // force of the strip on one sleeve of roller k (1 or 2): [fx, fz], and if estimated
+    const m = res.strip, v = m["roller" + k + "_vec"];
+    if (v) return { f: v, est: false };
+    const p = res.inputs, r = p.roller_d / 2, xc = k === 1 ? p.r1_x : 49.0 + p.r2_dx;
+    const line = lineAt(res.field, p.roller_y + p.roller_len / 2);
+    const zAt = (x) => { let i = 0; while (i < line.length - 2 && line[i + 1][0] < x) i++; const s = (x - line[i][0]) / (line[i + 1][0] - line[i][0]); return line[i][1] * (1 - s) + line[i + 1][1] * s; };
+    const tan = (x) => { const d = 0.5; const a = [2 * d, zAt(x + d) - zAt(x - d)], n = Math.hypot(...a); return [a[0] / n, a[1] / n]; };
+    const tin = tan(xc - r - 2.5), tout = tan(xc + r + 2.5);
+    const d = [tout[0] - tin[0], tout[1] - tin[1]], n = Math.hypot(...d) || 1, F = m["roller" + k + "_force"];
+    return { f: [F * d[0] / n, F * d[1] / n], est: true };
+  }
+  function drawSide(res) {
+    const p = res.inputs, ve = +$("s-scale").value, R = p.roller_d / 2, xm = 105;
+    const xL = -25, xR = 2 * xm + 25, zT = Math.max(p.ceiling_z - 40 + 3, 15), zB = -3;
+    const W = 1000, sx = W / (xR - xL), H = (zT - zB) * sx * ve + 150;    // room below for the arrows of rollers 2 and 3
+    const X = (x) => (x - xL) * sx, Z = (z) => 20 + (zT - z) * sx * ve;
+    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H.toFixed(0)}`); svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Side view of the strip between the carriage halves, with the rollers and the forces on them");
+    const add = (tag, at, text) => { const e = document.createElementNS(ns, tag); for (const k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; svg.appendChild(e); return e; };
+    const defs = add("defs", {}), mk = document.createElementNS(ns, "marker");
+    for (const [k, v] of Object.entries({ id: "arrF", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" })) mk.setAttribute(k, v);
+    const tip = document.createElementNS(ns, "path"); tip.setAttribute("d", "M0,0 L10,5 L0,10 z"); tip.setAttribute("fill", "#c4541a"); mk.appendChild(tip); defs.appendChild(mk);
+    const mirror = (pts) => pts.concat(pts.slice().reverse().map(([x, z]) => [2 * xm - x, z]));
+    const path = (pts) => pts.map(([x, z], i) => `${i ? "L" : "M"}${X(x).toFixed(1)},${Z(z).toFixed(1)}`).join("");
+    // base top
+    add("rect", { x: 0, y: Z(0), width: W, height: Z(zB) - Z(0), fill: "#8894a0", opacity: 0.25 });
+    add("text", { x: 6, y: Z(0) + 14 }, "base");
+    // carriage-top (filled above its underside) and carriage-bottom (filled below its top face)
+    const tan = Math.tan(p.slope_deg * Math.PI / 180), xt = p.r1_x + (p.ceiling_z - 40.5) / tan, xb = 16 + (p.bottom_flat_z - 39.852) / tan;
+    const top = mirror([[6, 0.5], [p.r1_x, 0.5], [xt, p.ceiling_z - 40], [xm, p.ceiling_z - 40]]);
+    add("path", { d: path(top) + `L${X(204)},${Z(zT)}L${X(6)},${Z(zT)}Z`, fill: "#5b6770", opacity: 0.28, stroke: "#5b6770", "stroke-width": 1.2 });
+    add("text", { x: X(xm), y: Z(zT) + 14, "text-anchor": "middle" }, "carriage-top");
+    const bot = mirror([[15, -0.4], [16, -0.148], [xb, p.bottom_flat_z - 40], [xm, p.bottom_flat_z - 40]]);
+    add("path", { d: path(bot) + "Z", fill: "#1c7a45", opacity: 0.22, stroke: "#1c7a45", "stroke-width": 1.2 });
+    add("text", { x: X(xm), y: Z(p.bottom_flat_z - 40) + 16, "text-anchor": "middle" }, "carriage-bottom");
+    // the strip: at the roller line and in the middle of the stage
+    const yc = p.roller_y + p.roller_len / 2;
+    const atRoll = mirror(lineAt(res.field, yc)), atMid = mirror(lineAt(res.field, 0));
+    add("path", { d: path(atRoll), fill: "none", stroke: "#0b5cad", "stroke-width": 2.4 });
+    add("path", { d: path(atMid), fill: "none", stroke: "#b3261e", "stroke-width": 1.6, "stroke-dasharray": "6 4" });
+    // rollers
+    const x2 = 49.0 + p.r2_dx, z1 = p.r1_bottom + R, z2 = 51.5 - 40 + p.r2_dz - R;
+    const rollers = [[p.r1_x, z1, 1, 1], [x2, z2, 2, 2], [2 * xm - x2, z2, 3, 2], [2 * xm - p.r1_x, z1, 4, 1]];
+    for (const [x, z, n] of rollers) {
+      add("ellipse", { cx: X(x), cy: Z(z), rx: R * sx, ry: R * sx * ve, fill: n % 3 === 1 ? "#3b4a5a" : "#8a5a2b", opacity: 0.75, stroke: "#222", "stroke-width": 1 });
+      add("text", { x: X(x), y: Z(z) + 4, "text-anchor": "middle", fill: "#fff", "font-weight": 600 }, String(n));
+    }
+    // force of the strip on each roller (per sleeve), drawn in the stretched picture
+    const fs = [rollerForce(res, 1), rollerForce(res, 2)];
+    const fmax = Math.max(...fs.map((q) => Math.hypot(...q.f)), 1e-9);
+    for (const [x, z, n, k] of rollers) {
+      const q = fs[k - 1], fx = n > 2 ? -q.f[0] : q.f[0], fz = q.f[1], F = Math.hypot(fx, fz);
+      if (F < 0.05) continue;
+      let dx = fx, dy = -fz * ve; const nn = Math.hypot(dx, dy); dx /= nn; dy /= nn;
+      // the arrow starts on the roller surface (an ellipse, because the heights are stretched)
+      const rx = R * sx, ry = R * sx * ve, r0 = 1 / Math.hypot(dx / rx, dy / ry);
+      const len = 30 + 40 * Math.sqrt(F / fmax), x0 = X(x) + dx * r0, y0 = Z(z) + dy * r0;
+      add("line", { x1: x0, y1: y0, x2: x0 + dx * len, y2: y0 + dy * len, stroke: "#c4541a", "stroke-width": 2.5, "marker-end": "url(#arrF)" });
+      // the label: size, then the angle to the vertical (the true one, not the stretched one)
+      const ang = Math.atan2(Math.abs(fx), Math.abs(fz)) * 180 / Math.PI;
+      const side = fx === 0 ? "" : ((fx > 0) === (n <= 2) ? ", to the middle" : ", to the end");
+      // labels of rollers 1 and 4 run towards the middle, of rollers 2 and 3 towards the ends
+      const left = n === 1 || n === 3, tx = x0 + dx * (len + 4) + (left ? 6 : -6), ty = y0 + dy * (len + 4) + (dy > 0 ? 12 : -18);
+      const t = add("text", { x: tx, y: ty, "text-anchor": left ? "start" : "end", fill: "#c4541a", "font-weight": 600 });
+      const l1 = document.createElementNS(ns, "tspan"); l1.setAttribute("x", tx); l1.textContent = `F${n} ${fmt(F, 0)} N${q.est ? " (estimate)" : ""}`;
+      const l2 = document.createElementNS(ns, "tspan"); l2.setAttribute("x", tx); l2.setAttribute("dy", "15"); l2.setAttribute("font-weight", "400");
+      l2.textContent = `${fz >= 0 ? "up" : "down"}, ${fmt(ang, 0)}° from the vertical${side}`;
+      t.appendChild(l1); t.appendChild(l2);
+    }
+    // key
+    const ky = H - 10;
+    add("line", { x1: 10, x2: 40, y1: ky - 4, y2: ky - 4, stroke: "#0b5cad", "stroke-width": 2.4 }); add("text", { x: 46, y: ky }, "strip on the roller line");
+    add("line", { x1: 230, x2: 260, y1: ky - 4, y2: ky - 4, stroke: "#b3261e", "stroke-width": 1.6, "stroke-dasharray": "6 4" }); add("text", { x: 266, y: ky }, "strip in the middle of the stage");
+    add("line", { x1: 520, x2: 550, y1: ky - 4, y2: ky - 4, stroke: "#c4541a", "stroke-width": 2.5, "marker-end": "url(#arrF)" }); add("text", { x: 556, y: ky }, "force of the strip on one roller sleeve");
+    $("side").textContent = ""; $("side").appendChild(svg);
+    const m = res.strip;
+    $("side-note").textContent = `One carriage, seen from the side, heights drawn ${ve} times larger (the arrows follow the stretched picture; the angle in the label is the true one). ` +
+      `Each roller line has two sleeves, one at each strip edge: the force is for one sleeve, and each sleeve turns on two bearings. ` +
+      (fs[0].est ? "Simplified model: the force size comes from the grid of runs; its direction is half-way between the strip directions on both sides of the roller (an estimate). " : "") +
+      `The strip presses on carriage-top with ${fmt(m.carriage_top_force, 0)} N and on carriage-bottom with ${fmt(m.carriage_bottom_force, 0)} N (whole carriage).`;
+  }
+
+  // ---- preload hole in 3D -----------------------------------------------------------------
+  function drawHole(res) {
+    const v = res.screw3d && res.screw3d.view;
+    $("hole-box").hidden = !v;
+    if (!v) return;
+    const st = $("h-load").getAttribute("aria-pressed") === "true" ? "load" : "unload";
+    const k = +$("h-k").value;
+    $("h-kout").textContent = k === 1 ? "at true scale" : k + " times larger";
+    const info = HoleView.draw($("hole-viewer"), v, { state: st, colour: $("h-colour").value, k });
+    if (!info) return;
+    Viewer.legend($("h-legend"));
+    const pe = $("h-colour").value === "peeq";
+    $("h-lo").textContent = fmt(info.lo, pe ? 2 : 0) + (pe ? " %" : " MPa");
+    $("h-hi").textContent = fmt(info.hi, pe ? 2 : 0) + (pe ? " %" : " MPa");
   }
 
   function kv(box, rows) {
@@ -195,42 +325,110 @@
     tile(fmt(m.bump_roller2, 2) + " mm", "middle above the rollers, on the line of rollers 2");
     tile(fmt(m.wiper_line_low, 2) + " mm", "lowest point below the base top, under the wiper");
     tile(fmt(m.carriage_top_force, 0) + " / " + fmt(m.carriage_bottom_force, 0) + " N", "strip presses on carriage-top / carriage-bottom");
-    tile(fmt(m.stress_peak, 0) + " MPa", "highest stress");
+    tile(fmt(m.stress_peak, 0) + " MPa", "highest stress" + (m.stress_peak_at ? `, ${fmt(m.stress_peak_at[0], 1)} mm from the carriage end face, ${fmt(m.stress_peak_at[1] - 105 - res.inputs.roller_y, 1)} mm from the inner sleeve end` : ""));
+    if (m.stress_sleeve_end != null) tile(fmt(m.stress_sleeve_end, 0) + " / " + fmt(m.stress_elsewhere, 0) + " MPa", "highest stress within 1 mm of a sleeve end / elsewhere");
     tile(fmt(m.fatigue_amp, 0) + " / " + fmt(m.fatigue_limit, 0) + " MPa", "fatigue amplitude / limit");
     tile(fmt(m.end_draw_in, 2) + " mm", "strip end drawn in by the carriage path");
-    draw3d(res); drawAcross(res); drawAlong(res);
+    draw3d(res); drawAcross(res); drawAlong(res); drawSide(res);
     // screw
     const S = $("screw"); S.textContent = "";
-    const s = res.screw;
-    if (!s) S.appendChild(el("p", { class: "note" }, "Not calculated."));
-    else {
-      const verdict = s.permanent == null ? ["Not known for this case: run the full model.", "unk"]
-        : s.collapse ? ["✘ The steel next to the hole yields through before the full pull is reached. The hole deforms permanently.", "fail"]
-        : s.permanent ? ["✘ The hole edge deforms permanently.", "fail"] : ["✔ The hole edge does not deform permanently (below 0.2 % permanent strain).", "pass"];
+    const s = res.screw, s3 = res.screw3d;
+    if (s3) {
+      const verdict = s3.collapse ? ["✘ 3D model: the steel next to the hole yields through before the full pull is reached. The hole deforms permanently.", "fail"]
+        : s3.permanent ? ["✘ 3D model: the strip at the hole deforms permanently (more than 0.2 % permanent strain).", "fail"]
+        : ["✔ 3D model: the strip at the hole does not deform permanently (below 0.2 % permanent strain).", "pass"];
       S.appendChild(el("p", { class: verdict[1] }, verdict[0]));
-      kv(S, [["Pull through the screw", fmt(s.pull, 0) + " N"],
-        ["Peak contact pressure, model", fmt(s.pressure_peak, 0) + " MPa"],
+      S.appendChild(el("h3", null, "3D model"));
+      kv(S, [["Pull through the screw", fmt(s3.pull, 0) + " N"],
+        ["Highest stress under load (von Mises)", fmt(s3.von_mises_peak, 0) + " MPa"],
+        ["Yield strength (Rp0.2)", fmt(s3.yield_strength, 0) + " MPa"],
+        ["Largest permanent strain", fmt(s3.plastic_strain_peak == null ? null : 100 * s3.plastic_strain_peak, 2) + " %"],
+        ["Hole longer under load", fmt(s3.hole_growth_loaded_um, 0) + " µm"],
+        ["Hole longer for good, after unloading", fmt(s3.permanent_um, 0) + " µm"],
+        ["Hole edge at the screw pushed down, under load", fmt(s3.corner_down_loaded_um, 0) + " µm"],
+        ["… and for good, after unloading", fmt(s3.corner_down_permanent_um, 0) + " µm"],
+        ["The cone touches the hole edge over", "±" + fmt(s3.contact_angle_deg, 0) + "°"]]);
+      S.appendChild(el("p", { class: "note" }, "The 45° cone pushes the hole edge outwards and down with the same force. Between the hole and the edge of the countersink in the base the strip has no support from below (brown lines in the view)."
+        + (s3.support_r_csk ? ` The countersink edge is ${fmt(s3.support_r_csk, 2)} mm from the screw axis at the strip underside.` : "")));
+    } else if (full) S.appendChild(el("p", { class: "unk" }, "The 3D model of the hole was not calculated (Gmsh or CalculiX missing?)."));
+    else S.appendChild(el("p", { class: "note" }, "The 3D model of the hole needs the full model on a PC (start-strip-seal-design.bat)."));
+    if (s) {
+      S.appendChild(el("h3", null, "Sheet model (2D, the load spread over the thickness)"));
+      kv(S, [["Peak contact pressure, model", fmt(s.pressure_peak, 0) + " MPa"],
         ["Peak contact pressure, Hertz formula", fmt(s.hertz_pressure, 0) + " MPa"],
-        ["Yield strength (Rp0.2)", fmt(s.yield_strength, 0) + " MPa"],
         ["Largest permanent strain", fmt(s.plastic_strain_peak == null ? null : 100 * s.plastic_strain_peak, 3) + " %"],
-        ["Hole longer under load", fmt(s.hole_growth_loaded_um, 1) + " µm"],
-        ["Hole longer for good, after unloading", fmt(s.permanent_um, 2) + " µm"],
-        ["Width of the top corner pressed flat (estimate)", fmt(s.corner_flat_mm, 2) + " mm"]]);
-      S.appendChild(el("p", { class: "note" }, "Sheet model: the load is spread over the strip thickness. The 45° cone first touches the top corner of the hole edge; that corner is pressed flat over the small width above. This is a local mark, not a longer hole."
+        ["Hole longer for good, after unloading", fmt(s.permanent_um, 2) + " µm"]]);
+      S.appendChild(el("p", { class: "note" }, "The sheet model has no push down by the cone and no free span over the countersink. It checks the contact pressure against the Hertz formula."
         + (!full && s.same_hole === false ? " The model numbers are for the default hole, cone and steel; only the Hertz value follows your change. Run the full model." : "")));
     }
-    // wiper
+    drawHole(res);
+    drawWiper(res);
+  }
+
+  // ---- wiper: what the old wiper page showed ------------------------------------------
+  let wiperAll = false;
+  function drawWiper(res) {
     const Wp = $("wiper"); Wp.textContent = "";
     const w = res.wiper;
-    if (!w) Wp.appendChild(el("p", { class: "note" }, "No wiper chosen."));
-    else if (w.push_max == null) Wp.appendChild(el("p", { class: "unk" }, w.note || w.error || "Not calculated."));
-    else {
-      Wp.appendChild(el("p", { class: w.push_max <= 0.1 ? "pass" : "fail" }, (w.push_max <= 0.1 ? "✔ " : "✘ ") + "The wiper pushes the strip down by " + fmt(w.push_max, 3) + " mm (limit 0.1 mm)."));
-      kv(Wp, [["Wiper", (w.wiper || "Felt 4 × 4 mm, firm") + ""], ["Force per wiper", fmt(w.force_per_wiper, 1) + " N"],
-        ["Friction per wiper", fmt(w.friction_per_wiper, 1) + " N"],
-        ["Gap under the brass scraper, smallest to largest", fmt(w.gap_brass_min, 2) + " to " + fmt(w.gap_brass_max, 2) + " mm"]]);
-      Wp.appendChild(el("p", { class: "note" }, "The strip hangs low in the middle under the wiper (see the key numbers), so the wiper only touches near the edges of the slot."));
+    if (!w) { Wp.appendChild(el("p", { class: "note" }, "No wiper chosen.")); return; }
+    if (w.push_max == null) { Wp.appendChild(el("p", { class: "unk" }, w.note || w.error || "Not calculated.")); return; }
+    const lim = w.limit || 0.1, worst = (w.jobs || []).filter((j) => j.push_max != null).sort((a, b) => b.push_max - a.push_max)[0];
+    const extra = worst && worst.beyond_reach;
+    Wp.appendChild(el("p", { class: w.push_max > lim ? "fail" : extra ? "unk" : "pass" }, (w.push_max > lim ? "✘ " : extra ? "⚠ " : "✔ ") +
+      `The wiper pushes the strip down by ${fmt(w.push_max, 3)} mm (limit ${lim} mm)` + (extra ? ", but the wiper model had to be extended: not confirmed." : ".")));
+    const cards = el("div", { class: "tiles" });
+    const card = (v, label) => { const d = el("div", { class: "tile" }); d.appendChild(el("b", null, v)); d.appendChild(el("span", null, label)); cards.appendChild(d); };
+    card(fmt(w.push_max, 3) + " mm", "largest push-down");
+    if (w.push_max_y != null) card(fmt(Math.abs(w.push_max_y - 105), 0) + " mm", "where: from the middle of the stage");
+    card(fmt(w.force_per_wiper, 1) + " N", "force per wiper");
+    card(fmt(w.friction_per_wiper, 1) + " N", "friction per wiper");
+    card(w.touch_y ? fmt(Math.abs(w.touch_y[0] - 105), 0) + " mm" : "no", "touches from this far from the middle to the edge");
+    card(fmt(w.gap_brass_min, 2) + " to " + fmt(w.gap_brass_max, 2) + " mm", "gap under the brass scraper");
+    Wp.appendChild(cards);
+    Wp.appendChild(el("p", { class: "note" }, `${w.wiper || "Wiper"}${w.material ? ", " + w.material : ""}; press-in ${fmt(w.press, 2)} mm` + (w.mu != null ? `, friction ${w.mu}` : "") + "."));
+    const F = w.figures;
+    if (!F) { Wp.appendChild(el("p", { class: "note" }, "The figures of the wiper need the full model on a PC.")); return; }
+    const bar = el("div", { class: "viewbar" });
+    const seg = el("span", { class: "seg", role: "group", "aria-label": "Lines in the figure" });
+    const b1 = el("button", { type: "button", "aria-pressed": String(!wiperAll) }, "Worst direction");
+    const b2 = el("button", { type: "button", "aria-pressed": String(wiperAll) }, "Every direction");
+    b1.addEventListener("click", () => { wiperAll = false; drawWiper(res); });
+    b2.addEventListener("click", () => { wiperAll = true; drawWiper(res); });
+    seg.appendChild(b1); seg.appendChild(b2); bar.appendChild(seg);
+    const save = el("button", { type: "button" }, "Save figure (SVG)");
+    save.addEventListener("click", () => download("strip-cross-section.svg", wiperAll ? F.cross_all : F.cross, "image/svg+xml"));
+    bar.appendChild(save);
+    Wp.appendChild(bar);
+    const box = el("div", { class: "svgbox" }); box.innerHTML = wiperAll ? F.cross_all : F.cross; Wp.appendChild(box);
+    // each direction of travel
+    const t = el("table"), h = el("thead"), hr = el("tr");
+    for (const [x, c] of [["Strip moves", ""], ["Push-down (mm)", "num"], ["Force per wiper (N)", "num"], ["Friction (N)", "num"], ["Roller 1, half (N)", "num"], ["Note", ""]]) hr.appendChild(el("th", c ? { class: c } : null, x));
+    h.appendChild(hr); t.appendChild(h);
+    const tb = el("tbody");
+    for (const j of w.jobs || []) {
+      const r = el("tr"); r.appendChild(el("td", null, j.label));
+      if (j.push_max == null) { const td = el("td", { colspan: 5 }, j.error || "no result"); r.appendChild(td); }
+      else {
+        for (const [v, n] of [[j.push_max, 4], [j.force_per_wiper, 2], [j.friction_per_wiper, 2], [j.roller1_n, 1]]) r.appendChild(el("td", { class: "num" }, fmt(v, n)));
+        const note = [];
+        if (j.beyond_reach) note.push(`needs more press-in than the wiper model reached (${fmt(j.reach, 2)} mm): extrapolated`);
+        if (j.wiper_error) note.push(`wiper model stopped at ${fmt(j.reach, 2)} mm (the lip jams or folds)`);
+        r.appendChild(el("td", null, note.join("; ")));
+      }
+      tb.appendChild(r);
     }
+    t.appendChild(tb); Wp.appendChild(t);
+    const det = el("details");
+    det.appendChild(el("summary", null, "The wiper section and the push-down seen from above"));
+    const b3 = el("div", { class: "svgbox" }); b3.innerHTML = F.section; det.appendChild(b3);
+    const b4 = el("div", { class: "svgbox" }); b4.innerHTML = F.top; det.appendChild(b4);
+    Wp.appendChild(det);
+  }
+
+  function download(name, text, type) {
+    const a = el("a", { download: name });
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    document.body.appendChild(a); a.click(); a.remove();
   }
 
   function showAccuracy() {
@@ -281,21 +479,54 @@
   }
 
   // ---- the full model on this computer (app.py) -------------------------------------------
-  function setBusy(b) { for (const id of ["btn-calc", "btn-opt", "btn-reset"]) $(id).disabled = b; }
+  function setBusy(b) {
+    for (const id of ["btn-calc", "btn-opt", "btn-reset"]) $(id).disabled = b;
+    const st = $("btn-stop"); st.hidden = !b; st.disabled = false;
+    $("inputs").inert = b;
+  }
+
+  // what the page showed before a run: Stop brings it back
+  function snapshot() {
+    return { inputs: Object.assign({}, state.inputs), result: state.result, design: state.design, opt: state.opt, optShown: !$("opt-section").hidden };
+  }
+  function restore(b) {
+    writeInputs(b.inputs); state.inputs = readInputs();
+    state.design = b.design;
+    if (b.result) show(b.result);
+    if (b.opt && b.optShown) showOpt(b.opt, "full"); else $("opt-section").hidden = !b.optShown;
+  }
+
+  async function stop() {
+    if (!state.job) return;
+    $("btn-stop").disabled = true;
+    status("Stopping…", "warn", true);
+    try { await fetch("api/stop?id=" + state.job, { method: "POST" }); } catch (e) { fail(e); }
+  }
 
   async function runFull(kind) {
     if (state.busy) return;
+    const before = snapshot();
     state.busy = true; setBusy(true);
     try {
       const r = await fetch("api/run", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ kind, inputs: state.inputs, ranges: readRanges() }) });
       if (!r.ok) throw new Error("the local server answered " + r.status);
       const { job } = await r.json();
+      state.job = job;
       for (;;) {
         await new Promise((ok) => setTimeout(ok, 700));
         const j = await (await fetch("api/job?id=" + job)).json();
         const last = j.log.length ? j.log[j.log.length - 1] : "started";
-        if (j.state === "running") { status(`Full model running (${Math.round(j.seconds)} s): ${last}`, "", true); continue; }
+        if (j.state === "running") {
+          if (!$("btn-stop").disabled) status(`${kind === "optimise" ? "Optimization" : "Full model"} running (${Math.round(j.seconds)} s). Last step: ${last}`, "", j.progress || true);
+          continue;
+        }
+        state.job = null;
+        if (j.state === "stopped") {
+          restore(before);
+          status(`Stopped after ${Math.round(j.seconds)} s. The values before the run are shown again.`, "warn");
+          break;
+        }
         if (j.state === "error") throw new Error(j.error);
         if (kind === "optimise") { showOpt(j.result, "full"); status(`Optimization done in ${Math.round(j.seconds)} s (full model).`, ""); }
         else { state.design = j.result.design; show(j.result); status(`Full model done in ${Math.round(j.seconds)} s.`, ""); }
@@ -347,8 +578,16 @@
       $("btn-calc").addEventListener("click", calculate);
       $("btn-opt").addEventListener("click", optimise);
       $("btn-save").addEventListener("click", save);
+      $("btn-stop").addEventListener("click", stop);
+      $("v-k").addEventListener("input", () => state.result && draw3d(state.result));
+      $("s-scale").addEventListener("change", () => state.result && drawSide(state.result));
+      for (const id of ["h-load", "h-unload"]) $(id).addEventListener("click", () => {
+        $("h-load").setAttribute("aria-pressed", String(id === "h-load")); $("h-unload").setAttribute("aria-pressed", String(id === "h-unload"));
+        if (state.result) drawHole(state.result);
+      });
+      for (const id of ["h-colour", "h-k"]) $(id).addEventListener("input", () => state.result && drawHole(state.result));
       $("btn-reset").addEventListener("click", () => { writeInputs(StripModel.defaults()); onChange(); });
-      for (const id of ["v-scale", "v-colour", "v-rollers"]) $(id).addEventListener("change", () => state.result && draw3d(state.result));
+      for (const id of ["v-colour", "v-rollers"]) $(id).addEventListener("change", () => state.result && draw3d(state.result));
       onChange();
       state.full = await findServer();
       const mode = $("mode");

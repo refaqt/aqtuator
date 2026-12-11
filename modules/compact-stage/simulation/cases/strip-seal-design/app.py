@@ -5,7 +5,8 @@
     python app.py            (or double-click start-strip-seal-design.bat)
 
 It serves web/ on http://127.0.0.1:8766 and opens the browser. The page then sends
-"Calculate" and "Optimization" here. Only this computer can reach it.
+"Calculate" and "Optimization" here, asks how far the run is (percent), and can stop it
+("Stop"). Only this computer can reach it.
 Needs Python with numpy and scipy. The preload hole and the wiper also need Gmsh and
 CalculiX (FreeCAD brings both); without them those two parts say so and the rest works.
 """
@@ -24,6 +25,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import design     # noqa: E402
 import optimize   # noqa: E402
+import progress   # noqa: E402
+import tools      # noqa: E402
 
 JOBS = {}
 LOCK = threading.Lock()          # one model run at a time
@@ -34,24 +37,35 @@ def _work(job, req):
     log = lambda text: job["log"].append(str(text))
     try:
         with LOCK:
+            tools.CANCEL.clear()
+            job["running"] = True
+            if job["stop"]:                 # pressed while the job waited for the one before
+                raise tools.Cancelled("stopped by the user")
+            pr = job["progress"] = progress.Progress()
             if req["kind"] == "optimise":
-                res = optimize.optimise(req.get("inputs"), req.get("ranges"), log=log)
+                res = optimize.optimise(req.get("inputs"), req.get("ranges"), log=log, progress=pr)
             else:
                 res = None
                 for parts in (("strip", "screw", "wiper"), ("strip",)):
                     try:
-                        res = design.evaluate(req.get("inputs"), log=log, parts=parts)
+                        res = design.evaluate(req.get("inputs"), log=log, parts=parts, progress=pr)
                         break
                     except RuntimeError as e:
                         # Gmsh or CalculiX missing or stopped: still give the strip
                         if parts == ("strip",):
                             raise
                         log(f"preload hole or wiper not calculated: {e}")
+                        pr = job["progress"] = progress.Progress()
                 res["design"] = design.cad_design(design.fill(req.get("inputs")), res)
         job.update(state="done", result=res)
+    except tools.Cancelled:
+        job.update(state="stopped")
     except Exception as e:            # shown on the page
         traceback.print_exc()
         job.update(state="error", error=f"{type(e).__name__}: {e}")
+    finally:
+        job["running"] = False
+        tools.CANCEL.clear()
     job["seconds"] = time.time() - t0
 
 
@@ -84,17 +98,27 @@ class Handler(SimpleHTTPRequestHandler):
             if not job:
                 return self._json({"state": "error", "error": "unknown job", "log": [], "seconds": 0}, 404)
             out = {k: job.get(k) for k in ("state", "error", "result")}
+            out["progress"] = job["progress"].snapshot() if job.get("progress") else {"percent": 0.0, "stage": "waiting"}
             out["log"] = job["log"][-30:]
             out["seconds"] = job.get("seconds") or time.time() - job["t0"]
             return self._json(out)
         return super().do_GET()
 
     def do_POST(self):
-        if urlparse(self.path).path != "/api/run":
+        u = urlparse(self.path)
+        if u.path == "/api/stop":
+            job = JOBS.get(parse_qs(u.query).get("id", [""])[0])
+            if not job:
+                return self._json({"error": "unknown job"}, 404)
+            job["stop"] = True
+            if job.get("running"):
+                tools.CANCEL.set()          # the run checks it and stops; CalculiX is killed
+            return self._json({"stopping": True})
+        if u.path != "/api/run":
             return self._json({"error": "unknown address"}, 404)
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
         jid = f"j{len(JOBS) + 1}"
-        JOBS[jid] = job = {"state": "running", "log": [], "t0": time.time()}
+        JOBS[jid] = job = {"state": "running", "log": [], "t0": time.time(), "stop": False, "running": False}
         threading.Thread(target=_work, args=(job, req), daemon=True).start()
         self._json({"job": jid})
 

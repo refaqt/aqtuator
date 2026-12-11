@@ -215,6 +215,20 @@ lift_start        = 12.5     # roller 2 and carriage-bottom start this far down,
 out_x             = [-20.0, 60.0]    # strip nodes written out
 
 # ---------------------------------------------------------------- model
+[settings.screw3d]
+# The base under the strip end round the preload screw, for the 3D preload hole model
+# (screw3d.py). A text value is the name of a CAD parameter in cad/params/default.csv and
+# is read at run time; a number is given here with its source. x from the base end.
+screw_x     = "preload_screw_x"     # axis of the ISO 10642 M4 preload screw
+strip_end_x = "strip_end_gap"       # the strip end
+ramp_r      = "ramp_r"              # the strip lies on this ramp; it sinks by the ramp drop at the screw
+ramp_x      = "ramp_x"              # where the ramp meets the strip pocket floor
+bulge_t     = "preload_bulge_t"     # the end wall bulges this far into the cavity round the screw
+bulge_flat  = "preload_bulge_flat"
+bulge_r     = "preload_bulge_r"
+cavity_x    = 10.0                  # mm, the base cavity starts here (log 2026-11-20_preload-on-the-ramp-sealed)
+csk_d_top   = 9.82                  # mm, 90 degree countersink in the base at the base top (same log)
+
 [settings.model]
 front       = 300.0     # mm of strip in front of the carriage (checked against 600 in checks)
 h_far       = 10.0      # mm, element size far in front
@@ -261,7 +275,12 @@ value = "bearing_value"
 max   = 1.0
 
 [[criterion]]
-name  = "Preload hole: largest permanent strain / 0.2 %"
+name  = "Preload hole in 3D: largest permanent strain / 0.2 %"
+value = "screw3d_value"
+max   = 1.0
+
+[[criterion]]
+name  = "Preload hole, sheet model (2D): largest permanent strain / 0.2 %"
 value = "screw_value"
 max   = 1.0
 

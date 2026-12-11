@@ -14,6 +14,8 @@ steps when nothing improves). A limit that is not met adds a large penalty, so t
 search first finds a design that meets the limits and then lowers the bearing load.
 web/model.js holds the same search for the page.
 """
+import math
+
 import design
 
 VARS = ("pull", "r2_dx", "r2_dz")
@@ -38,15 +40,21 @@ def cost(p, m):
     return m["bearing_load"] / design.BEARING_C0R + 20.0 * sum(viol.values()) + rub, viol
 
 
-def optimise(inputs=None, ranges=None, evaluator=None, log=None, max_eval=400):
+def optimise(inputs=None, ranges=None, evaluator=None, log=None, max_eval=400, progress=None):
     """Returns {"inputs": best inputs, "strip": its results, "cost", "limits_not_met",
     "evaluations", "start": the results of the start design, "bounds"}.
-    evaluator(p) -> the "strip" results; default: the full 3D model."""
+    evaluator(p) -> the "strip" results; default: the full 3D model.
+    progress: a progress.Progress. The search ends when its steps have been halved about
+    four times, so the percent is the number of halvings done (an estimate)."""
+    import progress as prog
     p0 = design.fill(inputs)
     say = log or (lambda m: None)
+    pr = progress or prog.Null()
+    halvings = [0, 0]                       # halvings done, runs since the last one
+    n_half = max(math.log2(STEP0[k] / STEP_MIN[k]) for k in VARS) + 1
     if evaluator is None:
         evaluator = lambda q: design.evaluate({k: v for k, v in q.items() if not k.startswith("_")},
-                                              parts=("strip",))["strip"]
+                                              parts=("strip",), progress=pr)["strip"]
     ranges = {**DEFAULT_RANGE, **(ranges or {})}
     base = design.defaults()
     plist = {q["key"]: q for q in design.load_params()["params"]}
@@ -59,6 +67,9 @@ def optimise(inputs=None, ranges=None, evaluator=None, log=None, max_eval=400):
     def f(x):
         key = tuple(round(x[k], 4) for k in VARS)
         if key not in seen:
+            pr.check()
+            pr.outer_share(min(0.97, (halvings[0] + min(0.9, halvings[1] / 8)) / n_half), 0.6 / n_half / 8)
+            halvings[1] += 1
             q = dict(p0, **x)
             try:
                 m = evaluator(q)
@@ -88,6 +99,8 @@ def optimise(inputs=None, ranges=None, evaluator=None, log=None, max_eval=400):
                     break
         if not improved:
             step = {k: max(step[k] / 2, STEP_MIN[k] * 0.999) for k in VARS}
+            halvings[0] += 1
+            halvings[1] = 0
             if all(step[k] <= STEP_MIN[k] for k in VARS):
                 break
     x = {k: round(x[k], ROUND[k]) for k in VARS}

@@ -4,6 +4,7 @@
 
     python checks.py            the quick checks (about 2 minutes)
     python checks.py --grid     also the grid-size check of the strip model (about 5 minutes)
+    python checks.py --edge     only the study of the stress at the roller sleeve ends (about 30 minutes)
 
 paper():  the paper test of 2026-12-10. A sheet of paper over rollers at the edges only,
           no carriage and no base. Seen by hand: across the width the sheet makes a bump up
@@ -11,6 +12,8 @@ paper():  the paper test of 2026-12-10. A sheet of paper over rollers at the edg
 hertz():  the preload hole model without yield against the Hertz formula for a cylinder
           in a cylindrical seat.
 grid():   the strip model with a finer grid.
+edge():   the stress at the sharp ends of the roller sleeves: does it keep rising with a
+          finer grid (made by the model) or not (real)? And with round ends.
 """
 import sys
 from pathlib import Path
@@ -63,6 +66,41 @@ def hertz():
                     f"ratio {ratio:.2f}."}
 
 
+def edge(out_dir=None):
+    """Is the stress peak at the roller sleeves real, or made by the model? The sleeve
+    ends are sharp in the CAD. A rigid support that stops at a sharp edge gives a stress
+    in a thin plate that keeps rising as the grid gets finer. So: first the sharp end on
+    finer and finer grids across the strip, then round ends of 0.2, 0.5 and 1 mm."""
+    runs = [(0.0, h) for h in (2.4, 1.2, 0.6, 0.3, 0.15)] + [(r, None) for r in (0.2, 0.5, 1.0)] + [(0.5, 0.6)]
+    rows = []
+    for re, h in runs:
+        res = design.evaluate({"roller_edge_r": re}, parts=("strip",), warm=False, grid_edge=h)
+        m = res["strip"]
+        rows.append({"edge_r": re, "grid_at_end": h or design.edge_h({"roller_edge_r": re}), "grid": res["model"]["grid"],
+                     **{k: m[k] for k in ("stress_peak", "stress_peak_at", "stress_sleeve_end", "stress_elsewhere",
+                                          "fatigue_amp", "fatigue_use", "fatigue_at_y", "roller1_force", "roller2_force")}})
+    sharp = [r for r in rows if r["edge_r"] == 0.0]
+    rise = sharp[-1]["stress_sleeve_end"] / sharp[0]["stress_sleeve_end"]
+    peak_rise = sharp[-1]["stress_peak"] / sharp[0]["stress_peak"]
+    lines = ["| Sleeve edge radius (mm) | Grid across at the end (mm) | Highest stress (MPa) | Where: from the carriage end face, from the inner sleeve end (mm) | Within 1 mm of a sleeve end (MPa) | Elsewhere (MPa) | Fatigue amplitude / limit |",
+             "| --- | --- | --- | --- | --- | --- | --- |"]
+    y0 = design.fill({})["roller_y"] + 105.0
+    for r in rows:
+        lines.append(f"| {r['edge_r']:g} | {r['grid_at_end']:g} | {r['stress_peak']:.0f} | {r['stress_peak_at'][0]:.1f}, "
+                     f"{r['stress_peak_at'][1] - y0:+.1f} | {r['stress_sleeve_end']:.0f} | {r['stress_elsewhere']:.0f} | "
+                     f"{r['fatigue_use']:.2f} |")
+    if out_dir:
+        Path(out_dir).mkdir(parents=True, exist_ok=True)
+        (Path(out_dir) / "edge_study.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (Path(out_dir) / "edge_study.json").write_text(__import__("json").dumps(rows, indent=1), encoding="utf-8")
+    ok = bool(peak_rise < 1.1)
+    return {"edge_peak_rise": peak_rise, "edge_end_rise": rise, "ok": ok, "table": "\n".join(lines),
+            "line": f"Sharp sleeve ends, grid across from {sharp[0]['grid_at_end']:g} to {sharp[-1]['grid_at_end']:g} mm: the highest "
+                    f"stress changes by a factor {peak_rise:.2f}, the stress at the sleeve ends by {rise:.2f}. "
+                    + ("The peak does not keep rising: it is not made by the sharp edge of the model." if ok else
+                       "The peak keeps rising with a finer grid: the sharp edge of the model makes it.")}
+
+
 GRID_KEYS = ("roller1_force", "roller2_force", "stress_peak", "fatigue_amp", "wiper_line_low", "end_draw_in")
 
 
@@ -77,9 +115,10 @@ def grid(h_fine=1.5):
                     f"at most {100 * ch[worst]:.1f} % ({worst})."}
 
 
-def run_all(slow=False, log=print):
+def run_all(slow=False, log=print, edge_study=False):
     out = {}
-    for name, fn in (("paper", paper), ("hertz", hertz)) + ((("grid", grid),) if slow else ()):
+    for name, fn in (("paper", paper), ("hertz", hertz)) + ((("grid", grid),) if slow else ()) + \
+            ((("edge", lambda: edge(WORK.parent)),) if edge_study else ()):
         try:
             out[name] = fn()
         except (RuntimeError, OSError) as e:      # for example: CalculiX is not installed
@@ -89,5 +128,10 @@ def run_all(slow=False, log=print):
 
 
 if __name__ == "__main__":
+    if "--edge" in sys.argv:
+        r = edge(WORK.parent)
+        print(r["table"])
+        print(r["line"])
+        sys.exit(0)
     res = run_all(slow="--grid" in sys.argv)
     sys.exit(0 if all(r["ok"] for r in res.values()) else 1)

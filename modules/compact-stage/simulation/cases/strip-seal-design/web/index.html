@@ -28,6 +28,22 @@ h3 { font-size: 14px; margin: 12px 0 4px; }
 button { font: inherit; min-height: 36px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--panel); color: var(--accent); cursor: pointer; }
 button.primary { background: var(--accent); color: var(--panel); font-weight: 600; }
 button:disabled { opacity: 0.5; cursor: default; }
+button.stop { border-color: var(--bad); color: var(--bad); font-weight: 600; }
+.prog { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; margin-top: 6px; }
+.prog progress { height: 14px; }
+.prog .pct { font-variant-numeric: tabular-nums; font-weight: 600; }
+.prog .what { grid-column: 1 / 3; color: var(--soft); font-size: 13px; }
+input[type=range] { width: 180px; }
+.seg { display: inline-flex; gap: 0; }
+.seg button { border-radius: 0; min-height: 30px; padding: 2px 10px; }
+.seg button:first-child { border-radius: 6px 0 0 6px; } .seg button:last-child { border-radius: 0 6px 6px 0; }
+.seg button[aria-pressed=true] { background: var(--accent); color: var(--panel); }
+.svgbox { overflow-x: auto; margin-top: 8px; }
+.svgbox svg { max-width: 100%; height: auto; }
+#side svg { width: 100%; height: auto; display: block; }
+#side text { font-size: 12px; fill: var(--ink); }
+#hole-viewer { position: relative; height: 400px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--bg); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 8px 0; }
 button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 main { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 14px; padding: 14px; align-items: start; }
 @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
@@ -89,6 +105,7 @@ pre.log { max-height: 140px; overflow: auto; background: var(--bg); border: 1px 
     <button id="btn-opt" type="button">Optimization</button>
     <button id="btn-reset" type="button">Back to the current design</button>
     <button id="btn-save" type="button">Download design file</button>
+    <button id="btn-stop" type="button" class="stop" hidden>Stop</button>
   </div>
 </header>
 <main>
@@ -116,13 +133,19 @@ pre.log { max-height: 140px; overflow: auto; background: var(--bg); border: 1px 
     <section aria-labelledby="h-3d">
       <h2 id="h-3d">3D bending of the strip</h2>
       <div class="viewbar">
-        <label>Heights drawn <select id="v-scale"><option>1</option><option>2</option><option selected>4</option><option>8</option></select> times larger</label>
-        <label>Colour <select id="v-colour"><option value="height">height</option><option value="stress">stress on the top face (full model only)</option></select></label>
+        <label>Colour <select id="v-colour">
+          <option value="rel" selected>height compared with the roller line</option>
+          <option value="height">height above the base top</option>
+          <option value="stress">highest stress (full model only)</option>
+          <option value="wiper">push-down by the wiper (full model only)</option></select></label>
+        <label for="v-k">Height compared with the roller line drawn</label>
+        <input type="range" id="v-k" min="0" max="100" value="65" aria-describedby="v-kout"><output id="v-kout" for="v-k"></output>
         <label><input type="checkbox" id="v-rollers" checked> Show the rollers</label>
         <span class="legend"><span id="v-lo"></span><canvas id="v-legend" width="160" height="12" aria-hidden="true"></canvas><span id="v-hi"></span></span>
       </div>
       <div id="viewer"></div>
-      <p class="note">One carriage, the whole strip width. Dark rollers: 1 and 4 (in carriage-top, they press down). Brown rollers: 2 and 3 (in carriage-bottom, they lift). Drag to turn, scroll to zoom.</p>
+      <p class="note">One carriage, the whole strip width. Black lines: the roller line, along the travel through the middle of the roller sleeves on each side. The roller line, the rollers and the carriage are at true scale; only the height of the strip compared with the roller line is drawn larger. Red dots: the place of the highest stress (full model). Dark rollers: 1 and 4 (in carriage-top, they press down). Brown rollers: 2 and 3 (in carriage-bottom, they lift). Drag to turn, scroll to zoom.</p>
+      <p id="v-note" class="note"></p>
     </section>
     <div class="two">
       <section aria-labelledby="h-across">
@@ -136,16 +159,36 @@ pre.log { max-height: 140px; overflow: auto; background: var(--bg); border: 1px 
         <p class="note">From 40 mm in front of the carriage to the carriage middle. Thin lines: the faces of carriage-top and carriage-bottom.</p>
       </section>
     </div>
-    <div class="two">
-      <section aria-labelledby="h-screw">
-        <h2 id="h-screw">Preload screw hole</h2>
+    <section aria-labelledby="h-side">
+      <h2 id="h-side">Side view: rollers, carriage faces and forces</h2>
+      <div class="viewbar">
+        <label>Heights drawn <select id="s-scale"><option>1</option><option>2</option><option selected>4</option><option>8</option></select> times larger</label>
+      </div>
+      <div id="side"></div>
+      <p id="side-note" class="note"></p>
+    </section>
+    <section aria-labelledby="h-screw">
+      <h2 id="h-screw">Preload screw hole</h2>
+      <div class="two">
         <div id="screw"></div>
-      </section>
-      <section aria-labelledby="h-wiper">
-        <h2 id="h-wiper">Wiper</h2>
-        <div id="wiper"></div>
-      </section>
-    </div>
+        <div id="hole-box">
+          <div class="viewbar">
+            <span class="seg" role="group" aria-label="Load state">
+              <button type="button" id="h-load" aria-pressed="true">Under load</button><button type="button" id="h-unload" aria-pressed="false">After unloading</button></span>
+            <label>Colour <select id="h-colour"><option value="vm">stress (von Mises)</option><option value="peeq">permanent plastic strain</option></select></label>
+            <label for="h-k">Deformation drawn</label>
+            <input type="range" id="h-k" min="1" max="20" value="1"><output id="h-kout" for="h-k"></output>
+            <span class="legend"><span id="h-lo"></span><canvas id="h-legend" width="140" height="12" aria-hidden="true"></canvas><span id="h-hi"></span></span>
+          </div>
+          <div id="hole-viewer"></div>
+          <p class="note">The strip end round the preload hole, 3D model. Grey cone: the head of the ISO 10642 M4 screw; the strip slides on it without friction. Brown lines: the edge of the countersink and of the cavity in the base. Inside them the strip has no support from below. Drag to turn, scroll to zoom.</p>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="h-wiper">
+      <h2 id="h-wiper">Wiper</h2>
+      <div id="wiper"></div>
+    </section>
     <section aria-labelledby="h-opt" id="opt-section" hidden>
       <h2 id="h-opt">Optimization result</h2>
       <div id="opt"></div>

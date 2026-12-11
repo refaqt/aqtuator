@@ -83,11 +83,28 @@ class Cancelled(Exception):
 CANCEL = threading.Event()
 
 
-def run_ccx(job, work, threads=None, on_line=None, stall=None):
+def sta_time(path):
+    """Total time of the last increment in a CalculiX status file (.sta), or None."""
+    try:
+        lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return None
+    for ln in reversed(lines):
+        f = ln.split()
+        if len(f) >= 7 and f[0].isdigit() and f[1].isdigit():
+            try:
+                return float(f[4])
+            except ValueError:
+                return None
+    return None
+
+
+def run_ccx(job, work, threads=None, on_line=None, stall=None, on_time=None):
     """Run CalculiX on work/job.inp. Returns the return code. The output goes to
     work/job.log; on_line(text) gets each line while it runs (for the page).
     stall: stop the job when its status file (job.sta) has not changed for this many
     seconds. A diverging contact job can spend hours on one increment.
+    on_time(t) gets the total time of the last increment now and then (for the percent).
     When CANCEL is set, the job is stopped and Cancelled is raised, so nothing is cached."""
     if CANCEL.is_set():
         raise Cancelled("stopped by the user")
@@ -96,6 +113,7 @@ def run_ccx(job, work, threads=None, on_line=None, stall=None):
     env["OMP_NUM_THREADS"] = str(threads or os.environ.get("OMP_NUM_THREADS") or max(1, (os.cpu_count() or 2)))
     log = Path(work) / (job + ".log")
     sta = Path(work) / (job + ".sta")
+    sta.unlink(missing_ok=True)
     stalled = threading.Event()
     # SPOOLES appends to spooles.out: clear it, so an old message is not shown for this run
     (Path(work) / "spooles.out").unlink(missing_ok=True)
@@ -110,6 +128,10 @@ def run_ccx(job, work, threads=None, on_line=None, stall=None):
                     p.kill()
                     return
                 last = sta.stat().st_mtime if sta.exists() else t_start
+                if on_time and sta.exists():
+                    t = sta_time(sta)
+                    if t is not None:
+                        on_time(t)
                 if stall and time.time() - max(last, t_start) > stall:
                     stalled.set()
                     p.kill()
