@@ -125,7 +125,25 @@ would come from the model, not from the steel. So `python checks.py --edge` runs
 on finer and finer grids, and then round ends of 0.2, 0.5 and 1 mm. The table is in
 `results/strip-seal-design/edge_study.md`.
 
-The study is running; its answer will be added here.
+**Answer (2026-12-11): the peak is not made by the sharp edge.**
+
+| Sleeve end | Grid across at the end | Highest stress | Where, from the inner sleeve end | At the sleeve end |
+| --- | --- | --- | --- | --- |
+| sharp | 2.4 mm | 958 MPa | 0 mm | 958 MPa |
+| sharp | 0.15 mm | 980 MPa | 1.4 mm onto the sleeve | 971 MPa |
+| round, 0.2 mm | 0.07 mm | 985 MPa | 1.6 mm onto the sleeve | 959 MPa |
+| round, 0.5 mm | 0.17 mm | 986 MPa | 2.1 mm onto the sleeve | 918 MPa |
+| round, 1 mm | 0.3 mm | 979 MPa | 2.7 mm onto the sleeve | 829 MPa |
+
+A grid 16 times finer raises the peak by only 2 %, and a round end does not lower it. The peak
+sits on the sleeve, 1 to 3 mm in from its inner end, above roller 1: there the strip bends over
+the roller along the travel, and probably also across the width. A round end only lowers the stress right
+at the end of the sleeve. So the high stress, and the fatigue result, come from how the strip
+bends over the rollers. A round sleeve end does not solve them.
+
+One limit of the model: the strip model is a thin sheet. It cannot show the local contact
+stress that a truly sharp edge presses into the steel surface. A small round or chamfer on the
+sleeve end still makes sense against that wear.
 
 The new input `roller_edge_r` (rollers group) sets the edge radius of the sleeve. Its default,
 0.5 mm, is **not confirmed**: measure the real sleeves.

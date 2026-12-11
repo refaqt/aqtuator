@@ -73,7 +73,9 @@ def fill(inputs):
     for k, v in (inputs or {}).items():
         if k not in d:
             raise KeyError(f"unknown design input: {k}")
-        d[k] = v
+        # the page sends 270 for 270.0: keep the type of the default, so the cache keys
+        # (JSON text of the inputs) are the same for the same design
+        d[k] = float(v) if isinstance(d[k], float) and isinstance(v, (int, float)) and not isinstance(v, bool) else v
     return d
 
 
