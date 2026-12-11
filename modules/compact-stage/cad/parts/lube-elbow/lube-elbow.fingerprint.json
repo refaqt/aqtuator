@@ -3,20 +3,20 @@
   "errors": [],
   "objects": {
     "Body": {
-      "area": 692.556,
+      "area": 871.626,
       "bbox": [
         -4.0,
         -4.5,
-        -4.5,
+        -14.0,
         4.0,
         4.5,
         11.0376
       ],
       "closed": true,
       "com": [
-        -0.127001,
-        -7.85486e-08,
-        5.13455
+        -0.113456,
+        -7.07795e-08,
+        3.60043
       ],
       "counts": {
         "edges": 21,
@@ -28,14 +28,14 @@
       "label": "Body",
       "type": "PartDesign::Body",
       "valid": true,
-      "volume": 749.986
+      "volume": 839.522
     },
     "Bore": {
-      "area": 638.777,
+      "area": 817.848,
       "bbox": [
         -4.0,
         -4.5,
-        -4.5,
+        -14.0,
         4.0,
         4.5,
         11.0376
@@ -44,7 +44,7 @@
       "com": [
         0.0,
         0.0,
-        5.17524
+        3.75487
       ],
       "counts": {
         "edges": 18,
@@ -56,7 +56,7 @@
       "label": "Bore",
       "type": "PartDesign::SubtractiveCylinder",
       "valid": true,
-      "volume": 819.781
+      "volume": 909.316
     },
     "ElbowBody": {
       "area": 519.278,
@@ -87,20 +87,20 @@
       "volume": 794.707
     },
     "Part": {
-      "area": 692.556,
+      "area": 871.626,
       "bbox": [
         -4.0,
         -4.5,
-        -4.5,
+        -14.0,
         4.0,
         4.5,
         11.0376
       ],
       "closed": true,
       "com": [
-        -0.127001,
-        -7.85486e-08,
-        5.13455
+        -0.113456,
+        -7.07795e-08,
+        3.60043
       ],
       "counts": {
         "edges": 21,
@@ -112,14 +112,14 @@
       "label": "lube-elbow",
       "type": "App::Part",
       "valid": true,
-      "volume": 749.986
+      "volume": 839.522
     },
     "Pin": {
-      "area": 575.827,
+      "area": 695.208,
       "bbox": [
         -4.0,
         -4.5,
-        -4.5,
+        -14.0,
         4.0,
         4.5,
         11.0376
@@ -128,7 +128,7 @@
       "com": [
         0.0,
         0.0,
-        5.00272
+        3.24975
       ],
       "counts": {
         "edges": 15,
@@ -140,23 +140,23 @@
       "label": "Pin",
       "type": "PartDesign::AdditiveCylinder",
       "valid": true,
-      "volume": 851.256
+      "volume": 970.636
     },
     "TapHole": {
-      "area": 692.556,
+      "area": 871.626,
       "bbox": [
         -4.0,
         -4.5,
-        -4.5,
+        -14.0,
         4.0,
         4.5,
         11.0376
       ],
       "closed": true,
       "com": [
-        -0.127001,
-        -7.85486e-08,
-        5.13455
+        -0.113456,
+        -7.07795e-08,
+        3.60043
       ],
       "counts": {
         "edges": 21,
@@ -168,7 +168,7 @@
       "label": "TapHole",
       "type": "PartDesign::SubtractiveCylinder",
       "valid": true,
-      "volume": 749.986
+      "volume": 839.522
     }
   },
   "parametric": {
@@ -252,8 +252,10 @@
     "lube_fit_hex_af": 8.0,
     "lube_fit_thread_l": 3.5,
     "lube_pin_d": 4.0,
-    "lube_pin_l": 4.5,
+    "lube_pin_depth": 4.5,
+    "lube_pin_l": 14.0,
     "lube_port_x": 5.5188,
+    "lube_qz_l": 9.5,
     "lube_tap_d": 4.2,
     "lube_tap_depth": 5.5,
     "lube_top_gap": 0.5,
@@ -373,6 +375,6 @@
   "saved": true,
   "schema": 1,
   "sources": {
-    "lube-elbow.FCStd": "d876afe905f1c23119a6dabd0434cd9fef024091e99c48647924cc079aff2d9f"
+    "lube-elbow.FCStd": "2691bfa1783eef6c4b8db8bc2d2c2b7f92123cf976a74f809fb727ed11f4be04"
   }
 }

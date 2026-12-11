@@ -178,7 +178,9 @@ scraper_h,=scraper_step_h + strip_under_gap - scraper_gap - scraper_top_play,mm,
 scraper_screw_pitch,=(scraper_l - 2 * scraper_screw_edge) / (scraper_screw_n - 1),mm,,,Pitch of the scraper screws
 spacer_corner_r,=wiper_corner_r + scraper_side_play,mm,,,Radius of the two back corners of the spacer and the felt. They stay clear of the R4 corners of the wiper pocket
 lube_pin_d,4,mm,catalogue,"stoq:thk/ssr-xv-block (THK sheet A24-36, grease nipple PB1021B)",Diameter of the pin of the lube elbow. The same as the pin of the THK drive-in nipple PB1021B that it replaces. The press fit in the block is not confirmed
-lube_pin_l,4.5,mm,catalogue,"stoq:thk/ssr-xv-block (THK sheet A24-36, grease nipple PB1021B)",Length of the pin of the lube elbow. The same as the PB1021B pin: 4.5 mm goes into the block
+lube_pin_depth,4.5,mm,catalogue,"stoq:thk/ssr-xv-block (THK sheet A24-36, grease nipple PB1021B)",Depth of the pin of the lube elbow in the nipple hole of the block. The same as the PB1021B pin
+lube_qz_l,9.5,mm,catalogue,"stoq:thk/qz-lubricator#SSR15X-QZ (THK catalogue 515-3E A1-114 and A1-592)",Length of the QZ lubricator on the centre end of each block. The grease port goes through it (THK by phone 2026-12-11)
+lube_pin_l,=lube_pin_depth + lube_qz_l,mm,,,Length of the pin of the lube elbow: through the QZ lubricator and into the nipple hole of the block
 lube_axis_depth,4.5,mm,catalogue,"stoq:thk/ssr-xv-block (THK catalogue 515-3E A1-114, N)",Depth of the nipple axis under the top of the SSR15XV block
 lube_top_gap,0.5,mm,design,Niels Bosmans 2026-12-11,Gap between the top of the lube elbow and the top of the block. The carriage bottom rests on the block top
 lube_body_h,=2 * (lube_axis_depth - lube_top_gap),mm,,,Height of the lube elbow body. It is centred on the nipple axis

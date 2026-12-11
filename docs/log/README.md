@@ -263,3 +263,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-10 | [Laser interferometer measurement of the compact stage: no public day price; KU Leuven first, price request drafted](2026-12-10_laser-interferometer-measurement-providers.md) | engineering, measurement, purchasing |  |
 | 2026-12-10 | [An Indunorm adapter in the grease nipple hole of each guide block](2026-12-10_lubrication-adapter-on-the-guide-blocks.md) | mechanical engineering, purchasing | 1 |
 | 2026-12-11 | [Our own lube elbow and an Indunorm fitting on each guide block](2026-12-11_lube-elbow-and-fitting-on-the-guide-blocks.md) | mechanical engineering, purchasing | 3 |
+| 2026-12-11 | [A QZ lubricator on the centre end of each guide block](2026-12-11_qz-lubricator-on-the-guide-blocks.md) | mechanical engineering, purchasing | 4 |

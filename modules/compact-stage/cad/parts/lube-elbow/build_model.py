@@ -41,8 +41,8 @@ PART_LABEL = "lube-elbow"
 #: Axes of the lube elbow.
 AXES = (
     "Z along the nipple axis, pointing out of the guide block; X up in the stage (towards the "
-    "carriage bottom), Y across. Origin: on the nipple axis, on the end face of the block. The "
-    "pin points to -Z. Frame IF_block sits there."
+    "carriage bottom), Y across. Origin: on the nipple axis, on the outer face of the QZ "
+    "lubricator. The pin points to -Z. Frame IF_block sits there."
 )
 
 
@@ -81,7 +81,8 @@ NAMES = ("lube_pin_d", "lube_pin_l", "lube_body_h", "lube_body_w", "lube_body_l"
 def build(doc, params):
     """The lube elbow: a milled block with a pin that takes the place of the THK nipple PB1021B.
 
-    The Ø4 pin goes into the nipple hole of the SSR15XV block. The M5 hole on the top face takes
+    The Ø4 pin goes through the QZ lubricator into the nipple hole of the SSR15XV block. THK said
+    by phone on 2026-12-11 that the grease port may go through the QZ. The M5 hole on the top face takes
     the straight Indunorm Schmieranschluss-M5-G. A Ø2 bore from the pin tip meets the M5 hole
     inside the body, so no hole needs a plug. The M5 thread itself is not drawn: the hole is the
     tap drill. Make it from brass or steel.
@@ -117,8 +118,8 @@ def build(doc, params):
     bind(tap, "Placement.Base.z", "Params.lube_port_x")
     b.Tip = tap
 
-    # Joins the nipple port of the guide block (frame IF_lube_port of the THK model): on the
-    # axis, on the end face. Z points away from the pin, out of the block.
+    # Joins the grease port on the outer face of the QZ lubricator (frame IF_lube_port of the
+    # stoq model SSR15X-QZ): on the axis, on that face. Z points away from the pin, out of the block.
     frame(doc, "IF_block", x="0", y="0", z="0", container=container)
     # Takes the fitting: on the axis of the M5 hole, on the top face. Z points out of the hole.
     frame(doc, "IF_port", x="Params.lube_body_h / 2", y="0", z="Params.lube_port_x",

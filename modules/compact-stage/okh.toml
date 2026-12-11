@@ -142,3 +142,8 @@ component = "https://github.com/refaqt/aqtuator/blob/main/modules/compact-stage/
 bom   = "MEC-021"
 part  = "stoq:indunorm/push-in-lube-fitting#Schmieranschluss-M5-G"
 sysml = "LubeFitting"
+
+[[bought-part]]
+bom   = "MEC-022"
+part  = "stoq:thk/qz-lubricator#SSR15X-QZ"
+sysml = "QzLubricator"
