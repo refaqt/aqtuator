@@ -42,7 +42,7 @@ and 630 MPa at 0.50 mm. Our strip is 0.1 mm, and thinner strip is stronger. Thei
 gives about 1019 MPa at 0.1 mm.
 
 The work is in
-[`simulation/cases/strip-seal-fatigue/`](../../simulation/cases/strip-seal-fatigue/).
+[`modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-fatigue/`](../../modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-fatigue/).
 
 ## Decision
 

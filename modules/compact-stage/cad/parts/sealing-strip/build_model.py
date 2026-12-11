@@ -4,7 +4,7 @@ The strip is drawn as it lies in the assembly: flat in its pocket in the base,
 bent over the four rollers of the carriage with the carriage in the middle of
 its travel, and bent down over the ramp at each base end, where the printed
 end clamp holds it. The shape over the rollers comes from the strip model of
-the seal strip designer page, run in `simulation/cases/strip-seal-fit/`.
+the seal strip designer page, run in `simulation/cases/strip-seal-design/legacy/strip-seal-fit/`.
 
 The scaffolding lives in `doqs/scripts/cad_build.py`. Run headless with:
 

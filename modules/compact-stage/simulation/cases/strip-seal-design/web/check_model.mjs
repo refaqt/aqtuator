@@ -1,0 +1,62 @@
+// SPDX-FileCopyrightText: 2025-2026 Refaqt (BE 0804.145.539) and contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Checks of the simplified model of the strip seal page. Run: node check_model.mjs
+// It loads the same plain scripts as the page, in the same order.
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const here = new URL(".", import.meta.url);
+const ctx = vm.createContext({});
+ctx.window = ctx;
+for (const f of ["params.js", "surrogate_data.js", "model.js"]) {
+  vm.runInContext(readFileSync(new URL(f, here), "utf8"), ctx, { filename: f });
+}
+const M = ctx.StripModel, D = ctx.STRIP_SURROGATE;
+let failed = 0;
+function check(name, ok, detail) {
+  console.log(`${ok ? "ok  " : "FAIL"} ${name}${detail ? ": " + detail : ""}`);
+  if (!ok) failed++;
+}
+
+// 1. the default design gives a number for every strip result
+const base = M.evaluate({});
+const empty = Object.entries(base.strip).filter(([k, v]) => k !== "fatigue_life" && !Number.isFinite(v)).map(([k]) => k);
+check("default design: every strip result is a number", empty.length === 0, empty.join(", "));
+check("default design: at least six limits are judged", base.checks.length >= 6, String(base.checks.length));
+
+// 2. on a grid point the simplified model returns the run of the full model itself
+let worst = 0, n = 0;
+const sizes = D.order.map((k) => D.axes[k].length);
+for (let flat = 0; flat < D.z.length; flat += 7) {
+  const pt = {};
+  let rest = flat;
+  for (let a = D.order.length - 1; a >= 0; a--) { pt[D.order[a]] = D.axes[D.order[a]][rest % sizes[a]]; rest = Math.floor(rest / sizes[a]); }
+  const r = M.evaluate(pt).strip;
+  for (const k of ["roller1_force", "roller2_force", "stress_peak", "gap_top"]) {
+    worst = Math.max(worst, Math.abs(r[k] - D.scalars[k][flat]));
+  }
+  n++;
+}
+check(`grid points are returned unchanged (${n} points)`, worst < 1e-6, `largest difference ${worst.toExponential(1)}`);
+
+// 3. the shape across the width has the signs of the paper test
+check("default design: middle above the roller line at rollers 1", base.strip.bump_roller1 > 0, base.strip.bump_roller1.toFixed(3));
+check("default design: middle below the roller line at rollers 2", base.strip.bump_roller2 < 0, base.strip.bump_roller2.toFixed(3));
+
+// 4. the optimiser stays inside its bounds and does not make the design worse
+const opt = M.optimise({});
+const inside = M.VARS.every((k) => opt.inputs[k] >= opt.bounds[k][0] - 1e-9 && opt.inputs[k] <= opt.bounds[k][1] + 1e-9);
+check("optimiser stays inside its bounds", inside, JSON.stringify(opt.bounds));
+check("optimiser does not make the design worse", opt.cost <= opt.start.cost + 1e-9, `${opt.start.cost.toFixed(3)} -> ${opt.cost.toFixed(3)}`);
+
+// 5. the design file names the CAD parameter of the strip thickness
+const des = M.cadDesign(opt.inputs, M.evaluate(opt.inputs));
+const row = des.parameters.find((r) => r.input === "t");
+check("design file: strip thickness row points at strip_t", row && row.cad_parameter === "strip_t" && row.change === (row.design !== row.cad_now));
+
+// 6. every published accuracy number exists
+check("accuracy table present", D.accuracy && D.accuracy.n_tests >= 20, String(D.accuracy && D.accuracy.n_tests));
+
+if (failed) { console.error(`${failed} check(s) failed`); process.exit(1); }
+console.log("all checks passed");

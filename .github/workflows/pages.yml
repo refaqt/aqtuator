@@ -1,6 +1,7 @@
 name: Pages
 
-# Publishes the web pages in simulation/cases/ as static pages on GitHub Pages.
+# Publishes the web pages in simulation/cases/ and the seal strip design page of the
+# compact stage as static pages on GitHub Pages.
 # One-time setup: Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
 # The pages are then at
 #   https://refaqt.github.io/aqtuator/strip-seal/
@@ -16,7 +17,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "simulation/cases/strip-seal-designer/**"
+      - "modules/compact-stage/simulation/cases/strip-seal-design/web/**"
       - "simulation/cases/disturbance-rejection/**"
       - "simulation/cases/damper-sizing/**"
       - "simulation/cases/end-stop-crash-results/**"
@@ -53,7 +54,7 @@ jobs:
 
       - name: Check the models before publishing
         run: |
-          node simulation/cases/strip-seal-designer/check_model.mjs
+          node modules/compact-stage/simulation/cases/strip-seal-design/web/check_model.mjs
           node simulation/cases/disturbance-rejection/check_model.mjs
           node simulation/cases/damper-sizing/check_model.mjs
           node simulation/cases/end-stop-crash-results/check_data.mjs
@@ -64,8 +65,14 @@ jobs:
       - name: Collect the site
         run: |
           mkdir -p _site/strip-seal _site/disturbance-rejection _site/cutting-force _site/damper _site/crash _site/hard-turning _site/thermal _site/preload
-          cp simulation/cases/strip-seal-designer/index.html \
-             simulation/cases/strip-seal-designer/strip_model.js _site/strip-seal/
+          # The seal strip design page: the simplified model (GitHub Pages cannot run
+          # the full model). Plain scripts, so the page also works from disk.
+          cp modules/compact-stage/simulation/cases/strip-seal-design/web/index.html \
+             modules/compact-stage/simulation/cases/strip-seal-design/web/params.js \
+             modules/compact-stage/simulation/cases/strip-seal-design/web/surrogate_data.js \
+             modules/compact-stage/simulation/cases/strip-seal-design/web/model.js \
+             modules/compact-stage/simulation/cases/strip-seal-design/web/view3d.js \
+             modules/compact-stage/simulation/cases/strip-seal-design/web/app.js _site/strip-seal/
           cp simulation/cases/disturbance-rejection/index.html \
              simulation/cases/disturbance-rejection/control_model.js _site/disturbance-rejection/
           cp simulation/cases/damper-sizing/index.html \
@@ -96,10 +103,12 @@ jobs:
           # old model file in its cache then fetches the new one, instead of
           # running the new page against the old model.
           v="${GITHUB_SHA:0:12}"
-          sed -i "s#from \"./strip_model.js\"#from \"./strip_model.js?v=$v\"#" _site/strip-seal/index.html
+          for f in params.js surrogate_data.js model.js view3d.js app.js; do
+            sed -i "s#src=\"./$f\"#src=\"./$f?v=$v\"#" _site/strip-seal/index.html
+            grep -q "$f?v=$v" _site/strip-seal/index.html
+          done
           sed -i "s#src=\"./control_model.js\"#src=\"./control_model.js?v=$v\"#" _site/disturbance-rejection/index.html
           sed -i "s#src=\"./damper_model.js\"#src=\"./damper_model.js?v=$v\"#" _site/damper/index.html
-          grep -q "strip_model.js?v=$v" _site/strip-seal/index.html
           grep -q "control_model.js?v=$v" _site/disturbance-rejection/index.html
           for f in crash_data.js fem_fields.js page.js; do
             sed -i "s#src=\"./$f\"#src=\"./$f?v=$v\"#" _site/crash/index.html
@@ -141,7 +150,7 @@ jobs:
           <h1>AQTUATOR pages</h1>
           <p>These pages are design tools and study results for the AQTUATOR project. Each page runs in your browser. You can change the inputs and see the result at once.</p>
           <ul>
-          <li><a href="strip-seal/">Strip Seal Designer</a><br>Shows how the spring steel strip lies over the carriage rollers, and how much pull and force it needs.</li>
+          <li><a href="strip-seal/">Strip Seal Designer</a><br>Designs the seal strip of the compact stage: the 3D bending over the rollers, the wiper and the hole of the preload screw. Simplified model; the full model runs on a PC.</li>
           <li><a href="disturbance-rejection/">Disturbance Rejection</a><br>Shows how well the position controller holds the stage while a milling cutter pushes on it, and how well it follows a circle and a straight line. Single-loop or cascade controller, with the encoder resolution.</li>
           <li><a href="damper/">Damper Sizing</a><br>Finds the force and stroke needed when the stage hits an end stop at full motor force.</li>
           <li><a href="hard-turning/">Hard Turning Stability</a><br>Shows the stiffness at the tool tip and where chatter starts when two stacked stages carry a lathe tool in hardened steel.</li>

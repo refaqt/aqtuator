@@ -31,7 +31,7 @@ rollers 2 and 3, that pushes the seal strip down. The width must be an input.
 - Added a check that the pad sits in the middle and is as wide as set.
 - Updated the results in the case README.
 
-Full tables: [case README](../../simulation/cases/strip-seal-designer/README.md#results-at-the-defaults).
+Full tables: [case README](../../modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-designer/README.md#results-at-the-defaults).
 
 ## Decisions Made
 

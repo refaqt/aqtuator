@@ -58,4 +58,4 @@ It writes the results to [`../../results/strip-end-insert/`](../../results/strip
 - The spring values are textbook formulas with typical values for stainless spring wire.
 - The membrane model treats the arch over the carriage as a soft band, 112 mm long, with
   750 N/mm along the travel for the whole width. That value comes from the strip model in the
-  [`strip-pull`](../strip-pull/) case. No friction, no magnets.
+  [`strip-pull`](../strip-seal-design/legacy/strip-pull/) case (now in the legacy folder of the seal strip design tool). No friction, no magnets.

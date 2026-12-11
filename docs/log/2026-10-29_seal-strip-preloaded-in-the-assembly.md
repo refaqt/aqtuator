@@ -45,7 +45,7 @@ a 0.5 mm ring pocket for the magnets, and six M4 holes. He asked to:
 
 ### The simulation: how low, and how hard to pull
 
-New case [`strip-seal-fit`](../../modules/compact-stage/simulation/cases/strip-seal-fit/). It uses
+New case [`strip-seal-fit`](../../modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-fit/). It uses
 the solver of the seal strip designer page with the sizes of the CAD of today, no plastic strip,
 and the pocket floor as the reference. It tries every drop of rollers 2 and 3 in steps of 0.5 mm
 and every pull from 0 to 400 N in steps of 5 N.
@@ -113,7 +113,7 @@ Niels Bosmans answered the three problems:
 ### Where the preload screw goes
 
 A plane stress model of the strip corner, with the pull pushed into the hole edge by the screw
-cone ([`strip_end.py`](../../modules/compact-stage/simulation/cases/strip-seal-fit/strip_end.py)).
+cone ([`strip_end.py`](../../modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-fit/strip_end.py)).
 Ranges come from a short and a longer contact arc.
 
 | Preload screw from the base end | Strip left beyond the hole | Highest stress at the strip end |
