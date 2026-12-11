@@ -2,7 +2,7 @@
 
 ## What happened
 
-The new case `modules/compact-stage/simulation/cases/wiper-strip-deflection/` lays a thin steel
+The new case `modules/compact-stage/simulation/cases/strip-seal-design/legacy/wiper-strip-deflection/` lays a thin steel
 strip (0.25 mm) into the carriage with rigid rollers and faces, then presses soft wipers on it.
 Many CalculiX 2.24 runs failed or gave wrong results before the model worked:
 
@@ -82,5 +82,5 @@ stops with no error text, read `spooles.out` and the `.sta` file.
 
 ## Related
 
-- Case README: `modules/compact-stage/simulation/cases/wiper-strip-deflection/README.md`
+- Case README: `modules/compact-stage/simulation/cases/strip-seal-design/legacy/wiper-strip-deflection/README.md`
 - Log: [2026-12-09 wiper and seal strip model](../log/2026-12-09_wiper-strip-deflection.md)

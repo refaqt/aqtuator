@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2025-2026 Refaqt (BE 0804.145.539) and contributors -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strip seal designer</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #16202b; --soft: #4a5868; --line: #c9d1da;
+  --accent: #0b5cad; --ok: #14663a; --bad: #a3231c; --warn: #7a5200; --okbg: #e4f3ea; --badbg: #fbe7e5; --warnbg: #fdf1d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #12171d; --panel: #1b222b; --ink: #e8edf2; --soft: #a9b6c4; --line: #3a4654;
+    --accent: #7db7f0; --ok: #7fd3a0; --bad: #f29a93; --warn: #f0c56a; --okbg: #17392a; --badbg: #47201d; --warnbg: #43350f; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+header { padding: 12px 16px; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 16px; margin: 0 0 8px; }
+h3 { font-size: 14px; margin: 12px 0 4px; }
+.badge { padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line); font-size: 13px; }
+.badge.full { background: var(--okbg); color: var(--ok); border-color: var(--ok); }
+.badge.simple { background: var(--warnbg); color: var(--warn); border-color: var(--warn); }
+.actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; min-height: 36px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--panel); color: var(--accent); cursor: pointer; }
+button.primary { background: var(--accent); color: var(--panel); font-weight: 600; }
+button:disabled { opacity: 0.5; cursor: default; }
+button.stop { border-color: var(--bad); color: var(--bad); font-weight: 600; }
+.prog { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; margin-top: 6px; }
+.prog progress { height: 14px; }
+.prog .pct { font-variant-numeric: tabular-nums; font-weight: 600; }
+.prog .what { grid-column: 1 / 3; color: var(--soft); font-size: 13px; }
+input[type=range] { width: 180px; }
+.seg { display: inline-flex; gap: 0; }
+.seg button { border-radius: 0; min-height: 30px; padding: 2px 10px; }
+.seg button:first-child { border-radius: 6px 0 0 6px; } .seg button:last-child { border-radius: 0 6px 6px 0; }
+.seg button[aria-pressed=true] { background: var(--accent); color: var(--panel); }
+.svgbox { overflow-x: auto; margin-top: 8px; }
+.svgbox svg { max-width: 100%; height: auto; }
+#side svg { width: 100%; height: auto; display: block; }
+#side text { font-size: 12px; fill: var(--ink); }
+#hole-viewer { position: relative; height: 400px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--bg); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 8px 0; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+main { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 14px; padding: 14px; align-items: start; }
+@media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+section, aside { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+section, aside { min-width: 0; overflow-wrap: anywhere; }
+input[type=checkbox] { width: 24px; height: 24px; }
+select { min-height: 28px; font: inherit; }
+@media (max-width: 480px) { td.num, th.num { white-space: normal; } th, td { padding: 5px 4px; } main { padding: 8px; } }
+#results { display: grid; gap: 14px; background: none; border: 0; padding: 0; min-width: 0; }
+details { border-top: 1px solid var(--line); padding: 6px 0; }
+details:first-of-type { border-top: 0; }
+summary { cursor: pointer; font-weight: 600; min-height: 28px; padding: 2px 0; }
+.field { display: grid; grid-template-columns: 1fr 96px 34px; gap: 6px; align-items: center; margin: 6px 0; }
+.field label { font-size: 13.5px; }
+.field input[type=number], .field select { width: 100%; min-height: 30px; font: inherit; padding: 2px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink); }
+.field select { grid-column: 2 / 4; }
+.field input[type=checkbox] { width: 24px; height: 24px; }
+.field .unit { color: var(--soft); font-size: 13px; }
+.field.changed label::after { content: " (changed)"; color: var(--accent); }
+.range { display: grid; grid-template-columns: 1fr 70px 70px 34px; gap: 6px; align-items: center; margin: 6px 0; font-size: 13.5px; }
+.range input { width: 100%; min-height: 30px; font: inherit; padding: 2px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink); }
+.note { color: var(--soft); font-size: 13px; margin: 4px 0; }
+.status { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); }
+.status.err { background: var(--badbg); color: var(--bad); border-color: var(--bad); }
+.status.warn { background: var(--warnbg); color: var(--warn); border-color: var(--warn); }
+progress { width: 100%; height: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pass { color: var(--ok); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; } .unk { color: var(--warn); font-weight: 600; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.tile { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+.tile b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; }
+.tile span { color: var(--soft); font-size: 13px; }
+#viewer { position: relative; height: 420px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--bg); }
+#viewer canvas { display: block; }
+.nolib { padding: 16px; color: var(--soft); }
+.viewbar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 8px 0; font-size: 14px; }
+.viewbar label { display: inline-flex; gap: 6px; align-items: center; min-height: 28px; }
+.legend { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--soft); }
+svg.chart { width: 100%; height: auto; display: block; }
+svg.chart text { fill: var(--ink); font-size: 12px; }
+svg.chart .axis { stroke: var(--soft); stroke-width: 1; fill: none; }
+svg.chart .grid { stroke: var(--line); stroke-width: 1; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 1100px) { .two { grid-template-columns: 1fr; } }
+.key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; margin-top: 4px; }
+.key i { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 5px; }
+.key i.dash { border-top-style: dashed; } .key i.dot { border-top-style: dotted; }
+pre.log { max-height: 140px; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 12px; margin: 6px 0 0; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Strip seal designer</h1>
+  <span id="mode" class="badge simple" role="status">Simplified model</span>
+  <div class="actions">
+    <button id="btn-calc" class="primary" type="button">Calculate</button>
+    <button id="btn-opt" type="button">Optimization</button>
+    <button id="btn-reset" type="button">Back to the current design</button>
+    <button id="btn-save" type="button">Download design file</button>
+    <button id="btn-stop" type="button" class="stop" hidden>Stop</button>
+  </div>
+</header>
+<main>
+  <aside aria-label="Design inputs">
+    <h2>Design inputs</h2>
+    <p class="note">Defaults: the current CAD design, with a 0.25 mm strip.</p>
+    <form id="inputs" onsubmit="return false"></form>
+    <details id="opt-box" open>
+      <summary>Optimization range</summary>
+      <p class="note">The optimiser changes the pull and the place of rollers 2 and 3 inside this range around the current design. It does not check the CAD geometry.</p>
+      <div id="ranges"></div>
+    </details>
+  </aside>
+  <div id="results">
+    <div id="status" class="status" role="status" aria-live="polite">Loading…</div>
+    <section aria-labelledby="h-checks">
+      <h2 id="h-checks">Does the design pass?</h2>
+      <table id="checks"><thead><tr><th>Limit</th><th class="num">Value</th><th class="num">Allowed</th><th>Result</th></tr></thead><tbody></tbody></table>
+      <p id="model-note" class="note"></p>
+    </section>
+    <section aria-labelledby="h-num">
+      <h2 id="h-num">Key numbers</h2>
+      <div id="tiles" class="tiles"></div>
+    </section>
+    <section aria-labelledby="h-3d">
+      <h2 id="h-3d">3D bending of the strip</h2>
+      <div class="viewbar">
+        <label>Colour <select id="v-colour">
+          <option value="rel" selected>height compared with the roller line</option>
+          <option value="height">height above the base top</option>
+          <option value="stress">highest stress (full model only)</option>
+          <option value="wiper">push-down by the wiper (full model only)</option></select></label>
+        <label for="v-k">Height compared with the roller line drawn</label>
+        <input type="range" id="v-k" min="0" max="100" value="65" aria-describedby="v-kout"><output id="v-kout" for="v-k"></output>
+        <label><input type="checkbox" id="v-rollers" checked> Show the rollers</label>
+        <span class="legend"><span id="v-lo"></span><canvas id="v-legend" width="160" height="12" aria-hidden="true"></canvas><span id="v-hi"></span></span>
+      </div>
+      <div id="viewer"></div>
+      <p class="note">One carriage, the whole strip width. Black lines: the roller line, along the travel through the middle of the roller sleeves on each side. The roller line, the rollers and the carriage are at true scale; only the height of the strip compared with the roller line is drawn larger. Red dots: the place of the highest stress (full model). Dark rollers: 1 and 4 (in carriage-top, they press down). Brown rollers: 2 and 3 (in carriage-bottom, they lift). Drag to turn, scroll to zoom.</p>
+      <p id="v-note" class="note"></p>
+    </section>
+    <div class="two">
+      <section aria-labelledby="h-across">
+        <h2 id="h-across">Shape across the width</h2>
+        <div id="chart-across"></div>
+        <p class="note">Height of the strip top above the base top, across the strip. Grey bands: the rollers.</p>
+      </section>
+      <section aria-labelledby="h-along">
+        <h2 id="h-along">Shape along the travel</h2>
+        <div id="chart-along"></div>
+        <p class="note">From 40 mm in front of the carriage to the carriage middle. Thin lines: the faces of carriage-top and carriage-bottom.</p>
+      </section>
+    </div>
+    <section aria-labelledby="h-side">
+      <h2 id="h-side">Side view: rollers, carriage faces and forces</h2>
+      <div class="viewbar">
+        <label>Heights drawn <select id="s-scale"><option>1</option><option>2</option><option selected>4</option><option>8</option></select> times larger</label>
+      </div>
+      <div id="side"></div>
+      <p id="side-note" class="note"></p>
+    </section>
+    <section aria-labelledby="h-screw">
+      <h2 id="h-screw">Preload screw hole</h2>
+      <div class="two">
+        <div id="screw"></div>
+        <div id="hole-box">
+          <div class="viewbar">
+            <span class="seg" role="group" aria-label="Load state">
+              <button type="button" id="h-load" aria-pressed="true">Under load</button><button type="button" id="h-unload" aria-pressed="false">After unloading</button></span>
+            <label>Colour <select id="h-colour"><option value="vm">stress (von Mises)</option><option value="peeq">permanent plastic strain</option></select></label>
+            <label for="h-k">Deformation drawn</label>
+            <input type="range" id="h-k" min="1" max="20" value="1"><output id="h-kout" for="h-k"></output>
+            <span class="legend"><span id="h-lo"></span><canvas id="h-legend" width="140" height="12" aria-hidden="true"></canvas><span id="h-hi"></span></span>
+          </div>
+          <div id="hole-viewer"></div>
+          <p class="note">The strip end round the preload hole, 3D model. Grey cone: the head of the ISO 10642 M4 screw; the strip slides on it without friction. Brown lines: the edge of the countersink and of the cavity in the base. Inside them the strip has no support from below. Drag to turn, scroll to zoom.</p>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="h-wiper">
+      <h2 id="h-wiper">Wiper</h2>
+      <div id="wiper"></div>
+    </section>
+    <section aria-labelledby="h-opt" id="opt-section" hidden>
+      <h2 id="h-opt">Optimization result</h2>
+      <div id="opt"></div>
+    </section>
+    <section aria-labelledby="h-acc">
+      <h2 id="h-acc">How far to trust the simplified model</h2>
+      <div id="accuracy"></div>
+    </section>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="./params.js"></script>
+<script src="./surrogate_data.js"></script>
+<script src="./model.js"></script>
+<script src="./view3d.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

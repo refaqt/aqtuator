@@ -12,7 +12,7 @@ and 3 shows it.
 ## Work Done
 
 - Built the page in
-  [`simulation/cases/strip-seal-designer/`](../../simulation/cases/strip-seal-designer/). It
+  [`modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-designer/`](../../modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-designer/). It
   draws the strip and the rollers at scale, with a force arrow on each roller, and shows the pull,
   the arch height, the tightest radius, the highest stress, the yield and tensile strength and the
   fatigue life.
@@ -44,7 +44,7 @@ Results at the defaults (301, 0.25 mm, 150 mm wide, magnet stiffness 20 N/mm³):
 - **No fatigue limit is reached at 54 N** with 301: 660 MPa, or 725 MPa with the plate factor,
   against 775 MPa.
 
-Full table: [case README](../../simulation/cases/strip-seal-designer/README.md#results-at-the-defaults).
+Full table: [case README](../../modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-designer/README.md#results-at-the-defaults).
 
 ## Decisions Made
 

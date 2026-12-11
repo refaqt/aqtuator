@@ -14,7 +14,7 @@ stages, and find an honest way to state how long that strip lasts.
 ## Work Done
 
 - Built a model of the seal strip under the carriage rollers, in
-  [`simulation/cases/strip-seal-fatigue/`](../../simulation/cases/strip-seal-fatigue/).
+  [`modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-fatigue/`](../../modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-fatigue/).
   It uses measured fatigue data from strip and belt makers, not textbook constants.
 - Collected that data. Alleima publish a fatigue limit for EN 1.4310 by thickness and
   strength, and for two other strip materials. IPCO publish one for twelve steel belt

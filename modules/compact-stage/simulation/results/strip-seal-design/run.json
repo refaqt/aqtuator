@@ -1,0 +1,249 @@
+{
+  "schema": "doqs-simulation-run-v1",
+  "case": "modules/compact-stage/strip-seal-design",
+  "started_utc": "2026-12-11T11:56:26Z",
+  "finished_utc": "2026-12-11T12:04:26Z",
+  "stage": "all",
+  "tool": {
+    "name": "strip3d-gmsh-calculix",
+    "version": "strip3d 1.1; Gmsh 4.15.2, CalculiX 2.24"
+  },
+  "repository_commit": "7fb0696730c7666451765a01a14c816f2ab9605d",
+  "inputs": {
+    "model": "default",
+    "case": {
+      "README.md": "e377fb3555cfe3fd54d30f7b407e80e9e40d67a61a94f84f54fbbbb8f01f68ac",
+      "app.py": "5889cfd9bdb091dd78cde07f55f8eee65e66294b82889ed5e24b65325f2c4dae",
+      "case.toml": "b26ccd8b4bf364097b8b17f91a1087c2e4a8ff0501c68f65c74f9d9f0d5aa656",
+      "checks.py": "6764f88cfa00c2ba6646b4c07a03a4c0016add897892007f7f7fbd2fd89b0c41",
+      "couple.py": "61e82a4cf61af346ff65bf65690a4cc869d800d69c0067b305b9c5879701ab9f",
+      "design.py": "12830e82796aadc1ba496e375c186b5823ad5c5827d63172f821a7c2538bf7a6",
+      "engine.py": "c986b80ef00ff9393b15ebf5152ecd804b618228d87ce0feb3c487ac09ae4a75",
+      "figs.py": "94aeec2b5d5f41472df1f2a16129c153585371b870ad6c6ae98c1c47221c6bea",
+      "legacy/README.md": "bf493e282dc2bfd5f61fcc32320398379b1c3ebb0c60afcf404324dd51474308",
+      "legacy/strip-pull/README.md": "88746691b47ffa197b165c9b1dcd8d80344bb720046ba0dd5f134e298e99b2ca",
+      "legacy/strip-pull/fig_strip_model.py": "840b7695e81a90e8874994798417a4cf62ba97f10ec30601496b24e263e38792",
+      "legacy/strip-pull/run.py": "9434656ba70f7c44ed8ac7c3b4876c42ba8d17b113420dd785b8e8cfe7526a54",
+      "legacy/strip-pull/strip_pull.mjs": "edbbc90912e77137b13332337e4ecd415e1a98a8044947c44f2838531328b104",
+      "legacy/strip-seal-designer/README.md": "935f6556f0d16fd67ff85be8707a4ece6aa4c3fa87fd16adfaa5bed02de82d0c",
+      "legacy/strip-seal-designer/check_model.mjs": "2c73a7c8d9639f355403ec037fc5043a4bafa0ac0bc849984e9d30d760f745c5",
+      "legacy/strip-seal-designer/index.html": "2df8a93a2dab1254fa8e997cd4846fda313e6e285c368b815829988a1175a3cb",
+      "legacy/strip-seal-designer/reference.json": "82601e91b0cafa3041c6635b847e81ad2728b48dfc51011f6d2a0efa72a3ca21",
+      "legacy/strip-seal-designer/strip_model.js": "003681156bf08e11c2cded252d27ece328d0a4ea7af1c408d825dc8d22799b07",
+      "legacy/strip-seal-fatigue/README.md": "8eaa4ac27e415171734cafb42a88c87e3a192a59e3c3ba61babbb9fba3ca2959",
+      "legacy/strip-seal-fatigue/strip_seal_fatigue.py": "15f9c87171e3a8b10a9208cba09cd75b9789829309a057bccd3e5d6e90c417a1",
+      "legacy/strip-seal-fit/README.md": "474193cae50bc7bc0a86ce9a84551a84ffe874ea713b3108b2f28aab8e80e3b8",
+      "legacy/strip-seal-fit/alternatives.mjs": "1907da2693b7f6902e5952f09decd96ca18cd8a9c7e8c7318608451f396f3bfe",
+      "legacy/strip-seal-fit/carriage_check.py": "5af6e8f9d5a89c1d6851115193f2f21fd96d306c21894198e63cfacca296823d",
+      "legacy/strip-seal-fit/fig_strip.py": "ba9eddb516760c78393300417de57ffeadb1ef539dff383ba44b934ad3b36aa8",
+      "legacy/strip-seal-fit/fit.mjs": "511b3c6ee61856a6415ecbc0b71528da7ae6cc5fc451966097db36fda9eb91e4",
+      "legacy/strip-seal-fit/layouts.mjs": "c1d9fc4f6790aa073191d0f1548048c5768d93b6bcd9ac66246b4103d587c48a",
+      "legacy/strip-seal-fit/roller_model.mjs": "6a986a31ec619518c2a8239ec00a7852b326a8cb1c8f17c3748b6dcd27fb9d69",
+      "legacy/strip-seal-fit/roller_position.mjs": "007b5966f0e4b4fa566032f3a31fa5050f245cc8fffc8b0bfc71038e7cef5765",
+      "legacy/strip-seal-fit/roller_position_fig.mjs": "4ceaff4d3ca98ad27e5cafb482d587c437e2950eeb0da36259dbf5a3d0a639c7",
+      "legacy/strip-seal-fit/stator_thread.py": "0862bf5f85c89408707df3423495604512dd12ef7f01c5ca83e176f0eb1bdcda",
+      "legacy/strip-seal-fit/strip_end.py": "1f05ceca8baed0e5f63b35fbb620605a8cdb2a68b67d14dacf39dda10fb6157a",
+      "legacy/strip-seal-fit/thickness.mjs": "3c5bad7ca6863335aa559adedf0c591d0bd880cf94e4710d3d568980d9670e91",
+      "legacy/strip-seal-fit/thickness_fig.mjs": "2eb9171849f181fe4d79bf772bd9b3b54d716ca32544c56bf615e75f48377a7e",
+      "legacy/strip-seal-preload/README.md": "748f7c7bfe33cdabcac97fd2e9da4fac2238010ecd43a65318f94f6e3dfa32c1",
+      "legacy/strip-seal-preload/strip_seal_preload.py": "f747bc9a4333690e1a63fdd997c85c5e56172a079f1a82fc610f29023c0ee804",
+      "legacy/wiper-strip-deflection/README.md": "315382edcd8bdd4031126fecd1976d88b75beb74c2dc0e79178e037df5f6b26e",
+      "legacy/wiper-strip-deflection/app.py": "5d68e60f373764ef63392e8b63b000c510072e0b4dfdedc5e39d1b3e98862bef",
+      "legacy/wiper-strip-deflection/checks.py": "9df7ff0219d5ed093eac381d5ac641367d557fc2ae2f64505f2f1f3e2a2debf2",
+      "legacy/wiper-strip-deflection/run.py": "834dd3ebf7cbef48a19af8de78bd06a1d34dc2f025d1e2784ba0e735e7117bd6",
+      "legacy/wiper-strip-deflection/web/app.js": "9e626f62fd353a12270bf468f43af8e7f11f65fafb158b8ac750d0408633f183",
+      "legacy/wiper-strip-deflection/web/index.html": "d79e8c9af5d58eb7ce622a101f5312b0107f2bd31f4b041de3b4488dcf11a728",
+      "legacy/wiper-strip-deflection/web/style.css": "c6c46a602c5278488f8fe73ad46d0336667f2d7db0bc60b0e223360c4ca18abc",
+      "legacy/wiper-strip-deflection/web/view3d.js": "97008e858e47aa7cf9004f7f2b0fb62478f5a357aab6bed9c2ab9a390f0e5443",
+      "life.py": "8d72c5d093025beb93446015739be9c4d00d0a1209d78cbaacd5c857c3e700e2",
+      "materials.py": "f8f2c67700a0f387b90bac710b438be2e3b2a52e9ecfca349b73c151e1307450",
+      "optimize.py": "66d1ca3b8b6fe7afab3f8ccd8bc7374c91ca1723b6d990defbcc9725b5dc4ae4",
+      "params.json": "61fc44626c703535982368944de77f7bbdabfc6602603af4ebf523756db3f728",
+      "progress.py": "55aa7bb3077545bcca3afce3b551a83fbef8ad6ce2859c72da37a96b8c4c2e7d",
+      "run.py": "1c3c6c0812bb8405f4aad450f0ade93f1cf231a94e168c3e522b084c6cf3e22c",
+      "screw3d.py": "ec20a32bf2e0c65df8e8568f6f98479f4e92d6f4d067ff2f146ddbd6c95e98d4",
+      "screw_fe.py": "d7e211fd32a5b5d7b0e685f9f0fffc0d1cd37008f9eece69a0fe1d2a080e602d",
+      "sections.py": "024f098a1fde217d93c4df0f61b97251e862368c5009ad1e8c9cd6e1770e6e00",
+      "start-strip-seal-design.bat": "3eed1b3934ed57fbaa6fa55b8477bbe2633818df758b15d472ce3066337eedbd",
+      "start-strip-seal-design.sh": "1bfbec0981fb7e94561e28d5fba4bf3c8812169d11e447425ee26f713fa9c9e0",
+      "strip3d.py": "7a5f7bd772fb9f245e6f1bd20f1570c515f98361af673f700893c43b9f51e62b",
+      "strip_fe.py": "ea3b25760f851a3e2446d59780aba7fa9821f4dc7e4d3eeab8b0b019037609fd",
+      "surrogate.py": "6cec389da4816a77eea5af6ea2672867371d9086cbfe16d16e2e2a34b82ce109",
+      "tools.py": "bd552ac42b2d0c2e6e3ed0b99dda84484ca29ec9567550920a2fb6a8d92c0de9",
+      "web/app.js": "c775142fa66f16eaa834fd3765019c74f4d51c21e5daa1299ed862e8df3235e4",
+      "web/check_model.mjs": "3a36ed4b4e6826c789f4cdf5b4f5551aa8a95db5de806d929117a6e556758a60",
+      "web/index.html": "a0dd60481b42864db6a29b456a6e05689d4397ef00e34e4669d7054b1e76a48b",
+      "web/model.js": "b792246e1b211575d5e355cdebf2a006c2eeb07465fd74f2b0b6626fa359bba8",
+      "web/params.js": "df11070eb51c761c075d54489c41cf177d52877bd4309724bce03fb412077f16",
+      "web/surrogate_data.js": "0ee1302c0550701ecdefedb08f4c14313af8c29cc525a7c13414548533d89d53",
+      "web/view3d.js": "863f299337ad00bd8dfbb9879c425e346120f91d3cd5721de479ea2e7068745b",
+      "wiper_fe.py": "77c6ec55dcf61e05ce5cb7e2c96f6979d412afdcebda903d81edc82f91fa2f91",
+      "wiper_link.py": "20b752f2ddae85d26995aceee0a9d5e5645b383d6420e70c0c8359f3121fbec1"
+    },
+    "params": {
+      "strip_pull": {
+        "value": "270",
+        "unit": "N"
+      },
+      "strip_t": {
+        "value": "0.15",
+        "unit": "mm"
+      },
+      "roller_d": {
+        "value": "10",
+        "unit": "mm"
+      },
+      "sleeve_l": {
+        "value": "18.4",
+        "unit": "mm"
+      },
+      "strip_preload_hole_d": {
+        "value": "7.2",
+        "unit": "mm"
+      },
+      "scraper_gap": {
+        "value": "0.2",
+        "unit": "mm"
+      },
+      "felt_press": {
+        "value": "0.5",
+        "unit": "mm"
+      },
+      "preload_screw_x": {
+        "value": "8.25",
+        "unit": "mm"
+      },
+      "strip_end_gap": {
+        "value": "1",
+        "unit": "mm"
+      },
+      "ramp_r": {
+        "value": "15",
+        "unit": "mm"
+      },
+      "ramp_x": {
+        "value": "10",
+        "unit": "mm"
+      },
+      "preload_bulge_t": {
+        "value": "3.5",
+        "unit": "mm"
+      },
+      "preload_bulge_flat": {
+        "value": "4",
+        "unit": "mm"
+      },
+      "preload_bulge_r": {
+        "value": "4",
+        "unit": "mm"
+      }
+    },
+    "files": {}
+  },
+  "values": {
+    "gap_top_value": -0.0001,
+    "gap_bottom_value": -0.0012,
+    "yield_value": 0.4992,
+    "fatigue_value": 1.4436,
+    "bearing_value": 0.4569,
+    "screw3d_value": 194.9905,
+    "screw_value": 0.4647,
+    "wiper_value": 0.0091,
+    "bump_roller1_mm": 0.4992,
+    "bump_roller2_mm": -0.0993,
+    "paper_bump_roller1_mm": 0.31,
+    "paper_bump_roller2_mm": -0.3116,
+    "screw_hertz_ratio": 0.9606
+  },
+  "verdicts": [
+    {
+      "name": "Room between the strip and carriage-top",
+      "value": "gap_top_value",
+      "result": -0.0001,
+      "requirement": "",
+      "min": 0.2,
+      "pass": false
+    },
+    {
+      "name": "Room between the strip and carriage-bottom",
+      "value": "gap_bottom_value",
+      "result": -0.0012,
+      "requirement": "",
+      "min": 0.2,
+      "pass": false
+    },
+    {
+      "name": "Highest stress / yield strength",
+      "value": "yield_value",
+      "result": 0.4992,
+      "requirement": "",
+      "max": 1.0,
+      "pass": true
+    },
+    {
+      "name": "Fatigue: Goodman amplitude / limit, with a margin of 1.1",
+      "value": "fatigue_value",
+      "result": 1.4436,
+      "requirement": "",
+      "max": 1.0,
+      "pass": false
+    },
+    {
+      "name": "Load per roller bearing / static rating",
+      "value": "bearing_value",
+      "result": 0.4569,
+      "requirement": "",
+      "max": 1.0,
+      "pass": true
+    },
+    {
+      "name": "Preload hole in 3D: largest permanent strain / 0.2 %",
+      "value": "screw3d_value",
+      "result": 194.9905,
+      "requirement": "",
+      "max": 1.0,
+      "pass": false
+    },
+    {
+      "name": "Preload hole, sheet model (2D): largest permanent strain / 0.2 %",
+      "value": "screw_value",
+      "result": 0.4647,
+      "requirement": "",
+      "max": 1.0,
+      "pass": true
+    },
+    {
+      "name": "Wiper pushes the strip down (mm)",
+      "value": "wiper_value",
+      "result": 0.0091,
+      "requirement": "",
+      "max": 0.1,
+      "pass": true
+    },
+    {
+      "name": "Paper test: strip middle above the roller line at rollers 1 (mm)",
+      "value": "paper_bump_roller1_mm",
+      "result": 0.31,
+      "requirement": "",
+      "min": 0.0,
+      "pass": true
+    },
+    {
+      "name": "Paper test: strip middle below the roller line at rollers 2 (mm)",
+      "value": "paper_bump_roller2_mm",
+      "result": -0.3116,
+      "requirement": "",
+      "max": 0.0,
+      "pass": true
+    },
+    {
+      "name": "Preload hole model without yield / Hertz formula",
+      "value": "screw_hertz_ratio",
+      "result": 0.9606,
+      "requirement": "",
+      "max": 1.1,
+      "min": 0.9,
+      "pass": true
+    }
+  ]
+}

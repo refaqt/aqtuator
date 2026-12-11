@@ -45,7 +45,9 @@ jobs:
           python .agents/scripts/context_budget.py --budget 24000
 
       - name: Strip seal designer model checks
-        run: node simulation/cases/strip-seal-designer/check_model.mjs
+        run: |
+          node modules/compact-stage/simulation/cases/strip-seal-design/web/check_model.mjs
+          node modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-designer/check_model.mjs
 
       - name: Cutting force rejection model checks
         run: node simulation/cases/disturbance-rejection/check_model.mjs

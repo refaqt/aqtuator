@@ -326,7 +326,7 @@ limit of the 301 strip at 0.15 mm is about 900 MPa, extrapolated from Alleima's 
 <details>
 <summary>Technical notes</summary>
 
-- Strip model: `modules/compact-stage/simulation/cases/strip-pull/`. It uses `strip_model.js`
+- Strip model: `modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-pull/`. It uses `strip_model.js`
   from the designer page. The clamp geometry of versions 1 to 3 is no longer in the repository;
   it is in the git history of this branch.
 - Concept check: `modules/compact-stage/simulation/cases/strip-end-insert/`. It reuses

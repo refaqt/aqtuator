@@ -1,0 +1,309 @@
+# One tool for the design of the seal strip of the compact stage: the strip in 3D over the
+# roller sleeves at its edges, the wiper at the carriage ends, and the hole for the
+# countersunk preload screw. It replaces six older tools (see legacy/README.md).
+# Re-run with: doqs sim run modules/compact-stage/strip-seal-design
+# Page on the PC: start-strip-seal-design.bat (or python app.py). See README.md.
+schema   = "doqs-simulation-case-v1"
+title    = "Seal strip design: strip, rollers, wiper and preload hole"
+question = """For a seal strip of a given thickness and pull, and given places of the rollers:
+does the strip keep room to the carriage, does it survive the bending (yield and fatigue),
+do the roller bearings carry the load, does the preload screw deform the hole for good, and
+does the wiper push the strip down less than 0.1 mm?"""
+verifies = []
+model    = "default"
+
+[tool]
+name = "strip3d-gmsh-calculix"
+
+[run]
+command = ["python3", "run.py"]
+
+[inputs]
+# The design inputs and their defaults are in params.json. An input with default null takes
+# its value from one of these CAD parameters. strip_t and sleeve_l are listed because the
+# design file compares the design with them. The last seven place the base under the strip
+# end for the 3D preload hole ([settings.screw3d]).
+params = ["strip_pull", "strip_t", "roller_d", "sleeve_l", "strip_preload_hole_d", "scraper_gap", "felt_press",
+          "preload_screw_x", "strip_end_gap", "ramp_r", "ramp_x", "preload_bulge_t", "preload_bulge_flat",
+          "preload_bulge_r"]
+files  = []
+
+[settings.strip]
+# The user's default for this study (2026-12-09). The CAD and the decision of 2026-10-28
+# use 0.15 mm. The strip top stays at z 40 for every thickness: the pocket in the base
+# is taken as deep as the strip, so the carriage stays where it is.
+material = "301"
+t        = 0.25          # mm
+# pull: from the parameter strip_pull, unless set here (N, whole strip)
+# pull_n = 270.0
+
+# ---------------------------------------------------------------- materials
+[settings.materials.301]
+name   = "EN 1.4310 (AISI 301), Alleima 11R51"
+kind   = "elastic"
+E      = 185000.0        # MPa, Alleima 11R51 data sheet, as delivered: approx 185 000 MPa
+nu     = 0.30            # from the same sheet: G approx 71 000 MPa, so nu = E / 2G - 1 = 0.30
+source = "Alleima 11R51 strip steel data sheet (E, G)"
+
+[settings.materials.304]
+name   = "EN 1.4301 (AISI 304), +C1300"
+kind   = "elastic"
+E      = 179000.0        # MPa, as the seal strip designer page (strip_model.js)
+nu     = 0.30            # not confirmed: usual value for austenitic steel
+source = "modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-designer/strip_model.js; nu not confirmed"
+
+[settings.materials.steel]
+name   = "Steel insert of a molded wiper"
+kind   = "elastic"
+E      = 210000.0        # MPa, EN 1993-1-1 3.2.6
+nu     = 0.30
+source = "EN 1993-1-1 3.2.6. Hennig does not name the insert steel"
+
+[settings.materials.nbr]
+name    = "NBR, 70 Shore A (assumed)"
+kind    = "rubber"
+shore_a = 70             # not confirmed: Hennig gives no hardness for the HEMW NBR. E from Gent (1958)
+nu      = 0.49
+source  = "Hardness not confirmed; E from Shore A with the Gent formula (estimate)"
+
+[settings.materials.nbr_soft]
+name    = "NBR, 60 Shore A (low end, assumed)"
+kind    = "rubber"
+shore_a = 60
+nu      = 0.49
+source  = "Range for the unknown hardness; not confirmed"
+
+[settings.materials.nbr_hard]
+name    = "NBR, 80 Shore A (high end, assumed)"
+kind    = "rubber"
+shore_a = 80
+nu      = 0.49
+source  = "Range for the unknown hardness; not confirmed"
+
+[settings.materials.pu85]
+name    = "Polyurethane, 85 Shore A"
+kind    = "rubber"
+shore_a = 85             # Hennig Wiper Systems (USA), page 2: polyurethane 85 shore A wiper lip
+nu      = 0.49
+source  = "Hennig Wiper Systems (USA) page 2; E from Gent (estimate)"
+
+# Felt: compression curve of a fibre mat after van Wyk (1946): stress = A ((1 / (1 - strain))^3 - 1),
+# scaled to the pressure for 10 % compression. MISUMI gives no stiffness for FELHA4
+# (polyamide, 0.2 g/cm3). The two ends are wool felts from the McMaster-Carr felt table:
+# F26 (soft, about 1 psi = 6.9 kPa at 10 %) and F7 (about 6 psi = 41 kPa at 10 %). Read from a
+# distributor table, for wool and not polyamide: NOT CONFIRMED. Replace with a bench measurement.
+[settings.materials.felt_low]
+name       = "Felt, soft end (about 6.9 kPa at 10 %)"
+kind       = "felt"
+strain     = [0.0, 0.025, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30]
+stress_kpa = [0.0, 1.465, 3.088, 6.900, 11.66, 17.69, 25.44, 35.55]
+nu         = 0.01
+source     = "van Wyk curve through McMaster-Carr F26 wool felt, 1 psi at 10 %: not confirmed"
+
+[settings.materials.felt_high]
+name       = "Felt, firm end (about 41 kPa at 10 %)"
+kind       = "felt"
+strain     = [0.0, 0.025, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30]
+stress_kpa = [0.0, 8.788, 18.53, 41.40, 69.98, 106.1, 152.6, 213.3]
+nu         = 0.01
+source     = "van Wyk curve through McMaster-Carr F7 wool felt, 6 psi at 10 %: not confirmed"
+
+# ---------------------------------------------------------------- sections
+# Each section is drawn with u along the travel and v up, its lowest point at v = 0.
+# Mount: x0 is where u = 0 sits, measured from the carriage end face into the carriage;
+# dir = +1 puts u along +x (into the carriage), dir = -1 along -x (out of the carriage).
+
+[settings.sections.felt_4x4]
+label = "Felt strip 4 x 4 mm (user default, 2026-12-09)"
+shape = "rect"
+w     = 4.0
+h     = 4.0
+x0    = 0.6              # mm, felt front edge in the CAD (end-wiper-fit: xr 0.6)
+dir   = 1
+
+[settings.sections.hemw_b1]
+# Hennig HEMW B1: H 9.5, S 7.5, W 2.5, T 5 mm, NBR (Hennig Wiper Systems USA, page 7).
+# The drawing is not to scale. The values below the line are estimates read from it:
+# lip_root_u, body_cut_v, tip_face_h and the insert. Check them on a real part.
+label       = "Hennig HEMW B1 (shape partly estimated)"
+shape       = "hemw_b"
+H           = 9.5
+S           = 7.5
+W           = 2.5
+T           = 5.0
+# ---- estimated from the drawing (not confirmed)
+lip_root_u  = 1.2
+body_cut_v  = 3.4
+tip_face_h  = 1.46
+insert_u    = [1.55, 2.35]
+insert_v    = [3.6, 9.3]
+# mount: rear face of the body 6.3 mm from the end face (log of 2026-12-08: 6.2 to 6.4),
+# lip pointing out of the carriage (as the makers fit a wiper: the lip trails out to the chips)
+x0          = 6.3
+dir         = -1
+
+[settings.sections.example_polygon]
+# An example of a custom section: a 1 mm sheet, 6 mm free, clamped at its top.
+label   = "Example: 1 mm sheet, 6 mm free"
+shape   = "polygon"
+points  = [[0.0, 0.0], [1.0, 0.0], [1.0, 8.0], [0.0, 8.0]]
+clamped = [[[0.0, 6.0], [0.0, 8.0]], [[1.0, 6.0], [1.0, 8.0]], [[0.0, 8.0], [1.0, 8.0]]]
+x0      = 2.0
+dir     = 1
+
+# ---------------------------------------------------------------- the runs of the batch
+# press: how far the free wiper reaches below the strip top (mm). Use "felt_press" to take
+# the parameter. mu: friction coefficient while the carriage moves (both directions are run).
+[[settings.runs]]
+name     = "felt-soft"
+section  = "felt_4x4"
+material = "felt_low"
+press    = "felt_press"
+mu       = 0.3           # not confirmed: felt on steel, dry; to be measured on the bench
+
+[[settings.runs]]
+name     = "felt-firm"
+section  = "felt_4x4"
+material = "felt_high"
+press    = "felt_press"
+mu       = 0.3
+
+[[settings.runs]]
+name     = "hemw-b1-0.5"
+section  = "hemw_b1"
+material = "nbr"
+press    = 0.5           # mm: Gaden and EITEC advise 0.5 to 1 mm (log of 2026-12-08)
+mu       = 0.8           # not confirmed: NBR on steel, 0.5 to 1.5 assumed in the log of 2026-12-08
+
+[[settings.runs]]
+name     = "hemw-b1-1.0"
+section  = "hemw_b1"
+material = "nbr"
+press    = 1.0
+mu       = 0.8
+
+# ---------------------------------------------------------------- geometry (carriage frame)
+# Read from cad/assemblies/compact-stage/compact-stage.step on 2026-12-09 (FreeCAD, vertical
+# probe lines through carriage-top and carriage-bottom; the carriage end face is at x = 113.67
+# in the assembly). x: from the carriage end face into the carriage. y, z: as in the assembly.
+[settings.geometry]
+base_top_z        = 40.0     # top of the base; the strip top lies level with it
+y_mid             = 105.0    # middle of the stage: the model is cut here (symmetric)
+strip_y_max       = 197.8    # strip edge (strip 185.6 mm wide, y 12.2 to 197.8)
+slot_y            = 193.0    # edge of the open slot (base: floor z 39.85 at y 12 to 14, magnet groove 14 to 17, slot from 17)
+magnet_y          = [193.0, 196.0]   # magnet strip under the strip edge (y 14 to 17 mirrored)
+magnet_pull       = 0.005    # MPa, estimate of the seal strip designer page: not confirmed
+x_mid             = 105.0    # middle of the carriage (210 mm long): the model is cut here
+slope_deg         = 19.44    # slopes of both carriage halves
+top_under_z       = 40.5     # underside of carriage-top from the end face to roller 1
+ceiling_z         = 53.5     # flat ceiling of carriage-top
+roller1_x         = 12.17    # top roller axis (sleeve x 120.84 to 130.84)
+roller1_axis_z    = 45.0
+roller2_x         = 49.0     # roller 2 axis (sleeve x 157.67 to 167.67)
+roller2_axis_z    = 46.5     # 0.5 mm down (strip-seal-fit); its top is level with the flat top of carriage-bottom
+roller_r          = 5.0      # sleeve, 10 x 2 mm tube
+roller_y          = [166.3, 184.7]   # sleeve length 18.4 mm (y 25.3 to 43.7 mirrored)
+carriage_bottom_x0 = 15.0    # front of carriage-bottom (x 128.67)
+bottom_slope_x0   = 16.0     # carriage-bottom slope: z 39.852 at x 16
+bottom_slope_z0   = 39.852
+bottom_flat_z     = 51.5
+bottom_y_max      = 190.0    # carriage-bottom slope reaches y 20 (mirrored: 190); nearer the edge it starts later
+bottom_pocket_x   = [43.5, 57.0]     # pocket of roller 2 in carriage-bottom
+bottom_pocket_y   = [154.0, 192.0]
+wiper_pocket_x    = 6.0      # back wall of the wiper pocket in carriage-top (end-wiper-fit)
+roller_pocket_x   = [6.67, 20.5]     # pocket of roller 1 in carriage-top
+roller_pocket_y   = [162.5, 188.5]
+brass_x           = [-1.5, 0.5]      # brass scraper (end-wiper-fit)
+lift_start        = 12.5     # roller 2 and carriage-bottom start this far down, under the flat strip
+out_x             = [-20.0, 60.0]    # strip nodes written out
+
+# ---------------------------------------------------------------- model
+[settings.screw3d]
+# The base under the strip end round the preload screw, for the 3D preload hole model
+# (screw3d.py). A text value is the name of a CAD parameter in cad/params/default.csv and
+# is read at run time; a number is given here with its source. x from the base end.
+screw_x     = "preload_screw_x"     # axis of the ISO 10642 M4 preload screw
+strip_end_x = "strip_end_gap"       # the strip end
+ramp_r      = "ramp_r"              # the strip lies on this ramp; it sinks by the ramp drop at the screw
+ramp_x      = "ramp_x"              # where the ramp meets the strip pocket floor
+bulge_t     = "preload_bulge_t"     # the end wall bulges this far into the cavity round the screw
+bulge_flat  = "preload_bulge_flat"
+bulge_r     = "preload_bulge_r"
+cavity_x    = 10.0                  # mm, the base cavity starts here (log 2026-11-20_preload-on-the-ramp-sealed)
+csk_d_top   = 9.82                  # mm, 90 degree countersink in the base at the base top (same log)
+
+[settings.model]
+front       = 300.0     # mm of strip in front of the carriage (checked against 600 in checks)
+h_far       = 10.0      # mm, element size far in front
+h_fine      = 1.0       # mm, along x near the wiper and roller 1
+h_y         = 2.0       # mm, across, near the rollers and the slot edge
+contact_c0  = 0.02      # mm, exponential contact law: pressure starts at this clearance
+contact_p0  = 0.5       # MPa, pressure at zero clearance (tens of um of overlap at the roller loads)
+lay_inc0    = 0.01
+lay_incmax  = 0.03
+wiper_h     = 0.5       # mm, wiper section mesh before the all-quad split (elements about 0.25 mm; 0.25 here stopped the HEMW lip pushed against its direction at 0.125 mm)
+
+[settings.response]
+q_unit = 0.02           # N/mm, line load of one patch: small, so the strip stays linear
+dy     = 11.0           # mm, width of a load band across the strip (the push-down line itself uses every node)
+draw_in = 2.0           # mm, how far the strip draws into the carriage when laid in (first runs: about 2); only places the rows
+rows   = [1.0, 3.0, 5.0]   # x of the load rows under the wiper (mm from the end face): the felt touches 0.6 to 4.6, the HEMW lip about 0.5 to 3
+
+[settings.limits]
+push_down_max = 0.1     # mm, decision of 2026-12-08 (bought wiper): not much more than about 0.1 mm
+
+[[criterion]]
+name  = "Room between the strip and carriage-top"
+value = "gap_top_value"
+min   = 0.2
+
+[[criterion]]
+name  = "Room between the strip and carriage-bottom"
+value = "gap_bottom_value"
+min   = 0.2
+
+[[criterion]]
+name  = "Highest stress / yield strength"
+value = "yield_value"
+max   = 1.0
+
+[[criterion]]
+name  = "Fatigue: Goodman amplitude / limit, with a margin of 1.1"
+value = "fatigue_value"
+max   = 1.0
+
+[[criterion]]
+name  = "Load per roller bearing / static rating"
+value = "bearing_value"
+max   = 1.0
+
+[[criterion]]
+name  = "Preload hole in 3D: largest permanent strain / 0.2 %"
+value = "screw3d_value"
+max   = 1.0
+
+[[criterion]]
+name  = "Preload hole, sheet model (2D): largest permanent strain / 0.2 %"
+value = "screw_value"
+max   = 1.0
+
+[[criterion]]
+name  = "Wiper pushes the strip down (mm)"
+value = "wiper_value"
+max   = 0.1
+
+[[criterion]]
+name  = "Paper test: strip middle above the roller line at rollers 1 (mm)"
+value = "paper_bump_roller1_mm"
+min   = 0.0
+
+[[criterion]]
+name  = "Paper test: strip middle below the roller line at rollers 2 (mm)"
+value = "paper_bump_roller2_mm"
+max   = 0.0
+
+[[criterion]]
+name  = "Preload hole model without yield / Hertz formula"
+value = "screw_hertz_ratio"
+min   = 0.9
+max   = 1.1

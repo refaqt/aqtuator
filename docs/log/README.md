@@ -259,8 +259,10 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-09 | [Thicker seal strip: the magnet tracks in a pocket make 0.25 mm possible](2026-12-09_thicker-seal-strip-study.md) | engineering, simulation |  |
 | 2026-12-10 | [Seal strip 0.25 mm with the top face of carriage-bottom kept: 1 mm walls work with a 10 % fatigue margin, ±20 N pull with 0.1 mm room](2026-12-10_strip-seal-roller-position.md) | engineering, simulation | 1 |
 | 2026-12-10 | [Roller bearings for the thicker seal strip: a needle sleeve on a 3 mm pin](2026-12-10_roller-bearings-for-the-thicker-strip.md) | engineering, purchasing |  |
+| 2026-12-10 | [One seal strip design tool: 3D bending over the edge rollers, wiper, preload hole and an optimiser](2026-12-10_seal-strip-design-tool.md) | engineering, simulation, software |  |
 | 2026-12-10 | [Drive wiring for the Inovance SV680N, the MK21 and both read heads](2026-12-10_drive-wiring-design.md) | engineering, hardware |  |
 | 2026-12-10 | [Laser interferometer measurement of the compact stage: no public day price; KU Leuven first, price request drafted](2026-12-10_laser-interferometer-measurement-providers.md) | engineering, measurement, purchasing |  |
 | 2026-12-10 | [An Indunorm adapter in the grease nipple hole of each guide block](2026-12-10_lubrication-adapter-on-the-guide-blocks.md) | mechanical engineering, purchasing | 1 |
 | 2026-12-11 | [Our own lube elbow and an Indunorm fitting on each guide block](2026-12-11_lube-elbow-and-fitting-on-the-guide-blocks.md) | mechanical engineering, purchasing | 3 |
 | 2026-12-11 | [A QZ lubricator on the centre end of each guide block](2026-12-11_qz-lubricator-on-the-guide-blocks.md) | mechanical engineering, purchasing | 4 |
+| 2026-12-11 | [Seal strip tool: the preload hole in 3D dents at the first pull; the stress peak at the rollers is real, not made by the sharp sleeve edge](2026-12-11_strip-seal-tool-hole-3d-and-roller-edges.md) | engineering, simulation, software |  |

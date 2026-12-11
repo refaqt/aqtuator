@@ -7,7 +7,7 @@
 - **A new model calculates how far a wiper pushes the seal strip down**, across the full width of
   the compact stage. The inputs are the wiper material and cross-section, and the strip material,
   thickness and pull. The case is
-  `modules/compact-stage/simulation/cases/wiper-strip-deflection/`.
+  `modules/compact-stage/simulation/cases/strip-seal-design/legacy/wiper-strip-deflection/`.
 - **The four default wipers all stay within the 0.1 mm limit** of the decision of 2026-12-08.
   The strip is 301 stainless steel, 0.25 mm, 270 N.
 
@@ -30,7 +30,7 @@
   the lip, the lip model jams at 0.125 mm press-in. The push-down beyond that uses a straight
   line from the last points. The page and the summary flag this.
 - **A local page runs the model.** Start it with
-  `python modules/compact-stage/simulation/cases/wiper-strip-deflection/app.py`. It opens
+  `python modules/compact-stage/simulation/cases/strip-seal-design/legacy/wiper-strip-deflection/app.py`. It opens
   `http://127.0.0.1:8765` and only works on that PC. A new wiper on a known strip takes a few
   minutes. A new strip thickness, pull or material takes about 12 minutes the first time; after
   that it comes from the cache.

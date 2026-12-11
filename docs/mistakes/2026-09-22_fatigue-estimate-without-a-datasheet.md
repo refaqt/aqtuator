@@ -82,4 +82,4 @@ the same question mean the geometry is not understood. Ask to see it.
 - [Treated pole-face Maxwell stress as packaged force density](2026-09-02_maxwell-stress-as-device-force-density.md)
 - [Treated analogWrite ISR unsafety as settled too early](2026-03-31_analogwrite-isr-conclusion-premature.md)
 - [Strip seal material and roller size](../decisions/2026-09-22_strip-seal-material-and-roller-size.md)
-- [`simulation/cases/strip-seal-fatigue/`](../../simulation/cases/strip-seal-fatigue/)
+- [`modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-fatigue/`](../../modules/compact-stage/simulation/cases/strip-seal-design/legacy/strip-seal-fatigue/)

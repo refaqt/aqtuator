@@ -1,0 +1,137 @@
+# SPDX-FileCopyrightText: 2025-2026 Refaqt (BE 0804.145.539) and contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Checks of the models against things known without them.
+
+    python checks.py            the quick checks (about 2 minutes)
+    python checks.py --grid     also the grid-size check of the strip model (about 5 minutes)
+    python checks.py --edge     only the study of the stress at the roller sleeve ends (about 30 minutes)
+
+paper():  the paper test of 2026-12-10. A sheet of paper over rollers at the edges only,
+          no carriage and no base. Seen by hand: across the width the sheet makes a bump up
+          between the two rollers 1 and goes down between the two rollers 2.
+hertz():  the preload hole model without yield against the Hertz formula for a cylinder
+          in a cylindrical seat.
+grid():   the strip model with a finer grid.
+edge():   the stress at the sharp ends of the roller sleeves: does it keep rising with a
+          finer grid (made by the model) or not (real)? And with round ends.
+"""
+import sys
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import design    # noqa: E402
+import strip3d   # noqa: E402
+
+WORK = HERE.parent.parent / "results" / HERE.name / "work"
+
+
+def _bump(r, g, x):
+    """Height of the strip middle above the strip on the roller line, at travel position x."""
+    xs, ys, w = r["xs"], r["ys"], r["w"]
+    i = int(np.argmin(abs(xs - x)))
+    y_roll = 0.5 * (g["roller_y"][0] + g["roller_y"][1]) - g["y_mid"]
+    j = int(np.argmin(abs(ys - y_roll)))
+    return float(w[i, 0] - w[i, j])
+
+
+def paper(h=2.0):
+    """Paper sheet (0.1 mm, E 3500 MPa: usual for office paper, not measured), pull 5 N."""
+    g = dict(design.load_case()["settings"]["geometry"])
+    cfg = {"strip": {"t": 0.1, "E": 3500.0, "nu": 0.3, "pull_n": 5.0, "rho": 0.8e-3}, "geometry": g,
+           "options": {"carriage": False, "base": False, "gravity": False, "front": 108.5}}
+    r = strip3d.Strip(cfg, h=h).solve()
+    b1, b2 = _bump(r, g, g["roller1_x"]), _bump(r, g, g["roller2_x"])
+    return {"paper_bump_roller1_mm": b1, "paper_bump_roller2_mm": b2, "ok": bool(b1 > 0 and b2 < 0),
+            "line": f"Paper test: the middle is {b1:+.2f} mm against the roller line at rollers 1 (seen: up) and "
+                    f"{b2:+.2f} mm at rollers 2 (seen: down): {'agrees' if b1 > 0 and b2 < 0 else 'DOES NOT AGREE'}."}
+
+
+def hertz():
+    """Preload hole, elastic: highest contact pressure of the model / Hertz formula."""
+    import life
+    import screw_fe
+    p = design.fill({})
+    case = design.load_case()
+    m = case["settings"]["materials"][p["material"]]
+    s = life.MATERIALS[p["material"]]
+    mat = {"E": float(m["E"]), "nu": float(m.get("nu", 0.3)), "Rp02": s["Rp02"], "Rm": s["Rm"]}
+    r = screw_fe.solve(WORK / "check-screw-elastic", p, mat, p["pull"], plastic=False)
+    p0, _ = screw_fe.hertz(p["pull"], p["t"], p["cone_r"], p["hole_d"] / 2, mat["E"], mat["nu"])
+    ratio = r["pressure_peak"] / p0
+    return {"screw_hertz_ratio": ratio, "ok": bool(0.9 <= ratio <= 1.1),
+            "line": f"Preload hole without yield: model {r['pressure_peak']:.0f} MPa, Hertz formula {p0:.0f} MPa, "
+                    f"ratio {ratio:.2f}."}
+
+
+def edge(out_dir=None):
+    """Is the stress peak at the roller sleeves real, or made by the model? The sleeve
+    ends are sharp in the CAD. A rigid support that stops at a sharp edge gives a stress
+    in a thin plate that keeps rising as the grid gets finer. So: first the sharp end on
+    finer and finer grids across the strip, then round ends of 0.2, 0.5 and 1 mm."""
+    runs = [(0.0, h) for h in (2.4, 1.2, 0.6, 0.3, 0.15)] + [(r, None) for r in (0.2, 0.5, 1.0)] + [(0.5, 0.6)]
+    rows = []
+    for re, h in runs:
+        res = design.evaluate({"roller_edge_r": re}, parts=("strip",), warm=False, grid_edge=h)
+        m = res["strip"]
+        rows.append({"edge_r": re, "grid_at_end": h or design.edge_h({"roller_edge_r": re}), "grid": res["model"]["grid"],
+                     **{k: m[k] for k in ("stress_peak", "stress_peak_at", "stress_sleeve_end", "stress_elsewhere",
+                                          "fatigue_amp", "fatigue_use", "fatigue_at_y", "roller1_force", "roller2_force")}})
+    sharp = [r for r in rows if r["edge_r"] == 0.0]
+    rise = sharp[-1]["stress_sleeve_end"] / sharp[0]["stress_sleeve_end"]
+    peak_rise = sharp[-1]["stress_peak"] / sharp[0]["stress_peak"]
+    lines = ["| Sleeve edge radius (mm) | Grid across at the end (mm) | Highest stress (MPa) | Where: from the carriage end face, from the inner sleeve end (mm) | Within 1 mm of a sleeve end (MPa) | Elsewhere (MPa) | Fatigue amplitude / limit |",
+             "| --- | --- | --- | --- | --- | --- | --- |"]
+    y0 = design.fill({})["roller_y"] + 105.0
+    for r in rows:
+        lines.append(f"| {r['edge_r']:g} | {r['grid_at_end']:g} | {r['stress_peak']:.0f} | {r['stress_peak_at'][0]:.1f}, "
+                     f"{r['stress_peak_at'][1] - y0:+.1f} | {r['stress_sleeve_end']:.0f} | {r['stress_elsewhere']:.0f} | "
+                     f"{r['fatigue_use']:.2f} |")
+    if out_dir:
+        Path(out_dir).mkdir(parents=True, exist_ok=True)
+        (Path(out_dir) / "edge_study.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (Path(out_dir) / "edge_study.json").write_text(__import__("json").dumps(rows, indent=1), encoding="utf-8")
+    ok = bool(peak_rise < 1.1)
+    return {"edge_peak_rise": peak_rise, "edge_end_rise": rise, "ok": ok, "table": "\n".join(lines),
+            "line": f"Sharp sleeve ends, grid across from {sharp[0]['grid_at_end']:g} to {sharp[-1]['grid_at_end']:g} mm: the highest "
+                    f"stress changes by a factor {peak_rise:.2f}, the stress at the sleeve ends by {rise:.2f}. "
+                    + ("The peak does not keep rising: it is not made by the sharp edge of the model." if ok else
+                       "The peak keeps rising with a finer grid: the sharp edge of the model makes it.")}
+
+
+GRID_KEYS = ("roller1_force", "roller2_force", "stress_peak", "fatigue_amp", "wiper_line_low", "end_draw_in")
+
+
+def grid(h_fine=1.5):
+    """Largest change of the main strip results when the grid goes from the default to h_fine."""
+    a = design.evaluate({}, parts=("strip",), warm=False)["strip"]
+    b = design.evaluate({"mesh": h_fine}, parts=("strip",), warm=False)["strip"]
+    ch = {k: abs(b[k] - a[k]) / max(abs(b[k]), 1e-9) for k in GRID_KEYS}
+    worst = max(ch, key=ch.get)
+    return {"grid_change": ch[worst], "ok": bool(ch[worst] <= 0.05),
+            "line": f"Finer grid ({h_fine} mm instead of {design.fill({})['mesh']} mm): the main results change by "
+                    f"at most {100 * ch[worst]:.1f} % ({worst})."}
+
+
+def run_all(slow=False, log=print, edge_study=False):
+    out = {}
+    for name, fn in (("paper", paper), ("hertz", hertz)) + ((("grid", grid),) if slow else ()) + \
+            ((("edge", lambda: edge(WORK.parent)),) if edge_study else ()):
+        try:
+            out[name] = fn()
+        except (RuntimeError, OSError) as e:      # for example: CalculiX is not installed
+            out[name] = {"ok": None, "line": f"Check '{name}' did not run: {str(e)[:200]}"}
+        log(out[name]["line"])
+    return out
+
+
+if __name__ == "__main__":
+    if "--edge" in sys.argv:
+        r = edge(WORK.parent)
+        print(r["table"])
+        print(r["line"])
+        sys.exit(0)
+    res = run_all(slow="--grid" in sys.argv)
+    sys.exit(0 if all(r["ok"] for r in res.values()) else 1)
