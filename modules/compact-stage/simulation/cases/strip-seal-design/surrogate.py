@@ -3,8 +3,9 @@
 """The grid of full-model runs behind the simplified model of the web page.
 
 GitHub Pages cannot run the full model. The page there interpolates between runs of the
-full model on a grid of four inputs: strip thickness, pull, and the move of rollers 2 and
-3 along the travel and in height. Everything else is the current design.
+full model on a grid of five inputs: strip thickness, pull, the move of rollers 2 and 3
+along the travel and in height, and the middle roller at rollers 1 and 4 (off or on).
+Everything else is the current design.
 
     python surrogate.py build [--jobs 3]     run the grid and the test points (cached in work/)
     python surrogate.py export               write web/surrogate_data.js and the accuracy table
@@ -36,23 +37,25 @@ WORK = HERE.parent.parent / "results" / HERE.name / "work" / f"surrogate-{design
 GRID_EDGE = 0.6
 AXES = {
     "t": [0.15, 0.20, 0.25, 0.30],
-    "pull": [110.0, 190.0, 270.0, 350.0, 430.0],
+    "pull": [70.0, 110.0, 190.0, 270.0, 350.0, 430.0],    # 70: the search goes down to 80 N (2026-12-12)
     "r2_dx": [-2.0, 0.0, 2.0, 4.0],
     "r2_dz": [-0.5, -0.25, 0.0, 0.25, 0.5],
+    "r1_middle": [0, 1],                                   # 1: a third roller in the middle at rollers 1 and 4
 }
 # The grid is for small changes around the current design. A wider one does not work with
 # straight interpolation: 4 mm towards roller 1 and 1 mm up pinches the strip between
 # roller 2 and carriage-top (thousands of newtons), and 1 mm down takes roller 2 off the strip.
 # test points: between the grid points, every thickness, low and high pull
-TESTS = [{"t": t, "pull": pull, "r2_dx": dx, "r2_dz": dz}
-         for t, (pull, dx, dz) in itertools.product(
-             [0.15, 0.20, 0.25, 0.30, 0.225],
+TESTS = [{"t": t, "pull": pull, "r2_dx": dx, "r2_dz": dz, "r1_middle": mid}
+         for mid, t, (pull, dx, dz) in itertools.product(
+             [0, 1], [0.15, 0.20, 0.25, 0.30, 0.225],
              [(150.0, 1.0, -0.125), (310.0, -1.0, 0.375), (230.0, 3.0, -0.375), (390.0, 1.0, 0.125),
               (290.0, 0.5, 0.1)])]
+TESTS += [{"t": t, "pull": 90.0, "r2_dx": 1.0, "r2_dz": 0.1, "r1_middle": mid} for mid in (0, 1) for t in (0.2, 0.25)]
 SCREW_AXES = {"t": AXES["t"], "pull": AXES["pull"]}
 N_X, N_Y = 48, 16
-SCALARS = ["gap_top", "gap_bottom", "roller1_force", "roller2_force", "bearing_load", "carriage_top_force",
-           "carriage_bottom_force", "end_draw_in", "bump_roller1", "bump_roller2", "wiper_line_low",
+SCALARS = ["gap_top", "gap_bottom", "roller1_force", "roller2_force", "roller1m_force", "bearing_load", "carriage_top_force",
+           "carriage_bottom_force", "end_draw_in", "bump_roller1", "bump_roller1_max", "bump_roller2", "wiper_line_low",
            "wiper_line_edge", "stress_peak", "yield_use", "fatigue_amp", "fatigue_limit", "fatigue_use", "radius_min"]
 WIPER = ["push_max", "force_per_wiper", "friction_per_wiper", "gap_brass_min", "gap_brass_max"]
 SCREW = ["pressure_peak", "plastic_strain_peak", "permanent_um", "hole_growth_loaded_um", "hertz_pressure",
@@ -103,8 +106,8 @@ def run_screw(pt):
 
 def build(jobs=3):
     lines = []
-    for t, dx, dz in itertools.product(AXES["t"], AXES["r2_dx"], AXES["r2_dz"]):
-        lines.append([{"t": t, "pull": pull, "r2_dx": dx, "r2_dz": dz} for pull in AXES["pull"]])
+    for t, dx, dz, mid in itertools.product(AXES["t"], AXES["r2_dx"], AXES["r2_dz"], AXES["r1_middle"]):
+        lines.append([{"t": t, "pull": pull, "r2_dx": dx, "r2_dz": dz, "r1_middle": mid} for pull in AXES["pull"]])
     lines += [[pt] for pt in TESTS]
     screws = [{"t": t, "pull": pull} for t in SCREW_AXES["t"] for pull in SCREW_AXES["pull"]]
     t0 = time.time()

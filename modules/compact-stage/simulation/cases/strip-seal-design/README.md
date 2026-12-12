@@ -32,8 +32,8 @@ The default is the current design, but with a 0.25 mm strip (the CAD has 0.15 mm
 | Without a window (agents, CI) | `python run.py`, or `doqs sim run modules/compact-stage/strip-seal-design` | Full model |
 
 GitHub Pages only sends files. It cannot run a solver. So the web page uses a **simplified
-model**: it interpolates between runs of the full model on a grid of strip thickness, pull and
-the place of rollers 2 and 3. The page shows how far the simplified model is from the full model
+model**: it interpolates between runs of the full model on a grid of strip thickness, pull,
+the place of rollers 2 and 3, and the middle roller at rollers 1 and 4 (off or on). The page shows how far the simplified model is from the full model
 on test points that were kept apart. Outside the grid, and for inputs the grid does not cover,
 the page says "first estimate".
 
@@ -55,13 +55,31 @@ python modules/compact-stage/simulation/cases/strip-seal-design/run.py --optimiz
 
 - `--set key=value` sets a design input. The keys, units and limits are in `params.json`.
 - `--optimize` searches the pull and the place of rollers 2 and 3 (`pull`, `r2_dx`, `r2_dz`).
-  `--range pull=-100,150` sets the search range around the current design. The search does not
+  By default the pull goes from 80 to 470 N. `--range pull=-100,150` sets the search range around
+  the current design. The search does not
   check the CAD geometry.
 - `design.json` lists each input with its CAD parameter (or the CAD feature to move), the CAD
   value now, the design value and `change: true` or `false`. Copy the changed values into
   `modules/compact-stage/cad/params/default.csv`, run the parameter sync in FreeCAD, and check
   pockets and walls. Never edit a `.FCStd` file directly.
 - The results are in `results/strip-seal-design/`: `summary.md`, `design.json`, `outputs.json`.
+- When no design meets every limit, `summary.md` has a table "Which limit blocks most": how far
+  the best design misses each limit, as a share of the limit, and the closest any run of the
+  search came to it.
+
+### A third roller in the middle at rollers 1 and 4
+
+The input `r1_middle` (rollers group, off by default) adds a third sleeve on the line of
+rollers 1 and 4, centred on the width: same diameter, length, height and edge radius as the
+edge sleeves. Rollers 2 and 3 keep their two edge sleeves. Carriage-top gets a pocket for it,
+3.8 mm wider than the sleeve on each side, like the edge pockets (`case.toml`,
+`roller_mid_pocket_margin`). The model cuts the strip on the middle line, so it holds half of
+the middle sleeve; the results give the force on the whole sleeve (`roller1m_force`). The room
+in the CAD is in [the log of 2026-12-12](../../../../../docs/log/2026-12-12_middle-roller-at-rollers-1-and-4.md).
+
+```bash
+DOQS_RESULTS_DIR=modules/compact-stage/simulation/results/strip-seal-design/middle-roller-t0.25 python modules/compact-stage/simulation/cases/strip-seal-design/run.py --optimize --set r1_middle=true --set t=0.25 --set gap_min=0.1
+```
 
 ## The models
 

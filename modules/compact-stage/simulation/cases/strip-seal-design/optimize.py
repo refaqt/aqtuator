@@ -13,13 +13,18 @@ Method: a pattern search (try a step up and down in each input, keep the best, h
 steps when nothing improves). A limit that is not met adds a large penalty, so the
 search first finds a design that meets the limits and then lowers the bearing load.
 web/model.js holds the same search for the page.
+
+When no design meets every limit, limits_summary() says which limit blocks most: the one
+that misses by the largest share of its own limit at the best design. It also gives, per
+limit, the closest any run of the search came to it, so a limit that no design in the range
+can meet shows up as well.
 """
 import math
 
 import design
 
 VARS = ("pull", "r2_dx", "r2_dz")
-DEFAULT_RANGE = {"pull": (-120.0, 200.0), "r2_dx": (-4.0, 6.0), "r2_dz": (-2.0, 1.0)}
+DEFAULT_RANGE = {"pull": (-190.0, 200.0), "r2_dx": (-4.0, 6.0), "r2_dz": (-2.0, 1.0)}
 STEP0 = {"pull": 40.0, "r2_dx": 2.0, "r2_dz": 0.5}
 STEP_MIN = {"pull": 2.5, "r2_dx": 0.125, "r2_dz": 0.03}
 ROUND = {"pull": 0, "r2_dx": 2, "r2_dz": 2}
@@ -38,6 +43,30 @@ def cost(p, m):
     # then tells the search which way is better
     rub = (m["carriage_top_force"] + m["carriage_bottom_force"]) / 100.0
     return m["bearing_load"] / design.BEARING_C0R + 20.0 * sum(viol.values()) + rub, viol
+
+
+LIMIT_LABELS = {"gap_top": "room to carriage-top", "gap_bottom": "room to carriage-bottom",
+                "fatigue": "fatigue with a margin of 1.1", "yield": "stress / yield strength",
+                "bearing": "load per roller bearing"}
+
+
+def share(p, key, v):
+    """A violation as a share of its limit: the gaps are in mm, the others are ratios to 1."""
+    return v / p["gap_min"] if key.startswith("gap_") and p["gap_min"] > 0 else v
+
+
+def limits_summary(p, best_viol, all_viol):
+    """Per limit: how far the best design misses it, and the closest any run came to it.
+    Sorted with the limit that blocks most first."""
+    rows = []
+    for k, label in LIMIT_LABELS.items():
+        vb = best_viol.get(k, 0.0)
+        vmin = min((v.get(k, 0.0) for v in all_viol), default=vb)
+        rows.append({"limit": k, "label": label, "miss_at_best": vb, "share_at_best": share(p, k, vb),
+                     "closest_in_search": vmin, "met_somewhere": vmin <= 1e-9,
+                     "runs_failing": sum(1 for v in all_viol if v.get(k, 0.0) > 1e-9), "runs": len(all_viol)})
+    rows.sort(key=lambda r: (-r["share_at_best"], -r["closest_in_search"]))
+    return rows
 
 
 def optimise(inputs=None, ranges=None, evaluator=None, log=None, max_eval=400, progress=None):
@@ -76,6 +105,8 @@ def optimise(inputs=None, ranges=None, evaluator=None, log=None, max_eval=400, p
                 c, v = cost(q, m)
             except RuntimeError as e:          # a design the model cannot solve
                 m, c, v = None, 1e9, {"model": str(e)}
+            say(f"    run {len(seen) + 1}: pull {q['pull']:.0f} N, dx {q['r2_dx']:+.2f}, dz {q['r2_dz']:+.2f}: cost {c:.3f}, "
+                + (", ".join(f"{k} {val:.3f}" for k, val in v.items() if isinstance(val, float) and val > 1e-9) or "all limits met"))
             seen[key] = (c, m, v)
         return seen[key]
     x = {k: min(max(p0[k], bounds[k][0]), bounds[k][1]) for k in VARS}
@@ -106,7 +137,8 @@ def optimise(inputs=None, ranges=None, evaluator=None, log=None, max_eval=400, p
     x = {k: round(x[k], ROUND[k]) for k in VARS}
     best = f(x)
     out_p = dict(p0, **x)
-    return {"inputs": {k: v for k, v in out_p.items() if not k.startswith("_")}, "strip": best[1], "cost": best[0],
+    solved = [v for c, m, v in seen.values() if m is not None]
+    return {"limits_summary": limits_summary(p0, best[2], solved), "inputs": {k: v for k, v in out_p.items() if not k.startswith("_")}, "strip": best[1], "cost": best[0],
             "limits_not_met": {k: v for k, v in best[2].items() if v and v > 1e-9},
             "evaluations": len(seen), "bounds": {k: list(bounds[k]) for k in VARS},
             "start": {"strip": start[1], "cost": start[0]}}

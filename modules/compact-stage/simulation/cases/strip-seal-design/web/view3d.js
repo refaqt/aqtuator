@@ -163,6 +163,11 @@ const View3D = (() => {
         m.position.set(x, s * yc, z);   // true scale: the cylinder axis is y
         g.add(m);
       }
+      if (inputs.r1_middle) for (const [x, z, colour] of [places[0], places[3]]) {   // the middle sleeve of rollers 1 and 4
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 32), new THREE.MeshLambertMaterial({ color: colour, transparent: true, opacity: 0.85 }));
+        m.position.set(x, 0, z);
+        g.add(m);
+      }
     }
     // the place of the highest stress (and its mirror images)
     if (strip && strip.stress_peak_at) {
