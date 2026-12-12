@@ -125,11 +125,6 @@ source = ["cad/parts/wiper-spacer/wiper-spacer.FCStd"]
 sysml  = "WiperSpacer"
 
 [[part]]
-name   = "Lube Elbow"
-source = ["cad/parts/lube-elbow/lube-elbow.FCStd"]
-sysml  = "LubeElbow"
-
-[[part]]
 name   = "Wiper Felt"
 source = ["cad/parts/wiper-felt/wiper-felt.FCStd"]
 bom    = "MEC-019"
@@ -137,11 +132,6 @@ sysml  = "WiperFelt"
 
 [[hasComponent]]
 component = "https://github.com/refaqt/aqtuator/blob/main/modules/compact-stage/modules/drive-wiring/okh.toml"
-
-[[bought-part]]
-bom   = "MEC-021"
-part  = "stoq:indunorm/push-in-lube-fitting#Schmieranschluss-M5-G"
-sysml = "LubeFitting"
 
 [[bought-part]]
 bom   = "MEC-022"

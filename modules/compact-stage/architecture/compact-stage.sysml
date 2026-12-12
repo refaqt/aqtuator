@@ -1138,14 +1138,6 @@ package CompactStage {
         part qzAEnd : QzLubricator;
         part qzBStart : QzLubricator;
         part qzBEnd : QzLubricator;
-        part lubeElbowAStart : LubeElbow;
-        part lubeElbowAEnd : LubeElbow;
-        part lubeElbowBStart : LubeElbow;
-        part lubeElbowBEnd : LubeElbow;
-        part lubeFittingAStart : LubeFitting;
-        part lubeFittingAEnd : LubeFitting;
-        part lubeFittingBStart : LubeFitting;
-        part lubeFittingBEnd : LubeFitting;
 
         // Interfaces of the whole stage
         port machineMount : BaseMountInterface_v1;
@@ -1199,15 +1191,8 @@ package CompactStage {
         connect blockAEnd.lubePort to qzAEnd.block;
         connect blockBStart.lubePort to qzBStart.block;
         connect blockBEnd.lubePort to qzBEnd.block;
-        // LubeElbow: one through each QZ into the grease nipple hole, with a fitting on top
-        connect qzAStart.lubePort to lubeElbowAStart.block;
-        connect qzAEnd.lubePort to lubeElbowAEnd.block;
-        connect qzBStart.lubePort to lubeElbowBStart.block;
-        connect qzBEnd.lubePort to lubeElbowBEnd.block;
-        connect lubeElbowAStart.port to lubeFittingAStart.port;
-        connect lubeElbowAEnd.port to lubeFittingAEnd.port;
-        connect lubeElbowBStart.port to lubeFittingBStart.port;
-        connect lubeElbowBEnd.port to lubeFittingBEnd.port;
+        // No lube elbow or fitting on the QZ since 2026-12-12: see
+        // docs/decisions/2026-12-12_no-lube-fittings-on-the-guide-blocks.md
         connect carriageBottom.forcerMount to forcer.mountTop;
         connect carriageBottom.motorPlugPassage to forcer.cablePlug;
 
@@ -1426,9 +1411,9 @@ package CompactStage {
          * nipple hole of a guide block in place of the THK nipple PB1021B,
          * and an M5 hole on top for
          * the lube fitting. A 2 mm bore joins them inside. CAD:
-         * cad/parts/lube-elbow/. Four per stage, one on each block. The
-         * fitting points up, into carriage-bottom, which needs a pocket that
-         * is not drawn yet.
+         * cad/parts/lube-elbow/. Not used in the stage since 2026-12-12
+         * (docs/decisions/2026-12-12_no-lube-fittings-on-the-guide-blocks.md).
+         * The model is kept for a later lubrication design.
          */
         port block : ~LubePortInterface_v2;
         port port : LubeFittingPortInterface_v1;
@@ -1440,7 +1425,8 @@ package CompactStage {
          * it on the end of the guide block that faces the middle of the
          * carriage. It feeds oil to the rail raceway, beside the grease. It
          * makes the block 9.5 mm longer (catalogue 515-3E, A1-114 and
-         * A1-592). The grease port goes through it. The THK order code for
+         * A1-592). The grease port goes through it; since 2026-12-12 no
+         * fitting is connected to it. The THK order code for
          * a block with a QZ on one end only is not confirmed.
          */
         port block : ~LubePortInterface_v1;
@@ -1452,7 +1438,8 @@ package CompactStage {
          * Lube Fitting, bought:
          * stoq:indunorm/push-in-lube-fitting#Schmieranschluss-M5-G. From the
          * parts library in modules/stoq/. A straight push-in fitting for 4 mm
-         * plastic tube, screwed into the top of the lube elbow.
+         * plastic tube, screwed into the top of the lube elbow. Not used in
+         * the stage since 2026-12-12.
          */
         port port : ~LubeFittingPortInterface_v1;
         port tube : LubeTubeInterface_v1;

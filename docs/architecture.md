@@ -52,6 +52,7 @@ The 200 N reluctance figure is pole-face Maxwell stress, not packaged continuous
 | [`docs/log/`](log/) | Chronological record of the work (activity log) |
 | [`docs/decisions/`](decisions/) | Why things are the way they are |
 | [`docs/mistakes/`](mistakes/) | What not to repeat |
+| [`docs/backlog/`](backlog/) | Work that is not started yet, one file per item |
 
 ## The identification signal chain
 
