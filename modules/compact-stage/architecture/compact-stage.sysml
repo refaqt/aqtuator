@@ -781,39 +781,6 @@ package CompactStage {
         attribute threadDepth : LengthValue = 5.5 [mm];
     }
 
-    port def LubeFittingPortInterface_v2 {
-        doc /*
-         * M5 tapped hole, 5.5 mm deep (tap drill 4.2 mm), in the top face
-         * of the lube elbow, for the angled tube fitting Indunorm
-         * Schmieranschluss-M5-W (thread 3.5 mm, hex 8 mm, tube axis 10 mm
-         * above the seat face, Indunorm Zubehör catalogue 2014, page 12).
-         * The top face is the seat of the fitting. It is 7 mm above the
-         * nipple axis, so the top of the 4 mm tube is 3 mm under the top
-         * face of carriage-bottom (Niels Bosmans 2026-12-11). A 2 mm bore
-         * goes on down from the hole to the bore on the nipple axis.
-         * Changed from v1: the fitting is angled, not straight, and the seat
-         * is 3 mm higher. In the CAD, the frame IF_port of the elbow, on its
-         * top face with Z out of the hole, joins the frame IF_port of the
-         * fitting, on its seat face. The tube points to +Y, to the side face
-         * of carriage-bottom where the cables leave.
-         */
-        attribute threadDepth : LengthValue = 5.5 [mm];
-        attribute seatAboveNippleAxis : LengthValue = 7 [mm];
-    }
-
-    port def LubeTubeInterface_v2 {
-        doc /*
-         * Push-in connection of the angled lube fitting for plastic tube of
-         * 4 mm outside diameter, such as Indunorm Kunststoffschlauch-4x0,75
-         * (Indunorm Zubehör catalogue 2014, pages 12 and 13). The tube
-         * leaves at 90 degrees to the thread, 10 mm above the seat face.
-         * Changed from v1: the tube leaves sideways (+Y), not up. The frame
-         * IF_tube sits on the end face of the release ring, Z out of the
-         * fitting. No tube is in the CAD yet.
-         */
-        attribute tubeOutsideDiameter : LengthValue = 4 [mm];
-    }
-
     port def LubeTubeInterface_v1 {
         doc /*
          * Push-in connection of the lube fitting for plastic tube of 4 mm
@@ -1458,14 +1425,13 @@ package CompactStage {
          * of 4 mm x 14 mm that goes through the QZ lubricator into the grease
          * nipple hole of a guide block in place of the THK nipple PB1021B,
          * and an M5 hole on top for
-         * the angled lube fitting. Two 2 mm bores join them inside. The body
-         * reaches 3 mm above the block top, into carriage-bottom. CAD:
+         * the lube fitting. A 2 mm bore joins them inside. CAD:
          * cad/parts/lube-elbow/. Four per stage, one on each block. The
-         * elbow and the fitting sit inside carriage-bottom, which needs a
-         * pocket and a tube channel that are not drawn yet.
+         * fitting points up, into carriage-bottom, which needs a pocket that
+         * is not drawn yet.
          */
         port block : ~LubePortInterface_v2;
-        port port : LubeFittingPortInterface_v2;
+        port port : LubeFittingPortInterface_v1;
     }
 
     part def QzLubricator {
@@ -1484,14 +1450,12 @@ package CompactStage {
     part def LubeFitting {
         doc /*
          * Lube Fitting, bought:
-         * stoq:indunorm/angled-push-in-lube-fitting#Schmieranschluss-M5-W.
-         * From the parts library in modules/stoq/. An angled (90 degree)
-         * push-in fitting for 4 mm plastic tube, screwed into the top of the
-         * lube elbow. The tube points to the side face where the cables
-         * leave.
+         * stoq:indunorm/push-in-lube-fitting#Schmieranschluss-M5-G. From the
+         * parts library in modules/stoq/. A straight push-in fitting for 4 mm
+         * plastic tube, screwed into the top of the lube elbow.
          */
-        port port : ~LubeFittingPortInterface_v2;
-        port tube : LubeTubeInterface_v2;
+        port port : ~LubeFittingPortInterface_v1;
+        port tube : LubeTubeInterface_v1;
     }
 
     // ---------------------------------------------------------------------

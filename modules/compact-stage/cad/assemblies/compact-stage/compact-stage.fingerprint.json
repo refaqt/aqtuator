@@ -31,7 +31,7 @@
       "volume": 7010.7
     },
     "Assembly": {
-      "area": 967106.0,
+      "area": 964383.0,
       "bbox": [
         0.0,
         0.0,
@@ -43,20 +43,20 @@
       "closed": true,
       "com": [
         219.256,
-        104.069,
-        24.7965
+        104.062,
+        24.7792
       ],
       "counts": {
-        "edges": 7747,
-        "faces": 3188,
+        "edges": 7659,
+        "faces": 3160,
         "shells": 168,
         "solids": 164,
-        "verts": 5012
+        "verts": 4952
       },
       "label": "compact-stage",
       "type": "Assembly::AssemblyObject",
       "valid": true,
-      "volume": 3113920.0
+      "volume": 3111110.0
     },
     "EGR15U418H": {
       "area": 25750.3,
@@ -342,11 +342,11 @@
       "area": 1734.26,
       "bbox": [
         112.672,
-        57.0,
-        21.0,
+        56.0403,
+        21.0403,
         132.672,
-        72.0,
-        38.0
+        72.9597,
+        37.9597
       ],
       "closed": true,
       "com": [
@@ -370,11 +370,11 @@
       "area": 1734.26,
       "bbox": [
         304.672,
-        57.0,
-        21.0,
+        56.0403,
+        21.0403,
         324.672,
-        72.0,
-        38.0
+        72.9597,
+        37.9597
       ],
       "closed": true,
       "com": [
@@ -398,11 +398,11 @@
       "area": 1734.26,
       "bbox": [
         112.672,
-        138.0,
-        21.0,
+        137.04,
+        21.0403,
         132.672,
-        153.0,
-        38.0
+        153.96,
+        37.9597
       ],
       "closed": true,
       "com": [
@@ -426,11 +426,11 @@
       "area": 1734.26,
       "bbox": [
         304.672,
-        138.0,
-        21.0,
+        137.04,
+        21.0403,
         324.672,
-        153.0,
-        38.0
+        153.96,
+        37.9597
       ],
       "closed": true,
       "com": [
@@ -486,7 +486,7 @@
         24.0,
         308.672,
         209.0,
-        51.5006
+        51.5
       ],
       "closed": true,
       "com": [
@@ -537,7 +537,7 @@
     "clamp_end": {
       "area": 4188.16,
       "bbox": [
-        430.8,
+        430.828,
         0.0,
         35.2,
         439.8,
@@ -568,7 +568,7 @@
         0.2,
         0.0,
         35.2,
-        9.2,
+        9.17247,
         210.0,
         39.8
       ],
@@ -621,11 +621,11 @@
     "cooling_screw_a": {
       "area": 86.666,
       "bbox": [
-        216.722,
+        216.725,
         126.55,
         44.3,
-        221.622,
-        131.45,
+        221.619,
+        131.437,
         50.3
       ],
       "closed": true,
@@ -649,11 +649,11 @@
     "cooling_screw_b": {
       "area": 86.666,
       "bbox": [
-        216.722,
+        216.725,
         138.55,
         44.3,
-        221.622,
-        143.45,
+        221.619,
+        143.437,
         50.3
       ],
       "closed": true,
@@ -677,11 +677,11 @@
     "cooling_screw_c": {
       "area": 102.374,
       "bbox": [
-        205.722,
+        205.726,
         196.55,
         40.8,
-        210.622,
-        201.45,
+        210.619,
+        201.436,
         48.8
       ],
       "closed": true,
@@ -817,12 +817,12 @@
     "hose_stub_a": {
       "area": 429.204,
       "bbox": [
-        211.672,
+        211.675,
         222.65,
         44.9,
-        215.672,
+        215.67,
         242.65,
-        48.9
+        48.8909
       ],
       "closed": true,
       "com": [
@@ -845,12 +845,12 @@
     "hose_stub_b": {
       "area": 429.204,
       "bbox": [
-        200.672,
+        200.675,
         222.65,
         44.9,
-        204.672,
+        204.67,
         242.65,
-        48.9
+        48.8909
       ],
       "closed": true,
       "com": [
@@ -871,228 +871,228 @@
       "volume": 145.142
     },
     "lube_elbow_a_end": {
-      "area": 1015.21,
+      "area": 871.626,
       "bbox": [
         165.322,
         31.5,
         25.5,
         190.36,
         40.5,
-        36.5
+        33.5
       ],
       "closed": true,
       "com": [
-        183.416,
+        182.923,
         36.0,
-        30.6664
+        29.3865
       ],
       "counts": {
-        "edges": 29,
-        "faces": 13,
+        "edges": 21,
+        "faces": 11,
         "shells": 1,
         "solids": 1,
-        "verts": 20
+        "verts": 14
       },
       "label": "lube-elbow_a_end",
       "type": "App::Link",
       "valid": true,
-      "volume": 1125.94
+      "volume": 839.522
     },
     "lube_elbow_a_start": {
-      "area": 1015.21,
+      "area": 871.626,
       "bbox": [
         246.985,
         31.5,
         25.5,
         272.022,
         40.5,
-        36.5
+        33.5
       ],
       "closed": true,
       "com": [
-        253.929,
+        254.422,
         36.0,
-        30.6664
+        29.3865
       ],
       "counts": {
-        "edges": 29,
-        "faces": 13,
+        "edges": 21,
+        "faces": 11,
         "shells": 1,
         "solids": 1,
-        "verts": 20
+        "verts": 14
       },
       "label": "lube-elbow_a_start",
       "type": "App::Link",
       "valid": true,
-      "volume": 1125.94
+      "volume": 839.522
     },
     "lube_elbow_b_end": {
-      "area": 1015.21,
+      "area": 871.626,
       "bbox": [
         165.322,
         169.5,
         25.5,
         190.36,
         178.5,
-        36.5
+        33.5
       ],
       "closed": true,
       "com": [
-        183.416,
+        182.923,
         174.0,
-        30.6664
+        29.3865
       ],
       "counts": {
-        "edges": 29,
-        "faces": 13,
+        "edges": 21,
+        "faces": 11,
         "shells": 1,
         "solids": 1,
-        "verts": 20
+        "verts": 14
       },
       "label": "lube-elbow_b_end",
       "type": "App::Link",
       "valid": true,
-      "volume": 1125.94
+      "volume": 839.522
     },
     "lube_elbow_b_start": {
-      "area": 1015.21,
+      "area": 871.626,
       "bbox": [
         246.985,
         169.5,
         25.5,
         272.022,
         178.5,
-        36.5
+        33.5
       ],
       "closed": true,
       "com": [
-        253.929,
+        254.422,
         174.0,
-        30.6664
+        29.3865
       ],
       "counts": {
-        "edges": 29,
-        "faces": 13,
+        "edges": 21,
+        "faces": 11,
         "shells": 1,
         "solids": 1,
-        "verts": 20
+        "verts": 14
       },
       "label": "lube-elbow_b_start",
       "type": "App::Link",
       "valid": true,
-      "volume": 1125.94
+      "volume": 839.522
     },
     "lube_fitting_a_end": {
-      "area": 1177.71,
+      "area": 640.561,
       "bbox": [
-        179.941,
-        31.3812,
-        33.0,
-        189.741,
-        51.5,
-        51.4
+        180.222,
+        32.0,
+        30.0,
+        189.46,
+        40.0,
+        46.0
       ],
       "closed": true,
       "com": [
         184.841,
-        40.8064,
-        43.6747
+        36.0,
+        38.5917
       ],
       "counts": {
-        "edges": 62,
-        "faces": 29,
+        "edges": 48,
+        "faces": 24,
         "shells": 1,
         "solids": 1,
-        "verts": 39
+        "verts": 30
       },
-      "label": "Schmieranschluss-M5-W_a_end",
+      "label": "Schmieranschluss-M5-G_a_end",
       "type": "App::Link",
       "valid": true,
-      "volume": 980.879
+      "volume": 565.215
     },
     "lube_fitting_a_start": {
-      "area": 1177.71,
+      "area": 640.561,
       "bbox": [
-        247.604,
-        31.3812,
-        33.0,
-        257.404,
-        51.5,
-        51.4
+        247.885,
+        32.0,
+        30.0,
+        257.122,
+        40.0,
+        46.0
       ],
       "closed": true,
       "com": [
         252.504,
-        40.8064,
-        43.6747
+        36.0,
+        38.5917
       ],
       "counts": {
-        "edges": 62,
-        "faces": 29,
+        "edges": 48,
+        "faces": 24,
         "shells": 1,
         "solids": 1,
-        "verts": 39
+        "verts": 30
       },
-      "label": "Schmieranschluss-M5-W_a_start",
+      "label": "Schmieranschluss-M5-G_a_start",
       "type": "App::Link",
       "valid": true,
-      "volume": 980.879
+      "volume": 565.215
     },
     "lube_fitting_b_end": {
-      "area": 1177.71,
+      "area": 640.561,
       "bbox": [
-        179.941,
-        169.381,
-        33.0,
-        189.741,
-        189.5,
-        51.4
+        180.222,
+        170.0,
+        30.0,
+        189.46,
+        178.0,
+        46.0
       ],
       "closed": true,
       "com": [
         184.841,
-        178.806,
-        43.6747
+        174.0,
+        38.5917
       ],
       "counts": {
-        "edges": 62,
-        "faces": 29,
+        "edges": 48,
+        "faces": 24,
         "shells": 1,
         "solids": 1,
-        "verts": 39
+        "verts": 30
       },
-      "label": "Schmieranschluss-M5-W_b_end",
+      "label": "Schmieranschluss-M5-G_b_end",
       "type": "App::Link",
       "valid": true,
-      "volume": 980.879
+      "volume": 565.215
     },
     "lube_fitting_b_start": {
-      "area": 1177.71,
+      "area": 640.561,
       "bbox": [
-        247.604,
-        169.381,
-        33.0,
-        257.404,
-        189.5,
-        51.4
+        247.885,
+        170.0,
+        30.0,
+        257.122,
+        178.0,
+        46.0
       ],
       "closed": true,
       "com": [
         252.504,
-        178.806,
-        43.6747
+        174.0,
+        38.5917
       ],
       "counts": {
-        "edges": 62,
-        "faces": 29,
+        "edges": 48,
+        "faces": 24,
         "shells": 1,
         "solids": 1,
-        "verts": 39
+        "verts": 30
       },
-      "label": "Schmieranschluss-M5-W_b_start",
+      "label": "Schmieranschluss-M5-G_b_start",
       "type": "App::Link",
       "valid": true,
-      "volume": 980.879
+      "volume": 565.215
     },
     "magnet_long_a": {
       "area": 2925.5,
@@ -1181,12 +1181,12 @@
     "port_oring_a": {
       "area": 96.2286,
       "bbox": [
-        219.843,
-        115.02,
-        46.5,
-        228.502,
-        123.68,
-        48.0
+        220.175,
+        115.36,
+        46.5055,
+        228.17,
+        123.35,
+        47.9945
       ],
       "closed": true,
       "com": [
@@ -1209,12 +1209,12 @@
     "port_oring_b": {
       "area": 96.2286,
       "bbox": [
-        209.843,
-        110.92,
-        46.5,
-        218.502,
-        119.58,
-        48.0
+        210.175,
+        111.26,
+        46.5055,
+        218.17,
+        119.25,
+        47.9945
       ],
       "closed": true,
       "com": [
@@ -1237,11 +1237,11 @@
     "preload_screw_end": {
       "area": 233.58,
       "bbox": [
-        427.75,
-        101.0,
+        427.771,
+        101.005,
         30.877,
         435.75,
-        109.0,
+        108.995,
         40.877
       ],
       "closed": true,
@@ -1265,11 +1265,11 @@
     "preload_screw_start": {
       "area": 233.58,
       "bbox": [
-        4.25,
-        101.0,
+        4.27052,
+        101.005,
         30.877,
         12.25,
-        109.0,
+        108.995,
         40.877
       ],
       "closed": true,
@@ -1293,11 +1293,11 @@
     "preload_screw_start001": {
       "area": 155.407,
       "bbox": [
-        2.2,
+        2.2044,
         200.0,
         29.8,
-        8.2,
-        206.0,
+        8.1956,
+        205.982,
         39.8
       ],
       "closed": true,
@@ -1321,11 +1321,11 @@
     "preload_screw_start002": {
       "area": 155.407,
       "bbox": [
-        2.2,
+        2.2044,
         160.8,
         29.8,
-        8.2,
-        166.8,
+        8.1956,
+        166.782,
         39.8
       ],
       "closed": true,
@@ -1349,11 +1349,11 @@
     "preload_screw_start003": {
       "area": 155.407,
       "bbox": [
-        2.2,
+        2.2044,
         121.6,
         29.8,
-        8.2,
-        127.6,
+        8.1956,
+        127.582,
         39.8
       ],
       "closed": true,
@@ -1377,11 +1377,11 @@
     "preload_screw_start004": {
       "area": 155.407,
       "bbox": [
-        2.2,
+        2.2044,
         82.4,
         29.8,
-        8.2,
-        88.4,
+        8.1956,
+        88.3824,
         39.8
       ],
       "closed": true,
@@ -1405,11 +1405,11 @@
     "preload_screw_start005": {
       "area": 155.407,
       "bbox": [
-        2.2,
+        2.2044,
         43.2,
         29.8,
-        8.2,
-        49.2,
+        8.1956,
+        49.1824,
         39.8
       ],
       "closed": true,
@@ -1433,11 +1433,11 @@
     "preload_screw_start006": {
       "area": 155.407,
       "bbox": [
-        2.2,
+        2.2044,
         4.0,
         29.8,
-        8.2,
-        10.0,
+        8.1956,
+        9.98241,
         39.8
       ],
       "closed": true,
@@ -1461,10 +1461,10 @@
     "preload_screw_start007": {
       "area": 155.407,
       "bbox": [
-        431.8,
-        4.0,
+        431.804,
+        4.01759,
         29.8,
-        437.8,
+        437.796,
         10.0,
         39.8
       ],
@@ -1489,10 +1489,10 @@
     "preload_screw_start008": {
       "area": 155.407,
       "bbox": [
-        431.8,
-        43.2,
+        431.804,
+        43.2176,
         29.8,
-        437.8,
+        437.796,
         49.2,
         39.8
       ],
@@ -1517,10 +1517,10 @@
     "preload_screw_start009": {
       "area": 155.407,
       "bbox": [
-        431.8,
-        82.4,
+        431.804,
+        82.4176,
         29.8,
-        437.8,
+        437.796,
         88.4,
         39.8
       ],
@@ -1545,10 +1545,10 @@
     "preload_screw_start010": {
       "area": 155.407,
       "bbox": [
-        431.8,
-        121.6,
+        431.804,
+        121.618,
         29.8,
-        437.8,
+        437.796,
         127.6,
         39.8
       ],
@@ -1573,10 +1573,10 @@
     "preload_screw_start011": {
       "area": 155.407,
       "bbox": [
-        431.8,
-        160.8,
+        431.804,
+        160.818,
         29.8,
-        437.8,
+        437.796,
         166.8,
         39.8
       ],
@@ -1601,10 +1601,10 @@
     "preload_screw_start012": {
       "area": 155.407,
       "bbox": [
-        431.8,
-        200.0,
+        431.804,
+        200.018,
         29.8,
-        437.8,
+        437.796,
         206.0,
         39.8
       ],
@@ -3322,7 +3322,6 @@
     "cable_clamp_l": 10.0,
     "cable_clamp_side_gap": 0.1,
     "cable_clamp_squeeze": 0.2,
-    "carriage_block_seat_z": 10.0,
     "carriage_edge_x": 208.0,
     "carriage_side_bottom_z": 16.5,
     "carriage_top_z": 27.5,
@@ -3380,14 +3379,11 @@
     "lamotion_cable_back": 4.8,
     "lamotion_cable_drop": 10.1,
     "lube_axis_depth": 4.5,
-    "lube_body_below": 4.0,
-    "lube_body_h": 11.0,
+    "lube_body_h": 8.0,
     "lube_body_l": 11.0376,
     "lube_body_w": 9.0,
     "lube_bore_d": 2.0,
     "lube_face_gap": 0.9,
-    "lube_fit_axis_h": 10.0,
-    "lube_fit_h": 13.5,
     "lube_fit_hex_ac": 9.2376,
     "lube_fit_hex_af": 8.0,
     "lube_fit_thread_l": 3.5,
@@ -3396,11 +3392,9 @@
     "lube_pin_l": 14.0,
     "lube_port_x": 5.5188,
     "lube_qz_l": 9.5,
-    "lube_seat_h": 7.0,
     "lube_tap_d": 4.2,
     "lube_tap_depth": 5.5,
-    "lube_tube_d": 4.0,
-    "lube_tube_top_depth": 3.0,
+    "lube_top_gap": 0.5,
     "motor_cable_bend_r": 35.0,
     "motor_cable_bend_x": 186.75,
     "motor_cable_bend_y": 89.5,
@@ -3517,7 +3511,7 @@
   "saved": true,
   "schema": 1,
   "sources": {
-    "compact-stage.FCStd": "217530fa9a4dfe89441839a96f094a872199d252aa65c1e1a92448d9d9adc0c7",
-    "compact-stage.step": "ea68456789fa8f2f650c5160b34ab60fee8a351ad3b7bae886944e37bfc81250"
+    "compact-stage.FCStd": "4d0739d8eff04154e2931eeeb6d769ed5ac7e2d6a3e729f688626adfa8adede2",
+    "compact-stage.step": "f14d6b1c6946d689c5b4e3bbd6c116facc5e2ea45544466024fd61e5567bbba1"
   }
 }
