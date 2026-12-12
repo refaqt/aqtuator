@@ -267,3 +267,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-11 | [A QZ lubricator on the centre end of each guide block](2026-12-11_qz-lubricator-on-the-guide-blocks.md) | mechanical engineering, purchasing | 4 |
 | 2026-12-11 | [Seal strip tool: the preload hole in 3D dents at the first pull; the stress peak at the rollers is real, not made by the sharp sleeve edge](2026-12-11_strip-seal-tool-hole-3d-and-roller-edges.md) | engineering, simulation, software |  |
 | 2026-12-11 | [Eccentric clamping screw in place of the rail pins](2026-12-11_eccentric-clamping-screw-for-the-rails.md) | engineering, simulation |  |
+| 2026-12-12 | [A middle roller at rollers 1 and 4 fits, if the two middle M5 holes get shorter](2026-12-12_middle-roller-at-rollers-1-and-4.md) | engineering, cad |  |
