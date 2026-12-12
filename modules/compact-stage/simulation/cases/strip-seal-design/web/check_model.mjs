@@ -44,6 +44,11 @@ check(`grid points are returned unchanged (${n} points)`, worst < 1e-6, `largest
 check("default design: middle above the roller line at rollers 1", base.strip.bump_roller1 > 0, base.strip.bump_roller1.toFixed(3));
 check("default design: middle below the roller line at rollers 2", base.strip.bump_roller2 < 0, base.strip.bump_roller2.toFixed(3));
 
+// 3b. a middle roller at rollers 1 and 4 carries load and takes the bump away (full model: -0.02 mm)
+const mid = M.evaluate({ r1_middle: true }).strip;
+check("middle roller: it carries load", mid.roller1m_force > 0, mid.roller1m_force.toFixed(1) + " N");
+check("middle roller: the bump at rollers 1 is under 0.1 mm", Math.abs(mid.bump_roller1) < 0.1, mid.bump_roller1.toFixed(3));
+
 // 4. the optimiser stays inside its bounds and does not make the design worse
 const opt = M.optimise({});
 const inside = M.VARS.every((k) => opt.inputs[k] >= opt.bounds[k][0] - 1e-9 && opt.inputs[k] <= opt.bounds[k][1] + 1e-9);

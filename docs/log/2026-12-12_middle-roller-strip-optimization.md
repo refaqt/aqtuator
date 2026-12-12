@@ -97,6 +97,11 @@ optimizer does not search over this check. The sheet model of the same hole pass
 - Free-strip runs: the carriage contact switched off, best inputs otherwise. 0.25 mm, 80 N: the
   middle top reaches z 57.29 at the carriage middle. 470 N: 0.25 mm z 54.23 at x 85, 0.20 mm z
   53.63 at x 80 (x from the carriage end face; the middle is at x 105).
-- Web model: WEB_MODEL_NOTE
+- Web model: grid pull 70 to 430 N (6 values), middle roller off and on. Build 8750 s with two
+  workers. On the 54 test points: without the middle roller the fatigue value is 1.1 % off on
+  average and 2.6 % at worst (as before). With it 4.3 % and 11 %. `node web/check_model.mjs`
+  passes, with two new checks for the middle roller (77.1 N on the middle sleeve, bump -0.017 mm;
+  the full model gives 79.3 N and -0.019 mm). The page opens in Chromium with no errors, with the
+  middle roller off and on.
 
 </details>

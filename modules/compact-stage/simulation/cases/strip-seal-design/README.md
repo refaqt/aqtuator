@@ -35,7 +35,9 @@ GitHub Pages only sends files. It cannot run a solver. So the web page uses a **
 model**: it interpolates between runs of the full model on a grid of strip thickness, pull,
 the place of rollers 2 and 3, and the middle roller at rollers 1 and 4 (off or on). The page shows how far the simplified model is from the full model
 on test points that were kept apart. Outside the grid, and for inputs the grid does not cover,
-the page says "first estimate".
+the page says "first estimate". With the middle roller on, the simplified model is less exact:
+on the test points the fatigue value is 4.3 % off on average and 11 % at worst (1.1 % and 2.6 %
+without it). Check a design with the middle roller on the PC.
 
 A run on the PC shows how far it is in percent, with the stage and an estimate of the time
 left. The **Stop** button ends a Calculate or Optimization run and puts back the inputs and
@@ -182,7 +184,7 @@ python surrogate.py build --jobs 3
 python surrogate.py export
 ```
 
-The first command takes about one hour on four cores.
+The first command takes about 2.5 hours with `--jobs 2` on four cores (8750 s on 2026-12-12).
 
 ## Not confirmed
 
