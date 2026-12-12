@@ -24,6 +24,8 @@ import math
 import design
 
 VARS = ("pull", "r2_dx", "r2_dz")
+# pull: a change from the default 270 N, so 80 to 470 N. The low end was 150 N until the middle
+# roller (log 2026-12-12): the preload hole carries less at a low pull.
 DEFAULT_RANGE = {"pull": (-190.0, 200.0), "r2_dx": (-4.0, 6.0), "r2_dz": (-2.0, 1.0)}
 STEP0 = {"pull": 40.0, "r2_dx": 2.0, "r2_dz": 0.5}
 STEP_MIN = {"pull": 2.5, "r2_dx": 0.125, "r2_dz": 0.03}
