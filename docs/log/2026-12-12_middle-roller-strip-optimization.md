@@ -41,6 +41,23 @@ roller, 44 N on rollers 2. 0.20 mm: 30 N, 40 N and 43 N.
 | Room to carriage-bottom | 0.106 mm | 43 of 50 | 0 | 27 of 66 |
 | Fatigue with a margin of 1.1 | 0.008 | 41 of 50 | 0.000 | 32 of 66 |
 
+**Check: the same search with the room to carriage-top left out.** The strip may then touch
+the ceiling, and the search no longer avoids the force on it. Pull 80 to 470 N, as before.
+
+| Strip | Best design found | Room bottom (mm) | Fatigue with margin | Bearing / C0r | Force on the ceiling (whole carriage) | Other limits met? |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.25 mm | 80 N, rollers 2/3 0.50 mm towards the carriage end, 0.06 mm down | -0.004 | 1.000 | 0.30 | 55 N | no: room bottom (fatigue on the limit) |
+| 0.20 mm | 80 N, rollers 2/3 0.50 mm up | 0.103 | 0.94 | 0.19 | 38 N | **yes** |
+
+- This confirms that the room to carriage-top is the blocking limit. **For the 0.20 mm strip it is
+  the only one:** every other limit passes once the strip may lie on the ceiling.
+- For the 0.25 mm strip the ceiling is not the only problem. The strip also touches carriage-bottom,
+  and fatigue is on the limit.
+- Both best designs sit at the edge of the search range (pull 80 N; for 0.20 mm also rollers 2/3
+  at +0.5 mm up). A wider range may give more margin. This was not run.
+- The strip then presses on the ceiling with 38 N (0.20 mm) and slides on it. Wear and friction
+  are not modelled.
+
 **A separate check fails too, as before.** The 3D model of the preload hole (countersunk screw)
 gives a permanent strain far above the 0.2 % rule: 75 times the limit for 0.25 mm at 80 N, 123
 times for 0.20 mm at 135 N. The default design without the middle roller gave 195 times. The
@@ -52,8 +69,9 @@ optimizer does not search over this check. The sheet model of the same hole pass
   roller 2. Either one turns the middle of the strip level. The edge rollers 2 alone cannot.
 - **More room under carriage-top.** The ceiling is at z 53.5, 2 mm above the top of rollers 2.
   A free strip at 470 N needs about 0.8 mm more (0.25 mm strip) or 0.25 mm more (0.20 mm strip).
-- **Let the strip slide on the ceiling on purpose.** That is outside the 0.1 mm rule asked for,
-  and wear and friction are not modelled.
+- **Let the strip slide on the ceiling on purpose.** For the 0.20 mm strip this passes every
+  other limit (see the check above). It is outside the 0.1 mm rule asked for, and wear and
+  friction are not modelled.
 
 ## Work done
 
@@ -103,5 +121,12 @@ optimizer does not search over this check. The sheet model of the same hole pass
   passes, with two new checks for the middle roller (77.1 N on the middle sleeve, bump -0.017 mm;
   the full model gives 79.3 N and -0.019 mm). The page opens in Chromium with no errors, with the
   middle roller off and on.
+- Grid check, middle roller on, default design: mesh 2.0 (grid 82 × 67) against 1.5 (110 × 68).
+  Fatigue value -1.5 %, highest stress +2.0 %, bearing load -2.6 %, force on the middle roller
+  -2.6 %, on rollers 2 +4.1 %, bump at rollers 1 changes by 0.004 mm. The main results change by
+  4 % or less, so mesh 2.0 is fine. The carriage forces change more (top -4.8 %, bottom -14 %).
+- Check without the room to carriage-top: a copy of the optimizer that drops this limit and the
+  force on carriage-top from the cost. Otherwise the same search. 53 runs (0.25 mm) and 47 runs
+  (0.20 mm). The script is not in the repository.
 
 </details>
