@@ -24,7 +24,7 @@ import strip3d
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[4]
 CAD_PARAMS = ROOT / "modules/compact-stage/cad/params/default.csv"
-VERSION = "1.1"
+VERSION = "1.2"
 BEARINGS_PER_SLEEVE = 2      # each roller sleeve turns on two bearings (decision 2026-10-28)
 
 
@@ -75,7 +75,10 @@ def fill(inputs):
             raise KeyError(f"unknown design input: {k}")
         # the page sends 270 for 270.0: keep the type of the default, so the cache keys
         # (JSON text of the inputs) are the same for the same design
-        d[k] = float(v) if isinstance(d[k], float) and isinstance(v, (int, float)) and not isinstance(v, bool) else v
+        if isinstance(d[k], bool) and isinstance(v, (int, float)):
+            d[k] = bool(v)               # the grid of the web model sends 0 and 1 for a yes/no input
+        else:
+            d[k] = float(v) if isinstance(d[k], float) and isinstance(v, (int, float)) and not isinstance(v, bool) else v
     return d
 
 
@@ -110,6 +113,11 @@ def strip_cfg(p, case=None, grid_edge=None):
         # the roller pockets move with the rollers
         "bottom_pocket_x": [x + dx2 for x in g["bottom_pocket_x"]],
         "roller_pocket_x": [x + p["r1_x"] - S["geometry"]["roller1_x"] for x in g["roller_pocket_x"]],
+        # the optional middle sleeve of rollers 1 and 4: same sleeve, centred on the width
+        "roller_mid": bool(p["r1_middle"]),
+        "roller_mid_len": p["roller_len"],
+        "roller_mid_pocket_y": [g["y_mid"] - p["roller_len"] / 2 - g["roller_mid_pocket_margin"],
+                                g["y_mid"] + p["roller_len"] / 2 + g["roller_mid_pocket_margin"]],
     })
     return {"strip": {"t": p["t"], "E": float(mat["E"]), "nu": float(mat.get("nu", 0.3)), "pull_n": p["pull"]},
             "geometry": g,
@@ -139,8 +147,11 @@ def strip_metrics(p, cfg, r):
     # room to the carriage halves (even when the faces are switched off in the model)
     zt = np.where(xd <= g["roller1_x"], g["top_under_z"],
                   np.minimum(g["ceiling_z"], g["top_under_z"] + tan * (xd - g["roller1_x"])))
+    in_pocket_y = (Y > g["roller_pocket_y"][0]) & (Y < g["roller_pocket_y"][1])
+    if g.get("roller_mid"):
+        in_pocket_y |= (Y > g["roller_mid_pocket_y"][0]) & (Y < g["roller_mid_pocket_y"][1])
     in_top = (xd >= g["wiper_pocket_x"]) & ~((xd > g["roller_pocket_x"][0]) & (xd < g["roller_pocket_x"][1]) &
-                                             (Y[None, :] > g["roller_pocket_y"][0]) & (Y[None, :] < g["roller_pocket_y"][1]))
+                                             in_pocket_y[None, :])
     gap_top = np.where(in_top, zt - ztop, np.inf)
     zb = np.minimum(g["bottom_flat_z"], g["bottom_slope_z0"] + tan * (xd - g["bottom_slope_x0"]))
     in_bot = (xd >= g["carriage_bottom_x0"]) & (Y[None, :] <= g["bottom_y_max"]) & \
@@ -152,11 +163,15 @@ def strip_metrics(p, cfg, r):
         out[f"gap_{name}"] = float(gp[i, j])
         out[f"gap_{name}_at"] = [float(xd[i, j]), float(Y[j])]
     f = r["forces"]
-    # the model is a quarter of the strip: one sleeve of roller 1 and one of roller 2
+    # the model is a quarter of the strip: one sleeve of roller 1 and one of roller 2, and
+    # half of the middle sleeve of roller 1 when there is one
     out["roller1_force"] = abs(f.get("ROLL1", 0.0))
     out["roller2_force"] = abs(f.get("ROLL2", 0.0))
-    out["bearing_load"] = max(out["roller1_force"], out["roller2_force"]) / BEARINGS_PER_SLEEVE
+    out["roller1m_force"] = 2 * abs(f.get("ROLL1M", 0.0))
+    out["bearing_load"] = max(out["roller1_force"], out["roller2_force"], out["roller1m_force"]) / BEARINGS_PER_SLEEVE
     fv = r.get("fvec", {})
+    v = fv.get("ROLL1M", [0.0, 0.0])                              # the whole middle sleeve
+    out["roller1m_vec"] = [-2 * v[0], -2 * v[1]]
     # force of the strip on each body (x along the travel into the carriage, z up), per
     # sleeve for the rollers and per quarter of the strip for the carriage halves
     for name, key in (("ROLL1", "roller1_vec"), ("ROLL2", "roller2_vec"), ("CTOP", "carriage_top_vec"),
@@ -171,6 +186,9 @@ def strip_metrics(p, cfg, r):
     z1 = _line(xd, ztop, g["roller1_x"])
     z2 = _line(xd, ztop, g["roller2_x"])
     out["bump_roller1"] = float(z1[0] - z1[jr])                   # + : the middle is higher than at the rollers
+    # the highest point on the line of rollers 1 between the middle and the edge sleeve: with a
+    # middle roller the bump moves off the middle line, so bump_roller1 alone would miss it
+    out["bump_roller1_max"] = float(z1[:jr + 1].max() - z1[jr])
     out["bump_roller2"] = float(z2[0] - z2[jr])
     xw = 0.5 * (0.6 + 4.6)                                        # middle of the felt (case.toml response rows)
     zw = _line(xd, ztop, xw)
@@ -189,7 +207,8 @@ def strip_metrics(p, cfg, r):
     i, j = np.unravel_index(int(np.argmax(vmf)), vmf.shape)
     out["stress_peak_at"] = [float(xd[i, j]), float(Y[j])]
     # the same, split: within 1 mm of a sleeve end (across), and everywhere else
-    near_end = np.min(np.abs(Y[:, None] - np.array(g["roller_y"])[None, :]), axis=1) <= 1.0 + 1e-9
+    sleeve_ends = list(g["roller_y"]) + ([g["y_mid"] + 0.5 * g["roller_mid_len"]] if g.get("roller_mid") else [])
+    near_end = np.min(np.abs(Y[:, None] - np.array(sleeve_ends)[None, :]), axis=1) <= 1.0 + 1e-9
     out["stress_sleeve_end"] = float(vmf[:, near_end].max()) if near_end.any() else 0.0
     out["stress_elsewhere"] = float(vmf[:, ~near_end].max()) if (~near_end).any() else 0.0
     out["roller_edge_r"] = float(g.get("roller_edge_r", 0.0))
@@ -242,7 +261,7 @@ def solve_strip(p, log=None, case=None, warm=True, grid_edge=None, tick=None):
     cfg = strip_cfg(p, case, grid_edge)
     s = strip3d.Strip(cfg, h=float(p["mesh"]))
     s.tick = tick
-    key = (s.nx, s.ny, round(float(s.xs[0]), 3), round(float(s.ys[-1]), 3), p["carriage"])
+    key = (s.nx, s.ny, round(float(s.xs[0]), 3), round(float(s.ys[-1]), 3), p["carriage"], bool(p["r1_middle"]))
     start = _LAST.get(key) if warm else None
     r = s.solve(log=log, start=start)
     _LAST[key] = s.q.copy()

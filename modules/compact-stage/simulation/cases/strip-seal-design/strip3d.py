@@ -12,6 +12,8 @@ clamp in front; both cuts are symmetry planes):
 - the strip as a thin sheet that bends, twists and stretches, with large deflection;
 - rollers 1 and 2 as rigid cylinders that touch the strip only over their sleeve length
   (rollers 4 and 3 are their mirror images);
+- optional: a third sleeve on the line of roller 1, in the middle of the width (geometry
+  "roller_mid"). The model holds half of it, because the middle of the stage is a cut;
 - optional: carriage-top and carriage-bottom faces, the base ledge and magnet strip under
   the strip edge, gravity;
 - the pull as one force on the clamped end (the end stays straight), or as an even force
@@ -72,6 +74,8 @@ def default_grid(g, front, h=1.0, edge_h=None):
     spec += [[b2, xb, h], [xb, g["x_mid"], 2.5 * h]]
     xs = segments([sp_ for sp_ in spec if sp_[1] > sp_[0] + 1e-9])
     ends = [g["roller_y"][0] - g["y_mid"], g["roller_y"][1] - g["y_mid"]]
+    if g.get("roller_mid"):                # the end of the middle sleeve of roller 1
+        ends.append(0.5 * g["roller_mid_len"])
     he = min(1.2 * h, edge_h or 1.2 * h)
 
     def size(y):
@@ -365,6 +369,18 @@ class Strip:
             d = np.hypot(dx, dz)
             nv = np.stack([dx / d, np.zeros_like(d), dz / d], 1)
             add(name, d - R, nv, on_roller, ka)
+        mid = bool(g.get("roller_mid"))
+        if mid:
+            # the middle sleeve of roller 1: from the middle of the stage (the cut) to half its
+            # length; a round edge only at that outer end
+            hm = 0.5 * g["roller_mid_len"]
+            on_mid = np.abs(self.S) <= hm + 1e-9
+            em = hm - np.abs(self.S)
+            fm = np.where(em < re, re - np.sqrt(np.maximum(re * re - (re - np.maximum(em, 0.0)) ** 2, 0.0)), 0.0) if re > 0 else 0.0
+            dx, dz = x - g["roller1_x"], z - g["roller1_axis_z"]
+            d = np.hypot(dx, dz)
+            nv = np.stack([dx / d, np.zeros_like(d), dz / d], 1)
+            add("ROLL1M", d - (g["roller_r"] + t / 2 - fm), nv, on_mid, ka)
         if o["carriage"]:
             tan = math.tan(math.radians(g["slope_deg"]))
             cosa = 1 / math.hypot(1, tan)
@@ -376,7 +392,8 @@ class Strip:
             c = np.where(sl, cosa, 1.0)
             nv = np.stack([np.where(sl, tan, 0.0) * c, np.zeros(self.N), -c], 1)
             rp = (x > g["roller_pocket_x"][0]) & (x < g["roller_pocket_x"][1]) & \
-                 (Y0 > g["roller_pocket_y"][0]) & (Y0 < g["roller_pocket_y"][1])
+                 (((Y0 > g["roller_pocket_y"][0]) & (Y0 < g["roller_pocket_y"][1])) |
+                  (mid & (Y0 > g["roller_mid_pocket_y"][0]) & (Y0 < g["roller_mid_pocket_y"][1])))
             add("CTOP", (zt - (z + t / 2)) * c, nv, (x >= g["wiper_pocket_x"]) & ~rp, ka)
             # carriage-bottom: slope, then the flat top; it rises with roller 2
             zb = np.minimum(g["bottom_flat_z"], g["bottom_slope_z0"] + tan * (x - g["bottom_slope_x0"])) - down
