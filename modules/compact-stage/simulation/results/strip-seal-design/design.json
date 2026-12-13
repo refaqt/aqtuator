@@ -1,6 +1,6 @@
 {
  "schema": "strip-seal-design-v1",
- "tool_version": "1.1",
+ "tool_version": "1.2",
  "how_to_use": "For each row with change true: set cad_parameter in modules/compact-stage/cad/params/default.csv to 'design'. A row without cad_parameter names the CAD feature to move instead. Then run the normal parameter sync in FreeCAD (never edit a .FCStd file directly) and ./doqs.sh pre-pr. The optimiser does not check the CAD geometry: check the pockets and walls after the change.",
  "parameters": [
   {
@@ -91,6 +91,16 @@
    "feature": "roller-sleeve ends: the CAD has a plain cut tube with sharp ends. 0.5 mm is not confirmed: set the edge on the sleeve drawing",
    "cad_now": 0.5,
    "design": 0.5,
+   "change": false
+  },
+  {
+   "input": "r1_middle",
+   "label": "Rollers 1 and 4: a third roller in the middle of the width",
+   "unit": "",
+   "cad_parameter": null,
+   "feature": "carriage-top: a third roller pocket, axle slot and axle screws in the middle of the width at rollers 1 and 4, and the two middle M5 holes 7 mm deep (log 2026-12-12_middle-roller-at-rollers-1-and-4). Same sleeve as the edge rollers",
+   "cad_now": false,
+   "design": false,
    "change": false
   },
   {
@@ -238,7 +248,12 @@
    ],
    "roller1_force": 89.54475421826423,
    "roller2_force": 68.68047399183149,
+   "roller1m_force": 0.0,
    "bearing_load": 44.772377109132115,
+   "roller1m_vec": [
+    -0.0,
+    -0.0
+   ],
    "roller1_vec": [
     -15.753602098609681,
     89.54475421826423
@@ -259,6 +274,7 @@
    "carriage_bottom_force": 23.165609053459445,
    "end_draw_in": 2.008422564632871,
    "bump_roller1": 0.499165907287221,
+   "bump_roller1_max": 0.499165907287221,
    "bump_roller2": -0.09933843486086147,
    "wiper_line_x": 2.5999999999999996,
    "wiper_line_low": 1.1509579875113545,
@@ -332,7 +348,7 @@
    {
     "key": "screw",
     "label": "Preload hole, sheet model (2D): largest permanent strain / 0.2 %",
-    "value": 0.46474065,
+    "value": 0.46474955,
     "max": 1.0,
     "unit": "",
     "ok": true
@@ -348,7 +364,7 @@
   ],
   "model": {
    "name": "strip3d",
-   "version": "1.1",
+   "version": "1.2",
    "level": "full",
    "grid": [
     82,
@@ -358,11 +374,11 @@
    "residual_n": 3.468766244500393e-05
   },
   "screw": {
-   "pressure_peak": 2350.374712397951,
-   "von_mises_peak": 2333.7143004952836,
-   "hole_growth_loaded_um": 23.161753,
-   "permanent_um": 0.60863321,
-   "plastic_strain_peak": 0.0009294813,
+   "pressure_peak": 2350.3797201400607,
+   "von_mises_peak": 2333.729945100561,
+   "hole_growth_loaded_um": 23.161762999999997,
+   "permanent_um": 0.6086345200000001,
+   "plastic_strain_peak": 0.0009294991,
    "n_elements": 5005,
    "plastic_zone_mm2": 0.0,
    "collapse": false,
