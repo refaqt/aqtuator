@@ -94,6 +94,10 @@ The same three ways as on 2026-12-12 still apply. For the 0.15 mm strip the gap 
   The felt press is 0.5 mm (`felt_press`), so the result is inside the solved range.
 - Check without the room to carriage-top: a scratch copy of the cost of `optimize.py` without this
   limit and without the force on carriage-top. It started at the best design with steps of 20 N,
-  0.5 mm and 0.25 mm. Not in the repository.
+  0.5 mm and 0.25 mm. Not in the repository. It was stopped after 10 runs, because it had answered
+  the question: no run had a lower cost than the start design (cost 0.100, the bearing load only).
+  Runs that met every other limit: 70 N with dx +1.25 / dz +0.47, dx +0.75 / dz +0.47, and
+  dx +1.25 / dz +0.72. Runs that came too close to carriage-bottom: 50, 60, 80 and 90 N; dx +1.50
+  and +1.75; dz +0.22.
 
 </details>
