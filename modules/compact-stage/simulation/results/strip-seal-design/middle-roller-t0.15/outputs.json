@@ -1,0 +1,21 @@
+{
+ "values": {
+  "gap_top_value": -0.0001,
+  "gap_bottom_value": 0.1018,
+  "yield_value": 0.2709,
+  "fatigue_value": 0.7038,
+  "bearing_value": 0.0997,
+  "screw3d_value": 22.6587,
+  "screw_value": 0.0,
+  "wiper_value": 0.0363,
+  "bump_roller1_mm": -0.0258,
+  "bump_roller2_mm": -0.1845,
+  "roller1m_force_n": 18.6424,
+  "paper_bump_roller1_mm": 0.31,
+  "paper_bump_roller2_mm": -0.3116,
+  "screw_hertz_ratio": 0.9606
+ },
+ "tool": {
+  "version": "strip3d 1.2; Gmsh 4.15.2, CalculiX 2.21"
+ }
+}
