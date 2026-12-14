@@ -183,9 +183,10 @@ again after the first pull.
 
 How far to trust the numbers:
 
-- The largest plastic strain sits at a sharp corner against a rigid head. That one number
-  depends on the mesh (see the log of 2026-12-14). The longer slot and the lift depend on it
-  much less.
+- The largest plastic strain sits at a sharp corner against a rigid head, so that one number
+  depends on the mesh. With a mesh at the contact twice as coarse (0.06 mm instead of 0.03 mm)
+  it is 55 % instead of 60 %. The longer slot, the lift and the contact length change by less
+  than 2 %.
 - The highest stress (2500 MPa) is above the tensile strength (2050 MPa). It is the stress
   extrapolated to a node at that corner. The steel itself does not carry more than its
   tensile strength in the model.
