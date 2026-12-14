@@ -1,5 +1,5 @@
-// The drive wiring of the compact stage: the cables and plugs between the
-// stage and its servo drive, and the bench cabinet around the drive.
+// The drive electronics of the compact stage: the cables and plugs between the
+// stage and its servo drive, and the cabinet that holds up to three drives.
 //
 // The stage ends at its two plugs (MotorConnectorInterface_v1 and
 // EncoderConnectorInterface_v1 in ../../architecture/compact-stage.sysml).
@@ -9,7 +9,7 @@
 // The wire-by-wire design is in manufacturing/cables/*.yml and
 // manufacturing/cabinet/*.yml (WireViz). This file says only what joins
 // what. Tags follow IEC 81346: -W cable, -X plug.
-package DriveWiring {
+package DriveElectronics {
     private import ScalarValues::*;
     private import ISQ::*;
     private import SI::*;
@@ -52,6 +52,26 @@ package DriveWiring {
         doc /* 230 VAC single phase, TN system, with PE. */
     }
 
+    port def MainsInterface_v2 {
+        doc /*
+         * IEC 60320 C20 inlet with a 2-pole switch and a fuse, 16 A
+         * 250 VAC, on the side wall of the cabinet. 230 VAC single phase,
+         * TN system only (User Guide p. 94). Replaces v1 (a mains plug on
+         * a fixed cord) from 2026-12-14. Three drives at rated output draw
+         * 23.7 A (p. 1395), more than this inlet: see the open points.
+         */
+    }
+
+    port def StoInterface_v1 {
+        doc /*
+         * CN6 of the drive used with an outside safety relay: pin 3 STO1
+         * and pin 4 STO2 get 24 V only through the relay's safety
+         * contacts; pin 1 COM- on the 0 V of the 24 V supply; pin 2 (the
+         * drive's own 24 V) not used (User Guide p. 126). Wires 0.3 to
+         * 0.8 mm2, at most 30 m (p. 127).
+         */
+    }
+
     // ---------------------------------------------------------------------
     // Parts
     // ---------------------------------------------------------------------
@@ -80,18 +100,43 @@ package DriveWiring {
         port cableEnd : EncoderConnectorInterface_v1;
     }
 
-    part def BenchCabinet {
+    part def DriveSupplyBranch {
         doc /*
-         * Fuse, EMC filter, contactor with start and stop, emergency stop
-         * on STO, PE bar (manufacturing/cabinet/bench-cabinet.yml). The
-         * emergency stop is for the bench only: not a safety function.
+         * One drive place in the cabinet: 2-pole fuse holder with 12 A
+         * fuses (F1n), EMC filter FN2090-8-06 (Z1n) and contactor LC1D09
+         * with a 24 V DC coil (K1n). Control power L1C, L2C comes from the
+         * filter, before the contactor (manufacturing/cabinet/cabinet.yml).
          */
-        port mains : ~MainsInterface_v1;
     }
 
-    part def DriveWiring {
+    part def SafetyStop {
         doc /*
-         * One set of drive wiring for one compact stage. The feedback
+         * Emergency stop button S1 (2 NC), blue reset button S2 and safety
+         * relay K2. K2 switches STO1 and STO2 of every drive and the
+         * contactor coils; the contactor mirror contacts are in its reset
+         * loop. Performance level not calculated yet. One STO port per
+         * drive place, to CN6 of that drive.
+         */
+        port sto : StoInterface_v1[3];
+    }
+
+    part def Cabinet {
+        doc /*
+         * Steel enclosure with DIN rail, room for three drives. IEC inlet
+         * X0, distribution X1, 24 V supply G1, one supply branch per
+         * drive, the safety stop, PE bar, shield clamp rail and a split
+         * cable entry frame in the bottom face. Decision:
+         * docs/decisions/2026-12-14_drive-electronics-cabinet.md.
+         */
+        part branch : DriveSupplyBranch[3];
+        part safetyStop : SafetyStop;
+        port mains : ~MainsInterface_v2;
+    }
+
+    part def DriveElectronics {
+        doc /*
+         * The drive electronics: the cabinet and one set of cables for one
+         * compact stage (each later stage gets its own set). The feedback
          * cable takes either read head: the first directly, the second
          * through the adapter.
          */
@@ -99,13 +144,13 @@ package DriveWiring {
         part thermalSensorCable : ThermalSensorCable;
         part feedbackCable : FeedbackCable;
         part encoderAdapter : EncoderAdapter;
-        part benchCabinet : BenchCabinet;
+        part cabinet : Cabinet;
 
         port motorPower : ~MotorConnectorInterface_v1;
         port encoderSignal : ~EncoderConnectorInterface_v1;
-        port mains : ~MainsInterface_v1;
+        port mains : ~MainsInterface_v2;
         bind motorPower = motorPowerCable.stageEnd;
         bind encoderSignal = feedbackCable.stageEnd;
-        bind mains = benchCabinet.mains;
+        bind mains = cabinet.mains;
     }
 }

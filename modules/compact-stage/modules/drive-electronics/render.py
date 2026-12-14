@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Draw the cables of the drive wiring module and write their part of README.md.
+"""Draw the cables of the drive electronics module and write their part of README.md.
 
 For every WireViz file in manufacturing/cables/ and manufacturing/cabinet/ this script:
 
@@ -10,8 +10,8 @@ It also keeps manufacturing/render-stamp.json: the SHA-256 of every YAML file at
 last render. `--check` uses it, so a check does not depend on the Graphviz version.
 
 Usage, from anywhere:
-    python modules/compact-stage/modules/drive-wiring/render.py           (draw and write)
-    python modules/compact-stage/modules/drive-wiring/render.py --check   (fail if out of date)
+    python modules/compact-stage/modules/drive-electronics/render.py           (draw and write)
+    python modules/compact-stage/modules/drive-electronics/render.py --check   (fail if out of date)
 """
 
 from __future__ import annotations
@@ -188,7 +188,7 @@ def check() -> int:
     for problem in problems:
         print(f"FAIL  {problem}")
     if problems:
-        print("Run: python modules/compact-stage/modules/drive-wiring/render.py")
+        print("Run: python modules/compact-stage/modules/drive-electronics/render.py")
         return 1
     print("ok    drawings and README.md match the YAML files")
     return 0

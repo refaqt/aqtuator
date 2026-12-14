@@ -15,7 +15,7 @@
 
 metadata:
   title: Motor cable, MK21 to SV680N (-W1, -W2)
-  pn: drive-wiring/motor-cable
+  pn: drive-electronics/motor-cable
   description: MAXWELL MK21 D-sub 9W4 plug to the motor terminal and CN8 of the Inovance SV680NS5R5I-GINT
 
 connectors:

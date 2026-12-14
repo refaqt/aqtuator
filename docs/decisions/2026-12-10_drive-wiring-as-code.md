@@ -1,7 +1,7 @@
 # The drive wiring is a sub-module of the compact stage, written as WireViz files
 
 - **Date:** 2026-12-10
-- **Status:** Accepted
+- **Status:** Accepted. The module was renamed to `drive-electronics` on 2026-12-14, when it got the cabinet for up to three drives.
 
 ## Context
 
