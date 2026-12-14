@@ -3,7 +3,7 @@
   "errors": [],
   "objects": {
     "Body": {
-      "area": 111264.0,
+      "area": 110835.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -15,20 +15,20 @@
       "closed": true,
       "com": [
         0.0,
-        4.33616e-08,
-        13.6915
+        4.33838e-08,
+        13.6973
       ],
       "counts": {
-        "edges": 844,
-        "faces": 305,
+        "edges": 868,
+        "faces": 313,
         "shells": 1,
         "solids": 1,
-        "verts": 548
+        "verts": 564
       },
       "label": "Body",
       "type": "PartDesign::Body",
       "valid": true,
-      "volume": 398480.0
+      "volume": 398277.0
     },
     "CentreMountHoles": {
       "area": 108050.0,
@@ -423,7 +423,7 @@
       "volume": 0.0
     },
     "MidRollerMirror": {
-      "area": 111264.0,
+      "area": 110835.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -435,20 +435,20 @@
       "closed": true,
       "com": [
         0.0,
-        4.33616e-08,
-        13.6915
+        4.33838e-08,
+        13.6973
       ],
       "counts": {
-        "edges": 844,
-        "faces": 305,
+        "edges": 868,
+        "faces": 313,
         "shells": 1,
         "solids": 1,
-        "verts": 548
+        "verts": 564
       },
       "label": "MidRollerMirror",
       "type": "PartDesign::Mirrored",
       "valid": true,
-      "volume": 398480.0
+      "volume": 398277.0
     },
     "MidRollerPocket": {
       "area": 110010.0,
@@ -502,6 +502,62 @@
         "verts": 8
       },
       "label": "MidRollerPocketSketch",
+      "type": "Sketcher::SketchObject",
+      "valid": true,
+      "volume": 0.0
+    },
+    "MidWiperOpening": {
+      "area": 110369.0,
+      "bbox": [
+        -105.0,
+        -104.0,
+        0.0,
+        105.0,
+        104.0,
+        19.5
+      ],
+      "closed": true,
+      "com": [
+        0.735083,
+        4.28775e-08,
+        13.6309
+      ],
+      "counts": {
+        "edges": 795,
+        "faces": 288,
+        "shells": 1,
+        "solids": 1,
+        "verts": 516
+      },
+      "label": "MidWiperOpening",
+      "type": "PartDesign::Pocket",
+      "valid": true,
+      "volume": 401721.0
+    },
+    "MidWiperOpeningSketch": {
+      "area": 0.0,
+      "bbox": [
+        94.8334,
+        -13.0,
+        0.0,
+        102.0,
+        13.0,
+        0.0
+      ],
+      "closed": true,
+      "com": [
+        98.4167,
+        0.0,
+        0.0
+      ],
+      "counts": {
+        "edges": 4,
+        "faces": 0,
+        "shells": 0,
+        "solids": 0,
+        "verts": 4
+      },
+      "label": "MidWiperOpeningSketch",
       "type": "Sketcher::SketchObject",
       "valid": true,
       "volume": 0.0
@@ -563,7 +619,7 @@
       "volume": 851760.0
     },
     "Part": {
-      "area": 111264.0,
+      "area": 110835.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -575,20 +631,20 @@
       "closed": true,
       "com": [
         0.0,
-        4.33616e-08,
-        13.6915
+        4.33838e-08,
+        13.6973
       ],
       "counts": {
-        "edges": 844,
-        "faces": 305,
+        "edges": 868,
+        "faces": 313,
         "shells": 1,
         "solids": 1,
-        "verts": 548
+        "verts": 564
       },
       "label": "carriage_top",
       "type": "App::Part",
       "valid": true,
-      "volume": 398480.0
+      "volume": 398277.0
     },
     "Pocket": {
       "area": 108360.0,
@@ -1348,7 +1404,7 @@
     }
   },
   "parametric": {
-    "audited": 54,
+    "audited": 56,
     "objects": {
       "DatumPlane": {
         "label": "DatumPlane",
@@ -1474,6 +1530,6 @@
   "saved": true,
   "schema": 1,
   "sources": {
-    "carriage-top.FCStd": "cf2c35152b365a20b697e63340cba39d3851d664c00cc4b629aab8bf1c0bca2b"
+    "carriage-top.FCStd": "61ee268f0b6d36739a90f85c7ea29d42ef3714d6ba0069b2a609ecadabb89c39"
   }
 }

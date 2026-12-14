@@ -31,7 +31,7 @@
       "volume": 7010.7
     },
     "Assembly": {
-      "area": 965994.0,
+      "area": 965565.0,
       "bbox": [
         0.0,
         0.0,
@@ -44,19 +44,19 @@
       "com": [
         219.225,
         103.984,
-        24.7059
+        24.7047
       ],
       "counts": {
-        "edges": 7625,
-        "faces": 3137,
+        "edges": 7649,
+        "faces": 3145,
         "shells": 172,
         "solids": 168,
-        "verts": 4936
+        "verts": 4952
       },
       "label": "compact-stage",
       "type": "Assembly::AssemblyObject",
       "valid": true,
-      "volume": 3023150.0
+      "volume": 3022950.0
     },
     "EGR15U418H": {
       "area": 25750.3,
@@ -507,7 +507,7 @@
       "volume": 473901.0
     },
     "carriage_top": {
-      "area": 111264.0,
+      "area": 110835.0,
       "bbox": [
         113.672,
         1.0,
@@ -520,19 +520,19 @@
       "com": [
         218.672,
         105.0,
-        54.1915
+        54.1973
       ],
       "counts": {
-        "edges": 844,
-        "faces": 305,
+        "edges": 868,
+        "faces": 313,
         "shells": 1,
         "solids": 1,
-        "verts": 548
+        "verts": 564
       },
       "label": "carriage-top",
       "type": "App::Link",
       "valid": true,
-      "volume": 398480.0
+      "volume": 398277.0
     },
     "clamp_end": {
       "area": 4188.16,
@@ -3148,6 +3148,6 @@
   "schema": 1,
   "sources": {
     "compact-stage.FCStd": "426088c3064e156d640980994362b8a15e8718326f18c6db15e979150514024a",
-    "compact-stage.step": "5d17295b517488990a2bec2e6ee0983945684d06858968fbc6b94e3f64972077"
+    "compact-stage.step": "4ac503ee134ff0862b4f37d7c707494d8eb94ea3782b9d1183eb9915bd11ca5d"
   }
 }

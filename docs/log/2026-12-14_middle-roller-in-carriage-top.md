@@ -15,6 +15,10 @@ asked to check if all M5 holes can be a bit longer than 7 mm (drill) and 6 mm (t
 - **Carriage-top has six rollers now:** at each end, two at the strip edges and one on the centre
   line. The middle roller has the same pocket, axle slot and two axle screw holes as an edge
   roller, on the same line along the travel. The stage has ten rollers.
+- **The middle pocket opens into the wiper pocket, like the edge pockets.** The first version
+  left a thin wall (about 0.7 mm) between them. Niels Bosmans saw it in FreeCAD. An opening
+  26 mm wide now removes it. Around each middle roller, the part now has exactly the same
+  material as around an edge roller (10 486.5 mm³ in the same box).
 - **The stage assembly holds the two new rollers.** They sit at the same height and the same angle
   as the edge rollers. They touch carriage-top and the seal strip in the same way as the edge
   rollers. Nothing else clashes.
@@ -28,8 +32,9 @@ asked to check if all M5 holes can be a bit longer than 7 mm (drill) and 6 mm (t
 
 - **Longer is not possible in the outer rows.** The thinnest wall is at the edge of the roller
   pocket, 11 mm above the underside. With an 8 mm drill it is only 0.2 mm, and at 8.5 mm the drill
-  breaks into the pocket. The 0.63 mm wall is close to the 0.7 mm wall that the design already has
-  between the wiper pocket and the roller pocket.
+  breaks into the pocket. The 0.63 mm wall is only at a small corner, at the edge of the pocket
+  ceiling. A minimum wall for this part is not written down anywhere: please confirm that 0.63 mm
+  is acceptable.
 - **Inner rows:** the drill stays 11 mm, because the wall to the underside recess drops from 2.55
   to 1.6 mm with a 12 mm drill. The thread grows to 10 mm (2 × d), with 1 mm of drill below it,
   like the outer rows and the scraper screws.
@@ -39,7 +44,8 @@ asked to check if all M5 holes can be a bit longer than 7 mm (drill) and 6 mm (t
 
 ![One end of carriage-top in two cuts, seen from above, with the new middle roller marked](images/2026-12-14-03.png)
 
-*One end of carriage-top, cut 3 mm and 9 mm above the underside. Red: the new middle roller.*
+*One end of carriage-top, cut 3 mm and 9 mm above the underside. Red: the new middle roller.
+At 3 mm, all three roller pockets open into the wiper pocket at the end face.*
 
 ## Not checked
 
@@ -65,11 +71,14 @@ asked to check if all M5 holes can be a bit longer than 7 mm (drill) and 6 mm (t
 
 - carriage-top: new features at the end of the body, after `ScraperScrewPattern`:
   `MidRollerPocketSketch` / `MidRollerPocket`, `MidAxleSlotSketch` / `MidAxleSlot`,
-  `MidAxleScrewSketch` / `MidAxleScrewHoles`, `MidRollerLipSketch` / `MidRollerLipPocket`, and
-  `MidRollerMirror` (mirror in the YZ plane, to the other end). Each sketch is a copy of the edge
+  `MidAxleScrewSketch` / `MidAxleScrewHoles`, `MidRollerLipSketch` / `MidRollerLipPocket`. Each sketch is a copy of the edge
   roller sketch (`Sketch005`, `Sketch006`, `Sketch007`, `Sketch009`) with the same expressions to
   carriage-bottom, but its `roller_offset` dimension is replaced by "centre point on the X axis".
-  All four sketches are fully constrained. The body is one valid solid.
+  `MidWiperOpeningSketch` / `MidWiperOpening` cut the opening into the wiper pocket, like
+  `opening_end_x` and `opening_y_in/out` in `WiperPocketSketch` for the edge rollers: from the lip
+  end (x = 94.83) to halfway into the wiper pocket (x = 102), 26 mm wide, `wiper_pocket_h` deep.
+  `MidRollerMirror` (mirror in the YZ plane) copies all five features to the other end.
+  All five sketches are fully constrained. The body is one valid solid.
 - New frames `IF_roller_mid_start` (x = 92.83, y = 0, z = 4.5) and `IF_roller_mid_end`
   (x = −92.83), copied from `IF_roller_a_start` and `IF_roller_a_end` with y = 0.
 - Params sheet: `centre_thread_depth = corner_thread_depth`, `centre_hole_depth =
