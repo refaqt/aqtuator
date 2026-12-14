@@ -52,6 +52,8 @@ def summary(res, chk, opt, seconds):
     L = ["# Seal strip design: result", "",
          f"Design: strip {p['t']} mm ({p['material']}), pull {p['pull']:.0f} N, rollers 2/3 moved "
          f"{p['r2_dx']:+.2f} mm along the travel and {p['r2_dz']:+.2f} mm in height. "
+         + ("Rollers 1 and 4 have a third roller in the middle of the width. " if p.get("r1_middle") else "")
+         + f"Room wanted to the carriage: {p['gap_min']:g} mm. "
          + ("This is the result of the optimization." if opt else "") , "",
          "## Limits", "", "| Limit | Value | Allowed | Result |", "| --- | --- | --- | --- |"]
     for c in res["checks"]:
@@ -59,13 +61,16 @@ def summary(res, chk, opt, seconds):
         L.append(f"| {c['label']} | {c['value']:.3f} {c['unit']} | {lim} | {'pass' if c['ok'] else '**FAIL**'} |")
     L += ["", "## Strip (3D model)", "",
           f"- Across the width, the strip middle is {m['bump_roller1']:+.2f} mm against the roller line at rollers 1 and 4, "
-          f"and {m['bump_roller2']:+.2f} mm at rollers 2 and 3.",
+          f"and {m['bump_roller2']:+.2f} mm at rollers 2 and 3."
+          + (f" Between the middle roller and an edge roller the strip rises {m['bump_roller1_max']:.2f} mm at most "
+             "above the edge roller line." if p.get("r1_middle") else ""),
           f"- Room to carriage-top {m['gap_top']:.2f} mm, to carriage-bottom {m['gap_bottom']:.2f} mm "
           f"(0 means the strip touches). The smallest room to carriage-top is {m['gap_top_at'][0]:.0f} mm from the carriage "
           f"end face and {abs(m['gap_top_at'][1] - 105):.0f} mm from the middle of the stage; to carriage-bottom "
           f"{m['gap_bottom_at'][0]:.0f} mm and {abs(m['gap_bottom_at'][1] - 105):.0f} mm.",
           f"- Force per roller sleeve: {m['roller1_force']:.0f} N (rollers 1, 4), {m['roller2_force']:.0f} N (rollers 2, 3). "
-          f"Per bearing: {m['bearing_load']:.0f} N.",
+          + (f"{m['roller1m_force']:.0f} N (middle roller of rollers 1, 4). " if p.get("r1_middle") else "")
+          + f"Per bearing: {m['bearing_load']:.0f} N.",
           f"- Direction of the force of the strip on a sleeve: roller 1 {_deg(m['roller1_vec'])}, roller 2 {_deg(m['roller2_vec'])} "
           "from vertical (+: towards the carriage middle).",
           f"- Highest stress {m['stress_peak']:.0f} MPa, {m['stress_peak_at'][0]:.1f} mm from the carriage end face and "
@@ -120,6 +125,19 @@ def summary(res, chk, opt, seconds):
               "- The CAD geometry is not checked: check pockets and walls after the change.",
               ("- Limits still not met: " + ", ".join(opt["limits_not_met"]) + "."
                if opt["limits_not_met"] else "- All limits of the search are met.")]
+        if opt["limits_not_met"]:
+            L += ["", "### Which limit blocks most", "",
+                  "Miss at the best design: how far it misses the limit (mm for the room, a ratio for the others), and "
+                  "that miss as a share of the limit. Closest in the search: the smallest miss of any design the search "
+                  "ran, so 0 means some design met this limit on its own.", "",
+                  "| Limit | Miss at the best design | Share of the limit | Closest in the search | Runs that fail it |",
+                  "| --- | --- | --- | --- | --- |"]
+            for r in opt["limits_summary"]:
+                L.append(f"| {r['label']} | {r['miss_at_best']:.3f} | {r['share_at_best']:.0%} | {r['closest_in_search']:.3f} | "
+                         f"{r['runs_failing']} of {r['runs']} |")
+            top = opt["limits_summary"][0]
+            L += ["", f"Blocking most: **{top['label']}**"
+                  + ("" if top["met_somewhere"] else ", and no design in the search range meets it") + "."]
     L += ["", "## Checks of the model", ""] + [f"- {c['line']}" for c in chk.values()]
     L += ["", "## Not confirmed", "",
           "- The fatigue limit and the strengths are the values of the Alleima 11R51 data as used by the old fatigue tool. "
@@ -158,11 +176,12 @@ def main(argv=None):
     chk = {} if a.no_checks else checks.run_all(log=log)
     des = design.cad_design(design.fill(inputs), res)
     if opt:
-        des["optimization"] = {k: opt[k] for k in ("bounds", "evaluations", "limits_not_met", "cost")}
+        des["optimization"] = {k: opt[k] for k in ("bounds", "evaluations", "limits_not_met", "cost", "limits_summary")}
         des["optimization"]["start"] = opt["start"]["strip"]
 
     values = {f"{c['key']}_value": float(c["value"]) for c in res["checks"]}
-    values.update({"bump_roller1_mm": res["strip"]["bump_roller1"], "bump_roller2_mm": res["strip"]["bump_roller2"]})
+    values.update({"bump_roller1_mm": res["strip"]["bump_roller1"], "bump_roller2_mm": res["strip"]["bump_roller2"],
+                   "roller1m_force_n": res["strip"]["roller1m_force"]})
     for c in chk.values():
         values.update({k: float(v) for k, v in c.items() if k not in ("ok", "line")})
     values = {k: round(v, 4) for k, v in values.items()}

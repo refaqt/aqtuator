@@ -116,6 +116,15 @@
    "feature": "roller-sleeve ends: the CAD has a plain cut tube with sharp ends. 0.5 mm is not confirmed: set the edge on the sleeve drawing"
   },
   {
+   "key": "r1_middle",
+   "group": "rollers",
+   "label": "Rollers 1 and 4: a third roller in the middle of the width",
+   "unit": "",
+   "default": false,
+   "cad": null,
+   "feature": "carriage-top: a third roller pocket, axle slot and axle screws in the middle of the width at rollers 1 and 4, and the two middle M5 holes 7 mm deep (log 2026-12-12_middle-roller-at-rollers-1-and-4). Same sleeve as the edge rollers"
+  },
+  {
    "key": "r1_x",
    "group": "rollers",
    "label": "Rollers 1 and 4: axis, from the carriage end face",

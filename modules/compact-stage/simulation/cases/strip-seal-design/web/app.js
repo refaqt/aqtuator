@@ -143,7 +143,8 @@
       { name: "on the line of rollers 2 and 3", colour: COL[1], pts: mk(a.roller2), dash: "7 4" },
       { name: "under the wiper, in front of rollers 1", colour: COL[2], pts: mk(a.wiper), dash: "2 3" },
     ], { xlabel: "across the strip, from the middle (mm)", ylabel: "height compared with the strip at the rollers (mm)",
-      label: "Strip height across the width on three lines", bands: [[-p.roller_y - p.roller_len, -p.roller_y], [p.roller_y, p.roller_y + p.roller_len]], ymin: -0.2, ymax: 0.2 });
+      label: "Strip height across the width on three lines", bands: [[-p.roller_y - p.roller_len, -p.roller_y], [p.roller_y, p.roller_y + p.roller_len]]
+        .concat(p.r1_middle ? [[-p.roller_len / 2, p.roller_len / 2]] : []), ymin: -0.2, ymax: 0.2 });
   }
 
   function drawAlong(res) {
@@ -267,6 +268,8 @@
     const m = res.strip;
     $("side-note").textContent = `One carriage, seen from the side, heights drawn ${ve} times larger (the arrows follow the stretched picture; the angle in the label is the true one). ` +
       `Each roller line has two sleeves, one at each strip edge: the force is for one sleeve, and each sleeve turns on two bearings. ` +
+      (p.r1_middle ? `Rollers 1 and 4 also have a middle sleeve, behind roller 1 in this view: the strip presses on it with ${fmt(m.roller1m_force, 0)} N` +
+        (m.roller1m_vec ? `, ${fmt(Math.atan2(Math.abs(m.roller1m_vec[0]), Math.abs(m.roller1m_vec[1])) * 180 / Math.PI, 0)}° from the vertical. ` : ". ") : "") +
       (fs[0].est ? "Simplified model: the force size comes from the grid of runs; its direction is half-way between the strip directions on both sides of the roller (an estimate). " : "") +
       `The strip presses on carriage-top with ${fmt(m.carriage_top_force, 0)} N and on carriage-bottom with ${fmt(m.carriage_bottom_force, 0)} N (whole carriage).`;
   }
@@ -320,8 +323,10 @@
     const tile = (v, label) => { const d = el("div", { class: "tile" }); d.appendChild(el("b", null, v)); d.appendChild(el("span", null, label)); T.appendChild(d); };
     tile(fmt(res.inputs.pull, 0) + " N", "pull in the strip");
     tile(fmt(m.roller1_force, 0) + " / " + fmt(m.roller2_force, 0) + " N", "force on one roller 1 / roller 2");
+    if (res.inputs.r1_middle) tile(fmt(m.roller1m_force, 0) + " N", "force on the middle roller of rollers 1 and 4");
     tile(fmt(m.bearing_load, 0) + " N", "load per roller bearing");
     tile(fmt(m.bump_roller1, 2) + " mm", "middle above the rollers, on the line of rollers 1");
+    if (res.inputs.r1_middle && m.bump_roller1_max != null) tile(fmt(m.bump_roller1_max, 2) + " mm", "highest point between the middle and an edge roller, on the line of rollers 1");
     tile(fmt(m.bump_roller2, 2) + " mm", "middle above the rollers, on the line of rollers 2");
     tile(fmt(m.wiper_line_low, 2) + " mm", "lowest point below the base top, under the wiper");
     tile(fmt(m.carriage_top_force, 0) + " / " + fmt(m.carriage_bottom_force, 0) + " N", "strip presses on carriage-top / carriage-bottom");
@@ -434,7 +439,7 @@
 
   function showAccuracy() {
     const a = window.STRIP_SURROGATE.accuracy, box = $("accuracy"); box.textContent = "";
-    const names = { gap_top: "Room to carriage-top", gap_bottom: "Room to carriage-bottom", roller1_force: "Force on roller 1", roller2_force: "Force on roller 2",
+    const names = { gap_top: "Room to carriage-top", gap_bottom: "Room to carriage-bottom", roller1_force: "Force on roller 1", roller2_force: "Force on roller 2", roller1m_force: "Force on the middle roller", bump_roller1_max: "Highest bump at rollers 1",
       bearing_load: "Load per bearing", stress_peak: "Highest stress", fatigue_use: "Fatigue use", bump_roller1: "Bump at rollers 1", bump_roller2: "Dip at rollers 2",
       wiper_line_low: "Low point under the wiper", carriage_top_force: "Force on carriage-top", carriage_bottom_force: "Force on carriage-bottom", "wiper:push_max": "Wiper push-down" };
     box.appendChild(el("p", { class: "note" }, `Checked on ${a.n_tests} designs between the fitted points, for every thickness. Error as a share of the value (or of a quarter of its range, when the value is near zero). Largest height error of the 3D shape: ${a.z_max_err_mm} mm.`));

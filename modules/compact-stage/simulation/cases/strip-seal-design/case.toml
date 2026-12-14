@@ -213,6 +213,10 @@ bottom_pocket_y   = [154.0, 192.0]
 wiper_pocket_x    = 6.0      # back wall of the wiper pocket in carriage-top (end-wiper-fit)
 roller_pocket_x   = [6.67, 20.5]     # pocket of roller 1 in carriage-top
 roller_pocket_y   = [162.5, 188.5]
+# Optional middle roller at rollers 1 and 4 (input r1_middle): a pocket in carriage-top like the
+# edge pockets, which are 3.8 mm wider than the sleeve on each side (26 mm for 18.4 mm).
+# It is centred on y_mid and grows with the sleeve length (log 2026-12-12_middle-roller-at-rollers-1-and-4).
+roller_mid_pocket_margin = 3.8
 brass_x           = [-1.5, 0.5]      # brass scraper (end-wiper-fit)
 lift_start        = 12.5     # roller 2 and carriage-bottom start this far down, under the flat strip
 out_x             = [-20.0, 60.0]    # strip nodes written out

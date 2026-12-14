@@ -20,9 +20,10 @@
     return [i, (c - axis[i]) / (axis[i + 1] - axis[i]), c !== v];
   }
 
-  // weights of the 16 grid corners around a point
+  // weights of the grid corners around a point (two per axis). A yes/no input such as
+  // r1_middle is an axis with the values 0 and 1, so it takes one of the two exactly.
   function corners(pt) {
-    const d = D(), order = d.order, loc = order.map((k) => locate(d.axes[k], pt[k]));
+    const d = D(), order = d.order, loc = order.map((k) => locate(d.axes[k], +pt[k]));
     const sizes = order.map((k) => d.axes[k].length);
     const out = [];
     for (let m = 0; m < 1 << order.length; m++) {
@@ -135,7 +136,7 @@
   const VARS = ["pull", "r2_dx", "r2_dz"];
   const STEP0 = { pull: 40, r2_dx: 2, r2_dz: 0.5 }, STEP_MIN = { pull: 2.5, r2_dx: 0.125, r2_dz: 0.03 };
   const ROUND = { pull: 0, r2_dx: 2, r2_dz: 2 };
-  const DEFAULT_RANGE = { pull: [-120, 200], r2_dx: [-4, 6], r2_dz: [-2, 1] };
+  const DEFAULT_RANGE = { pull: [-190, 200], r2_dx: [-4, 6], r2_dz: [-2, 1] };
 
   function cost(p, m) {
     const lim = D().limits, viol = {
