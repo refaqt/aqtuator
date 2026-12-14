@@ -50,5 +50,8 @@ printed clamp below the base top presses it there.
   bulge of the end wall, and the strip hole is one round hole. The clamp keeps 3.85 mm of plastic
   at its outer edge next to the screw. See
   [the bulge log](../log/2026-11-24_preload-screw-on-the-bulge.md).
+- **Update 2026-12-14:** an eccentric bolt NBK SLEC-M4-B in a counterbore replaces the
+  countersunk preload screw, and the strip hole becomes a slot. See
+  [the eccentric bolt decision](2026-12-14_eccentric-bolt-for-strip-preload.md).
 - Supersedes the corner screws of
   [the 2026-10-28 strip end decision](../log/2026-10-28_strip-end-clamp-and-preload.md).

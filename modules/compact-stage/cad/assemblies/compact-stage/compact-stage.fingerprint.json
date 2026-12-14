@@ -31,7 +31,7 @@
       "volume": 7010.7
     },
     "Assembly": {
-      "area": 965565.0,
+      "area": 965257.0,
       "bbox": [
         0.0,
         0.0,
@@ -44,19 +44,19 @@
       "com": [
         219.225,
         103.984,
-        24.7047
+        24.7027
       ],
       "counts": {
-        "edges": 7649,
-        "faces": 3145,
-        "shells": 172,
-        "solids": 168,
-        "verts": 4952
+        "edges": 7885,
+        "faces": 3217,
+        "shells": 170,
+        "solids": 166,
+        "verts": 5114
       },
       "label": "compact-stage",
       "type": "Assembly::AssemblyObject",
       "valid": true,
-      "volume": 3022950.0
+      "volume": 3022380.0
     },
     "EGR15U418H": {
       "area": 25750.3,
@@ -451,7 +451,7 @@
       "volume": 2716.57
     },
     "base": {
-      "area": 294772.0,
+      "area": 294962.0,
       "bbox": [
         0.0,
         0.0,
@@ -464,19 +464,19 @@
       "com": [
         219.947,
         104.421,
-        12.343
+        12.3394
       ],
       "counts": {
-        "edges": 1051,
-        "faces": 356,
+        "edges": 1059,
+        "faces": 362,
         "shells": 1,
         "solids": 1,
-        "verts": 687
+        "verts": 693
       },
       "label": "base",
       "type": "App::Link",
       "valid": true,
-      "volume": 1341330.0
+      "volume": 1341100.0
     },
     "carriage_bottom001": {
       "area": 117784.0,
@@ -1009,62 +1009,6 @@
       "type": "App::Link",
       "valid": true,
       "volume": 36.0857
-    },
-    "preload_screw_end": {
-      "area": 233.58,
-      "bbox": [
-        427.75,
-        101.0,
-        30.877,
-        435.75,
-        109.0,
-        40.877
-      ],
-      "closed": true,
-      "com": [
-        431.75,
-        105.0,
-        36.9525
-      ],
-      "counts": {
-        "edges": 33,
-        "faces": 16,
-        "shells": 1,
-        "solids": 1,
-        "verts": 20
-      },
-      "label": "M4x10-Screw001",
-      "type": "Part::FeaturePython",
-      "valid": true,
-      "volume": 165.834
-    },
-    "preload_screw_start": {
-      "area": 233.58,
-      "bbox": [
-        4.25,
-        101.0,
-        30.877,
-        12.25,
-        109.0,
-        40.877
-      ],
-      "closed": true,
-      "com": [
-        8.25,
-        105.0,
-        36.9525
-      ],
-      "counts": {
-        "edges": 33,
-        "faces": 16,
-        "shells": 1,
-        "solids": 1,
-        "verts": 20
-      },
-      "label": "M4x10-Screw",
-      "type": "Part::FeaturePython",
-      "valid": true,
-      "volume": 165.834
     },
     "preload_screw_start001": {
       "area": 155.407,
@@ -3055,7 +2999,7 @@
       "volume": 3768.34
     },
     "sealing_strip": {
-      "area": 163429.0,
+      "area": 163398.0,
       "bbox": [
         0.955224,
         12.2,
@@ -3066,21 +3010,21 @@
       ],
       "closed": true,
       "com": [
-        220.014,
+        220.008,
         105.0,
-        44.2593
+        44.2606
       ],
       "counts": {
-        "edges": 158,
-        "faces": 48,
+        "edges": 452,
+        "faces": 146,
         "shells": 1,
         "solids": 1,
-        "verts": 108
+        "verts": 304
       },
       "label": "sealing-strip",
       "type": "App::Link",
       "valid": true,
-      "volume": 12267.1
+      "volume": 12264.7
     },
     "spacer_end": {
       "area": 2635.16,
@@ -3147,7 +3091,7 @@
   "saved": true,
   "schema": 1,
   "sources": {
-    "compact-stage.FCStd": "426088c3064e156d640980994362b8a15e8718326f18c6db15e979150514024a",
-    "compact-stage.step": "4ac503ee134ff0862b4f37d7c707494d8eb94ea3782b9d1183eb9915bd11ca5d"
+    "compact-stage.FCStd": "a6026e458a66dd782b48262754a74360ea3f1629c963f766f488909e8ef5e277",
+    "compact-stage.step": "c90a0ea81821641a66bc33c483211ae9e2295285ad3f95af722b24bc38d321a0"
   }
 }

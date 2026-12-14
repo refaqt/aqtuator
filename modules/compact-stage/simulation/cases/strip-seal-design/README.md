@@ -17,7 +17,9 @@ It answers these questions for a strip thickness, a pull and a place of the roll
   cross-section across the width, the wiper section free and pressed in, and a table per
   direction of travel, as the old wiper tool did.
 - **Preload screw.** Does the countersunk screw at the strip end deform the hole for good? The
-  page shows the hole in 3D, under load and after unloading.
+  page shows the hole in 3D, under load and after unloading. Since 2026-12-14 the CAD uses an
+  eccentric bolt (NBK SLEC-M4-B) in a slot instead. The tool still models the old countersunk
+  design, with a fixed 7.2 mm hole; the eccentric bolt is added later.
 - **Forces.** A side drawing shows the rollers, carriage-top, carriage-bottom and the strip, with
   an arrow and a size for the force on each roller.
 

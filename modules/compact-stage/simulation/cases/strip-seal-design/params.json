@@ -265,11 +265,12 @@
    "group": "screw",
    "label": "Preload hole in the strip",
    "unit": "mm",
-   "default": null,
+   "default": 7.2,
    "min": 5,
    "max": 10,
    "step": 0.1,
-   "cad": "strip_preload_hole_d"
+   "cad": null,
+   "feature": "old countersunk design: the CAD parameter strip_preload_hole_d was removed on 2026-12-14. The strip now has a slot for the NBK SLEC-M4-B eccentric bolt, which is not in the tool yet (log 2026-12-14_eccentric-preload-bolt)"
   },
   {
    "key": "cone_r",
