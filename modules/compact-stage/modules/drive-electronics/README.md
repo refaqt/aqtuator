@@ -53,7 +53,9 @@ flowchart LR
     MK21 -- "-W2 PTC pair" --> CN8
     RSF -- "-W3 feedback cable" --> CN7
     LAM -- "-W4 adapter, into -W3" --> CN7
-    PC["Windows laptop<br/>InoDriverShop"] -- "USB-C, max 3 m" --> CN5
+    PC["Windows laptop<br/>InoDriverShop"] -- "USB-C, max 3 m" --> X3["X3 USB-C<br/>feed-through"]
+    X3 --> HUB["A2 USB hub<br/>own 24 V supply"]
+    HUB -- "USB-C, short" --> CN5
     MASTER["EtherCAT master"] -- "Cat 5e shielded" --> CN3
     drive --- PEbar
 ```
@@ -77,8 +79,13 @@ Decision: [one DIN-rail cabinet for up to three drives](../../../../docs/decisio
 - **Per drive:** a 2-pole fuse holder with 12 A fuses, its own EMC filter and its own contactor,
   as the Inovance User Guide asks for one S5R5 on single phase (p. 1523, 1525, 1531). One shared
   filter is allowed only on three-phase supplies (p. 1533).
-- **24 V DC:** a DIN-rail supply G1 feeds K2, the contactor coils and the STO inputs. The drive's
-  own 24 V on CN6 pin 2 is not used.
+- **24 V DC:** a DIN-rail supply G1 feeds K2, the contactor coils, the STO inputs and the USB
+  hub. The drive's own 24 V on CN6 pin 2 is not used.
+- **USB for InoDriverShop:** one USB-C feed-through X3 in the left side wall, with a cap. Inside,
+  a USB hub A2 with its own 24 V supply has one short USB-C cable to CN5 of each drive. You set
+  up every drive with the door closed. The User Guide asks for a hub with its own power supply
+  when the PC has too few ports, and for shielded USB-C cables with a ferrite ring, at most 3 m
+  (p. 125).
 
 ### Sizes from the drive manual
 
@@ -98,10 +105,10 @@ Decision: [one DIN-rail cabinet for up to three drives](../../../../docs/decisio
 A first sketch, to change once the parts are chosen. Sizes in mm.
 
 ```text
- left wall: X0 IEC inlet                                       right wall: fan outlet (if needed)
+ left wall: X0 IEC inlet, X3 USB-C                             right wall: fan outlet (if needed)
  +--------------------------------------------------------------------------------+
  | cable duct 40                                                                  |
- | DIN rail: X1 | F11 K11 | F12 K12 | F13 K13 | G1 | K2 | X2 | PE                    |  about 90
+ | DIN rail: X1 | F11 K11 | F12 K12 | F13 K13 | G1 | K2 | X2 | A2 | PE               |  about 90
  | cable duct 40                                                                  |
  |                          80 free above the drives                              |
  | +------+ +------+ +------+   Z11                                              |
@@ -139,8 +146,11 @@ the Inovance manual are marked "named".
 | Z11..Z13 | EMC filter, named | Schaffner FN2090-8-06 | The named part, or one with the same data | 1 (3) |
 | K11..K13 | Contactor, named | Schneider LC1D09 24V DC | LC1D09 with 24 V DC coil; 1 NC auxiliary that is a mirror contact (check in the data sheet) | 1 (3) |
 | K2 | Safety relay | veiligheidsrelais noodstop 24 V | 24 V DC; two-channel emergency stop input with cross-fault detection; monitored manual reset; feedback loop; at least 3 safety NO contacts; contacts that switch the small current of STO inputs (check the minimum load); PL e or SIL 3 | 1 |
-| G1 | 24 V DC power supply, DIN rail | voeding 24V DIN-rail | 24 V DC, about 60 W (check the sum of the coils, K2 and a fan) | 1 |
+| G1 | 24 V DC power supply, DIN rail | voeding 24V DIN-rail | 24 V DC, about 60 W (check the sum of the coils, K2, the USB hub and a fan) | 1 |
 | X2 | 24 V and 0 V terminals | rijgklem | 0.5 to 2.5 mm², blue colours | 1 set |
+| X3 | USB-C feed-through for the wall | USB-C inbouwdoorvoer paneel | USB-C socket on both sides, panel mount with a cap, metal body that we can earth; USB 2.0 is enough | 1 |
+| A2 | USB hub with its own power supply | USB hub DIN-rail 24V | At least 3 downstream ports (one per drive); supplied from 24 V DC, best on a DIN rail; USB 2.0 or better | 1 |
+| | USB-C cables, hub to drive | USB-C kabel afgeschermd ferriet | Shielded, with a ferrite ring, short (about 0.5 m); the hub side fits the hub's ports | 1 (3) |
 | S1 | Emergency stop button | noodstop 22 mm | 22 mm hole, red mushroom on yellow, 2 NC with positive opening, twist to release | 1 |
 | S2 | Reset button | drukknop blauw 22 mm | 22 mm hole, blue, 1 NO | 1 |
 | PE | PE bar or PE terminals | aardklem PE rail | At least 9 points; 4 mm² for each drive | 1 |
@@ -257,8 +267,9 @@ Check the current edition of each standard before you cite it in a technical fil
 - STO inputs: COM- of CN6 is put on the 0 V of G1. Check this against a wiring example with an
   external safety relay in the User Guide, and the STO input current against the minimum load of
   the relay contacts.
-- USB-C for InoDriverShop: commissioning with the door open is not safe with mains on. A USB-C
-  feed-through in the wall, one per drive? Not decided.
+- USB: does InoDriverShop show three drives on one hub at the same time? Not confirmed. Does
+  the 3 m limit count from the laptop to the hub, through the feed-through? Keep that path at
+  most 3 m until checked.
 - A qualified electrician checks the cabinet before the first power-up.
 
 ## Drawings and pin tables
@@ -326,7 +337,7 @@ Source: [`manufacturing/cables/motor-cable.yml`](manufacturing/cables/motor-cabl
 
 ### Cabinet, 230 VAC to up to three SV680N drives
 
-IEC inlet with switch, fuse, EMC filter and contactor per drive, 24 V supply, emergency stop through a safety relay on STO.
+IEC inlet with switch, fuse, EMC filter and contactor per drive, 24 V supply, emergency stop through a safety relay on STO, one USB-C port and a USB hub.
 
 ![Cabinet, 230 VAC to up to three SV680N drives](manufacturing/cabinet/cabinet.svg)
 
@@ -356,6 +367,9 @@ Source: [`manufacturing/cabinet/cabinet.yml`](manufacturing/cabinet/cabinet.yml)
 | K11:22 (mirror NC) | W06:3 | BU | loop | K12:21 (mirror NC) |
 | K12:22 (mirror NC) | W06:4 | BU | loop | K13:21 (mirror NC) |
 | K13:22 (mirror NC) | W06:5 | BU | loop | K2:S34 (reset in) |
+| X2:+24V | W07:1 | BU | +24 V | A2:+24V (supply) |
+| X2:0V | W07:2 | BUWH | 0 V | A2:0V (supply) |
+| X3:inside | W08:1 | BK | USB | A2:UP (to X3) |
 | X1:L | W11:1 | BN | L | F11:1 (L in) |
 | X1:N | W11:2 | BU | N | F11:3 (N in) |
 | F11:2 (L out) | W12:1 | BN | L | Z11:L (line) |
@@ -373,6 +387,7 @@ Source: [`manufacturing/cabinet/cabinet.yml`](manufacturing/cabinet/cabinet.yml)
 | A11-CN6:1 (COM-) | W17:3 | BUWH | COM- | X2:0V |
 | K2:34 (coils) | W17:4 | BU | coil | K11:A1 (coil) |
 | K11:A2 (coil) | W17:5 | BUWH | coil 0 V | X2:0V |
+| A2:DN1 (drive 1) | W18:1 | BK | USB | A11-CN5:USB |
 | X1:L | W21:1 | BN | L | F12:1 (L in) |
 | X1:N | W21:2 | BU | N | F12:3 (N in) |
 | F12:2 (L out) | W22:1 | BN | L | Z12:L (line) |
@@ -390,6 +405,7 @@ Source: [`manufacturing/cabinet/cabinet.yml`](manufacturing/cabinet/cabinet.yml)
 | A12-CN6:1 (COM-) | W27:3 | BUWH | COM- | X2:0V |
 | K2:34 (coils) | W27:4 | BU | coil | K12:A1 (coil) |
 | K12:A2 (coil) | W27:5 | BUWH | coil 0 V | X2:0V |
+| A2:DN2 (drive 2) | W28:1 | BK | USB | A12-CN5:USB |
 | X1:L | W31:1 | BN | L | F13:1 (L in) |
 | X1:N | W31:2 | BU | N | F13:3 (N in) |
 | F13:2 (L out) | W32:1 | BN | L | Z13:L (line) |
@@ -407,6 +423,7 @@ Source: [`manufacturing/cabinet/cabinet.yml`](manufacturing/cabinet/cabinet.yml)
 | A13-CN6:1 (COM-) | W37:3 | BUWH | COM- | X2:0V |
 | K2:34 (coils) | W37:4 | BU | coil | K13:A1 (coil) |
 | K13:A2 (coil) | W37:5 | BUWH | coil 0 V | X2:0V |
+| A2:DN3 (drive 3) | W38:1 | BK | USB | A13-CN5:USB |
 
 <!-- cables:end -->
 

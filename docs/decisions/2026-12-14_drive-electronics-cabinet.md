@@ -33,6 +33,10 @@ and each part goes into the parts library refaqt/stoq before it goes into the 3D
 - **One fuse, one EMC filter and one contactor per drive**, as the Inovance User Guide names them
   for one S5R5 on single phase (Tables 23-1, 23-3, 23-9). One shared filter is not allowed here:
   the User Guide allows it only for three-phase supplies (section 23.2.8.2, p. 1533).
+- **One USB-C port for setting up all drives.** A USB-C feed-through in the side wall, and inside
+  a USB hub with its own 24 V supply, with one short cable to CN5 of each drive. So the drives are
+  set up with the door shut. The User Guide recommends a hub with its own power supply when the
+  PC has too few ports (p. 125). Niels chose this after the first version of this decision.
 - **CAD is built headless first** (FreeCADCmd in the cloud session). Niels opens and saves the
   result in FreeCAD with a window. If headless fails, we connect his computer through Remote
   Control.

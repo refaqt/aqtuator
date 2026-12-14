@@ -16,4 +16,9 @@ name        = "MainsInterface"
 version     = "2.0"
 description = "IEC 60320 C20 inlet with a 2-pole switch and a fuse, 16 A 250 VAC, on the side wall of the cabinet. 230 VAC single phase, TN system only. Three drives at rated output draw 23.7 A, more than the inlet: measure drive 1 first."
 
+[[provides-interface]]
+name        = "CommissioningInterface"
+version     = "1.0"
+description = "One USB-C socket (feed-through) in the left side wall of the cabinet, with a cap. Inside, a USB hub with its own 24 V supply reaches the USB-C commissioning port CN5 of every drive. Shielded USB-C cable with a ferrite ring, at most 3 m, for InoDriverShop on a Windows laptop."
+
 # Parts we make, one [[part]] each. `doqs scaffold part` adds them.

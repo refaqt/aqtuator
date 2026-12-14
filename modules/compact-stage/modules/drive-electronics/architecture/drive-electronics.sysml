@@ -62,6 +62,16 @@ package DriveElectronics {
          */
     }
 
+    port def CommissioningInterface_v1 {
+        doc /*
+         * One USB-C socket (feed-through X3) in the left side wall of the
+         * cabinet, with a cap. Inside, a USB hub with its own 24 V supply
+         * reaches CN5 of every drive. Shielded USB-C cable with a ferrite
+         * ring, at most 3 m (User Guide p. 125). For InoDriverShop on a
+         * Windows laptop.
+         */
+    }
+
     port def StoInterface_v1 {
         doc /*
          * CN6 of the drive used with an outside safety relay: pin 3 STO1
@@ -124,13 +134,15 @@ package DriveElectronics {
         doc /*
          * Steel enclosure with DIN rail, room for three drives. IEC inlet
          * X0, distribution X1, 24 V supply G1, one supply branch per
-         * drive, the safety stop, PE bar, shield clamp rail and a split
-         * cable entry frame in the bottom face. Decision:
+         * drive, the safety stop, a USB-C feed-through X3 with a USB hub
+         * A2, PE bar, shield clamp rail and a split cable entry frame in
+         * the bottom face. Decision:
          * docs/decisions/2026-12-14_drive-electronics-cabinet.md.
          */
         part branch : DriveSupplyBranch[3];
         part safetyStop : SafetyStop;
         port mains : ~MainsInterface_v2;
+        port commissioning : CommissioningInterface_v1;
     }
 
     part def DriveElectronics {

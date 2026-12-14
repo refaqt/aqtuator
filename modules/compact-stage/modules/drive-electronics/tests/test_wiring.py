@@ -128,6 +128,13 @@ class Cabinet(unittest.TestCase):
         for link in loop:
             self.assertIn(link, self.links)
 
+    def test_every_drive_is_reached_through_the_one_usb_port(self):
+        # CN5: a USB hub with its own power supply when the PC has too few ports (p. 125).
+        self.assertIn(("X3", "inside", "A2", "UP"), self.links)
+        self.assertIn(("X2", "+24V", "A2", "+24V"), self.links)
+        for n in self.DRIVES:
+            self.assertIn(("A2", f"DN{n}", f"A1{n}-CN5", "USB"), self.links)
+
     def test_drives_and_filters_are_earthed(self):
         for n in self.DRIVES:
             self.assertIn((f"A1{n}", "PE", "PE", f"A1{n}"), self.links)
