@@ -105,7 +105,9 @@ in the CAD is in [the log of 2026-12-12](../../../../../docs/log/2026-12-12_midd
 DOQS_RESULTS_DIR=modules/compact-stage/simulation/results/strip-seal-design/middle-roller-t0.25 python modules/compact-stage/simulation/cases/strip-seal-design/run.py --optimize --set r1_middle=true --set t=0.25 --set gap_min=0.1
 ```
 
-Results so far: `middle-roller-t0.25/`, `middle-roller-t0.20/` (pull from 80 N) and
+With the carriage of 2026-12-14 (motor 3 mm lower): `lower-motor-middle-roller-t0.25/`, pull
+from 50 N ([log](../../../../../docs/log/2026-12-14_strip-optimization-with-the-lower-motor.md)).
+With the old carriage: `middle-roller-t0.25/`, `middle-roller-t0.20/` (pull from 80 N) and
 `middle-roller-t0.15/` (pull from 50 N: add `--range pull=-220,200`). For the 0.15 mm strip every
 limit of the strip passes except the room to carriage-top
 ([log of 2026-12-13](../../../../../docs/log/2026-12-13_middle-roller-strip-optimization-t0.15.md)).
