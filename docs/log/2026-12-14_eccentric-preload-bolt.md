@@ -24,7 +24,7 @@ NBK SLEC-M4-B. The base and the strip changed with it. See
   in the assembly yet.
 - **Library.** Our own model of the bolt, drawn from the data sheet, is in stoq
   ([refaqt/stoq#56](https://github.com/refaqt/stoq/pull/56)). The BOM row MEC-005 points at it.
-  The stoq submodule points at the branch of that pull request until it is merged.
+  The stoq submodule points at stoq main with this model.
 - **Seal strip tool.** It still models the old countersunk hole, now with a fixed 7.2 mm hole.
   The bolt is added to it later.
 
