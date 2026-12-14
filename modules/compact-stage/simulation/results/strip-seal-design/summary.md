@@ -7,39 +7,40 @@ Design: strip 0.25 mm (301), pull 270 N, rollers 2/3 moved +0.00 mm along the tr
 | Limit | Value | Allowed | Result |
 | --- | --- | --- | --- |
 | Room to carriage-top | -0.000 mm | at least 0.2 mm | **FAIL** |
-| Room to carriage-bottom | -0.001 mm | at least 0.2 mm | **FAIL** |
-| Highest stress / yield strength | 0.499  | at most 1.0  | pass |
-| Fatigue: Goodman amplitude / limit, with a margin of 1.1 | 1.444  | at most 1.0  | **FAIL** |
-| Load per roller bearing / static rating (NSK F692ZZ, 98 N) | 0.457  | at most 1.0  | pass |
-| Preload hole in 3D: largest permanent strain / 0.2 % (the measure of the proof strength) | 194.990  | at most 1.0  | **FAIL** |
-| Preload hole, sheet model (2D): largest permanent strain / 0.2 % | 0.465  | at most 1.0  | pass |
+| Room to carriage-bottom | 1.087 mm | at least 0.2 mm | pass |
+| Highest stress / yield strength | 0.494  | at most 1.0  | pass |
+| Fatigue: Goodman amplitude / limit, with a margin of 1.1 | 1.440  | at most 1.0  | **FAIL** |
+| Load per roller bearing / static rating (NSK F692ZZ, 98 N) | 0.455  | at most 1.0  | pass |
+| Preload bolt slot in 3D: largest permanent strain / 0.2 % (the measure of the proof strength) | 297.927  | at most 1.0  | **FAIL** |
+| Preload bolt slot, sheet model (2D): largest permanent strain / 0.2 % | 6.619  | at most 1.0  | **FAIL** |
 | Wiper pushes the strip down | 0.009 mm | at most 0.1 mm | pass |
 
 ## Strip (3D model)
 
-- Across the width, the strip middle is +0.50 mm against the roller line at rollers 1 and 4, and -0.10 mm at rollers 2 and 3.
-- Room to carriage-top -0.00 mm, to carriage-bottom -0.00 mm (0 means the strip touches). The smallest room to carriage-top is 75 mm from the carriage end face and 0 mm from the middle of the stage; to carriage-bottom 49 mm and 40 mm.
-- Force per roller sleeve: 90 N (rollers 1, 4), 69 N (rollers 2, 3). Per bearing: 45 N.
+- Across the width, the strip middle is +0.47 mm against the roller line at rollers 1 and 4, and -0.15 mm at rollers 2 and 3.
+- Room to carriage-top -0.00 mm, to carriage-bottom 1.09 mm (0 means the strip touches). The smallest room to carriage-top is 75 mm from the carriage end face and 0 mm from the middle of the stage; to carriage-bottom 58 mm and 73 mm.
+- Force per roller sleeve: 89 N (rollers 1, 4), 74 N (rollers 2, 3). Per bearing: 45 N.
 - Direction of the force of the strip on a sleeve: roller 1 -10°, roller 2 +13° from vertical (+: towards the carriage middle).
-- Highest stress 986 MPa, 12.9 mm from the carriage end face and +2.1 mm from the inner end of the roller sleeve. Within 1 mm of a sleeve end 918 MPa, elsewhere 986 MPa. Sleeve ends rounded with 0.5 mm (not confirmed).
-- Fatigue amplitude 1017 MPa against a limit of 775 MPa, worst at y = 168 mm.
+- Highest stress 976 MPa, 12.9 mm from the carriage end face and +2.1 mm from the inner end of the roller sleeve. Within 1 mm of a sleeve end 909 MPa, elsewhere 976 MPa. Sleeve ends rounded with 0.5 mm (not confirmed).
+- Fatigue amplitude 1015 MPa against a limit of 775 MPa, worst at y = 168 mm.
 - On the wiper line the strip middle is 1.15 mm below the base top.
 
-## Preload hole in 3D (countersunk screw)
+## Preload bolt slot in 3D (eccentric bolt)
 
-- Highest stress under load 2420 MPa; yield strength 1975 MPa.
-- Largest permanent strain 39.00 % (limit 0.2 %). The hole stays 107 µm longer after the load is taken away (215 µm under load).
-- The hole edge at the screw goes down 801 µm under load and stays 562 µm down. The cone touches the edge over ±31°.
-- Verdict: the hole deforms permanently.
-- Why: the 45° cone pushes the edge outwards and down with the same force. Between the hole and the countersink edge in the base (4.56 mm from the screw axis) the strip has no support.
-- Left out: the 7° slope of the ramp, the end clamp on top, the slots round the clamp bosses, friction.
+- Head 7 mm at a turn of 90° from mid-stroke; slot 7.4 mm along the strip; 4.28 mm of strip between the strip end and the slot.
+- Highest stress under load 2500 MPa; yield strength 1975 MPa.
+- Largest permanent strain 59.59 % (limit 0.2 %). The slot stays 42 µm longer after the load is taken away (68 µm under load).
+- The slot edge at the head lifts 23 µm under load and stays 17 µm up. The head touches the slot side over 1.10 mm.
+- Verdict: the slot deforms permanently.
+- Why the edge lifts: the strip slopes about 20° at the head, so the upright head pushes on its lower corner. Over the counterbore (4.20 mm round the screw axis) the strip has no support.
+- Left out: friction, the end clamp on top (loose while the bolt is set), the stress of bending the strip onto the ramp.
 
-## Preload hole, sheet model (2D)
+## Preload bolt slot, sheet model (2D)
 
-- Highest contact pressure 2350 MPa (Hertz formula 2131 MPa); yield strength 1975 MPa.
-- Largest permanent strain 0.093 % (limit 0.2 %). The hole stays 0.61 µm longer after the load is taken away.
-- Verdict: no permanent deformation of the hole by the 0.2 % rule.
-- The 45° cone first touches the top corner of the hole. Estimate: the corner is pressed flat over about 0.10 mm. This is a local mark, and only an estimate.
+- Highest contact pressure 2697 MPa (Hertz formula for a cylinder on a flat edge 3258 MPa); yield strength 1975 MPa.
+- Largest permanent strain 1.324 % (limit 0.2 %). The slot stays 2.14 µm longer after the load is taken away.
+- Verdict: the slot deforms permanently.
+- The sheet model has no slope: the load is spread evenly over the thickness. The 3D model has the slope, so its contact is on the lower corner only.
 
 ## Wiper
 
@@ -48,7 +49,7 @@ Design: strip 0.25 mm (301), pull 270 N, rollers 2/3 moved +0.00 mm along the tr
 ## Checks of the model
 
 - Paper test: the middle is +0.31 mm against the roller line at rollers 1 (seen: up) and -0.31 mm at rollers 2 (seen: down): agrees.
-- Preload hole without yield: model 2047 MPa, Hertz formula 2131 MPa, ratio 0.96.
+- Preload bolt without yield: model 3139 MPa, Hertz formula 3258 MPa, ratio 0.96.
 
 ## Not confirmed
 
@@ -57,27 +58,27 @@ Design: strip 0.25 mm (301), pull 270 N, rollers 2/3 moved +0.00 mm along the tr
 - The steel strip itself is not measured yet. Only the paper test confirms the shape across the width.
 - Wiper: felt stiffness, the HEMW lip shape and the friction values are not confirmed (see the README).
 - The round edge at the ends of the roller sleeves (input roller_edge_r): the CAD sleeve is a plain cut tube. See the edge study in the README for how much it matters.
-- Preload hole in 3D: the countersink (9.82 mm at the base top) and the cavity edge come from the CAD logs of 2026-11-20 and 2026-11-24; the cone slides without friction.
+- Preload bolt: the head size and offset (NBK SLEC-M4-B, 7 mm, 0.4 mm) and the slot come from the CAD parameters; the cavity edge from the CAD log of 2026-11-24. The head is rigid and the slot side slides on it without friction.
 
-Run time 639 s. Model: strip3d 1.2, grid [82, 47]; Gmsh 4.15.2, CalculiX 2.24.
+Run time 345 s. Model: strip3d 1.3, grid [82, 47]; Gmsh 4.15.2, CalculiX 2.24.
 
 <!-- sim-results:start (generated by doqs sim run) -->
 
-Run: 2026-12-13T00:08:04Z, stage `all`, model `default`, commit `2709498035`.
+Run: 2026-12-14T16:38:32Z, stage `all`, model `default`, commit `4744b6ddfa`.
 
 | Criterion | Result | Limit | Requirement | Pass |
 | --------- | ------ | ----- | ----------- | ---- |
-| Room between the strip and carriage-top | -0.0001 | min 0.2 |  | **no** |
-| Room between the strip and carriage-bottom | -0.0012 | min 0.2 |  | **no** |
-| Highest stress / yield strength | 0.4992 | max 1.0 |  | yes |
-| Fatigue: Goodman amplitude / limit, with a margin of 1.1 | 1.4436 | max 1.0 |  | **no** |
-| Load per roller bearing / static rating | 0.4569 | max 1.0 |  | yes |
-| Preload hole in 3D: largest permanent strain / 0.2 % | 194.9905 | max 1.0 |  | **no** |
-| Preload hole, sheet model (2D): largest permanent strain / 0.2 % | 0.4647 | max 1.0 |  | yes |
+| Room between the strip and carriage-top | -0.0002 | min 0.2 |  | **no** |
+| Room between the strip and carriage-bottom | 1.0874 | min 0.2 |  | yes |
+| Highest stress / yield strength | 0.4941 | max 1.0 |  | yes |
+| Fatigue: Goodman amplitude / limit, with a margin of 1.1 | 1.4403 | max 1.0 |  | **no** |
+| Load per roller bearing / static rating | 0.4546 | max 1.0 |  | yes |
+| Preload bolt slot in 3D: largest permanent strain / 0.2 % | 297.927 | max 1.0 |  | **no** |
+| Preload bolt slot, sheet model (2D): largest permanent strain / 0.2 % | 6.6191 | max 1.0 |  | **no** |
 | Wiper pushes the strip down (mm) | 0.0091 | max 0.1 |  | yes |
 | Paper test: strip middle above the roller line at rollers 1 (mm) | 0.31 | min 0.0 |  | yes |
 | Paper test: strip middle below the roller line at rollers 2 (mm) | -0.3116 | max 0.0 |  | yes |
-| Preload hole model without yield / Hertz formula | 0.9606 | min 0.9, max 1.1 |  | yes |
+| Preload bolt sheet model without yield / Hertz formula | 0.9633 | min 0.9, max 1.1 |  | yes |
 
 | Parameter | Value | Unit |
 | --------- | ----- | ---- |
@@ -85,10 +86,14 @@ Run: 2026-12-13T00:08:04Z, stage `all`, model `default`, commit `2709498035`.
 | strip_t | 0.15 | mm |
 | roller_d | 10 | mm |
 | sleeve_l | 18.4 | mm |
-| strip_preload_hole_d | 7.2 | mm |
 | scraper_gap | 0.2 | mm |
 | felt_press | 0.5 | mm |
+| preload_head_d | 7 | mm |
+| preload_head_e | 0.4 | mm |
+| strip_preload_slot_gap | 0.2 | mm |
 | preload_screw_x | 8.25 | mm |
+| preload_head_h | 3 | mm |
+| preload_cbore_gap | 0.3 | mm |
 | strip_end_gap | 1 | mm |
 | ramp_r | 15 | mm |
 | ramp_x | 10 | mm |
