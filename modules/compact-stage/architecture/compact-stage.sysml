@@ -347,6 +347,23 @@ package CompactStage {
         attribute guideBoreDiameter : LengthValue = 4.5 [mm];
     }
 
+    port def PreloadBoltMountInterface_v1 {
+        doc /*
+         * The hole in the base that one eccentric preload bolt NBK
+         * SLEC-M4-B sits in (stoq nbk/slec-b, EccentricScrewMountInterface
+         * 1.0): the counterbore, the 4.5 mm H8 guide bore and the M4
+         * thread of StripScrewInterface_v2.
+         *
+         * Base frame IF_preload_bolt_start (x 8.25 mm) and
+         * IF_preload_bolt_end (8.25 mm from the far end): on the screw axis,
+         * in the middle of the width, at the height of the head underside
+         * at mid-stroke (preload_strip_z - preload_head_h / 2), Z up, X
+         * along +Y of the base (the eccentric mark across the strip). It
+         * joins the frame IF_head_bottom of the bolt.
+         */
+        attribute guideBoreDiameter : LengthValue = 4.5 [mm];
+    }
+
     port def EndWiperInterface_v1 {
         doc /*
          * The brass scraper and the felt wiper at one end of carriage-top.
@@ -923,6 +940,8 @@ package CompactStage {
         port machineMount : BaseMountInterface_v1;
         port slotSeal : SlotSealInterface_v1;
         port stripScrews : StripScrewInterface_v2;
+        port preloadBoltStart : PreloadBoltMountInterface_v1;
+        port preloadBoltEnd : PreloadBoltMountInterface_v1;
         port magnetLongA : MagnetRingInterface_v1;
         port magnetLongB : MagnetRingInterface_v1;
         port clampStart : StripClampInterface_v1;
@@ -963,6 +982,16 @@ package CompactStage {
          */
         port base : ~RailPinRowInterface_v2;
         port rail : RailPinPushInterface_v2;
+    }
+
+    part def StripPreloadBolt {
+        doc /*
+         * Eccentric clamping screw with guide, NBK SLEC-M4-B (BOM MEC-005),
+         * bought: stoq:nbk/slec-b#SLEC-M4-B. From the parts library in
+         * modules/stoq/. A fitting tool: it sets the pull in the seal strip
+         * and comes out after the end clamps are tight. The stage has two.
+         */
+        port base : ~PreloadBoltMountInterface_v1;
     }
 
     part def MagnetTrack {
@@ -1137,6 +1166,8 @@ package CompactStage {
         part magnetLongB : MagnetStrip;
         part clampStart : SealingStripClamp;
         part clampEnd : SealingStripClamp;
+        part preloadBoltStart : StripPreloadBolt;
+        part preloadBoltEnd : StripPreloadBolt;
         part referenceRail : GuideRail;
         part secondRail : GuideRail;
         part pinRowAInner : RailPinRow;
@@ -1202,6 +1233,8 @@ package CompactStage {
         // The seal
         connect base.slotSeal to sealingStrip.slotSeal;
         connect base.stripScrews to sealingStrip.stripScrews;
+        connect base.preloadBoltStart to preloadBoltStart.base;
+        connect base.preloadBoltEnd to preloadBoltEnd.base;
 
         // MagnetRing: ten magnet strips in the ring pocket hold the seal strip flat
         connect base.magnetLongA to magnetLongA.ring;
