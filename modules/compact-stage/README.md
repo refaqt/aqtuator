@@ -87,7 +87,7 @@ the drive for each payload.
 - **Guidance.** Two profile rails on the floor of the base carry four guide blocks under
   carriage-bottom.
 - **Drive.** The forcer of the linear motor (the part with the coils) hangs under carriage-bottom.
-  It moves over two magnet tracks, end to end on the floor of the base.
+  It moves over two magnet tracks, end to end in a 3 mm pocket in the floor of the base.
 - **Position feedback.** An absolute linear encoder measures the position. The steel tape scale is
   stuck to the inside of a side wall of the base. The read head sits on carriage-bottom.
 - **Two-part carriage.** carriage-bottom runs inside the base. carriage-top lies above the base and
