@@ -20,11 +20,14 @@
 # - CN6 (STO): 1 COM- (STO reference ground), 2 internal 24 V, 3 STO1, 4 STO2. The two inputs are
 #   isolated (p. 126). STO wires 0.3 to 0.8 mm2, at most 30 m to the safety switch (p. 127).
 # - PE of the drive to the PE of the cabinet (p. 94). Grounding conductor 3.33 mm2 (p. 96).
+# - CN5 (USB-C, commissioning): shielded USB-C cable with a ferrite ring, at most 3 m. If the PC
+#   has too few ports, use a USB hub with its own power supply (p. 125).
 #
 # Our choices, not from a data sheet: the IEC inlet with switch and fuse; a 2-pole fuse holder
 # per drive; contactor coils at 24 V DC; one safety relay with three safety NO contacts
 # (STO1 of all drives, STO2 of all drives, contactor coils) and a monitored reset; the NC mirror
-# contacts of the contactors in the reset loop; COM- of CN6 on the 0 V of the 24 V supply.
+# contacts of the contactors in the reset loop; COM- of CN6 on the 0 V of the 24 V supply;
+# one USB-C feed-through X3 and a USB hub A2 on 24 V, so every drive is set up with the door shut.
 # The terminal names of K2 (A1, A2, S11 ... S34, 13 ... 34) are the usual ones of two-channel
 # emergency stop relays. Take the real names from the chosen relay's data sheet.
 # Wire colours (IEC 60204-1): BN L, BU N, GNYE PE, BU dark blue for +24 V DC control,
@@ -35,7 +38,7 @@
 metadata:
   title: Cabinet, 230 VAC to up to three SV680N drives
   pn: drive-electronics/cabinet
-  description: IEC inlet with switch, fuse, EMC filter and contactor per drive, 24 V supply, emergency stop through a safety relay on STO
+  description: IEC inlet with switch, fuse, EMC filter and contactor per drive, 24 V supply, emergency stop through a safety relay on STO, one USB-C port and a USB hub
 
 connectors:
   X0:
@@ -66,6 +69,15 @@ connectors:
     pins: [A1, A2, S11, S12, S21, S22, S33, S34, 13, 14, 23, 24, 33, 34]
     pinlabels: [+24 V, 0 V, ch 1 out, ch 1 in, ch 2 out, ch 2 in, reset out, reset in, STO1 feed, STO1, STO2 feed, STO2, coil feed, coils]
     notes: Terminal names to be taken from the chosen relay.
+  X3:
+    type: USB-C feed-through, left side wall, with a cap
+    pins: [outside, inside]
+    notes: Metal body on the earthed wall. The laptop cable plugs in outside, at most 3 m.
+  A2:
+    type: USB hub with its own 24 V supply, DIN rail
+    pins: [+24V, 0V, UP, DN1, DN2, DN3]
+    pinlabels: [supply, supply, to X3, drive 1, drive 2, drive 3]
+    notes: Port and terminal names to be taken from the chosen hub.
   F11:
     type: Fuse holder, 2 poles, 12 A fuses, drive 1
     pins: [1, 2, 3, 4]
@@ -87,6 +99,9 @@ connectors:
     type: SV680N CN6 STO plug, drive 1
     pins: [1, 2, 3, 4]
     pinlabels: [COM-, 24 V (not used), STO1, STO2]
+  A11-CN5:
+    type: SV680N CN5 USB-C commissioning port, drive 1
+    pins: [USB]
   F12:
     type: Fuse holder, 2 poles, 12 A fuses, drive 2
     pins: [1, 2, 3, 4]
@@ -108,6 +123,9 @@ connectors:
     type: SV680N CN6 STO plug, drive 2
     pins: [1, 2, 3, 4]
     pinlabels: [COM-, 24 V (not used), STO1, STO2]
+  A12-CN5:
+    type: SV680N CN5 USB-C commissioning port, drive 2
+    pins: [USB]
   F13:
     type: Fuse holder, 2 poles, 12 A fuses, drive 3
     pins: [1, 2, 3, 4]
@@ -129,6 +147,9 @@ connectors:
     type: SV680N CN6 STO plug, drive 3
     pins: [1, 2, 3, 4]
     pinlabels: [COM-, 24 V (not used), STO1, STO2]
+  A13-CN5:
+    type: SV680N CN5 USB-C commissioning port, drive 3
+    pins: [USB]
 
 cables:
   W01:
@@ -170,6 +191,17 @@ cables:
     wirelabels: [reset, loop, loop, loop, loop]
     gauge: 0.5 mm2
     notes: Until drives 2 and 3 are fitted, bridge K12 21-22 and K13 21-22.
+  W07:
+    category: bundle
+    type: USB hub supply
+    colors: [BU, BUWH]
+    wirelabels: [+24 V, 0 V]
+    gauge: 0.5 mm2
+  W08:
+    type: USB-C cable, shielded, with a ferrite ring, feed-through to hub
+    colors: [BK]
+    wirelabels: [USB]
+    notes: Short. Laptop cable plus this cable at most 3 m until checked (p. 125).
   W11:
     category: bundle
     type: Drive 1, distribution to fuse
@@ -213,6 +245,10 @@ cables:
     colors: [BU, BU, BUWH, BU, BUWH]
     wirelabels: [STO1, STO2, COM-, coil, coil 0 V]
     gauge: 0.5 mm2
+  W18:
+    type: Drive 1, USB-C cable from the hub to CN5, shielded, with a ferrite ring
+    colors: [BK]
+    wirelabels: [USB]
   W21:
     category: bundle
     type: Drive 2, distribution to fuse
@@ -256,6 +292,10 @@ cables:
     colors: [BU, BU, BUWH, BU, BUWH]
     wirelabels: [STO1, STO2, COM-, coil, coil 0 V]
     gauge: 0.5 mm2
+  W28:
+    type: Drive 2, USB-C cable from the hub to CN5, shielded, with a ferrite ring
+    colors: [BK]
+    wirelabels: [USB]
   W31:
     category: bundle
     type: Drive 3, distribution to fuse
@@ -299,6 +339,10 @@ cables:
     colors: [BU, BU, BUWH, BU, BUWH]
     wirelabels: [STO1, STO2, COM-, coil, coil 0 V]
     gauge: 0.5 mm2
+  W38:
+    type: Drive 3, USB-C cable from the hub to CN5, shielded, with a ferrite ring
+    colors: [BK]
+    wirelabels: [USB]
 
 connections:
   - - X0: [L, N]
@@ -343,6 +387,13 @@ connections:
   - - K13: [22]
     - W06: [5]
     - K2: [S34]
+  # USB: laptop -> X3 -> hub A2 -> CN5 of each drive
+  - - X2: [+24V, 0V]
+    - W07: [1, 2]
+    - A2: [+24V, 0V]
+  - - X3: [inside]
+    - W08: [1]
+    - A2: [UP]
   # Drive 1
   - - X1: [L, N]
     - W11: [1, 2]
@@ -377,6 +428,9 @@ connections:
   - - K11: [A2]
     - W17: [5]
     - X2: [0V]
+  - - A2: [DN1]
+    - W18: [1]
+    - A11-CN5: [USB]
   # Drive 2
   - - X1: [L, N]
     - W21: [1, 2]
@@ -411,6 +465,9 @@ connections:
   - - K12: [A2]
     - W27: [5]
     - X2: [0V]
+  - - A2: [DN2]
+    - W28: [1]
+    - A12-CN5: [USB]
   # Drive 3
   - - X1: [L, N]
     - W31: [1, 2]
@@ -445,3 +502,6 @@ connections:
   - - K13: [A2]
     - W37: [5]
     - X2: [0V]
+  - - A2: [DN3]
+    - W38: [1]
+    - A13-CN5: [USB]

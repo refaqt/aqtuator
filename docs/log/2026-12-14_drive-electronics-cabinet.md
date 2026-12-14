@@ -7,7 +7,8 @@
 The module `drive-wiring` of the compact stage is now `drive-electronics`. It has a concept for
 one steel DIN-rail cabinet with room for three Inovance SV680N drives. The cables come in through a
 split cable entry frame, mains through an IEC inlet with switch and fuse, and an emergency stop
-works through a safety relay on STO of every drive. The wiring list, the tests, the bill of
+works through a safety relay on STO of every drive. One USB-C port in the wall and a powered USB
+hub inside reach all drives for setup, with the door shut. The wiring list, the tests, the bill of
 materials and the system model follow this concept.
 
 ## Why it matters
