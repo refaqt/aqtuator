@@ -33,8 +33,8 @@ asked to check if all M5 holes can be a bit longer than 7 mm (drill) and 6 mm (t
 - **Longer is not possible in the outer rows.** The thinnest wall is at the edge of the roller
   pocket, 11 mm above the underside. With an 8 mm drill it is only 0.2 mm, and at 8.5 mm the drill
   breaks into the pocket. The 0.63 mm wall is only at a small corner, at the edge of the pocket
-  ceiling. A minimum wall for this part is not written down anywhere: please confirm that 0.63 mm
-  is acceptable.
+  ceiling. A minimum wall for this part is not written down anywhere. Niels Bosmans accepted the
+  0.63 mm wall on 2026-12-14.
 - **Inner rows:** the drill stays 11 mm, because the wall to the underside recess drops from 2.55
   to 1.6 mm with a 12 mm drill. The thread grows to 10 mm (2 × d), with 1 mm of drill below it,
   like the outer rows and the scraper screws.
