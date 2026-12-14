@@ -42,18 +42,26 @@ corner yields: the head presses a mark into it. After the first pull the strip s
   instead of 60 %. That number sits at a sharp corner against a rigid head, so it depends on the
   mesh. Use the slot growth and the lift, not the peak strain.
 - **Hertz.** See above: ratio 0.96.
-- **Pages.** Screenshots of both pages show the view (a pixel test of the 3D canvas: many colours,
-  not one plain colour).
+- **Pages.** Screenshots of both pages show the view (a pixel test of the 3D canvas: about 200
+  colours, not one plain colour). The page checks (`web/check_model.mjs`) now also check the
+  stored 3D run.
+- **Sheet model grid** (24 runs, 0.15 to 0.30 mm, 70 to 430 N): the permanent strain grows with
+  the pull and falls with the thickness. At 270 N: 7.2 % for 0.15 mm, 1.3 % for 0.25 mm, 0.5 % for
+  0.30 mm. At 70 N no thickness yields; at 110 N only 0.15 mm does.
 
 ## Why the view was missing
 
 - **GitHub Pages.** The simplified model of the page had no 3D result at all, so the view box
   was always hidden. Now `web/bolt_data.js` holds the stored run.
-- **PC page.** The local server ran the 2D model, the 3D model and the wiper as one block. When
-  one of them stopped with an error, the server dropped all three and gave the strip only. So
-  the 3D view disappeared, even when the 3D model itself had worked. Now each part runs on its
-  own, and the page shows why a part is missing. We could not repeat the error on Windows here.
-  The old 3D model itself did give a view on Linux.
+- **PC page.** Here on Linux the old full model did give a 3D view, so the cause on the PC is
+  not confirmed. Two weak spots were found and fixed:
+  - The page needs a few seconds after it opens to find the local server. Calculate pressed in
+    that time ran the simplified model, which had no 3D view, without any warning. It happened
+    in our own first browser test. Now Calculate waits for that check.
+  - The local server ran the 2D model, the 3D model and the wiper as one block. When one of them
+    stopped with an error, the server dropped all three. Now each part runs on its own, and the
+    page shows why a part is missing.
+  A browser test of the PC page now shows the view after Calculate (full model, 975 s here).
 
 ## Found on the way
 

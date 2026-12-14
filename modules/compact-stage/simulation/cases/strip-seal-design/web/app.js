@@ -17,7 +17,7 @@
     if (text != null) e.textContent = text;
     return e;
   };
-  const state = { inputs: null, result: null, full: false, busy: false, opt: null };
+  const state = { inputs: null, result: null, full: false, busy: false, opt: null, serverCheck: Promise.resolve(false) };
 
   // progress: true (a bar without a number) or {percent, stage, text, seconds_left}
   function status(text, kind, progress) {
@@ -558,14 +558,18 @@
     } catch (e) { fail(e); }
   }
 
-  function calculate() {
+  // Calculate or Optimization pressed before the page had found the local server: wait for
+  // that check, or the page would quietly use the simplified model (no 3D bolt view of your inputs)
+  async function calculate() {
     state.inputs = readInputs();
+    state.full = await state.serverCheck;
     if (state.full) return runFull("evaluate");
     onChange();
   }
 
-  function optimise() {
+  async function optimise() {
     state.inputs = readInputs();
+    state.full = await state.serverCheck;
     if (state.full) return runFull("optimise");
     status("Optimising with the simplified model…", "", true);
     setTimeout(() => {
@@ -610,8 +614,9 @@
       for (const id of ["h-colour", "h-k"]) $(id).addEventListener("input", () => state.result && drawHole(state.result));
       $("btn-reset").addEventListener("click", () => { writeInputs(StripModel.defaults()); onChange(); });
       for (const id of ["v-colour", "v-rollers"]) $(id).addEventListener("change", () => state.result && draw3d(state.result));
+      state.serverCheck = findServer();
       onChange();
-      state.full = await findServer();
+      state.full = await state.serverCheck;
       const mode = $("mode");
       mode.className = "badge " + (state.full ? "full" : "simple");
       mode.textContent = state.full ? "Full model on this computer" : "Simplified model";
