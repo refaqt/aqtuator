@@ -94,9 +94,10 @@ the drive for each payload.
   carries the load. Six M4 screws join the two halves through the slot in the top of the base.
 - **Slot seal.** A 0.15 mm spring steel strip lies in a shallow pocket in the top of the base, level
   with the top face, and closes the slot over the whole length. Magnet strips in the base hold it
-  flat. At the carriage the strip runs between the two carriage halves, guided by eight small
-  rollers on ball bearings. A printed end clamp holds each end, and two preload screws pull the
-  strip tight (270 N).
+  flat. At the carriage the strip runs between the two carriage halves, guided by ten small
+  rollers on ball bearings: two at the strip edges at each end of carriage-bottom, and three at
+  each end of carriage-top (two at the edges and one in the middle of the width). A printed end
+  clamp holds each end, and two preload screws pull the strip tight (270 N).
 - **Motor cooling.** Water flows through a channel over the forcer, sealed with an O-ring. A printed
   cooling block brings the water to two push-in fittings on the side of the carriage.
 - **End stops.** Four profile dampers on carriage-bottom, two at each end, stop the carriage. The
@@ -114,10 +115,10 @@ the drive for each payload.
 | --- | --- | --- | --- |
 | Base | 1 | The fixed body. It mounts on the machine and holds the rails, the magnet tracks and the encoder scale. | [`cad/parts/base/`](cad/parts/base/) |
 | Carriage bottom | 1 | The moving part inside the base. It carries the guide blocks, the forcer, the read head, the dampers and four rollers. | [`cad/parts/carriage-bottom/`](cad/parts/carriage-bottom/) |
-| Carriage top | 1 | The moving part above the base. The load mounts on it. It carries four rollers. | [`cad/parts/carriage-top/`](cad/parts/carriage-top/) |
+| Carriage top | 1 | The moving part above the base. The load mounts on it. It carries six rollers: two at the strip edges and one in the middle, at each end. | [`cad/parts/carriage-top/`](cad/parts/carriage-top/) |
 | Sealing strip | 1 | Closes the slot in the top of the base. Spring steel EN 1.4310 (AISI 301), 0.15 mm. | [`cad/parts/sealing-strip/`](cad/parts/sealing-strip/) |
 | Seal strip clamp | 2 | Presses each end of the strip on the ramp at the end of the base. Printed in PLA. | [`cad/parts/sealing-strip-clamp/`](cad/parts/sealing-strip-clamp/) |
-| Roller sleeve | 8 | The outer tube of a seal strip roller. Precision tube 10 × 2 mm, cut to length. | [`cad/parts/roller-sleeve/`](cad/parts/roller-sleeve/) |
+| Roller sleeve | 10 | The outer tube of a seal strip roller. Precision tube 10 × 2 mm, cut to length. | [`cad/parts/roller-sleeve/`](cad/parts/roller-sleeve/) |
 | Cooling block | 1 | Brings the cooling water from the forcer to the side of the carriage. Printed. | [`cad/parts/cooling-block/`](cad/parts/cooling-block/) |
 | Motor cable clamp | 1 | Holds the motor cable where it leaves the carriage. | [`cad/parts/motor-cable-clamp/`](cad/parts/motor-cable-clamp/) |
 | Read head cable clamp | 1 | Holds the encoder cable where it leaves the carriage. | [`cad/parts/read-head-cable-clamp/`](cad/parts/read-head-cable-clamp/) |
@@ -145,7 +146,7 @@ numbers are from the SysML model and the bill of materials (BOM).
 | Encoder scale | 1 | RSF Elektronik MC 15 MK steel tape, 230 mm measuring length |
 | End-stop damper | 4 | ACE TUBUS TA17-7 profile damper, 7 mm stroke |
 | Rail pin and screw | 21, 21 | DIN 7 (ISO 2338) pin 3 × 8 mm, ISO 10642 M4 × 10 12.9 countersunk screw |
-| Roller bearing, axle, washer | 16, 8, 16 | NSK F692ZZ flanged ball bearing, ISO 8734 pin 2 × 28 mm, ISO 7092 washer |
+| Roller bearing, axle, washer | 20, 10, 20 | NSK F692ZZ flanged ball bearing, ISO 8734 pin 2 × 28 mm, ISO 7092 washer |
 | Magnet strip | 2 | Neodymium magnet tape 3 × 0.5 mm, cut to 417.5 mm |
 | Cooling parts | — | Festo NPQH push-in fittings (2), Festo PUN-H 4 mm hose, NBR O-rings 5 × 1.5 and 90 × 2 mm |
 | Screws | — | ISO 10642 countersunk screws: M4 preload screws, M4 rail pin screws, M3 clamp screws, M2.5 cooling block screws |
