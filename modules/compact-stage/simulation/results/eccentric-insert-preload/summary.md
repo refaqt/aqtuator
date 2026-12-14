@@ -68,6 +68,10 @@ results in `work/`, which are not in Git.
 
 ## Eccentric clamping screw: method
 
+**Not used (decision of Niels Bosmans, 2026-12-14):** too risky for the rails, and no room for
+the thread end on the underside of the base. The rail pins stay. See
+`docs/log/2026-12-11_eccentric-clamping-screw-for-the-rails.md`.
+
 Question of 2026-12-11: can one NBK SLEC-B clamping screw take the place of each rail pin and
 its countersunk screw? The head of this screw is off its axis by 0.4 mm. A ground guide under the
 head sits in an H8 bore in the floor. Turning the screw moves the side of the head against the

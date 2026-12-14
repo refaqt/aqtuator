@@ -1,6 +1,18 @@
-# 2026-12-11 — Eccentric clamping screw in place of the rail pins: first calculation
+# 2026-12-11 — Eccentric clamping screw in place of the rail pins: first calculation, not used
 
 **Role(s):** engineering, simulation
+
+## Decision (2026-12-14)
+
+**We will not use the eccentric clamping screws to fix the rails for now (Niels Bosmans).** The
+rail pins stay.
+
+- **Too risky.** The contact of the head on the rail reaches first yield at the highest force, and
+  all friction values are estimates without NBK data.
+- **No room on the underside.** The thread end stands 2.0 mm below the base, and the base
+  underside has no space for a relief.
+
+The calculation stays in the case, so it can be used again if the design changes.
 
 ## Outcome
 
@@ -39,10 +51,8 @@
 
 ## Next Steps
 
-- Ask NBK for the force and torque data, then run the model again with their values.
-- If we go on: cut the pin lands back to at least 7.35 mm from the rail side (CAD), and decide the
-  relief for the thread end.
-- Add the screw to the results page of the case.
+- None for now: the concept is not used (decision of 2026-12-14). If it comes back, first ask
+  NBK for torque and force data, and find room for the thread end.
 
 <details><summary>Technical notes</summary>
 

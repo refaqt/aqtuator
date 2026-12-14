@@ -7,6 +7,7 @@
 # 3. NBK SLEC-B eccentric clamping screw in place of each rail pin and its
 #    screw (Niels Bosmans, 2026-12-11): eccentric_screw.py,
 #    [settings.eccentric_screw]. Friction values are estimates.
+#    Not used (2026-12-14): too risky, and no room under the base.
 # Re-run with: doqs sim run modules/compact-stage/eccentric-insert-preload
 # Stages: all (analytical sweep + finite element runs), post (report again from
 # the finite element results in work/). See README.md.

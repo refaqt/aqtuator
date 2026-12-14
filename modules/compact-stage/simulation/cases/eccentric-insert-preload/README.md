@@ -10,7 +10,7 @@ This case holds three concepts to fix the guides sideways, so they do not micro-
    shoulder in the base; the second rail gets pins on both sides. Hand model: `rail_pin.py`, inputs
    in `[settings.rail_pin]` of `case.toml`. Run `python rail_pin.py --check` for the hand-worked
    point. Layout B (the THK needle roller layout) is the one to use.
-2. **Eccentric clamping screw (question of 2026-12-11).** One NBK SLEC-B screw in place of each
+2. **Eccentric clamping screw (not used, decision of 2026-12-14: too risky, and no room under the base).** One NBK SLEC-B screw in place of each
    pin and its screw. Its off-centre head pushes the rail like a cam; a guide in an H8 bore takes
    the side force. Hand model: `eccentric_screw.py`, inputs in `[settings.eccentric_screw]`.
    Run `python eccentric_screw.py --check` for the hand-worked point. The friction values are
