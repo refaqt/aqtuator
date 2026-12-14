@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """How far a run is, in percent, and the place where the Stop button stops it.
 
-A run has stages (the strip, the preload hole in 2D and in 3D, the wiper). Each stage has a
+A run has stages (the strip, the preload bolt in 2D and in 3D, the wiper). Each stage has a
 weight: its usual run time in seconds on four cores, measured on 2026-12-11. A stage that
 comes from the cache is taken out at once. Inside a stage the model says how far it is: the
 share of the rise of roller 2 for the strip, the time in the status file of CalculiX for
@@ -16,7 +16,7 @@ import time
 import tools
 
 WEIGHT = {"strip": 200.0, "screw": 160.0, "screw3d": 300.0, "wiper": 300.0}
-LABEL = {"strip": "strip in 3D", "screw": "preload hole, sheet model", "screw3d": "preload hole in 3D",
+LABEL = {"strip": "strip in 3D", "screw": "preload bolt, sheet model", "screw3d": "preload bolt in 3D",
          "wiper": "wiper"}
 
 

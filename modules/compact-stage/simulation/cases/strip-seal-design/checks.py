@@ -9,8 +9,8 @@
 paper():  the paper test of 2026-12-10. A sheet of paper over rollers at the edges only,
           no carriage and no base. Seen by hand: across the width the sheet makes a bump up
           between the two rollers 1 and goes down between the two rollers 2.
-hertz():  the preload hole model without yield against the Hertz formula for a cylinder
-          in a cylindrical seat.
+hertz():  the preload bolt sheet model without yield against the Hertz formula for a
+          cylinder (the bolt head) on a flat edge (the straight side of the slot).
 grid():   the strip model with a finer grid.
 edge():   the stress at the sharp ends of the roller sleeves: does it keep rising with a
           finer grid (made by the model) or not (real)? And with round ends.
@@ -50,19 +50,21 @@ def paper(h=2.0):
 
 
 def hertz():
-    """Preload hole, elastic: highest contact pressure of the model / Hertz formula."""
+    """Preload bolt, elastic: highest contact pressure of the model / Hertz formula."""
     import life
+    import screw3d
     import screw_fe
     p = design.fill({})
     case = design.load_case()
     m = case["settings"]["materials"][p["material"]]
     s = life.MATERIALS[p["material"]]
     mat = {"E": float(m["E"]), "nu": float(m.get("nu", 0.3)), "Rp02": s["Rp02"], "Rm": s["Rm"]}
-    r = screw_fe.solve(WORK / "check-screw-elastic", p, mat, p["pull"], plastic=False)
-    p0, _ = screw_fe.hertz(p["pull"], p["t"], p["cone_r"], p["hole_d"] / 2, mat["E"], mat["nu"])
+    g = screw3d.bolt_geometry(case, p)          # default bolt_turn 90: contact in the middle of the straight side
+    r = screw_fe.solve(WORK / "check-screw-elastic", g, mat, p["pull"], plastic=False)
+    p0, _ = screw_fe.hertz(p["pull"], p["t"], g["R"], mat["E"], mat["nu"])
     ratio = r["pressure_peak"] / p0
     return {"screw_hertz_ratio": ratio, "ok": bool(0.9 <= ratio <= 1.1),
-            "line": f"Preload hole without yield: model {r['pressure_peak']:.0f} MPa, Hertz formula {p0:.0f} MPa, "
+            "line": f"Preload bolt without yield: model {r['pressure_peak']:.0f} MPa, Hertz formula {p0:.0f} MPa, "
                     f"ratio {ratio:.2f}."}
 
 

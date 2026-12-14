@@ -9,6 +9,9 @@ Everything else is the current design.
 
     python surrogate.py build [--jobs 3]     run the grid and the test points (cached in work/)
     python surrogate.py export               write web/surrogate_data.js and the accuracy table
+    python surrogate.py bolt [--jobs 3]      the preload bolt: the sheet model on a grid of thickness
+                                             and pull, and one 3D run of the default design with its
+                                             view; writes web/bolt_data.js (about 15 minutes)
 
 The test points lie between the grid points and are not used for the fit. 'export'
 compares the interpolation with the full model there and writes the errors into the data
@@ -59,7 +62,7 @@ SCALARS = ["gap_top", "gap_bottom", "roller1_force", "roller2_force", "roller1m_
            "wiper_line_edge", "stress_peak", "yield_use", "fatigue_amp", "fatigue_limit", "fatigue_use", "radius_min"]
 WIPER = ["push_max", "force_per_wiper", "friction_per_wiper", "gap_brass_min", "gap_brass_max"]
 SCREW = ["pressure_peak", "plastic_strain_peak", "permanent_um", "hole_growth_loaded_um", "hertz_pressure",
-         "hertz_half_width", "bearing_stress", "corner_flat_mm", "collapse", "load_reached"]
+         "hertz_half_width", "bearing_stress", "collapse", "load_reached"]
 
 
 def _file(pt):
@@ -90,8 +93,13 @@ def run_line(points):
     return out
 
 
+def _bolt_file(pt):
+    # "bolt_": the eccentric bolt (the files "screw_" were the countersunk screw)
+    return WORK / f"bolt_t{pt['t']:g}_pull{pt['pull']:g}.json"
+
+
 def run_screw(pt):
-    f = WORK / f"screw_t{pt['t']:g}_pull{pt['pull']:g}.json"
+    f = _bolt_file(pt)
     if not f.exists():
         import screw_fe
         p = design.fill(pt)
@@ -188,18 +196,6 @@ def export():
                   "abs_worst": round(float(np.abs(pairs[:, 1] - pairs[:, 0]).max()), 4)}
     acc["z_max_err_mm"] = round(max(r["z_max_err"] for r in rows), 3) if rows else None
     acc["n_tests"] = len(rows)
-    # the screw table
-    screw = {}
-    for k in SCREW:
-        screw[k] = []
-        for t in SCREW_AXES["t"]:
-            line = []
-            for pull in SCREW_AXES["pull"]:
-                f = WORK / f"screw_t{t:g}_pull{pull:g}.json"
-                rec = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
-                v = rec.get("screw", {}).get(k)
-                line.append(float(v) if isinstance(v, bool) else v)
-            screw[k].append(line)
     first = recs[tuple(0 for _ in names)]
     flat = lambda tab, nd=4: [None if isinstance(tab[ii], float) and math.isnan(tab[ii]) else round(tab[ii], nd)
                               for ii in itertools.product(*[range(n) for n in shape])]
@@ -208,7 +204,7 @@ def export():
         "axes": AXES, "order": names, "scalars": {k: flat(tables[k]) for k in keys},
         "x": first["x"], "y": first["y"],
         "z": [np.round(ztab[ii], 2).ravel().tolist() for ii in itertools.product(*[range(n) for n in shape])],
-        "screw": {"axes": SCREW_AXES, "tables": screw}, "accuracy": acc,
+        "accuracy": acc,
         "defaults": {k: v for k, v in design.defaults().items() if not k.startswith("_")},
         "limits": {"bearing_c0r": design.BEARING_C0R, "fatigue_margin": 1.1},
         # what the CAD holds now, for the design file of the page
@@ -217,13 +213,56 @@ def export():
     out = HERE / "web" / "surrogate_data.js"
     out.write_text("// " + data["made_by"] + "\nwindow.STRIP_SURROGATE = " + json.dumps(data, separators=(",", ":")) + ";\n",
                    encoding="utf-8")
-    params = design.load_params()
-    (HERE / "web" / "params.js").write_text(
-        "// Made by surrogate.py export from params.json. Do not edit.\nwindow.STRIP_PARAMS = "
-        + json.dumps(params, separators=(",", ":")) + ";\n", encoding="utf-8")
+    write_params()
     res = HERE.parent.parent / "results" / HERE.name
     (res / "surrogate_accuracy.json").write_text(json.dumps({"accuracy": acc, "tests": rows}, indent=1), encoding="utf-8")
     print(f"wrote {out} ({out.stat().st_size / 1e6:.2f} MB); accuracy: {json.dumps(acc)[:600]}")
+
+
+def write_params():
+    (HERE / "web" / "params.js").write_text(
+        "// Made by surrogate.py export from params.json. Do not edit.\nwindow.STRIP_PARAMS = "
+        + json.dumps(design.load_params(), separators=(",", ":")) + ";\n", encoding="utf-8")
+
+
+def _screw_tables():
+    tables = {}
+    for k in SCREW:
+        tables[k] = []
+        for t in SCREW_AXES["t"]:
+            line = []
+            for pull in SCREW_AXES["pull"]:
+                f = _bolt_file({"t": t, "pull": pull})
+                rec = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+                v = rec.get("screw", {}).get(k)
+                line.append(float(v) if isinstance(v, bool) else v)
+            tables[k].append(line)
+    return tables
+
+
+def bolt(jobs=3):
+    """The preload bolt for the web page: the sheet model (2D) on the grid of thickness and
+    pull, and the 3D model of the default design with its view. The web page cannot run the
+    3D model; it shows this stored run and says so when the inputs differ."""
+    import screw3d
+    t0 = time.time()
+    pts = [{"t": t, "pull": pull} for t in SCREW_AXES["t"] for pull in SCREW_AXES["pull"]]
+    with ProcessPoolExecutor(max_workers=jobs) as ex:
+        for pt in ex.map(run_screw, pts):
+            print(f"[{time.time() - t0:6.0f} s] sheet model {pt}", flush=True)
+    p = design.fill({})
+    r3 = screw3d.evaluate(p, design.load_case(), log=print)
+    print(f"[{time.time() - t0:6.0f} s] 3D model of the default design", flush=True)
+    keys = ("t", "pull", "bolt_turn", "head_d", "head_e", "slot_gap", "material")
+    data = {"made_by": "surrogate.py bolt. Do not edit.", "tool_version": design.VERSION,
+            "screw_version": __import__("screw_fe").VERSION, "screw3d_version": screw3d.VERSION,
+            "axes": SCREW_AXES, "tables": _screw_tables(),
+            "inputs_3d": {k: p[k] for k in keys}, "screw3d": r3}
+    out = HERE / "web" / "bolt_data.js"
+    out.write_text("// " + data["made_by"] + "\nwindow.STRIP_BOLT = " + json.dumps(data, separators=(",", ":")) + ";\n",
+                   encoding="utf-8")
+    write_params()
+    print(f"wrote {out} ({out.stat().st_size / 1e6:.2f} MB)")
 
 
 if __name__ == "__main__":
@@ -232,5 +271,7 @@ if __name__ == "__main__":
         build(int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 3)
     elif cmd == "export":
         export()
+    elif cmd == "bolt":
+        bolt(int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 3)
     else:
         raise SystemExit(__doc__)

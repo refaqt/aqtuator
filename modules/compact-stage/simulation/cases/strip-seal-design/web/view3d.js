@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The two 3D views of the page: the seal strip in the carriage (View3D) and the strip end at
-// the preload screw (HoleView). Both use three.js from a pinned CDN address and show a note
+// the preload bolt (HoleView). Both use three.js from a pinned CDN address and show a note
 // when it is missing.
 //
 // View3D input: the result field of the model (a quarter of the strip: x from in front of
@@ -191,14 +191,22 @@ const View3D = (() => {
 // model; mirrored here about the pull line), the screw cone as a ghost, and the edges of
 // the base under the strip (countersink and cavity) as lines.
 const HoleView = (() => {
-  let three = null, last = null;
+  let three = null, last = null, aimed = null;
 
-  // opts: {state: "load"|"unload", colour: "vm"|"peeq", k: deformation drawn k times larger}
+  // The strip end round the slot of the eccentric preload bolt (screw3d.py view_data): the
+  // whole crop, no mirroring. opts: {state: "load"|"unload", colour: "vm"|"peeq", k: deformation
+  // drawn k times larger}
   function draw(box, v, opts) {
     last = [box, v, opts];
-    if (!three) three = Viewer.make(box, "3D view of the strip end at the preload screw. Drag to turn, scroll to zoom.",
-      { pos: [-14, -18, 14], target: [-1, 0, 0], near: 0.05, far: 400 });
+    const t = v.target, cam = { pos: [t[0] - 9, t[1] - 13, t[2] + 9], target: t, near: 0.05, far: 400 };
+    if (!three) three = Viewer.make(box, "3D view of the strip end at the eccentric preload bolt. Drag to turn, scroll to zoom.", cam);
     if (!three) return null;
+    // aim at the contact once per new result (a new design can move it); keep the user's view otherwise
+    const key = t.join(",");
+    if (aimed !== key) {
+      three.camera.position.set(...cam.pos); three.controls.target.set(...t); three.controls.update();
+      aimed = key;
+    }
     const g = three.group;
     Viewer.clear(g);
     const U = opts.state === "unload" ? v.u_unload : v.u_load;
@@ -206,32 +214,28 @@ const HoleView = (() => {
     let lo = 0, hi = -Infinity;
     for (const q of val) if (q > hi) hi = q;
     const n = v.xyz.length;
-    for (const s of [1, -1]) {
-      const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), idx = [];
-      for (let i = 0; i < n; i++) {
-        const p = v.xyz[i], u = U[i];
-        pos[3 * i] = p[0] + opts.k * u[0]; pos[3 * i + 1] = s * (p[1] + opts.k * u[1]); pos[3 * i + 2] = p[2] + opts.k * u[2];
-        const c = Viewer.ramp((val[i] - lo) / Math.max(1e-9, hi - lo));
-        col[3 * i] = c[0]; col[3 * i + 1] = c[1]; col[3 * i + 2] = c[2];
-      }
-      for (const q of v.quads) idx.push(q[0], q[1], q[2], q[0], q[2], q[3]);
-      for (const o of Viewer.surface(pos, col, idx, 0.12)) g.add(o);
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), idx = [];
+    for (let i = 0; i < n; i++) {
+      const p = v.xyz[i], u = U[i];
+      for (let j = 0; j < 3; j++) pos[3 * i + j] = p[j] + opts.k * u[j];
+      const c = Viewer.ramp((val[i] - lo) / Math.max(1e-9, hi - lo));
+      col[3 * i] = c[0]; col[3 * i + 1] = c[1]; col[3 * i + 2] = c[2];
     }
-    // screw cone: radius r at the strip top, 45 degrees
-    const sc = v.screw, h1 = 1.5, h0 = Math.min(sc.r, 1.5);
-    const cone = new THREE.Mesh(new THREE.CylinderGeometry(sc.r + h1, sc.r - h0, h0 + h1, 48, 1, true),
-      new THREE.MeshLambertMaterial({ color: 0x6b7a88, transparent: true, opacity: 0.25, side: THREE.DoubleSide }));
-    cone.rotation.x = Math.PI / 2;
-    cone.position.set(sc.x, 0, sc.t + (h1 - h0) / 2);
-    g.add(cone);
-    // base edges under the strip
-    const mat = new THREE.LineBasicMaterial({ color: 0x8a5a2b });
-    const circ = [];
-    for (let a = 0; a <= 64; a++) { const t = (a / 64) * 2 * Math.PI; circ.push(new THREE.Vector3(sc.x + v.support.r_csk * Math.cos(t), v.support.r_csk * Math.sin(t), -0.01)); }
-    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(circ), mat));
-    const ol = v.support.outline;
-    const edge = ol.slice().reverse().map(([x, y]) => new THREE.Vector3(x, -y, -0.01)).concat(ol.map(([x, y]) => new THREE.Vector3(x, y, -0.01)));
-    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(edge), mat));
+    for (const q of v.quads) idx.push(q[0], q[1], q[2], q[0], q[2], q[3]);
+    for (const o of Viewer.surface(pos, col, idx, 0.12)) g.add(o);
+    // the bolt head: an upright cylinder, see-through
+    const h = v.head;
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(h.r, h.r, h.z1 - h.z0, 64, 1, false),
+      new THREE.MeshLambertMaterial({ color: 0x6b7a88, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false }));
+    head.rotation.x = Math.PI / 2;                    // three.js cylinders stand on y; ours on z
+    head.position.set(h.x, h.y, (h.z0 + h.z1) / 2);
+    g.add(head);
+    // the screw axis, and the base edges under the strip
+    const line = (pts, colour) => g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map((q) => new THREE.Vector3(...q))),
+      new THREE.LineBasicMaterial({ color: colour })));
+    line([[h.axis_x, 0, h.z0 - 1], [h.axis_x, 0, h.z1 + 1]], 0x6b7a88);
+    line(v.support.cbore, 0x8a5a2b);
+    line(v.support.cavity, 0x8a5a2b);
     return { lo, hi };
   }
 

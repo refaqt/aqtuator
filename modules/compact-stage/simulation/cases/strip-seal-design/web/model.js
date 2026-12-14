@@ -2,15 +2,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The simplified model of the strip seal page: it interpolates between runs of the full
-// 3D model (surrogate_data.js, made by surrogate.py). It also holds the checks, the
-// optimiser and the design file, the same rules as design.py and optimize.py.
+// 3D model (surrogate_data.js, made by surrogate.py). The preload bolt comes from
+// bolt_data.js (surrogate.py bolt): the sheet model on a grid of thickness and pull, and one
+// stored 3D run of the default design. It also holds the checks, the optimiser and the
+// design file, the same rules as design.py and optimize.py.
 // A plain script (no module), so the page works when opened straight from disk.
 (function (root) {
   "use strict";
   const D = () => root.STRIP_SURROGATE;
   const P = () => root.STRIP_PARAMS;
+  const B = () => root.STRIP_BOLT;
+  const BOLT_KEYS = ["bolt_turn", "head_d", "head_e", "slot_gap"];
+  const OLD_KEYS = ["hole_d", "cone_r", "bridge"];      // the countersunk screw, in older surrogate data
 
-  function defaults() { return Object.assign({}, D().defaults); }
+  function defaults() {
+    const d = Object.assign({}, D().defaults);
+    for (const k of OLD_KEYS) delete d[k];
+    if (B()) for (const k of BOLT_KEYS) d[k] = B().inputs_3d[k];
+    return d;
+  }
 
   // position of v on an axis: [index of the lower grid point, share towards the next one, clamped?]
   function locate(axis, v) {
@@ -62,26 +72,32 @@
     return f.y.map((_, j) => f.z[i][j] * (1 - s) + f.z[i + 1][j] * s);
   }
 
-  // Hertz line contact of the screw cone in the hole, the load spread over the thickness
-  function hertz(pull, t, rc, rh, E) {
-    const Es = 1 / ((1 - 0.09) / E + (1 - 0.09) / 210000), R = 1 / (1 / rc - 1 / rh), q = pull / t;
-    return [Math.sqrt(q * Es / (Math.PI * R)), Math.sqrt(4 * q * R / (Math.PI * Es))];
+  // Hertz line contact of the bolt head (a cylinder of radius r) on the flat slot side, the
+  // load spread over the thickness (as screw_fe.hertz)
+  function hertz(pull, t, r, E) {
+    const Es = 1 / ((1 - 0.09) / E + (1 - 0.09) / 210000), q = pull / t;
+    return [Math.sqrt(q * Es / (Math.PI * r)), Math.sqrt(4 * q * r / (Math.PI * Es))];
   }
 
+  // The preload bolt: the sheet model from the grid; the 3D model is the one stored run of the
+  // default design (the page cannot run it), marked stored, with same_inputs false when the
+  // inputs differ from that run.
   function screw(p) {
-    const s = D().screw, lt = locate(s.axes.t, p.t), lp = locate(s.axes.pull, p.pull), out = {};
+    if (!B()) return null;
+    const s = B(), lt = locate(s.axes.t, p.t), lp = locate(s.axes.pull, p.pull), out = {};
     for (const k of Object.keys(s.tables)) {
       const T = s.tables[k];
       const a = T[lt[0]][lp[0]], b = T[lt[0]][lp[0] + 1], c = T[lt[0] + 1][lp[0]], e = T[lt[0] + 1][lp[0] + 1];
       out[k] = [a, b, c, e].some((v) => v == null) ? null
         : (a * (1 - lp[1]) + b * lp[1]) * (1 - lt[1]) + (c * (1 - lp[1]) + e * lp[1]) * lt[1];
     }
-    const d0 = D().defaults;
+    const d0 = s.inputs_3d;
     const E = p.material === "304" ? 179000 : 185000;
-    const h = hertz(p.pull, p.t, p.cone_r, p.hole_d / 2, E);
+    const h = hertz(p.pull, p.t, p.head_d / 2, E);
     out.hertz_pressure = h[0]; out.hertz_half_width = h[1];
     out.bearing_stress = p.pull / (2 * h[1] * p.t);
-    out.same_hole = ["hole_d", "cone_r", "bridge", "material"].every((k) => p[k] === d0[k]);
+    // the grid runs are for the default bolt, turn and steel; only t and pull vary
+    out.same_hole = BOLT_KEYS.concat(["material"]).every((k) => p[k] === d0[k]);
     out.plastic_strain_limit = 0.002;
     out.yield_strength = p.material === "304" ? 760 : 1975;
     // collapse: the steel next to the hole yields through before the full pull (table value 1)
@@ -100,7 +116,7 @@
       { key: "bearing", label: "Load per roller bearing / static rating (NSK F692ZZ, 98 N)", value: m.bearing_load / lim.bearing_c0r, max: 1, unit: "" },
     ];
     if (res.screw && res.screw.plastic_strain_peak != null) {
-      out.push({ key: "screw", label: "Preload hole: largest permanent strain / 0.2 % (the measure of the proof strength)",
+      out.push({ key: "screw", label: "Preload bolt slot, sheet model (2D): largest permanent strain / 0.2 % (the measure of the proof strength)",
         value: res.screw.plastic_strain_peak / 0.002, max: 1, unit: "" });
     }
     if (res.wiper && res.wiper.push_max != null) {
@@ -118,10 +134,15 @@
     strip.fatigue_life = strip.fatigue_use > 1 ? 0 : null;
     const field = lattice(cs);
     field.across = { y: field.y, roller1: acrossAt(field, p.r1_x), roller2: acrossAt(field, 49.0 + p.r2_dx), wiper: acrossAt(field, 2.6) };
-    const ignored = P().params.filter((q) => !d.order.includes(q.key) && !["gap_min", "mesh", "hole_d", "cone_r", "bridge", "wiper_run", "wiper_press"].includes(q.key)
+    const ignored = P().params.filter((q) => !d.order.includes(q.key) && !["gap_min", "mesh", "wiper_run", "wiper_press"].concat(BOLT_KEYS).includes(q.key)
       && p[q.key] !== d.defaults[q.key]).map((q) => q.label);
     const res = { inputs: p, strip, field, screw: screw(p),
       model: { name: "simplified", level: "simplified", clamped: cs.clamped, ignored } };
+    if (B()) {
+      const d0 = B().inputs_3d;
+      res.screw3d = Object.assign({}, B().screw3d, { stored: true, stored_inputs: d0,
+        same_inputs: Object.keys(d0).every((k) => p[k] === d0[k]) });
+    }
     if (p.wiper_run === d.defaults.wiper_run && p.wiper_press === d.defaults.wiper_press) {
       res.wiper = {};
       for (const k of Object.keys(d.scalars)) if (k.startsWith("wiper:")) res.wiper[k.slice(6)] = scalar(k, cs);
@@ -214,6 +235,7 @@
     if (res) {
       out.results = { strip: res.strip, checks: res.checks, model: res.model };
       if (res.screw) out.results.screw = res.screw;
+      if (res.screw3d) out.results.screw3d = Object.fromEntries(Object.entries(res.screw3d).filter(([, v]) => v === null || typeof v !== "object"));
       if (res.wiper) out.results.wiper = Object.fromEntries(Object.entries(res.wiper).filter(([, v]) => !Array.isArray(v)));
     }
     return out;

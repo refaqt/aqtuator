@@ -281,7 +281,7 @@
       `The strip presses on carriage-top with ${fmt(m.carriage_top_force, 0)} N and on carriage-bottom with ${fmt(m.carriage_bottom_force, 0)} N (whole carriage).`;
   }
 
-  // ---- preload hole in 3D -----------------------------------------------------------------
+  // ---- preload bolt slot in 3D -----------------------------------------------------------------
   function drawHole(res) {
     const v = res.screw3d && res.screw3d.view;
     $("hole-box").hidden = !v;
@@ -342,37 +342,46 @@
     tile(fmt(m.fatigue_amp, 0) + " / " + fmt(m.fatigue_limit, 0) + " MPa", "fatigue amplitude / limit");
     tile(fmt(m.end_draw_in, 2) + " mm", "strip end drawn in by the carriage path");
     draw3d(res); drawAcross(res); drawAlong(res); drawSide(res);
-    // screw
+    // preload bolt
     const S = $("screw"); S.textContent = "";
-    const s = res.screw, s3 = res.screw3d;
+    const s = res.screw && !res.screw.error ? res.screw : null, s3 = res.screw3d && !res.screw3d.error ? res.screw3d : null;
     if (s3) {
-      const verdict = s3.collapse ? ["✘ 3D model: the steel next to the hole yields through before the full pull is reached. The hole deforms permanently.", "fail"]
-        : s3.permanent ? ["✘ 3D model: the strip at the hole deforms permanently (more than 0.2 % permanent strain).", "fail"]
-        : ["✔ 3D model: the strip at the hole does not deform permanently (below 0.2 % permanent strain).", "pass"];
+      const verdict = s3.collapse ? ["✘ 3D model: the steel at the slot yields through before the full pull is reached. The slot deforms permanently.", "fail"]
+        : s3.permanent ? ["✘ 3D model: the strip at the slot deforms permanently (more than 0.2 % permanent strain).", "fail"]
+        : ["✔ 3D model: the strip at the slot does not deform permanently (below 0.2 % permanent strain).", "pass"];
       S.appendChild(el("p", { class: verdict[1] }, verdict[0]));
+      if (s3.stored) {
+        const i = s3.stored_inputs;
+        S.appendChild(el("p", { class: s3.same_inputs ? "note" : "unk" }, "Stored 3D run of the default design (" +
+          `${fmt(i.t, 2)} mm strip, ${fmt(i.pull, 0)} N, bolt turned ${fmt(i.bolt_turn, 0)}° from mid-stroke). ` +
+          (s3.same_inputs ? "The page cannot run the 3D model; your inputs are the same as this run."
+            : "Your inputs differ from this run: these 3D numbers and the view are NOT for your inputs. Run the full model on a PC (start-strip-seal-design.bat).")));
+      }
       S.appendChild(el("h3", null, "3D model"));
-      kv(S, [["Pull through the screw", fmt(s3.pull, 0) + " N"],
+      kv(S, [["Pull through the bolt head", fmt(s3.pull, 0) + " N"],
+        ["Bolt turned from mid-stroke", fmt(s3.bolt_turn, 0) + "°"],
         ["Highest stress under load (von Mises)", fmt(s3.von_mises_peak, 0) + " MPa"],
         ["Yield strength (Rp0.2)", fmt(s3.yield_strength, 0) + " MPa"],
         ["Largest permanent strain", fmt(s3.plastic_strain_peak == null ? null : 100 * s3.plastic_strain_peak, 2) + " %"],
-        ["Hole longer under load", fmt(s3.hole_growth_loaded_um, 0) + " µm"],
-        ["Hole longer for good, after unloading", fmt(s3.permanent_um, 0) + " µm"],
-        ["Hole edge at the screw pushed down, under load", fmt(s3.corner_down_loaded_um, 0) + " µm"],
-        ["… and for good, after unloading", fmt(s3.corner_down_permanent_um, 0) + " µm"],
-        ["The cone touches the hole edge over", "±" + fmt(s3.contact_angle_deg, 0) + "°"]]);
-      S.appendChild(el("p", { class: "note" }, "The 45° cone pushes the hole edge outwards and down with the same force. Between the hole and the edge of the countersink in the base the strip has no support from below (brown lines in the view)."
-        + (s3.support_r_csk ? ` The countersink edge is ${fmt(s3.support_r_csk, 2)} mm from the screw axis at the strip underside.` : "")));
-    } else if (full) S.appendChild(el("p", { class: "unk" }, "The 3D model of the hole was not calculated (Gmsh or CalculiX missing?)."));
-    else S.appendChild(el("p", { class: "note" }, "The 3D model of the hole needs the full model on a PC (start-strip-seal-design.bat)."));
+        ["Slot longer under load", fmt(s3.hole_growth_loaded_um, 0) + " µm"],
+        ["Slot longer for good, after unloading", fmt(s3.permanent_um, 0) + " µm"],
+        ["Slot edge at the head lifted, under load", fmt(s3.edge_up_loaded_um, 0) + " µm"],
+        ["… and for good, after unloading", fmt(s3.edge_up_permanent_um, 0) + " µm"],
+        ["The head touches the slot side over", fmt(s3.contact_length_mm, 2) + " mm"]]);
+      S.appendChild(el("p", { class: "note" }, "The strip slopes about 20° where it meets the head, so the upright head pushes on its lower corner and lifts the slot edge. Inside the counterbore round the bolt the strip has no support from below (brown lines in the view)."
+        + (s3.cbore_r ? ` The counterbore edge is ${fmt(s3.cbore_r, 2)} mm from the screw axis.` : "")));
+    } else if (res.screw3d && res.screw3d.error) S.appendChild(el("p", { class: "unk" }, "The 3D model of the bolt slot was not calculated: " + res.screw3d.error));
+    else if (full) S.appendChild(el("p", { class: "unk" }, "The 3D model of the bolt slot was not calculated (Gmsh or CalculiX missing?)."));
+    else S.appendChild(el("p", { class: "note" }, "The 3D model of the bolt slot needs the full model on a PC (start-strip-seal-design.bat)."));
     if (s) {
       S.appendChild(el("h3", null, "Sheet model (2D, the load spread over the thickness)"));
       kv(S, [["Peak contact pressure, model", fmt(s.pressure_peak, 0) + " MPa"],
         ["Peak contact pressure, Hertz formula", fmt(s.hertz_pressure, 0) + " MPa"],
         ["Largest permanent strain", fmt(s.plastic_strain_peak == null ? null : 100 * s.plastic_strain_peak, 3) + " %"],
-        ["Hole longer for good, after unloading", fmt(s.permanent_um, 2) + " µm"]]);
-      S.appendChild(el("p", { class: "note" }, "The sheet model has no push down by the cone and no free span over the countersink. It checks the contact pressure against the Hertz formula."
-        + (!full && s.same_hole === false ? " The model numbers are for the default hole, cone and steel; only the Hertz value follows your change. Run the full model." : "")));
-    }
+        ["Slot longer for good, after unloading", fmt(s.permanent_um, 2) + " µm"]]);
+      S.appendChild(el("p", { class: "note" }, "The sheet model has no slope and no free span over the counterbore. It checks the contact pressure against the Hertz formula for a cylinder on a flat edge."
+        + (!full && s.same_hole === false ? " The model numbers are for the default bolt, turn and steel; only the Hertz value follows your change. Run the full model." : "")));
+    } else if (res.screw && res.screw.error) S.appendChild(el("p", { class: "unk" }, "The sheet model of the bolt slot was not calculated: " + res.screw.error));
     drawHole(res);
     drawWiper(res);
   }

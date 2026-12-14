@@ -5,7 +5,7 @@
   "rollers": "Rollers",
   "carriage": "Carriage room",
   "wiper": "Wiper",
-  "screw": "Preload screw",
+  "screw": "Preload bolt",
   "model": "Model"
  },
  "params": [
@@ -261,40 +261,49 @@
    "cad": "felt_press"
   },
   {
-   "key": "hole_d",
+   "key": "bolt_turn",
    "group": "screw",
-   "label": "Preload hole in the strip",
+   "label": "Turn of the bolt from mid-stroke (0: offset across the strip, 90: end of the stroke)",
+   "unit": "deg",
+   "default": 90.0,
+   "min": 0,
+   "max": 180,
+   "step": 5,
+   "cad": null,
+   "feature": "not a CAD size: where the bolt stands when the pull is set. At 90 deg the head meets the middle of the straight slot side, the worst case"
+  },
+  {
+   "key": "head_d",
+   "group": "screw",
+   "label": "Head diameter of the eccentric bolt",
    "unit": "mm",
-   "default": 7.2,
+   "default": null,
    "min": 5,
    "max": 10,
-   "step": 0.1,
-   "cad": null,
-   "feature": "old countersunk design: the CAD parameter strip_preload_hole_d was removed on 2026-12-14. The strip now has a slot for the NBK SLEC-M4-B eccentric bolt, which is not in the tool yet (log 2026-12-14_eccentric-preload-bolt)"
+   "step": 0.5,
+   "cad": "preload_head_d"
   },
   {
-   "key": "cone_r",
+   "key": "head_e",
    "group": "screw",
-   "label": "Radius of the screw cone where it touches the strip",
+   "label": "Offset of the head from the screw axis",
    "unit": "mm",
-   "default": 2.5,
-   "min": 2,
-   "max": 4.4,
+   "default": null,
+   "min": 0.2,
+   "max": 1.0,
    "step": 0.05,
-   "cad": null,
-   "feature": "ISO 10642 M4 head; touches 2.5 mm outside the screw axis (log 2026-11-24)"
+   "cad": "preload_head_e"
   },
   {
-   "key": "bridge",
+   "key": "slot_gap",
    "group": "screw",
-   "label": "Strip left between the hole and the strip end",
+   "label": "Room between the head and the slot, each side along the strip",
    "unit": "mm",
-   "default": 4.75,
-   "min": 1,
-   "max": 15,
-   "step": 0.25,
-   "cad": null,
-   "feature": "preload_screw_x - strip_end_gap - cone radius"
+   "default": null,
+   "min": 0.05,
+   "max": 1.0,
+   "step": 0.05,
+   "cad": "strip_preload_slot_gap"
   },
   {
    "key": "gravity",

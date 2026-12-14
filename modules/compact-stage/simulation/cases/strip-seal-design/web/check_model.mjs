@@ -9,7 +9,7 @@ import vm from "node:vm";
 const here = new URL(".", import.meta.url);
 const ctx = vm.createContext({});
 ctx.window = ctx;
-for (const f of ["params.js", "surrogate_data.js", "model.js"]) {
+for (const f of ["params.js", "surrogate_data.js", "bolt_data.js", "model.js"]) {
   vm.runInContext(readFileSync(new URL(f, here), "utf8"), ctx, { filename: f });
 }
 const M = ctx.StripModel, D = ctx.STRIP_SURROGATE;
@@ -62,6 +62,16 @@ check("design file: strip thickness row points at strip_t", row && row.cad_param
 
 // 6. every published accuracy number exists
 check("accuracy table present", D.accuracy && D.accuracy.n_tests >= 20, String(D.accuracy && D.accuracy.n_tests));
+
+// 7. the preload bolt: the stored 3D run of the default design has a view, and the page marks
+// it as stored; with other inputs it says they differ (the page cannot run the 3D model)
+const s3 = base.screw3d, v3 = s3 && s3.view;
+check("preload bolt: stored 3D run with a view", !!(v3 && v3.xyz.length > 100 && v3.quads.length > 100 && v3.vm.length === v3.xyz.length
+  && v3.u_load.length === v3.xyz.length && v3.head && v3.support && v3.support.cbore.length > 10), v3 ? `${v3.xyz.length} nodes` : "none");
+check("preload bolt: stored run marked as such, same inputs at the default", s3 && s3.stored && s3.same_inputs === true);
+check("preload bolt: other inputs are said to differ", M.evaluate({ pull: 190 }).screw3d.same_inputs === false);
+check("preload bolt: sheet model numbers at the default", Number.isFinite(base.screw.plastic_strain_peak) && Number.isFinite(base.screw.hertz_pressure),
+  `${base.screw.plastic_strain_peak} ${base.screw.hertz_pressure}`);
 
 if (failed) { console.error(`${failed} check(s) failed`); process.exit(1); }
 console.log("all checks passed");

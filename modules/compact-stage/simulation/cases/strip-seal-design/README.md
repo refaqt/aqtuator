@@ -16,10 +16,10 @@ It answers these questions for a strip thickness, a pull and a place of the roll
 - **Wiper.** How far does the wiper at the carriage end push the strip down? The page shows the
   cross-section across the width, the wiper section free and pressed in, and a table per
   direction of travel, as the old wiper tool did.
-- **Preload screw.** Does the countersunk screw at the strip end deform the hole for good? The
-  page shows the hole in 3D, under load and after unloading. Since 2026-12-14 the CAD uses an
-  eccentric bolt (NBK SLEC-M4-B) in a slot instead. The tool still models the old countersunk
-  design, with a fixed 7.2 mm hole; the eccentric bolt is added later.
+- **Preload bolt.** Since 2026-12-14 an eccentric bolt (NBK SLEC-M4-B) in a slot of the strip
+  sets the pull. Does its head deform the slot for good? The page shows the strip end in 3D,
+  under load and after unloading. The web page shows one stored 3D run of the default design
+  and says so; the PC page runs it for your inputs.
 - **Forces.** A side drawing shows the rollers, carriage-top, carriage-bottom and the strip, with
   an arrow and a size for the force on each roller.
 
@@ -72,7 +72,7 @@ results from before the run. A stopped CalculiX run is not stored, so the next r
 again.
 
 The PC needs Python 3.10 or newer with `numpy` and `scipy` (the `.bat` file installs them when
-they are missing). The wiper and the preload hole also need Gmsh and CalculiX, which come with
+they are missing). The wiper and the preload bolt also need Gmsh and CalculiX, which come with
 FreeCAD 1.0. Without them, the page on the PC still runs the strip model and says what is missing.
 The `.bat` file is not tested on Windows yet.
 
@@ -124,14 +124,14 @@ limit of the strip passes except the room to carriage-top
 | `strip3d.py` | The strip in 3D: a thin sheet with large deflection, pulled over the roller sleeves, with contact to the carriage and the base, gravity and the magnets. Our own solver: about 3 to 4 minutes for a first run (the grid is finer at the sleeve ends since 2026-12-11), seconds for the next one |
 | `cad_faces.py`, `cad_faces.json` | Where the faces of carriage-top and carriage-bottom are really there, from the CAD (pockets, holes, the part under the strip edge) |
 | `life.py` | Fatigue of the strip (rainflow count, Goodman, Basquin) |
-| `screw3d.py` | The hole for the preload screw in 3D (see below). About 5 minutes the first time, then stored |
-| `screw_fe.py` | The hole for the preload screw as a sheet in 2D: contact model in CalculiX, steel with yield, load and unload. Kept as a check against the Hertz formula |
+| `screw3d.py` | The strip end at the eccentric preload bolt in 3D (see below). About 10 to 20 minutes the first time, then stored |
+| `screw_fe.py` | The same as a flat sheet in 2D: the head as a steel disk against the straight slot side, contact model in CalculiX, steel with yield, load and unload. About a minute. Kept as a check against the Hertz formula |
 | `wiper_fe.py`, `wiper_link.py`, `engine.py`, `couple.py`, `sections.py`, `materials.py` | The wiper cross-section in CalculiX and its push on the strip |
 | `figs.py` | The wiper figures (cross-section, section, push from above), moved here from the old wiper tool |
 | `progress.py` | The percent of a run and the place where Stop stops it |
 | `design.py` | All results and limits for one set of inputs; writes the design file |
 | `optimize.py` | The search behind the "Optimization" button |
-| `surrogate.py` | Runs the grid for the simplified model and writes `web/surrogate_data.js` |
+| `surrogate.py` | Runs the grid for the simplified model and writes `web/surrogate_data.js`; `python surrogate.py bolt` writes `web/bolt_data.js` (the sheet model on a grid of thickness and pull, and the stored 3D run of the default design) |
 | `checks.py` | Checks of the models (paper test, Hertz formula, grid size) |
 | `app.py`, `web/` | The page and its local server |
 
@@ -207,8 +207,8 @@ The new input `roller_edge_r` (rollers group) sets the edge radius of the sleeve
 
 - The "Check (slow)" button of the old wiper page: a CalculiX run of about 15 minutes of the
   whole wiper against the strip. Run `legacy/wiper-strip-deflection/` for it.
-- The simplified web model has no wiper figures and no 3D hole: the page says "run the full
-  model" there.
+- The simplified web model has no wiper figures. Its 3D bolt view is one stored run of the
+  default design: when your inputs differ, the page says so and asks for the full model.
 
 ## Refresh the simplified model
 
@@ -224,6 +224,15 @@ python surrogate.py export
 ```
 
 The first command takes about 2.5 hours with `--jobs 2` on four cores (8750 s on 2026-12-12).
+
+After a change to the preload bolt models or to the bolt and slot sizes:
+
+```bash
+python surrogate.py bolt --jobs 2
+```
+
+It runs the sheet model 24 times and the 3D model once for the default design, and writes
+`web/bolt_data.js`. It does not need the strip grid.
 
 ## Not confirmed
 
