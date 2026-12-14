@@ -24,7 +24,7 @@ import strip3d
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[4]
 CAD_PARAMS = ROOT / "modules/compact-stage/cad/params/default.csv"
-VERSION = "1.2"
+VERSION = "1.3"
 BEARINGS_PER_SLEEVE = 2      # each roller sleeve turns on two bearings (decision 2026-10-28)
 
 
@@ -110,7 +110,8 @@ def strip_cfg(p, case=None, grid_edge=None):
         "ceiling_z": p["ceiling_z"],
         "bottom_flat_z": p["bottom_flat_z"],
         "slope_deg": p["slope_deg"],
-        # the roller pockets move with the rollers
+        # the roller pockets move with the rollers; so does the end of the carriage-top slope,
+        # whose length in the CAD is the roller 2 place (case.toml, top_slope_end_x)
         "bottom_pocket_x": [x + dx2 for x in g["bottom_pocket_x"]],
         "roller_pocket_x": [x + p["r1_x"] - S["geometry"]["roller1_x"] for x in g["roller_pocket_x"]],
         # the optional middle sleeve of rollers 1 and 4: same sleeve, centred on the width
@@ -119,6 +120,8 @@ def strip_cfg(p, case=None, grid_edge=None):
         "roller_mid_pocket_y": [g["y_mid"] - p["roller_len"] / 2 - g["roller_mid_pocket_margin"],
                                 g["y_mid"] + p["roller_len"] / 2 + g["roller_mid_pocket_margin"]],
     })
+    if "top_slope_end_x" in g:
+        g["top_slope_end_x"] = S["geometry"]["top_slope_end_x"] + dx2
     return {"strip": {"t": p["t"], "E": float(mat["E"]), "nu": float(mat.get("nu", 0.3)), "pull_n": p["pull"]},
             "geometry": g,
             "options": {"carriage": bool(p["carriage"]), "base": True, "gravity": bool(p["gravity"]),
@@ -142,21 +145,21 @@ def strip_metrics(p, cfg, r):
     xd = xs[:, None] + u                         # where each node is along the travel
     ztop = zm + w + t / 2
     Y = ys + g["y_mid"]
-    tan = math.tan(math.radians(g["slope_deg"]))
     out = {}
-    # room to the carriage halves (even when the faces are switched off in the model)
-    zt = np.where(xd <= g["roller1_x"], g["top_under_z"],
-                  np.minimum(g["ceiling_z"], g["top_under_z"] + tan * (xd - g["roller1_x"])))
+    # room to the carriage halves (even when the faces are switched off in the model), only
+    # where the face is there in the CAD (strip3d.face_there)
+    zt, _ = strip3d.top_surface(g, xd)
     in_pocket_y = (Y > g["roller_pocket_y"][0]) & (Y < g["roller_pocket_y"][1])
     if g.get("roller_mid"):
         in_pocket_y |= (Y > g["roller_mid_pocket_y"][0]) & (Y < g["roller_mid_pocket_y"][1])
     in_top = (xd >= g["wiper_pocket_x"]) & ~((xd > g["roller_pocket_x"][0]) & (xd < g["roller_pocket_x"][1]) &
-                                             in_pocket_y[None, :])
+                                             in_pocket_y[None, :]) & strip3d.face_there(g, "top", xd, Y[None, :])
     gap_top = np.where(in_top, zt - ztop, np.inf)
-    zb = np.minimum(g["bottom_flat_z"], g["bottom_slope_z0"] + tan * (xd - g["bottom_slope_x0"]))
+    zb, _ = strip3d.bottom_surface(g, xd)
     in_bot = (xd >= g["carriage_bottom_x0"]) & (Y[None, :] <= g["bottom_y_max"]) & \
         ~((xd > g["bottom_pocket_x"][0]) & (xd < g["bottom_pocket_x"][1]) &
-          (Y[None, :] > g["bottom_pocket_y"][0]) & (Y[None, :] < g["bottom_pocket_y"][1]))
+          (Y[None, :] > g["bottom_pocket_y"][0]) & (Y[None, :] < g["bottom_pocket_y"][1])) & \
+        strip3d.face_there(g, "bottom", xd, Y[None, :])
     gap_bot = np.where(in_bot, (ztop - t) - zb, np.inf)
     for name, gp in (("top", gap_top), ("bottom", gap_bot)):
         i, j = np.unravel_index(int(np.argmin(gp)), gp.shape)

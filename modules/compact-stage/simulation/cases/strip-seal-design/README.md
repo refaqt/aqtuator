@@ -23,6 +23,28 @@ It answers these questions for a strip thickness, a pull and a place of the roll
 
 The default is the current design, but with a 0.25 mm strip (the CAD has 0.15 mm).
 
+### The carriage faces (since 2026-12-14)
+
+The strip touches carriage-top and carriage-bottom as the CAD of 2026-12-14 has them, after the
+linear motor went 3 mm lower ([log](../../../../../docs/log/2026-12-14_magnet-tracks-and-forcer-lower.md)):
+
+- **Carriage-bottom.** Its slopes are 3 mm lower, at the same angle (19.44°). The slope now
+  reaches the top face (z 51.5) at 42.5 mm from the end of carriage-bottom (x 57.5), just behind
+  the pocket of rollers 2.
+- **Carriage-top.** Flat (z 40.5) to roller 1, then the 19.44° slope, which ends at x 40.5 with a
+  step straight up to the ceiling (z 53.5). Before, the model ran the slope on up to the ceiling.
+  In the CAD the slope length is the roller 2 place, so the step moves with rollers 2 and 3.
+- **Pockets and holes.** Both faces have pockets and holes under the strip: cable slots, the
+  cooling pocket, axle and screw holes. Carriage-bottom also reaches under the strip edge
+  (y 190 to 197.8), which the model left out before. `cad_faces.json` marks, on a 0.5 mm grid,
+  where each face is really there; the strip only touches a face there, and the room to a face is
+  only measured there. The cooling block counts as part of carriage-bottom (its top is at z 51.4,
+  0.1 mm under the top face). The roller pockets move with the rollers, as before.
+
+`cad_faces.py` makes the map from the CAD (`freecadcmd cad_faces.py`, about 10 minutes). Run it
+again after a change to carriage-top or carriage-bottom. The assembly STEP leaves carriage-top out,
+so the script reads `carriage-top.FCStd` and places it as the assembly fingerprint says.
+
 ## Three ways to use it
 
 | Way | How | Model |
@@ -93,6 +115,7 @@ limit of the strip passes except the room to carriage-top
 | File | What it does |
 | --- | --- |
 | `strip3d.py` | The strip in 3D: a thin sheet with large deflection, pulled over the roller sleeves, with contact to the carriage and the base, gravity and the magnets. Our own solver: about 3 to 4 minutes for a first run (the grid is finer at the sleeve ends since 2026-12-11), seconds for the next one |
+| `cad_faces.py`, `cad_faces.json` | Where the faces of carriage-top and carriage-bottom are really there, from the CAD (pockets, holes, the part under the strip edge) |
 | `life.py` | Fatigue of the strip (rainflow count, Goodman, Basquin) |
 | `screw3d.py` | The hole for the preload screw in 3D (see below). About 5 minutes the first time, then stored |
 | `screw_fe.py` | The hole for the preload screw as a sheet in 2D: contact model in CalculiX, steel with yield, load and unload. Kept as a check against the Hertz formula |
@@ -181,6 +204,10 @@ The new input `roller_edge_r` (rollers group) sets the edge radius of the sleeve
   model" there.
 
 ## Refresh the simplified model
+
+**Out of date since 2026-12-14:** the grid of the web page was built with the old carriage faces
+(the slope of carriage-bottom 3 mm higher, no pockets). Until it is built again, the web page
+gives results for the old carriage. Use the page on the PC.
 
 After a change to a model or to the geometry in `case.toml`:
 
