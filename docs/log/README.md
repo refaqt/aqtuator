@@ -272,4 +272,5 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-12 | [Seal strip with a middle roller at rollers 1 and 4: the bump is gone, but the strip still touches the ceiling of carriage-top](2026-12-12_middle-roller-strip-optimization.md) | engineering, simulation, software |  |
 | 2026-12-13 | [Seal strip 0.15 mm with a middle roller: every strip limit passes except the room to carriage-top](2026-12-13_middle-roller-strip-optimization-t0.15.md) | engineering, simulation |  |
 | 2026-12-14 | [Compact stage: magnet tracks and forcer 3 mm lower](2026-12-14_magnet-tracks-and-forcer-lower.md) | engineering, cad | 2 |
+| 2026-12-14 | [A middle seal strip roller at each end of carriage-top](2026-12-14_middle-roller-in-carriage-top.md) | engineering, cad | 1 |
 | 2026-12-14 | [Drive electronics: a cabinet for up to three drives](2026-12-14_drive-electronics-cabinet.md) | engineering, hardware | 0 |

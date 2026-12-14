@@ -39,7 +39,7 @@
 // forcer (the coil part of the motor) are in this file, with their
 // interfaces to carriage-bottom. The linear encoder is in this file too: the
 // read head on carriage-bottom, the scale on the base.
-// The eight seal strip rollers are in this file, with their interface to
+// The ten seal strip rollers are in this file, with their interface to
 // the carriage halves. Each roller is an assembly of standard parts and one
 // sleeve we make. See docs/decisions/2026-10-28_seal-strip-rollers-on-flanged-ball-bearings.md.
 // Not modelled yet: the screws, and the interface between a roller and the
@@ -82,7 +82,7 @@ package CompactStage {
         attribute screwCount : Natural = 12;
     }
 
-    port def CarriageMountInterface_v1 {
+    port def CarriageMountInterface_v2 {
         doc /*
          * The top face of carriage-top, where the load screws onto the
          * stage. The screw holes follow the grid of STG-14.
@@ -97,11 +97,12 @@ package CompactStage {
          * The inner rows are 20 mm inside the outer rows.
          *
          * Thread depths, limited by the pockets underneath:
-         * - outer rows, y = 0: 10 mm of thread (13 mm drill).
-         * - outer rows, corners: 6 mm of thread (7 mm drill), because the
-         *   roller pockets leave 8.5 mm of material.
-         * - inner rows: 9 mm of thread (11 mm drill), because a recess in
-         *   the bottom face leaves 14 mm of material.
+         * - outer rows, all three holes: 6.5 mm of thread (7.5 mm drill),
+         *   because the roller pockets leave 8.5 mm of material. Since
+         *   version 2 the middle roller pocket lies under the holes at
+         *   y = 0 too. In version 1 these two holes had 10 mm of thread.
+         * - inner rows: 10 mm of thread (11 mm drill), because a recess in
+         *   the bottom face leaves 14 mm of material. Version 1: 9 mm.
          * Use M5 screws that reach no deeper than the thread.
          *
          * The middle of the top face has a 0.5 mm recess, 150 mm by
@@ -1035,12 +1036,16 @@ package CompactStage {
          * CAD: cad/parts/carriage-top/.
          */
         attribute material : String = "EN AW-7075 aluminium"; // Niels Bosmans 2026-12-14, chosen for its strength
-        port loadMount : CarriageMountInterface_v1;
+        port loadMount : CarriageMountInterface_v2;
         port carriageJoint : ~CarriageJointInterface_v1;
         port rollerAStart : RollerMountInterface_v1;
         port rollerBStart : RollerMountInterface_v1;
         port rollerAEnd : RollerMountInterface_v1;
         port rollerBEnd : RollerMountInterface_v1;
+        // The middle rollers of rollers 1 and 4, on the centre line of the
+        // width (log 2026-12-14_middle-roller-in-carriage-top).
+        port rollerMidStart : RollerMountInterface_v1;
+        port rollerMidEnd : RollerMountInterface_v1;
         port wiperStart : EndWiperInterface_v1;
         port wiperEnd : EndWiperInterface_v1;
     }
@@ -1144,6 +1149,8 @@ package CompactStage {
         part rollerTopBStart : SealRoller;
         part rollerTopAEnd : SealRoller;
         part rollerTopBEnd : SealRoller;
+        part rollerTopMidStart : SealRoller;
+        part rollerTopMidEnd : SealRoller;
         part coolingBlock : CoolingBlock;
         part motorCableClamp : CableClamp;
         part readHeadCableClamp : CableClamp;
@@ -1166,7 +1173,7 @@ package CompactStage {
 
         // Interfaces of the whole stage
         port machineMount : BaseMountInterface_v1;
-        port loadMount : CarriageMountInterface_v1;
+        port loadMount : CarriageMountInterface_v2;
         bind machineMount = base.machineMount;
         bind loadMount = carriageTop.loadMount;
         // Electrical interfaces of the whole stage: the two plugs
@@ -1238,7 +1245,7 @@ package CompactStage {
         connect base.damperAEndStop to damperAEnd.stop;
         connect base.damperBEndStop to damperBEnd.stop;
 
-        // RollerMount: four seal strip rollers in each carriage half
+        // RollerMount: four seal strip rollers in carriage-bottom, six in carriage-top
         connect carriageBottom.rollerAStart to rollerBottomAStart.axle;
         connect carriageBottom.rollerBStart to rollerBottomBStart.axle;
         connect carriageBottom.rollerAEnd to rollerBottomAEnd.axle;
@@ -1247,6 +1254,8 @@ package CompactStage {
         connect carriageTop.rollerBStart to rollerTopBStart.axle;
         connect carriageTop.rollerAEnd to rollerTopAEnd.axle;
         connect carriageTop.rollerBEnd to rollerTopBEnd.axle;
+        connect carriageTop.rollerMidStart to rollerTopMidStart.axle;
+        connect carriageTop.rollerMidEnd to rollerTopMidEnd.axle;
 
         // EndWiper: brass scraper, printed spacer and felt at each carriage-top end
         connect carriageTop.wiperStart to scraperStart.carriageTop;
