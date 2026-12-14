@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
 # Cabinet of the drive electronics: 230 VAC to up to three Inovance SV680NS5R5I-GINT drives, with an
-# IEC inlet, one fuse, EMC filter and contactor per drive, a 24 V DC supply, and an emergency stop
+# IEC inlet with a switch, one fuse, EMC filter and contactor per drive, a 24 V DC supply, and an emergency stop
 # through a safety relay on STO1 and STO2 of every drive. Drive 1 is fitted now; drives 2 and 3 have
 # their place and their wires here, and are fitted later.
 # This is a wiring list drawn with WireViz, not an IEC 60617 schematic. Render with ../../render.py.
@@ -14,8 +14,10 @@
 #   input surge current, 9.325 A (p. 1395).
 # - Contactor Schneider LC1D09 per S5R5 on single-phase 200 V (Table 23-3, p. 1525). Inovance
 #   asks for a contactor so the main circuit can be switched off on its own (p. 94).
-# - EMC filter Schaffner FN2090-8-06 per drive (Table 23-9, p. 1531). One filter for several
-#   drives is allowed only on three-phase supplies (section 23.2.8.2, p. 1533).
+# - EMC filter Schaffner FN2090-8-06 per drive (Table 23-9, p. 1531). We use FN2090-10-06: the
+#   Schaffner FN2090 data sheet (2016, p. 2 and p. 4) gives it the same filter values and the same
+#   case, rated 10 A at 40 degC. Keep the air in the cabinet at or below 40 degC. One filter for
+#   several drives is allowed only on three-phase supplies (section 23.2.8.2, p. 1533).
 # - Continuous input current 7.9 A rms per S5R5 at rated output (p. 1395).
 # - CN6 (STO): 1 COM- (STO reference ground), 2 internal 24 V, 3 STO1, 4 STO2. The two inputs are
 #   isolated (p. 126). STO wires 0.3 to 0.8 mm2, at most 30 m to the safety switch (p. 127).
@@ -23,13 +25,17 @@
 # - CN5 (USB-C, commissioning): shielded USB-C cable with a ferrite ring, at most 3 m. If the PC
 #   has too few ports, use a USB hub with its own power supply (p. 125).
 #
-# Our choices, not from a data sheet: the IEC inlet with switch and fuse; a 2-pole fuse holder
-# per drive; contactor coils at 24 V DC; one safety relay with three safety NO contacts
+# Our choices, not from a data sheet: the IEC inlet with a 2-pole switch and no fuse (no inlet
+# with switch and fuse was found, 2026-12-14); a 2-pole fuse holder per drive and one, F2, for
+# the 24 V supply (L and N both fused: a Schuko plug can go in either way round); contactor coils at 24 V DC; one safety relay with three safety NO contacts
 # (STO1 of all drives, STO2 of all drives, contactor coils) and a monitored reset; the NC mirror
 # contacts of the contactors in the reset loop; COM- of CN6 on the 0 V of the 24 V supply;
-# one USB-C feed-through X3 and a USB hub A2 on 24 V, so every drive is set up with the door shut.
+# one feed-through X3 (USB-C outside, USB-A inside) and a USB hub A2 on 24 V, so every drive is
+# set up with the door shut.
 # The terminal names of K2 (A1, A2, S11 ... S34, 13 ... 34) are the usual ones of two-channel
-# emergency stop relays. Take the real names from the chosen relay's data sheet.
+# emergency stop relays. Take the real names from the chosen relay's data sheet. Do not order the
+# relay before Inovance gives the STO input current: each safety contact must carry at least the
+# relay's minimum contact load (decision of 2026-12-14).
 # Wire colours (IEC 60204-1): BN L, BU N, GNYE PE, BU dark blue for +24 V DC control,
 # BUWH dark blue/white for 0 V.
 # The performance level of the stop is not calculated (EN ISO 13849-1): until then it is a bench
@@ -38,19 +44,24 @@
 metadata:
   title: Cabinet, 230 VAC to up to three SV680N drives
   pn: drive-electronics/cabinet
-  description: IEC inlet with switch, fuse, EMC filter and contactor per drive, 24 V supply, emergency stop through a safety relay on STO, one USB-C port and a USB hub
+  description: IEC inlet with switch; fuse, EMC filter and contactor per drive; fused 24 V supply; emergency stop through a safety relay on STO, one USB-C port and a USB hub
 
 connectors:
   X0:
-    type: IEC inlet C20 with switch and fuse, on the side wall
+    type: IEC inlet C20 with a 2-pole switch, no fuse, on the side wall (Schurter EC11)
     pins: [L, N, PE]
-    notes: Rated 16 A. Three drives at rated output draw 23.7 A (p. 1395). Measure drive 1 first.
+    notes: C20 is 16 A at most; the EC11 rating is not confirmed yet. Three drives at rated output draw 23.7 A (p. 1395). Measure drive 1 first. The wires up to the fuses are protected only by the circuit breaker of the socket circuit.
   X1:
     type: Distribution terminals L and N
     pins: [L, N]
   PE:
     type: PE bar of the cabinet
     pins: [mains, G1, Z11, Z12, Z13, A11, A12, A13, shield rail]
+  F2:
+    type: Fuse holder, 2 poles, fuses for the 24 V power supply
+    pins: [1, 2, 3, 4]
+    pinlabels: [L in, L out, N in, N out]
+    notes: Fuse value from the G1 data sheet (input current and inrush). Not chosen.
   G1:
     type: 24 V DC power supply, DIN rail
     pins: [L, N, PE, +, '-']
@@ -70,20 +81,21 @@ connectors:
     pinlabels: [+24 V, 0 V, ch 1 out, ch 1 in, ch 2 out, ch 2 in, reset out, reset in, STO1 feed, STO1, STO2 feed, STO2, coil feed, coils]
     notes: Terminal names to be taken from the chosen relay.
   X3:
-    type: USB-C feed-through, left side wall, with a cap
+    type: USB feed-through, left side wall, USB-C socket outside, USB-A socket inside, with a cap
     pins: [outside, inside]
-    notes: Metal body on the earthed wall. The laptop cable plugs in outside, at most 3 m.
+    pinlabels: [USB-C, USB-A]
+    notes: The laptop cable plugs in outside, at most 3 m. Metal body and cap not confirmed.
   A2:
     type: USB hub with its own 24 V supply, DIN rail
     pins: [+24V, 0V, UP, DN1, DN2, DN3]
     pinlabels: [supply, supply, to X3, drive 1, drive 2, drive 3]
-    notes: Port and terminal names to be taken from the chosen hub.
+    notes: Port and terminal names to be taken from the chosen hub. The hub found has a USB-B input and USB-A outputs.
   F11:
     type: Fuse holder, 2 poles, 12 A fuses, drive 1
     pins: [1, 2, 3, 4]
     pinlabels: [L in, L out, N in, N out]
   Z11:
-    type: EMC filter Schaffner FN2090-8-06, drive 1
+    type: EMC filter Schaffner FN2090-10-06, drive 1
     pins: [L, N, PE, L', N']
     pinlabels: [line, line, earth, load, load]
     notes: On the bare mounting plate next to its drive; short wires to the drive.
@@ -107,7 +119,7 @@ connectors:
     pins: [1, 2, 3, 4]
     pinlabels: [L in, L out, N in, N out]
   Z12:
-    type: EMC filter Schaffner FN2090-8-06, drive 2
+    type: EMC filter Schaffner FN2090-10-06, drive 2
     pins: [L, N, PE, L', N']
     pinlabels: [line, line, earth, load, load]
     notes: On the bare mounting plate next to its drive; short wires to the drive.
@@ -131,7 +143,7 @@ connectors:
     pins: [1, 2, 3, 4]
     pinlabels: [L in, L out, N in, N out]
   Z13:
-    type: EMC filter Schaffner FN2090-8-06, drive 3
+    type: EMC filter Schaffner FN2090-10-06, drive 3
     pins: [L, N, PE, L', N']
     pinlabels: [line, line, earth, load, load]
     notes: On the bare mounting plate next to its drive; short wires to the drive.
@@ -161,7 +173,14 @@ cables:
     notes: Size for the 16 A inlet fuse; check against IEC 60204-1.
   W02:
     category: bundle
-    type: 24 V power supply, mains side
+    type: Distribution terminals to the fuse of the 24 V power supply
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 1.5 mm2
+    notes: Before the fuse, so the same size as W01.
+  W09:
+    category: bundle
+    type: 24 V power supply, mains side, after its fuse
     colors: [BN, BU, GNYE]
     wirelabels: [L, N, PE]
     gauge: 0.75 mm2
@@ -198,7 +217,7 @@ cables:
     wirelabels: [+24 V, 0 V]
     gauge: 0.5 mm2
   W08:
-    type: USB-C cable, shielded, with a ferrite ring, feed-through to hub
+    type: USB cable, USB-A plug to the plug of the hub input (USB-B on the hub found), shielded, feed-through to hub
     colors: [BK]
     wirelabels: [USB]
     notes: Short. Laptop cable plus this cable at most 3 m until checked (p. 125).
@@ -353,9 +372,12 @@ connections:
     - PE: [mains]
   - - X1: [L, N]
     - W02: [1, 2]
+    - F2: [1, 3]
+  - - F2: [2, 4]
+    - W09: [1, 2]
     - G1: [L, N]
   - - G1: [PE]
-    - W02: [3]
+    - W09: [3]
     - PE: [G1]
   - - G1: [+, '-']
     - W03: [1, 2]

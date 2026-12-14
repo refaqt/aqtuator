@@ -18,8 +18,10 @@ USB hub has a USB-B input while the wall port is USB-C.
 
 ## What you need to do
 
-Answer the six decisions below. Then send the data sheet and the STEP file of each part you buy,
-so it can be added to refaqt/stoq.
+The six decisions below were answered the same day (see "Answers"). Two points still need you:
+open the Conrad pages of the reset button and the USB feed-through (Conrad blocks automated
+reading), and ask Inovance for the STO input current. Then send the data sheet and the STEP file
+of each part you buy, so it can be added to refaqt/stoq.
 
 ### Where to buy each part
 
@@ -40,11 +42,12 @@ from search results: check stock when you order.
 | K2 | Safety relay Pilz PNOZ s4 24 V DC 3n/o 1n/c (750104) | Conrad | 2182829 | Exact |
 | G1 | 24 V supply Mean Well HDR-60-24 | Conrad | 1894079 | Exact |
 | S1 | E-stop Schneider XB5AS8444 (2 NC, Ø40, turn to release) | Conrad | search XB5AS8444 | Exact. The yellow background label is sold apart: not found yet |
-| S2 | Reset button Schneider XB5AA61 (blue, 1 NO) | RS | 815-4124 | Exact. Not at Conrad; Farnell has the data sheet, no order number found |
+| S2 | Reset button Schneider XB5AA61 (blue, 1 NO) | RS | 815-4124 | Exact. Not at Conrad; Farnell has the data sheet, no order number found. Not chosen: see answer 5 |
+| S2 | Reset button Schneider XB4BW36B5 (blue, lit) | Conrad | 446689 | Alternative (answer 5). Contacts and lamp voltage not confirmed: open the page |
 | X1 | Terminal Phoenix PT 4 (3211757) | Conrad | 734297 | Exact |
 | X2 | Terminal Phoenix PT 4 BU (3211760) | Conrad | search 3211760 | Exact |
 | PE | Terminal Phoenix PT 4-PE (3211766) | Conrad | 734378 | Exact |
-| | Bridges FBS | Conrad or Farnell | FBS 50-6 (Conrad 565955, pack of 10) or FBS 10-6 (Farnell 2068553) | Decision 6 |
+| | Bridges FBS 50-6, cut to length | Conrad | 565955 (pack of 10) | Answer 6. Phoenix allows cutting: not confirmed (its site blocks automated reading) |
 | | End clamp E/NS 35 N | Farnell | 2450568 | Not at Conrad |
 | | End cover D-ST 4 | RS | 4580897 | Not at Conrad |
 | — | Shield clamps SK 14 and SK 8 | Conrad | 740532, 740513 | Exact |
@@ -53,7 +56,8 @@ from search results: check stock when you order.
 | — | Fan Rittal SK 3237.100 and outlet filter SK 3237.200 (option) | Conrad | 521041, 2201166 | Exact |
 | — | Wire HELU H07V-K and H05V-K; LAPP 0.75 mm² dark blue and dark blue/white | Conrad | by the metre | 4 mm² green-yellow only on 100 m reels |
 | — | Ferrule boxes Phoenix 3202960 and 3202973 | Conrad | search the Phoenix number | Exact |
-| X3 | USB-C feed-through Cliff CP30211M with cover CP30295 | Farnell | search CP30211M | Not at Conrad |
+| X3 | USB feed-through TRU COMPONENTS TC-9534340, USB-C outside, USB-A inside, panel 1 to 10 mm | Conrad | 2383585 | Answer 3. From a search result only: open the page, check the cap and a metal body |
+| — | USB-A to USB-B cable, short, shielded (X3 to hub) | Conrad | not searched yet | Answer 3 |
 | A2 | USB hub Exsys EX-1596HMVS | Conrad | 3796907 | Input is USB-B (decision 3) |
 | — | Hub-to-drive cable StarTech USB2AC50CM and a clip-on ferrite | RS | 1863179 | Alternative: no shielded cable with a built-in ferrite found |
 
@@ -75,6 +79,23 @@ from search results: check stock when you order.
 6. **Terminal bridges.** Cut a Conrad FBS 50-6 to length (not confirmed that Phoenix allows this),
    or buy FBS 10-6 from Farnell.
 
+### Answers (Niels, 2026-12-14)
+
+1. **EMC filter:** FN2090-10-06 from Conrad.
+2. **Inlet:** Schurter EC11 from RS, without a fuse. The 24 V supply G1 gets its own 2-pole fuse
+   holder F2, the same type as the drive fuses. Its fuse value comes from the HDR-60 data sheet.
+3. **USB:** look for a USB-A to USB-C way. Found at Conrad: a feed-through with USB-C outside and
+   USB-A inside (TC-9534340). Inside, a short USB-A to USB-B cable goes to the hub. So the Cliff
+   feed-through from Farnell is no longer needed.
+4. **Safety relay and STO:** ask Inovance for the STO input current. Do not order the relay before
+   the answer.
+5. **Reset button:** look at Conrad first. No exact blue 22 mm 1 NO button was found there. The
+   nearest is XB4BW36B5 (lit, blue). If its page shows 1 NO, take it; else buy XB5AA61 at RS.
+6. **Terminal bridges:** cut a Conrad FBS 50-6 to length.
+
+The wiring file, the tests, the bill of materials, the system model and the module README follow
+these answers.
+
 ## How it was checked
 
 - Shop numbers come from searches restricted to each shop's site. Conrad pages could not be
@@ -83,6 +104,8 @@ from search results: check stock when you order.
   page 2, and dimensions, page 4).
 - Ratings of the other parts are not yet checked against their data sheets. That happens when
   each part is added to refaqt/stoq.
+- The USB feed-through and the reset button at Conrad come from searches restricted to conrad.be.
+  Their pages were not opened.
 
 <details>
 <summary>Technical notes</summary>

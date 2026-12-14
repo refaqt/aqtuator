@@ -19,11 +19,11 @@ pages. Before 2026-12-14 this module was named `drive-wiring`.
 ```mermaid
 flowchart LR
     subgraph cabinet["Cabinet (room for 3 drives)"]
-        X0["X0 IEC inlet C20<br/>switch and fuse"] --> X1["X1 L/N terminals"]
+        X0["X0 IEC inlet C20<br/>2-pole switch, no fuse"] --> X1["X1 L/N terminals"]
         X1 --> F1n["F11..F13 fuse 12 A<br/>one per drive"]
-        F1n --> Z1n["Z11..Z13 EMC filter<br/>FN2090-8-06"]
+        F1n --> Z1n["Z11..Z13 EMC filter<br/>FN2090-10-06"]
         Z1n --> K1n["K11..K13 contactor<br/>LC1D09, 24 V DC coil"]
-        X1 --> G1["G1 24 V DC supply"]
+        X1 --> F2["F2 fuse"] --> G1["G1 24 V DC supply"]
         S1["S1 emergency stop<br/>2 NC"] -. "2 channels" .-> K2["K2 safety relay"]
         S2["S2 reset, blue"] -. "reset loop" .-> K2
         G1 -.-> K2
@@ -53,9 +53,9 @@ flowchart LR
     MK21 -- "-W2 PTC pair" --> CN8
     RSF -- "-W3 feedback cable" --> CN7
     LAM -- "-W4 adapter, into -W3" --> CN7
-    PC["Windows laptop<br/>InoDriverShop"] -- "USB-C, max 3 m" --> X3["X3 USB-C<br/>feed-through"]
-    X3 --> HUB["A2 USB hub<br/>own 24 V supply"]
-    HUB -- "USB-C, short" --> CN5
+    PC["Windows laptop<br/>InoDriverShop"] -- "USB-C, max 3 m" --> X3["X3 feed-through<br/>USB-C out, USB-A in"]
+    X3 -- "USB-A to hub input" --> HUB["A2 USB hub<br/>own 24 V supply"]
+    HUB -- "USB-A to USB-C, short" --> CN5
     MASTER["EtherCAT master"] -- "Cat 5e shielded" --> CN3
     drive --- PEbar
 ```
@@ -70,8 +70,10 @@ Decision: [one DIN-rail cabinet for up to three drives](../../../../docs/decisio
   entry frame** in the bottom face (icotek KEL type). The cables keep their plugs and plug straight
   into the drive. You unplug a stage at its own plugs (9W4 and 15-pin D-sub). Grommets for
   drives 2 and 3 stay closed until those drives come. The EtherCAT cable in also uses the frame.
-- **Mains:** an **IEC inlet C20 with a switch and a fuse** on the left side wall. Switch it off
-  and pull the cord to make the cabinet dead.
+- **Mains:** an **IEC inlet C20 with a 2-pole switch** on the left side wall. It has no fuse: no
+  inlet with switch and fuse was found (2026-12-14). So every branch inside has its own 2-pole
+  fuse: F11 to F13 for the drives, F2 for the 24 V supply. Switch it off and pull the cord to
+  make the cabinet dead.
 - **Stop:** an **emergency stop button** (red on yellow, 2 NC) and a **blue reset button** on the
   door. They go to a **safety relay** K2. Its three safety contacts switch STO1 of all drives,
   STO2 of all drives, and the coils of the three main contactors. The contactors' NC mirror
@@ -79,10 +81,12 @@ Decision: [one DIN-rail cabinet for up to three drives](../../../../docs/decisio
 - **Per drive:** a 2-pole fuse holder with 12 A fuses, its own EMC filter and its own contactor,
   as the Inovance User Guide asks for one S5R5 on single phase (p. 1523, 1525, 1531). One shared
   filter is allowed only on three-phase supplies (p. 1533).
-- **24 V DC:** a DIN-rail supply G1 feeds K2, the contactor coils, the STO inputs and the USB
+- **24 V DC:** a DIN-rail supply G1, behind its own fuse F2, feeds K2, the contactor coils, the STO inputs and the USB
   hub. The drive's own 24 V on CN6 pin 2 is not used.
-- **USB for InoDriverShop:** one USB-C feed-through X3 in the left side wall, with a cap. Inside,
-  a USB hub A2 with its own 24 V supply has one short USB-C cable to CN5 of each drive. You set
+- **USB for InoDriverShop:** one feed-through X3 in the left side wall, with a cap: USB-C
+  outside for the laptop, USB-A inside. A short cable goes from its USB-A side to the input of a
+  USB hub A2 with its own 24 V supply (the hub found has a USB-B input). The hub has one short
+  USB-A to USB-C cable to CN5 of each drive. You set
   up every drive with the door closed. The User Guide asks for a hub with its own power supply
   when the PC has too few ports, and for shielded USB-C cables with a ferrite ring, at most 3 m
   (p. 125).
@@ -108,7 +112,7 @@ A first sketch, to change once the parts are chosen. Sizes in mm.
  left wall: X0 IEC inlet, X3 USB-C                             right wall: fan outlet (if needed)
  +--------------------------------------------------------------------------------+
  | cable duct 40                                                                  |
- | DIN rail: X1 | F11 K11 | F12 K12 | F13 K13 | G1 | K2 | X2 | A2 | PE               |  about 90
+ | DIN rail: X1 | F11 K11 | F12 K12 | F13 K13 | F2 G1 | K2 | X2 | A2 | PE            |  about 90
  | cable duct 40                                                                  |
  |                          80 free above the drives                              |
  | +------+ +------+ +------+   Z11                                              |
@@ -139,18 +143,20 @@ the Inovance manual are marked "named".
 | | Enclosure, steel, wall mount, with door and mounting plate | schakelkast staal montageplaat | Inside about 500 × 600 × 300 mm; usable depth from plate to door at least 250 mm; IP54 or better; bare (zinc-plated) steel mounting plate; bottom plate we can cut | 1 |
 | | DIN rail | DIN-rail 35 mm | TS 35 × 7.5, steel, slotted | 1 |
 | | Cable duct with cover | kabelgoot bedradingskanaal | Slotted, about 40 wide × 60 high | 3 m |
-| X0 | IEC inlet with switch and fuse | apparaatstekker C20 schakelaar zekering | C20, 16 A 250 VAC, 2-pole switch, fuse holder; panel mount | 1 |
+| X0 | IEC inlet with switch, no fuse (chosen: Schurter EC11) | apparaatstekker C20 schakelaar | C20, 16 A 250 VAC, 2-pole switch; panel mount | 1 |
 | | Mains cord | netsnoer C19 | C19 to Schuko (CEE 7/7), 3 × 1.5 mm², 16 A | 1 |
 | X1 | Distribution terminals L, N | doorgangsklem verdeelklem | Push-in or screw, 2.5 mm² or more, 16 A, with jumpers | 1 set |
 | F11..F13 | Fuse holder, 2-pole, and fuses | zekeringhouder 10x38 2-polig | 12 A fuses; check I²t against 9.325 A surge (User Guide p. 1523) | 1 (3) |
-| Z11..Z13 | EMC filter, named | Schaffner FN2090-8-06 | The named part, or one with the same data | 1 (3) |
+| F2 | Fuse holder, 2-pole, and fuses for G1 | zekeringhouder 10x38 2-polig | Same holder as F11; fuse value from the G1 data sheet (input current and inrush) | 1 |
+| Z11..Z13 | EMC filter (chosen: FN2090-10-06) | Schaffner FN2090-10-06 | Same filter values and case as the named FN2090-8-06 (Schaffner data sheet 2016, p. 2 and 4); 10 A at 40 °C | 1 (3) |
 | K11..K13 | Contactor, named | Schneider LC1D09 24V DC | LC1D09 with 24 V DC coil; 1 NC auxiliary that is a mirror contact (check in the data sheet) | 1 (3) |
-| K2 | Safety relay | veiligheidsrelais noodstop 24 V | 24 V DC; two-channel emergency stop input with cross-fault detection; monitored manual reset; feedback loop; at least 3 safety NO contacts; contacts that switch the small current of STO inputs (check the minimum load); PL e or SIL 3 | 1 |
+| K2 | Safety relay | veiligheidsrelais noodstop 24 V | 24 V DC; two-channel emergency stop input with cross-fault detection; monitored manual reset; feedback loop; at least 3 safety NO contacts; contacts that switch the small current of STO inputs (check the minimum load; the STO input current is asked of Inovance: do not order before the answer); PL e or SIL 3 | 1 |
 | G1 | 24 V DC power supply, DIN rail | voeding 24V DIN-rail | 24 V DC, about 60 W (check the sum of the coils, K2, the USB hub and a fan) | 1 |
 | X2 | 24 V and 0 V terminals | rijgklem | 0.5 to 2.5 mm², blue colours | 1 set |
-| X3 | USB-C feed-through for the wall | USB-C inbouwdoorvoer paneel | USB-C socket on both sides, panel mount with a cap, metal body that we can earth; USB 2.0 is enough | 1 |
+| X3 | USB feed-through for the wall | USB-C inbouwdoorvoer USB-A | USB-C socket outside, USB-A socket inside, panel mount with a cap, metal body that we can earth; USB 2.0 is enough | 1 |
 | A2 | USB hub with its own power supply | USB hub DIN-rail 24V | At least 3 downstream ports (one per drive); supplied from 24 V DC, best on a DIN rail; USB 2.0 or better | 1 |
-| | USB-C cables, hub to drive | USB-C kabel afgeschermd ferriet | Shielded, with a ferrite ring, short (about 0.5 m); the hub side fits the hub's ports | 1 (3) |
+| | USB cable, feed-through to hub | USB-A naar USB-B kabel | Shielded, short (about 0.3 m); USB-A plug, the other end fits the hub input | 1 |
+| | USB cables, hub to drive | USB-A naar USB-C kabel afgeschermd ferriet | Shielded, with a ferrite ring (clip-on is fine), short (about 0.5 m); the hub side fits the hub's ports | 1 (3) |
 | S1 | Emergency stop button | noodstop 22 mm | 22 mm hole, red mushroom on yellow, 2 NC with positive opening, twist to release | 1 |
 | S2 | Reset button | drukknop blauw 22 mm | 22 mm hole, blue, 1 NO | 1 |
 | PE | PE bar or PE terminals | aardklem PE rail | At least 9 points; 4 mm² for each drive | 1 |
@@ -257,6 +263,10 @@ Check the current edition of each standard before you cite it in a technical fil
 - Colours of LAPP 0035802: DIN 47100 is assumed, not confirmed in the LAPP data sheet.
 - LAMOTION CRC inverted or not, and the encoder read rate of the drive (see the table above).
 - The fuse: check its I²t against the input surge current (User Guide p. 1523, p. 1395).
+- The fuse F2 of the 24 V supply: take its value from the G1 data sheet.
+- The wires and terminals from the inlet to the fuses (W01, W02, X1) are protected only by the
+  circuit breaker of the socket circuit. Check 1.5 mm² against IEC 60204-1.
+- The current rating of the Schurter EC11 inlet: not confirmed in its data sheet yet.
 - The IEC inlet (16 A) may be too small for three drives at full load (23.7 A). Measure the input
   current of drive 1 under load before drive 2 is fitted.
 - Is the IEC inlet with switch enough as the supply disconnecting device of IEC 60204-1? Not
@@ -265,8 +275,9 @@ Check the current edition of each standard before you cite it in a technical fil
   Check the leakage in the filter data sheet.
 - Heat: up to 163 W for three drives. Does the enclosure need a fan?
 - STO inputs: COM- of CN6 is put on the 0 V of G1. Check this against a wiring example with an
-  external safety relay in the User Guide, and the STO input current against the minimum load of
-  the relay contacts.
+  external safety relay in the User Guide. The STO input current is not in the Inovance manuals:
+  it is asked of Inovance. Each safety contact of the candidate relay (Pilz PNOZ s4) needs at
+  least 3 mA. Do not order the relay before the answer.
 - USB: does InoDriverShop show three drives on one hub at the same time? Not confirmed. Does
   the 3 m limit count from the laptop to the hub, through the feed-through? Keep that path at
   most 3 m until checked.
@@ -337,7 +348,7 @@ Source: [`manufacturing/cables/motor-cable.yml`](manufacturing/cables/motor-cabl
 
 ### Cabinet, 230 VAC to up to three SV680N drives
 
-IEC inlet with switch, fuse, EMC filter and contactor per drive, 24 V supply, emergency stop through a safety relay on STO, one USB-C port and a USB hub.
+IEC inlet with switch; fuse, EMC filter and contactor per drive; fused 24 V supply; emergency stop through a safety relay on STO, one USB-C port and a USB hub.
 
 ![Cabinet, 230 VAC to up to three SV680N drives](manufacturing/cabinet/cabinet.svg)
 
@@ -348,9 +359,11 @@ Source: [`manufacturing/cabinet/cabinet.yml`](manufacturing/cabinet/cabinet.yml)
 | X0:L | W01:1 | BN | L | X1:L |
 | X0:N | W01:2 | BU | N | X1:N |
 | X0:PE | W01:3 | GNYE | PE | PE:mains |
-| X1:L | W02:1 | BN | L | G1:L |
-| X1:N | W02:2 | BU | N | G1:N |
-| G1:PE | W02:3 | GNYE | PE | PE:G1 |
+| X1:L | W02:1 | BN | L | F2:1 (L in) |
+| X1:N | W02:2 | BU | N | F2:3 (N in) |
+| F2:2 (L out) | W09:1 | BN | L | G1:L |
+| F2:4 (N out) | W09:2 | BU | N | G1:N |
+| G1:PE | W09:3 | GNYE | PE | PE:G1 |
 | G1:+ | W03:1 | BU | +24 V | X2:+24V |
 | G1:- | W03:2 | BUWH | 0 V | X2:0V |
 | X2:+24V | W04:1 | BU | +24 V | K2:A1 (+24 V) |
@@ -369,7 +382,7 @@ Source: [`manufacturing/cabinet/cabinet.yml`](manufacturing/cabinet/cabinet.yml)
 | K13:22 (mirror NC) | W06:5 | BU | loop | K2:S34 (reset in) |
 | X2:+24V | W07:1 | BU | +24 V | A2:+24V (supply) |
 | X2:0V | W07:2 | BUWH | 0 V | A2:0V (supply) |
-| X3:inside | W08:1 | BK | USB | A2:UP (to X3) |
+| X3:inside (USB-A) | W08:1 | BK | USB | A2:UP (to X3) |
 | X1:L | W11:1 | BN | L | F11:1 (L in) |
 | X1:N | W11:2 | BU | N | F11:3 (N in) |
 | F11:2 (L out) | W12:1 | BN | L | Z11:L (line) |
