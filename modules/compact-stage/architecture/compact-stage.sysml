@@ -204,7 +204,7 @@ package CompactStage {
         attribute screwCount : Natural = 6;
     }
 
-    port def BlockMountInterface_v3 {
+    port def BlockMountInterface_v4 {
         doc /*
          * A guide block screws to the bottom face of carriage-bottom. The
          * block sits in a pocket. Its top face touches the floor of the
@@ -232,6 +232,14 @@ package CompactStage {
          * the order says so (A1-553). The order must say it for one block
          * on each rail, so that every reference side touches a shoulder of
          * carriage-bottom. Not confirmed with THK yet.
+         *
+         * v4 (2026-12-14): the shoulder of carriage-bottom against the inner
+         * side of each block is at most 5.5 mm high, measured down from the
+         * block top face (THK 515-3E A1-543, SSR15X: H2 = 5.5 mm). Below it
+         * the pocket wall is set back 0.5 mm over the block length (40.3 mm)
+         * down to the floor, because the resin layer of the block may stick
+         * out 0.3 mm (D in the same table). Before v4 the wall touched the
+         * block over 10 mm.
          *
          * In the CAD, the frames IF_block_a_start_mount,
          * IF_block_b_start_mount, IF_block_a_end_mount and
@@ -263,6 +271,10 @@ package CompactStage {
          * pocket, on the middle hole, halfway between the rows. Z points
          * down, into the forcer. X runs along the travel, away from the
          * cable end. It joins the frame IF_mount_top of the forcer.
+         *
+         * 2026-12-14: the pocket ceiling (the mount face) is 3 mm lower than
+         * before, z 17 mm in carriage-bottom, because the magnet tracks lie
+         * in a 3 mm pocket in the base. The air gap does not change.
          */
         attribute holePitch : LengthValue = 35 [mm];        // along the travel
         attribute rowSpacing : LengthValue = 50 [mm];
@@ -485,12 +497,20 @@ package CompactStage {
          */
     }
 
-    port def StatorMountInterface_v1 {
+    port def StatorMountInterface_v2 {
         doc /*
          * A magnet track (stator) of the linear motor lies with its bottom
-         * face on the floor of the base, between the two guide rails.
-         * Screws go through the 5.5 mm holes of the stator into threaded
-         * M5 holes in the base. The holes go through the 10 mm floor.
+         * face on the floor of a pocket in the floor of the base, between
+         * the two guide rails. Screws go through the 5.5 mm holes of the
+         * stator into threaded M5 holes in the base. The holes go through
+         * the floor: 6.5 mm of thread under the pocket (z 0.5 to 7 mm; the
+         * underside of the base has a 0.5 mm recess there).
+         *
+         * Changed in v2 (2026-12-14, Niels Bosmans): one pocket, 3 mm deep,
+         * holds both stators (base StatorPocket). It is 87 mm wide (0.5 mm
+         * room at each side) and reaches 2.5 mm past the slanted outer ends,
+         * x 36.9 to 404.6 mm; the corners have r = 4 mm. The pocket is wider
+         * than the stators: it does not locate them.
          *
          * Each stator has two rows of three holes. The rows are 74 mm
          * apart, on both sides of the centre line of the base. In a row,
@@ -508,7 +528,9 @@ package CompactStage {
          * are not modelled yet. The screw length is not chosen yet.
          *
          * In the CAD, the frame IF_mount_bottom of the stator sits on its
-         * first hole, at the N end, halfway between the rows.
+         * first hole, at the N end, halfway between the rows. The base frames
+         * IF_first_stator_mount and IF_second_stator_mount sit on the pocket
+         * floor (z = 7 mm).
          */
         attribute holePitch : LengthValue = 60 [mm];
         attribute rowSpacing : LengthValue = 74 [mm];
@@ -882,6 +904,7 @@ package CompactStage {
 
     part def Base {
         doc /* The fixed body of the stage. CAD: cad/parts/base/. */
+        attribute material : String = "EN AW-7075 aluminium"; // Niels Bosmans 2026-12-14, chosen for its strength
         port machineMount : BaseMountInterface_v1;
         port slotSeal : SlotSealInterface_v1;
         port stripScrews : StripScrewInterface_v1;
@@ -894,8 +917,8 @@ package CompactStage {
         port railPinRowAInner : RailPinRowInterface_v2;
         port railPinRowBInner : RailPinRowInterface_v2;
         port railPinRowBOuter : RailPinRowInterface_v2;
-        port firstStatorMount : StatorMountInterface_v1;
-        port secondStatorMount : StatorMountInterface_v1;
+        port firstStatorMount : StatorMountInterface_v2;
+        port secondStatorMount : StatorMountInterface_v2;
         port scaleMount : ScaleMountInterface_v3;
         port damperAStartStop : DamperStopInterface_v1;
         port damperBStartStop : DamperStopInterface_v1;
@@ -933,16 +956,17 @@ package CompactStage {
          * MK2-180, 180 mm long. It comes from the parts library in
          * modules/stoq/. The stage has two, end to end.
          */
-        port mountBottom : ~StatorMountInterface_v1;
+        port mountBottom : ~StatorMountInterface_v2;
     }
 
     part def CarriageBottom {
         doc /* The moving part inside the base. CAD: cad/parts/carriage-bottom/. */
+        attribute material : String = "EN AW-7075 aluminium"; // Niels Bosmans 2026-12-14, chosen for its strength
         port carriageJoint : CarriageJointInterface_v1;
-        port blockAStartMount : BlockMountInterface_v3;
-        port blockAEndMount : BlockMountInterface_v3;
-        port blockBStartMount : BlockMountInterface_v3;
-        port blockBEndMount : BlockMountInterface_v3;
+        port blockAStartMount : BlockMountInterface_v4;
+        port blockAEndMount : BlockMountInterface_v4;
+        port blockBStartMount : BlockMountInterface_v4;
+        port blockBEndMount : BlockMountInterface_v4;
         port forcerMount : ForcerMountInterface_v1;
         port readheadMount : ReadheadMountInterface_v4;
         port damperAStartMount : DamperMountInterface_v1;
@@ -967,7 +991,7 @@ package CompactStage {
          * four. Each is ordered with a THK QZ lubricator on the end that
          * faces the middle of the carriage (the QzLubricator part).
          */
-        port mountTop : ~BlockMountInterface_v3;
+        port mountTop : ~BlockMountInterface_v4;
         port lubePort : LubePortInterface_v1;
     }
 
@@ -1010,6 +1034,7 @@ package CompactStage {
          * The moving part above the base. The load mounts on it.
          * CAD: cad/parts/carriage-top/.
          */
+        attribute material : String = "EN AW-7075 aluminium"; // Niels Bosmans 2026-12-14, chosen for its strength
         port loadMount : CarriageMountInterface_v1;
         port carriageJoint : ~CarriageJointInterface_v1;
         port rollerAStart : RollerMountInterface_v1;

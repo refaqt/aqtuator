@@ -37,14 +37,17 @@ description = "15-pin D-sub male plug at the end of the 0.5 m read head cable, R
 [[part]]
 name = "Base"
 source = ["cad/parts/base/base.FCStd"]
+material = "EN AW-7075 aluminium"
 
 [[part]]
 name = "Carriage Bottom"
 source = ["cad/parts/carriage-bottom/carriage-bottom.FCStd"]
+material = "EN AW-7075 aluminium"
 
 [[part]]
 name = "Carriage Top"
 source = ["cad/parts/carriage-top/carriage-top.FCStd"]
+material = "EN AW-7075 aluminium"
 
 [[part]]
 name = "Sealing Strip"

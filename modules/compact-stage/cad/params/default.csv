@@ -43,7 +43,7 @@ port_groove_w,2.0,mm,design,Face seal groove width about 1.35 x cross-section,Wi
 cooling_passage_d,2.0,mm,design,,Diameter of the water passages inside the cooling block. With the port groove under it and the top over it, it leaves 0.9 mm walls
 hose_od,4,mm,catalogue,stoq:festo/pun-h#197383,Outside diameter of the cooling hose (Festo PUN-H-4X0,75)
 hose_id,2.6,mm,catalogue,stoq:festo/pun-h#197383,Inside diameter of the cooling hose (Festo PUN-H-4X0,75)
-carriage_top_z,27.5,mm,design,carriage-bottom Pad,Height of the top face of carriage-bottom above its bottom face
+carriage_top_z,27.5,mm,design,carriage-bottom Pad,Height of the top face of carriage-bottom above the part origin: its underside over the rails and beside the guide blocks
 carriage_edge_x,208,mm,design,carriage-bottom w_carrier,X of the side face of carriage-bottom where the hoses and cables leave
 cooling_pocket_depth,5,mm,design,carriage-bottom Pocket024,Depth of the cooling block pocket in the top of carriage-bottom
 cooling_body_x0,108.5,mm,design,carriage-bottom Sketch037 block_x3,Left end of the cooling block pocket
@@ -194,3 +194,22 @@ lube_body_l,=2 * lube_port_x,mm,,,Length of the lube elbow body along the nipple
 lube_tap_d,4.2,mm,standard,ISO 2306 tap drill for M5 x 0.8,Diameter of the drilled hole under the M5 thread
 lube_tap_depth,=lube_fit_thread_l + 2,mm,,,Depth of the M5 hole from the top face of the lube elbow
 lube_bore_d,2,mm,design,Niels Bosmans 2026-12-11,Diameter of the grease bore from the pin tip to the M5 hole. The same as the bore of the Indunorm adapter
+stator_pocket_depth,3,mm,design,Niels Bosmans 2026-12-14 (docs/log/2026-12-14_magnet-tracks-and-forcer-lower.md),Depth of the pocket in the base floor under the two magnet tracks. The forcer hangs as much lower under carriage-bottom so the air gap stays; the underside of carriage-bottom between the rails goes as much lower
+stator_pocket_side_gap,0.5,mm,design,Niels Bosmans 2026-12-14 (docs/log/2026-12-14_magnet-tracks-and-forcer-lower.md),Room between each long side of the magnet tracks and the wall of their pocket in the base
+stator_pocket_end_gap,2.5,mm,design,Niels Bosmans 2026-12-14 (docs/log/2026-12-14_magnet-tracks-and-forcer-lower.md),Room between the outer slanted ends of the magnet tracks and the end walls of their pocket. At least 2.1 mm: the slanted corner of a track must stay clear of the R4 pocket corner with 0.5 mm side gap
+stator_pocket_r,4,mm,design,Niels Bosmans 2026-12-14 (docs/log/2026-12-14_magnet-tracks-and-forcer-lower.md) (8 mm end mill),Radius of the four inside corners of the magnet track pocket in the base
+stator_w,86,mm,catalogue,stoq:maxwell/mk2-stator#MK2-180,Width of an MK2-180 magnet track
+stator_l,182.7,mm,catalogue,stoq:maxwell/mk2-stator#MK2-180,Length of the envelope of one MK2-180 magnet track over its slanted ends. Two tracks lie end to end at the 180 mm pitch LC
+stator_first_hole,30.6,mm,catalogue,stoq:maxwell/mk2-stator#MK2-180,Distance from the end of the envelope of an MK2-180 magnet track to its first hole
+carriage_floor_z,=-stator_pocket_depth,mm,,,Height of the underside of carriage-bottom between the rails above the part origin. The forcer pocket and the underside cable slot are cut from here
+carriage_rail_gap,0.5,mm,design,Niels Bosmans 2026-12-14 (docs/log/2026-12-14_magnet-tracks-and-forcer-lower.md),Room between the lowered floor of carriage-bottom and the side of each rail
+block_shoulder_h,5.5,mm,catalogue,THK 515-3E A1-543 (SSR15X: shoulder height for the LM block H2),Highest shoulder of carriage-bottom against the side of a guide block. Measured down from the block top face; below it the wall is set back
+block_shoulder_relief,0.5,mm,design,THK 515-3E A1-543 (resin layer may stick out D = 0.3 mm below H2),How far the inner wall of each guide block pocket is set back below the shoulder
+strip_slope_end_z,12.5,mm,design,Niels Bosmans 2026-12-14 (docs/log/2026-12-14_magnet-tracks-and-forcer-lower.md),Height of the lower end of each seal strip slope of carriage-bottom (at its end face) above the part origin. 3 mm lower than before (15.5 mm) for more room under the strip
+strip_slope_deg,19.44,deg,design,carriage-bottom Sketch003 (12 mm over 34 mm),Angle of the seal strip slopes of carriage-bottom. The slopes of carriage-top have the same angle
+roller_bottom_y,34,mm,design,carriage-bottom Sketch013 roller_y (the old slope length),Distance from the end face of carriage-bottom to the axis of rollers 2 and 3
+block_pocket_reach,37,mm,design,carriage-bottom Sketch020 (value of the existing model),Distance from the screw hole row of a guide block to the inner end of its pocket in carriage-bottom along the travel
+block_pocket_r,4,mm,design,carriage-bottom Sketch020 (8 mm end mill),Radius of the inner corner of each guide block pocket in carriage-bottom. The lowered floor follows it
+block_l,40.3,mm,catalogue,stoq:thk/ssr-xv-block#SSR15XV1UU,Length of an SSR15XV1UU guide block with its end seals. The shoulder relief in carriage-bottom runs over this length
+motor_under_slot_gap,0.05,mm,design,Niels Bosmans 2026-12-14 (docs/log/2026-12-14_magnet-tracks-and-forcer-lower.md),Room between the motor cable and each wall of the cable slot in the underside of carriage-bottom
+motor_under_slot_w,=motor_cable_d + 2 * motor_under_slot_gap,mm,,,Width of the motor cable slot in the underside of carriage-bottom (Pocket013). Narrower than motor_slot_w so the wall to the guide block relief is thicker

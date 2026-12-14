@@ -59,7 +59,7 @@
       "volume": 0.0
     },
     "Body": {
-      "area": 292540.0,
+      "area": 294772.0,
       "bbox": [
         0.0,
         0.0,
@@ -70,21 +70,21 @@
       ],
       "closed": true,
       "com": [
-        220.0,
-        104.459,
-        12.0877
+        219.947,
+        104.421,
+        12.343
       ],
       "counts": {
-        "edges": 1027,
-        "faces": 347,
+        "edges": 1051,
+        "faces": 356,
         "shells": 1,
         "solids": 1,
-        "verts": 671
+        "verts": 687
       },
       "label": "Body",
       "type": "PartDesign::Body",
       "valid": true,
-      "volume": 1436760.0
+      "volume": 1341330.0
     },
     "ClampBossPocket": {
       "area": 284463.0,
@@ -367,7 +367,7 @@
       "volume": 1388830.0
     },
     "Part": {
-      "area": 292540.0,
+      "area": 294772.0,
       "bbox": [
         0.0,
         0.0,
@@ -378,21 +378,21 @@
       ],
       "closed": true,
       "com": [
-        220.0,
-        104.459,
-        12.0877
+        219.947,
+        104.421,
+        12.343
       ],
       "counts": {
-        "edges": 1027,
-        "faces": 347,
+        "edges": 1051,
+        "faces": 356,
         "shells": 1,
         "solids": 1,
-        "verts": 671
+        "verts": 687
       },
       "label": "base001",
       "type": "App::Part",
       "valid": true,
-      "volume": 1436760.0
+      "volume": 1341330.0
     },
     "Pocket": {
       "area": 269724.0,
@@ -1149,10 +1149,66 @@
       "type": "Sketcher::SketchObject",
       "valid": true,
       "volume": 0.0
+    },
+    "StatorPocket": {
+      "area": 294772.0,
+      "bbox": [
+        0.0,
+        0.0,
+        0.0,
+        440.0,
+        210.0,
+        40.0
+      ],
+      "closed": true,
+      "com": [
+        219.947,
+        104.421,
+        12.343
+      ],
+      "counts": {
+        "edges": 1051,
+        "faces": 356,
+        "shells": 1,
+        "solids": 1,
+        "verts": 687
+      },
+      "label": "StatorPocket (magnet tracks 3 mm into the floor)",
+      "type": "PartDesign::Pocket",
+      "valid": true,
+      "volume": 1341330.0
+    },
+    "StatorPocketSketch": {
+      "area": 0.0,
+      "bbox": [
+        36.9,
+        61.5,
+        10.0,
+        404.6,
+        148.5,
+        10.0
+      ],
+      "closed": true,
+      "com": [
+        220.75,
+        105.0,
+        10.0
+      ],
+      "counts": {
+        "edges": 8,
+        "faces": 0,
+        "shells": 0,
+        "solids": 0,
+        "verts": 8
+      },
+      "label": "StatorPocketSketch (magnet track pocket)",
+      "type": "Sketcher::SketchObject",
+      "valid": true,
+      "volume": 0.0
     }
   },
   "parametric": {
-    "audited": 61,
+    "audited": 63,
     "objects": {
       "Hole001": {
         "label": "Hole001",
@@ -1258,12 +1314,19 @@
     "base_w": 210.0,
     "bearing_d_out": 6.0,
     "bearing_flange_w": 0.8,
+    "block_l": 40.3,
+    "block_pocket_r": 4.0,
+    "block_pocket_reach": 37.0,
+    "block_shoulder_h": 5.5,
+    "block_shoulder_relief": 0.5,
     "boss_gap": 0.2,
     "boss_pocket_extra": 0.3,
     "cable_clamp_l": 10.0,
     "cable_clamp_side_gap": 0.1,
     "cable_clamp_squeeze": 0.2,
     "carriage_edge_x": 208.0,
+    "carriage_floor_z": -3.0,
+    "carriage_rail_gap": 0.5,
     "carriage_side_bottom_z": 16.5,
     "carriage_top_z": 27.5,
     "cavity_relief_r": 6.0,
@@ -1319,6 +1382,23 @@
     "hose_od": 4.0,
     "lamotion_cable_back": 4.8,
     "lamotion_cable_drop": 10.1,
+    "lube_axis_depth": 4.5,
+    "lube_body_h": 8.0,
+    "lube_body_l": 11.0376,
+    "lube_body_w": 9.0,
+    "lube_bore_d": 2.0,
+    "lube_face_gap": 0.9,
+    "lube_fit_hex_ac": 9.2376,
+    "lube_fit_hex_af": 8.0,
+    "lube_fit_thread_l": 3.5,
+    "lube_pin_d": 4.0,
+    "lube_pin_depth": 4.5,
+    "lube_pin_l": 14.0,
+    "lube_port_x": 5.5188,
+    "lube_qz_l": 9.5,
+    "lube_tap_d": 4.2,
+    "lube_tap_depth": 5.5,
+    "lube_top_gap": 0.5,
     "motor_cable_bend_r": 35.0,
     "motor_cable_bend_x": 186.75,
     "motor_cable_bend_y": 89.5,
@@ -1338,6 +1418,8 @@
     "motor_plug_hole_wall": 3.0,
     "motor_slot_depth": 9.0,
     "motor_slot_w": 9.0,
+    "motor_under_slot_gap": 0.05,
+    "motor_under_slot_w": 8.4,
     "port_a_x": 118.35,
     "port_a_y": 84.5,
     "port_b_x": 114.25,
@@ -1388,6 +1470,7 @@
     "readhead_pocket_r": 4.0,
     "readhead_pocket_w": 20.0,
     "readhead_wall_start": 3.0,
+    "roller_bottom_y": 34.0,
     "roller_d": 10.0,
     "roller_l": 20.0,
     "rsf_cable_back": 5.9,
@@ -1417,6 +1500,13 @@
     "spacer_corner_r": 4.2,
     "spacer_t": 1.42,
     "spacer_w": 5.6,
+    "stator_first_hole": 30.6,
+    "stator_l": 182.7,
+    "stator_pocket_depth": 3.0,
+    "stator_pocket_end_gap": 2.5,
+    "stator_pocket_r": 4.0,
+    "stator_pocket_side_gap": 0.5,
+    "stator_w": 86.0,
     "strip_boss_slide": 0.5,
     "strip_edge_gap": 0.2,
     "strip_end_gap": 1.0,
@@ -1424,6 +1514,8 @@
     "strip_preload_hole_d": 7.2,
     "strip_preload_hole_x": 1.1,
     "strip_pull": 270.0,
+    "strip_slope_deg": 19.44,
+    "strip_slope_end_z": 12.5,
     "strip_t": 0.15,
     "strip_under_gap": 0.5,
     "wiper_corner_r": 4.0,
@@ -1435,6 +1527,6 @@
   "saved": true,
   "schema": 1,
   "sources": {
-    "base.FCStd": "0f3f8910888dd901818a8f8fa37cdcf0da6f83b0a504aa1ae5a73d43c870c0c1"
+    "base.FCStd": "fb103110d0f8f34471f88452821f8d977991eb5e0b2ccef7e460418704ea0834"
   }
 }

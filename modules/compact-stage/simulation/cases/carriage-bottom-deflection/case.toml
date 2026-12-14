@@ -8,7 +8,8 @@ part_file = "cad/parts/carriage-bottom/carriage-bottom.FCStd"
 body = "Body"
 
 [material]
-# A FreeCAD material card. 6061-T6 is a stand-in until the alloy is chosen.
+# A FreeCAD material card. 6061-T6 is a stand-in. The alloy is now EN AW-7075
+# (docs/decisions/2026-12-14_7075-for-base-and-carriage.md): change the card when this case is run again.
 card = "Aluminum-6061-T6"
 youngs_modulus = 69000.0   # MPa
 poisson_ratio = 0.33

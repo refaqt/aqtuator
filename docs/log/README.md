@@ -271,3 +271,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-12 | [A middle roller at rollers 1 and 4 fits, if the two middle M5 holes get shorter](2026-12-12_middle-roller-at-rollers-1-and-4.md) | engineering, cad |  |
 | 2026-12-12 | [Seal strip with a middle roller at rollers 1 and 4: the bump is gone, but the strip still touches the ceiling of carriage-top](2026-12-12_middle-roller-strip-optimization.md) | engineering, simulation, software |  |
 | 2026-12-13 | [Seal strip 0.15 mm with a middle roller: every strip limit passes except the room to carriage-top](2026-12-13_middle-roller-strip-optimization-t0.15.md) | engineering, simulation |  |
+| 2026-12-14 | [Compact stage: magnet tracks and forcer 3 mm lower](2026-12-14_magnet-tracks-and-forcer-lower.md) | engineering, cad | 2 |
