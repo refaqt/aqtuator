@@ -18,7 +18,7 @@
 
 metadata:
   title: Feedback cable, read head to SV680N CN7 (-W3)
-  pn: drive-wiring/feedback-cable
+  pn: drive-electronics/feedback-cable
   description: 15-pin D-sub socket for the RSF plug (or the LAMOTION adapter) to the CN7 encoder port
 
 connectors:

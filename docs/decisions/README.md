@@ -56,3 +56,4 @@ Template: [`.agents/templates/adr.md`](../../.agents/templates/adr.md).
 | 2026-12-10 | [The drive wiring is a sub-module of the compact stage, written as WireViz files](2026-12-10_drive-wiring-as-code.md) |
 | 2026-12-12 | [No lube fittings on the guide blocks of the compact stage, for now](2026-12-12_no-lube-fittings-on-the-guide-blocks.md) |
 | 2026-12-14 | [EN AW-7075 aluminium for the base, carriage-bottom and carriage-top of the compact stage](2026-12-14_7075-for-base-and-carriage.md) |
+| 2026-12-14 | [One DIN-rail cabinet for up to three drives, with a split cable entry, an IEC inlet and a safety relay](2026-12-14_drive-electronics-cabinet.md) |

@@ -274,3 +274,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-14 | [Compact stage: magnet tracks and forcer 3 mm lower](2026-12-14_magnet-tracks-and-forcer-lower.md) | engineering, cad | 2 |
 | 2026-12-14 | [A middle seal strip roller at each end of carriage-top](2026-12-14_middle-roller-in-carriage-top.md) | engineering, cad | 1 |
 | 2026-12-14 | [Seal strip 0.25 mm with three rollers at carriage-top, on the carriage with the lower motor](2026-12-14_strip-optimization-with-the-lower-motor.md) | engineering, simulation |  |
+| 2026-12-14 | [Drive electronics: a cabinet for up to three drives](2026-12-14_drive-electronics-cabinet.md) | engineering, hardware | 0 |
