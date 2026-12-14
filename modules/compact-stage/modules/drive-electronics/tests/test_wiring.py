@@ -75,27 +75,64 @@ class MotorCable(unittest.TestCase):
         self.assertEqual(links(CABLES / "motor-cable.yml"), expected)
 
 
-class BenchCabinet(unittest.TestCase):
+class Cabinet(unittest.TestCase):
+    """The safety structure of the cabinet, for each of the three drive places."""
+
+    DRIVES = ("1", "2", "3")
+
     def setUp(self):
-        self.links = links(CABINET / "bench-cabinet.yml")
+        self.links = links(CABINET / "cabinet.yml")
 
     def test_main_circuit_goes_through_the_contactor(self):
-        self.assertIn(("K1", "2/T1", "A1", "L1"), self.links)
-        self.assertIn(("K1", "4/T2", "A1", "L2"), self.links)
+        for n in self.DRIVES:
+            self.assertIn((f"K1{n}", "2/T1", f"A1{n}", "L1"), self.links)
+            self.assertIn((f"K1{n}", "4/T2", f"A1{n}", "L2"), self.links)
 
     def test_control_power_does_not_go_through_the_contactor(self):
-        self.assertIn(("Z1", "L'", "A1", "L1C"), self.links)
-        self.assertIn(("Z1", "N'", "A1", "L2C"), self.links)
+        for n in self.DRIVES:
+            self.assertIn((f"Z1{n}", "L'", f"A1{n}", "L1C"), self.links)
+            self.assertIn((f"Z1{n}", "N'", f"A1{n}", "L2C"), self.links)
 
-    def test_sto_inputs_get_24_v_only_through_the_emergency_stop(self):
-        # CN6, User Guide p. 126: 2 internal 24 V, 3 STO1, 4 STO2.
-        self.assertIn(("S1", "12", "CN6", "3"), self.links)
-        self.assertIn(("S1", "22", "CN6", "4"), self.links)
-        direct = {link for link in self.links if link[0] == "CN6" and link[2] == "CN6"}
-        self.assertEqual(direct, set(), "STO must not be bridged straight to 24 V")
+    def test_each_drive_has_its_own_fuse_and_filter(self):
+        # One filter per drive: a shared filter is for three-phase supplies only (p. 1533).
+        for n in self.DRIVES:
+            self.assertIn((f"F1{n}", "2", f"Z1{n}", "L"), self.links)
+            self.assertIn((f"F1{n}", "4", f"Z1{n}", "N"), self.links)
 
-    def test_drive_is_earthed(self):
-        self.assertIn(("A1", "PE", "PE", "3"), self.links)
+    def test_sto_inputs_get_24_v_only_from_the_safety_relay(self):
+        # CN6, User Guide p. 126: 1 COM-, 2 internal 24 V, 3 STO1, 4 STO2.
+        for n in self.DRIVES:
+            cn6 = f"A1{n}-CN6"
+            self.assertIn(("K2", "14", cn6, "3"), self.links)
+            self.assertIn(("K2", "24", cn6, "4"), self.links)
+            feeds = {(a, ap) for a, ap, b, bp in self.links if b == cn6 and bp in ("3", "4")}
+            self.assertEqual(feeds, {("K2", "14"), ("K2", "24")}, f"{cn6}: STO fed from elsewhere")
+            used = {bp for a, ap, b, bp in self.links if b == cn6} | {
+                ap for a, ap, b, bp in self.links if a == cn6
+            }
+            self.assertNotIn("2", used, f"{cn6}: the drive's own 24 V must not be used")
+
+    def test_emergency_stop_breaks_both_relay_channels(self):
+        self.assertIn(("K2", "S11", "S1", "11"), self.links)
+        self.assertIn(("S1", "12", "K2", "S12"), self.links)
+        self.assertIn(("K2", "S21", "S1", "21"), self.links)
+        self.assertIn(("S1", "22", "K2", "S22"), self.links)
+
+    def test_contactor_coils_hang_on_a_safety_contact(self):
+        for n in self.DRIVES:
+            self.assertIn(("K2", "34", f"K1{n}", "A1"), self.links)
+
+    def test_reset_loop_runs_through_every_mirror_contact(self):
+        loop = [("K2", "S33", "S2", "13"), ("S2", "14", "K11", "21"), ("K11", "22", "K12", "21"),
+                ("K12", "22", "K13", "21"), ("K13", "22", "K2", "S34")]
+        for link in loop:
+            self.assertIn(link, self.links)
+
+    def test_drives_and_filters_are_earthed(self):
+        for n in self.DRIVES:
+            self.assertIn((f"A1{n}", "PE", "PE", f"A1{n}"), self.links)
+            self.assertIn((f"Z1{n}", "PE", "PE", f"Z1{n}"), self.links)
+        self.assertIn(("X0", "PE", "PE", "mains"), self.links)
 
 
 if __name__ == "__main__":

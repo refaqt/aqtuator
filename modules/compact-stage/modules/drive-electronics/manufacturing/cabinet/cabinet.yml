@@ -1,0 +1,447 @@
+# SPDX-License-Identifier: CERN-OHL-S-2.0
+# Cabinet of the drive electronics: 230 VAC to up to three Inovance SV680NS5R5I-GINT drives, with an
+# IEC inlet, one fuse, EMC filter and contactor per drive, a 24 V DC supply, and an emergency stop
+# through a safety relay on STO1 and STO2 of every drive. Drive 1 is fitted now; drives 2 and 3 have
+# their place and their wires here, and are fitted later.
+# This is a wiring list drawn with WireViz, not an IEC 60617 schematic. Render with ../../render.py.
+# Decision: docs/decisions/2026-12-14_drive-electronics-cabinet.md
+#
+# Sources (page numbers are the numbers printed on the page of the Inovance SV680N-INT User Guide
+# EN B00, PS00021314):
+# - Main circuit: L1, L2, L3; a 200 V drive on single phase uses any two of them (p. 92).
+#   Control power on L1C, L2C (p. 92). Cable sizes p. 96.
+# - Fuse 12 A per S5R5 on single-phase 200 V (Table 23-1, p. 1523). Check its I2t against the
+#   input surge current, 9.325 A (p. 1395).
+# - Contactor Schneider LC1D09 per S5R5 on single-phase 200 V (Table 23-3, p. 1525). Inovance
+#   asks for a contactor so the main circuit can be switched off on its own (p. 94).
+# - EMC filter Schaffner FN2090-8-06 per drive (Table 23-9, p. 1531). One filter for several
+#   drives is allowed only on three-phase supplies (section 23.2.8.2, p. 1533).
+# - Continuous input current 7.9 A rms per S5R5 at rated output (p. 1395).
+# - CN6 (STO): 1 COM- (STO reference ground), 2 internal 24 V, 3 STO1, 4 STO2. The two inputs are
+#   isolated (p. 126). STO wires 0.3 to 0.8 mm2, at most 30 m to the safety switch (p. 127).
+# - PE of the drive to the PE of the cabinet (p. 94). Grounding conductor 3.33 mm2 (p. 96).
+#
+# Our choices, not from a data sheet: the IEC inlet with switch and fuse; a 2-pole fuse holder
+# per drive; contactor coils at 24 V DC; one safety relay with three safety NO contacts
+# (STO1 of all drives, STO2 of all drives, contactor coils) and a monitored reset; the NC mirror
+# contacts of the contactors in the reset loop; COM- of CN6 on the 0 V of the 24 V supply.
+# The terminal names of K2 (A1, A2, S11 ... S34, 13 ... 34) are the usual ones of two-channel
+# emergency stop relays. Take the real names from the chosen relay's data sheet.
+# Wire colours (IEC 60204-1): BN L, BU N, GNYE PE, BU dark blue for +24 V DC control,
+# BUWH dark blue/white for 0 V.
+# The performance level of the stop is not calculated (EN ISO 13849-1): until then it is a bench
+# emergency stop. A qualified electrician checks the cabinet before the first power-up.
+
+metadata:
+  title: Cabinet, 230 VAC to up to three SV680N drives
+  pn: drive-electronics/cabinet
+  description: IEC inlet with switch, fuse, EMC filter and contactor per drive, 24 V supply, emergency stop through a safety relay on STO
+
+connectors:
+  X0:
+    type: IEC inlet C20 with switch and fuse, on the side wall
+    pins: [L, N, PE]
+    notes: Rated 16 A. Three drives at rated output draw 23.7 A (p. 1395). Measure drive 1 first.
+  X1:
+    type: Distribution terminals L and N
+    pins: [L, N]
+  PE:
+    type: PE bar of the cabinet
+    pins: [mains, G1, Z11, Z12, Z13, A11, A12, A13, shield rail]
+  G1:
+    type: 24 V DC power supply, DIN rail
+    pins: [L, N, PE, +, '-']
+  X2:
+    type: 24 V DC distribution terminals
+    pins: [+24V, 0V]
+  S1:
+    type: Emergency stop button, 2 NC contacts, on the cabinet
+    pins: [11, 12, 21, 22]
+    pinlabels: [ch 1, ch 1, ch 2, ch 2]
+  S2:
+    type: Reset button, blue, 1 NO contact
+    pins: [13, 14]
+  K2:
+    type: Safety relay, two-channel emergency stop, 3 safety NO contacts, monitored reset
+    pins: [A1, A2, S11, S12, S21, S22, S33, S34, 13, 14, 23, 24, 33, 34]
+    pinlabels: [+24 V, 0 V, ch 1 out, ch 1 in, ch 2 out, ch 2 in, reset out, reset in, STO1 feed, STO1, STO2 feed, STO2, coil feed, coils]
+    notes: Terminal names to be taken from the chosen relay.
+  F11:
+    type: Fuse holder, 2 poles, 12 A fuses, drive 1
+    pins: [1, 2, 3, 4]
+    pinlabels: [L in, L out, N in, N out]
+  Z11:
+    type: EMC filter Schaffner FN2090-8-06, drive 1
+    pins: [L, N, PE, L', N']
+    pinlabels: [line, line, earth, load, load]
+    notes: On the bare mounting plate next to its drive; short wires to the drive.
+  K11:
+    type: Contactor Schneider LC1D09, coil 24 V DC, drive 1
+    pins: [1/L1, 2/T1, 3/L2, 4/T2, A1, A2, 21, 22]
+    pinlabels: [main, main, main, main, coil, coil, mirror NC, mirror NC]
+  A11:
+    type: SV680NS5R5I-GINT power plug, drive 1 (fitted now)
+    pins: [L1, L2, L3, L1C, L2C, PE]
+    pinlabels: [main, main, empty, control, control, earth screw]
+  A11-CN6:
+    type: SV680N CN6 STO plug, drive 1
+    pins: [1, 2, 3, 4]
+    pinlabels: [COM-, 24 V (not used), STO1, STO2]
+  F12:
+    type: Fuse holder, 2 poles, 12 A fuses, drive 2
+    pins: [1, 2, 3, 4]
+    pinlabels: [L in, L out, N in, N out]
+  Z12:
+    type: EMC filter Schaffner FN2090-8-06, drive 2
+    pins: [L, N, PE, L', N']
+    pinlabels: [line, line, earth, load, load]
+    notes: On the bare mounting plate next to its drive; short wires to the drive.
+  K12:
+    type: Contactor Schneider LC1D09, coil 24 V DC, drive 2
+    pins: [1/L1, 2/T1, 3/L2, 4/T2, A1, A2, 21, 22]
+    pinlabels: [main, main, main, main, coil, coil, mirror NC, mirror NC]
+  A12:
+    type: SV680NS5R5I-GINT power plug, drive 2 (fitted later)
+    pins: [L1, L2, L3, L1C, L2C, PE]
+    pinlabels: [main, main, empty, control, control, earth screw]
+  A12-CN6:
+    type: SV680N CN6 STO plug, drive 2
+    pins: [1, 2, 3, 4]
+    pinlabels: [COM-, 24 V (not used), STO1, STO2]
+  F13:
+    type: Fuse holder, 2 poles, 12 A fuses, drive 3
+    pins: [1, 2, 3, 4]
+    pinlabels: [L in, L out, N in, N out]
+  Z13:
+    type: EMC filter Schaffner FN2090-8-06, drive 3
+    pins: [L, N, PE, L', N']
+    pinlabels: [line, line, earth, load, load]
+    notes: On the bare mounting plate next to its drive; short wires to the drive.
+  K13:
+    type: Contactor Schneider LC1D09, coil 24 V DC, drive 3
+    pins: [1/L1, 2/T1, 3/L2, 4/T2, A1, A2, 21, 22]
+    pinlabels: [main, main, main, main, coil, coil, mirror NC, mirror NC]
+  A13:
+    type: SV680NS5R5I-GINT power plug, drive 3 (fitted later)
+    pins: [L1, L2, L3, L1C, L2C, PE]
+    pinlabels: [main, main, empty, control, control, earth screw]
+  A13-CN6:
+    type: SV680N CN6 STO plug, drive 3
+    pins: [1, 2, 3, 4]
+    pinlabels: [COM-, 24 V (not used), STO1, STO2]
+
+cables:
+  W01:
+    category: bundle
+    type: Inlet to the distribution terminals
+    colors: [BN, BU, GNYE]
+    wirelabels: [L, N, PE]
+    gauge: 1.5 mm2
+    notes: Size for the 16 A inlet fuse; check against IEC 60204-1.
+  W02:
+    category: bundle
+    type: 24 V power supply, mains side
+    colors: [BN, BU, GNYE]
+    wirelabels: [L, N, PE]
+    gauge: 0.75 mm2
+  W03:
+    category: bundle
+    type: 24 V power supply to the 24 V terminals
+    colors: [BU, BUWH]
+    wirelabels: [+24 V, 0 V]
+    gauge: 0.75 mm2
+  W04:
+    category: bundle
+    type: Safety relay supply and feeds of its safety contacts
+    colors: [BU, BUWH, BU, BU, BU]
+    wirelabels: [+24 V, 0 V, STO1 feed, STO2 feed, coil feed]
+    gauge: 0.5 mm2
+  W05:
+    category: bundle
+    type: Emergency stop, two channels, to the door
+    colors: [BU, BU, BU, BU]
+    wirelabels: [ch 1, ch 1, ch 2, ch 2]
+    gauge: 0.5 mm2
+    notes: Flexible wires to the button. Route the two channels apart where possible (p. 127).
+  W06:
+    category: bundle
+    type: Reset and feedback loop through the contactor mirror contacts
+    colors: [BU, BU, BU, BU, BU]
+    wirelabels: [reset, loop, loop, loop, loop]
+    gauge: 0.5 mm2
+    notes: Until drives 2 and 3 are fitted, bridge K12 21-22 and K13 21-22.
+  W11:
+    category: bundle
+    type: Drive 1, distribution to fuse
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 1.5 mm2
+  W12:
+    category: bundle
+    type: Drive 1, fuse to filter
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 0.75 mm2
+  W13:
+    category: bundle
+    type: Drive 1, filter to contactor
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 0.75 mm2
+  W14:
+    category: bundle
+    type: Drive 1, contactor to drive main circuit
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 0.75 mm2
+  W15:
+    category: bundle
+    type: Drive 1, filter to drive control power (before the contactor)
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 0.75 mm2
+  W16:
+    category: bundle
+    type: Drive 1, earth of the filter and the drive
+    colors: [GNYE, GNYE]
+    wirelabels: [PE, PE]
+    gauge: 4 mm2
+    notes: Drive PE wire 3.33 mm2 or more (p. 96).
+  W17:
+    category: bundle
+    type: Drive 1, STO and contactor coil from the safety relay
+    colors: [BU, BU, BUWH, BU, BUWH]
+    wirelabels: [STO1, STO2, COM-, coil, coil 0 V]
+    gauge: 0.5 mm2
+  W21:
+    category: bundle
+    type: Drive 2, distribution to fuse
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 1.5 mm2
+  W22:
+    category: bundle
+    type: Drive 2, fuse to filter
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 0.75 mm2
+  W23:
+    category: bundle
+    type: Drive 2, filter to contactor
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 0.75 mm2
+  W24:
+    category: bundle
+    type: Drive 2, contactor to drive main circuit
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 0.75 mm2
+  W25:
+    category: bundle
+    type: Drive 2, filter to drive control power (before the contactor)
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 0.75 mm2
+  W26:
+    category: bundle
+    type: Drive 2, earth of the filter and the drive
+    colors: [GNYE, GNYE]
+    wirelabels: [PE, PE]
+    gauge: 4 mm2
+    notes: Drive PE wire 3.33 mm2 or more (p. 96).
+  W27:
+    category: bundle
+    type: Drive 2, STO and contactor coil from the safety relay
+    colors: [BU, BU, BUWH, BU, BUWH]
+    wirelabels: [STO1, STO2, COM-, coil, coil 0 V]
+    gauge: 0.5 mm2
+  W31:
+    category: bundle
+    type: Drive 3, distribution to fuse
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 1.5 mm2
+  W32:
+    category: bundle
+    type: Drive 3, fuse to filter
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 0.75 mm2
+  W33:
+    category: bundle
+    type: Drive 3, filter to contactor
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 0.75 mm2
+  W34:
+    category: bundle
+    type: Drive 3, contactor to drive main circuit
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 0.75 mm2
+  W35:
+    category: bundle
+    type: Drive 3, filter to drive control power (before the contactor)
+    colors: [BN, BU]
+    wirelabels: [L, N]
+    gauge: 0.75 mm2
+  W36:
+    category: bundle
+    type: Drive 3, earth of the filter and the drive
+    colors: [GNYE, GNYE]
+    wirelabels: [PE, PE]
+    gauge: 4 mm2
+    notes: Drive PE wire 3.33 mm2 or more (p. 96).
+  W37:
+    category: bundle
+    type: Drive 3, STO and contactor coil from the safety relay
+    colors: [BU, BU, BUWH, BU, BUWH]
+    wirelabels: [STO1, STO2, COM-, coil, coil 0 V]
+    gauge: 0.5 mm2
+
+connections:
+  - - X0: [L, N]
+    - W01: [1, 2]
+    - X1: [L, N]
+  - - X0: [PE]
+    - W01: [3]
+    - PE: [mains]
+  - - X1: [L, N]
+    - W02: [1, 2]
+    - G1: [L, N]
+  - - G1: [PE]
+    - W02: [3]
+    - PE: [G1]
+  - - G1: [+, '-']
+    - W03: [1, 2]
+    - X2: [+24V, 0V]
+  # Safety relay: supply, and +24 V on the common side of its three safety contacts
+  - - X2: [+24V, 0V, +24V, +24V, +24V]
+    - W04: [1, 2, 3, 4, 5]
+    - K2: [A1, A2, 13, 23, 33]
+  # Emergency stop: two channels out of the relay, through S1, back into the relay
+  - - K2: [S11, S21]
+    - W05: [1, 3]
+    - S1: [11, 21]
+  - - S1: [12, 22]
+    - W05: [2, 4]
+    - K2: [S12, S22]
+  # Reset loop: S33 -> reset button -> mirror NC of K11, K12, K13 -> S34
+  - - K2: [S33]
+    - W06: [1]
+    - S2: [13]
+  - - S2: [14]
+    - W06: [2]
+    - K11: [21]
+  - - K11: [22]
+    - W06: [3]
+    - K12: [21]
+  - - K12: [22]
+    - W06: [4]
+    - K13: [21]
+  - - K13: [22]
+    - W06: [5]
+    - K2: [S34]
+  # Drive 1
+  - - X1: [L, N]
+    - W11: [1, 2]
+    - F11: [1, 3]
+  - - F11: [2, 4]
+    - W12: [1, 2]
+    - Z11: [L, N]
+  - - Z11: [L', N']
+    - W13: [1, 2]
+    - K11: [1/L1, 3/L2]
+  - - K11: [2/T1, 4/T2]
+    - W14: [1, 2]
+    - A11: [L1, L2]
+  - - Z11: [L', N']
+    - W15: [1, 2]
+    - A11: [L1C, L2C]
+  - - Z11: [PE]
+    - W16: [1]
+    - PE: [Z11]
+  - - A11: [PE]
+    - W16: [2]
+    - PE: [A11]
+  - - K2: [14, 24]
+    - W17: [1, 2]
+    - A11-CN6: [3, 4]
+  - - A11-CN6: [1]
+    - W17: [3]
+    - X2: [0V]
+  - - K2: [34]
+    - W17: [4]
+    - K11: [A1]
+  - - K11: [A2]
+    - W17: [5]
+    - X2: [0V]
+  # Drive 2
+  - - X1: [L, N]
+    - W21: [1, 2]
+    - F12: [1, 3]
+  - - F12: [2, 4]
+    - W22: [1, 2]
+    - Z12: [L, N]
+  - - Z12: [L', N']
+    - W23: [1, 2]
+    - K12: [1/L1, 3/L2]
+  - - K12: [2/T1, 4/T2]
+    - W24: [1, 2]
+    - A12: [L1, L2]
+  - - Z12: [L', N']
+    - W25: [1, 2]
+    - A12: [L1C, L2C]
+  - - Z12: [PE]
+    - W26: [1]
+    - PE: [Z12]
+  - - A12: [PE]
+    - W26: [2]
+    - PE: [A12]
+  - - K2: [14, 24]
+    - W27: [1, 2]
+    - A12-CN6: [3, 4]
+  - - A12-CN6: [1]
+    - W27: [3]
+    - X2: [0V]
+  - - K2: [34]
+    - W27: [4]
+    - K12: [A1]
+  - - K12: [A2]
+    - W27: [5]
+    - X2: [0V]
+  # Drive 3
+  - - X1: [L, N]
+    - W31: [1, 2]
+    - F13: [1, 3]
+  - - F13: [2, 4]
+    - W32: [1, 2]
+    - Z13: [L, N]
+  - - Z13: [L', N']
+    - W33: [1, 2]
+    - K13: [1/L1, 3/L2]
+  - - K13: [2/T1, 4/T2]
+    - W34: [1, 2]
+    - A13: [L1, L2]
+  - - Z13: [L', N']
+    - W35: [1, 2]
+    - A13: [L1C, L2C]
+  - - Z13: [PE]
+    - W36: [1]
+    - PE: [Z13]
+  - - A13: [PE]
+    - W36: [2]
+    - PE: [A13]
+  - - K2: [14, 24]
+    - W37: [1, 2]
+    - A13-CN6: [3, 4]
+  - - A13-CN6: [1]
+    - W37: [3]
+    - X2: [0V]
+  - - K2: [34]
+    - W37: [4]
+    - K13: [A1]
+  - - K13: [A2]
+    - W37: [5]
+    - X2: [0V]

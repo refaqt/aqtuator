@@ -1,0 +1,75 @@
+Id	Description	Qty	Unit	Designators
+1	Connector, 24 V DC distribution terminals, 2 pins	1		X2
+2	Connector, 24 V DC power supply, DIN rail, 5 pins	1		G1
+3	Connector, Contactor Schneider LC1D09, coil 24 V DC, drive 1, 8 pins	1		K11
+4	Connector, Contactor Schneider LC1D09, coil 24 V DC, drive 2, 8 pins	1		K12
+5	Connector, Contactor Schneider LC1D09, coil 24 V DC, drive 3, 8 pins	1		K13
+6	Connector, Distribution terminals L and N, 2 pins	1		X1
+7	Connector, EMC filter Schaffner FN2090-8-06, drive 1, 5 pins	1		Z11
+8	Connector, EMC filter Schaffner FN2090-8-06, drive 2, 5 pins	1		Z12
+9	Connector, EMC filter Schaffner FN2090-8-06, drive 3, 5 pins	1		Z13
+10	Connector, Emergency stop button, 2 NC contacts, on the cabinet, 4 pins	1		S1
+11	Connector, Fuse holder, 2 poles, 12 A fuses, drive 1, 4 pins	1		F11
+12	Connector, Fuse holder, 2 poles, 12 A fuses, drive 2, 4 pins	1		F12
+13	Connector, Fuse holder, 2 poles, 12 A fuses, drive 3, 4 pins	1		F13
+14	Connector, IEC inlet C20 with switch and fuse, on the side wall, 3 pins	1		X0
+15	Connector, PE bar of the cabinet, 9 pins	1		PE
+16	Connector, Reset button, blue, 1 NO contact, 2 pins	1		S2
+17	Connector, SV680N CN6 STO plug, drive 1, 4 pins	1		A11-CN6
+18	Connector, SV680N CN6 STO plug, drive 2, 4 pins	1		A12-CN6
+19	Connector, SV680N CN6 STO plug, drive 3, 4 pins	1		A13-CN6
+20	Connector, SV680NS5R5I-GINT power plug, drive 1 (fitted now), 6 pins	1		A11
+21	Connector, SV680NS5R5I-GINT power plug, drive 2 (fitted later), 6 pins	1		A12
+22	Connector, SV680NS5R5I-GINT power plug, drive 3 (fitted later), 6 pins	1		A13
+23	Connector, Safety relay, two-channel emergency stop, 3 safety NO contacts, monitored reset, 14 pins	1		K2
+24	Wire, 24 V power supply to the 24 V terminals, 0.75 mm², BU	0	m	W03
+25	Wire, 24 V power supply to the 24 V terminals, 0.75 mm², BUWH	0	m	W03
+26	Wire, 24 V power supply, mains side, 0.75 mm², BN	0	m	W02
+27	Wire, 24 V power supply, mains side, 0.75 mm², BU	0	m	W02
+28	Wire, 24 V power supply, mains side, 0.75 mm², GNYE	0	m	W02
+29	Wire, Drive 1, STO and contactor coil from the safety relay, 0.5 mm², BU	0	m	W17
+30	Wire, Drive 1, STO and contactor coil from the safety relay, 0.5 mm², BUWH	0	m	W17
+31	Wire, Drive 1, contactor to drive main circuit, 0.75 mm², BN	0	m	W14
+32	Wire, Drive 1, contactor to drive main circuit, 0.75 mm², BU	0	m	W14
+33	Wire, Drive 1, distribution to fuse, 1.5 mm², BN	0	m	W11
+34	Wire, Drive 1, distribution to fuse, 1.5 mm², BU	0	m	W11
+35	Wire, Drive 1, earth of the filter and the drive, 4 mm², GNYE	0	m	W16
+36	Wire, Drive 1, filter to contactor, 0.75 mm², BN	0	m	W13
+37	Wire, Drive 1, filter to contactor, 0.75 mm², BU	0	m	W13
+38	Wire, Drive 1, filter to drive control power (before the contactor), 0.75 mm², BN	0	m	W15
+39	Wire, Drive 1, filter to drive control power (before the contactor), 0.75 mm², BU	0	m	W15
+40	Wire, Drive 1, fuse to filter, 0.75 mm², BN	0	m	W12
+41	Wire, Drive 1, fuse to filter, 0.75 mm², BU	0	m	W12
+42	Wire, Drive 2, STO and contactor coil from the safety relay, 0.5 mm², BU	0	m	W27
+43	Wire, Drive 2, STO and contactor coil from the safety relay, 0.5 mm², BUWH	0	m	W27
+44	Wire, Drive 2, contactor to drive main circuit, 0.75 mm², BN	0	m	W24
+45	Wire, Drive 2, contactor to drive main circuit, 0.75 mm², BU	0	m	W24
+46	Wire, Drive 2, distribution to fuse, 1.5 mm², BN	0	m	W21
+47	Wire, Drive 2, distribution to fuse, 1.5 mm², BU	0	m	W21
+48	Wire, Drive 2, earth of the filter and the drive, 4 mm², GNYE	0	m	W26
+49	Wire, Drive 2, filter to contactor, 0.75 mm², BN	0	m	W23
+50	Wire, Drive 2, filter to contactor, 0.75 mm², BU	0	m	W23
+51	Wire, Drive 2, filter to drive control power (before the contactor), 0.75 mm², BN	0	m	W25
+52	Wire, Drive 2, filter to drive control power (before the contactor), 0.75 mm², BU	0	m	W25
+53	Wire, Drive 2, fuse to filter, 0.75 mm², BN	0	m	W22
+54	Wire, Drive 2, fuse to filter, 0.75 mm², BU	0	m	W22
+55	Wire, Drive 3, STO and contactor coil from the safety relay, 0.5 mm², BU	0	m	W37
+56	Wire, Drive 3, STO and contactor coil from the safety relay, 0.5 mm², BUWH	0	m	W37
+57	Wire, Drive 3, contactor to drive main circuit, 0.75 mm², BN	0	m	W34
+58	Wire, Drive 3, contactor to drive main circuit, 0.75 mm², BU	0	m	W34
+59	Wire, Drive 3, distribution to fuse, 1.5 mm², BN	0	m	W31
+60	Wire, Drive 3, distribution to fuse, 1.5 mm², BU	0	m	W31
+61	Wire, Drive 3, earth of the filter and the drive, 4 mm², GNYE	0	m	W36
+62	Wire, Drive 3, filter to contactor, 0.75 mm², BN	0	m	W33
+63	Wire, Drive 3, filter to contactor, 0.75 mm², BU	0	m	W33
+64	Wire, Drive 3, filter to drive control power (before the contactor), 0.75 mm², BN	0	m	W35
+65	Wire, Drive 3, filter to drive control power (before the contactor), 0.75 mm², BU	0	m	W35
+66	Wire, Drive 3, fuse to filter, 0.75 mm², BN	0	m	W32
+67	Wire, Drive 3, fuse to filter, 0.75 mm², BU	0	m	W32
+68	Wire, Emergency stop, two channels, to the door, 0.5 mm², BU	0	m	W05
+69	Wire, Inlet to the distribution terminals, 1.5 mm², BN	0	m	W01
+70	Wire, Inlet to the distribution terminals, 1.5 mm², BU	0	m	W01
+71	Wire, Inlet to the distribution terminals, 1.5 mm², GNYE	0	m	W01
+72	Wire, Reset and feedback loop through the contactor mirror contacts, 0.5 mm², BU	0	m	W06
+73	Wire, Safety relay supply and feeds of its safety contacts, 0.5 mm², BU	0	m	W04
+74	Wire, Safety relay supply and feeds of its safety contacts, 0.5 mm², BUWH	0	m	W04

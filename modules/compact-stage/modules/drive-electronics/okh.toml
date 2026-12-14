@@ -6,10 +6,14 @@ repo = "https://github.com/refaqt/aqtuator/tree/main/modules/compact-stage/modul
 version = "0.1.0"
 license = "CERN-OHL-S-2.0"
 licensor = "Niels Bosmans"
-function = "Cables, plugs and the bench cabinet that connect the compact stage (MAXWELL MK21 motor, RSF or LAMOTION read head) to an Inovance SV680N servo drive."
+function = "Cables, plugs and a DIN-rail cabinet for up to three Inovance SV680N servo drives, which connect the compact stage (MAXWELL MK21 motor, RSF or LAMOTION read head) to its drive, with an emergency stop through a safety relay."
 bom = "bom/bom.csv"
 
 # Interfaces of the whole module. They mirror the port defs in
 # architecture/drive-electronics.sysml. `doqs add-interface --outside` adds them.
+[[provides-interface]]
+name        = "MainsInterface"
+version     = "2.0"
+description = "IEC 60320 C20 inlet with a 2-pole switch and a fuse, 16 A 250 VAC, on the side wall of the cabinet. 230 VAC single phase, TN system only. Three drives at rated output draw 23.7 A, more than the inlet: measure drive 1 first."
 
 # Parts we make, one [[part]] each. `doqs scaffold part` adds them.
