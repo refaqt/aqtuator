@@ -288,7 +288,7 @@ package CompactStage {
          * base, so its top is level with the top of the base. It closes the
          * slot along the whole travel. Magnets in a 3 mm wide ring pocket,
          * 0.5 mm below the strip pocket, hold it down around the slot. The
-         * ring is cut in two at each preload screw.
+         * ring is cut in two at each preload bolt.
          *
          * The pocket is 186 mm wide over the strip body, the strip 185.6 mm:
          * 0.2 mm on each side, and also 0.2 mm on each side to the 186 mm
@@ -314,23 +314,54 @@ package CompactStage {
         attribute ringDepth : LengthValue = 0.5 [mm];
     }
 
-    port def StripScrewInterface_v1 {
+    port def StripScrewInterface_v2 {
         doc /*
-         * Preload: one countersunk screw ISO 10642 M4 x 10 at each strip end,
-         * upright, on the middle line, 8.25 mm from each base end. Round the
-         * screw the base end wall bulges 3.5 mm into the cavity (carriage-
-         * bottom has a dent as deep, so the crash gap stays 2 mm). The base
-         * hole is tapped M4 under a 90 degree countersink whose rim ends
-         * 0.5 mm before the cavity at the bulge. The strip slopes about
-         * 7 degrees there. Its hole is one circle, 7.2 mm seen from above,
-         * centred 1.1 mm towards the middle. The cone touches only its outer
-         * side, 2.5 mm outside the screw axis and in line with the pull, and
-         * pushes the strip outwards. The screw can sink 0.42 mm before a
-         * point that pushes inwards touches. The strip hole ends 0.56 mm
-         * before the cavity, so the strip still closes it. Then the end
-         * clamps are tightened and the preload screws come out.
+         * Preload: one eccentric bolt NBK SLEC-M4-B at each strip end,
+         * upright, on the middle line, 8.25 mm from each base end (stoq
+         * nbk/slec-b, EccentricScrewMountInterface 1.0). The head is 7 mm
+         * across and 3 mm high and sits 0.4 mm off the screw axis. Round the
+         * bolt the base end wall bulges 3.5 mm into the cavity (carriage-
+         * bottom has a dent as deep, so the crash gap stays 2 mm).
+         *
+         * Base hole, from the top: a counterbore 8.4 mm, 2.89 mm deep (the
+         * turning head keeps 0.3 mm to its wall and at least 0.2 mm to its
+         * floor), then a guide bore 4.5 mm H8, 5.5 mm deep, then the M4
+         * thread. The counterbore wall ends 1.05 mm before the cavity.
+         *
+         * Strip: one slot at each end, cut square to the flat sheet. It is
+         * 7.4 mm wide along the strip, with a straight part 0.8 mm long
+         * across the strip and round ends (R3.7). Its outer straight side
+         * touches the head 3.5 mm outside the screw axis, where the strip
+         * slopes about 20 degrees on the ramp. At mid-stroke (offset across
+         * the strip) the middle of the strip is at the middle of the head
+         * height. A quarter turn either way moves that strip end 0.4 mm, so
+         * each bolt gives 0.8 mm and the two ends 1.6 mm. The slot ends
+         * 1.02 mm before the cavity, so the strip still closes it.
+         *
+         * Then the end clamps are tightened and the bolts come out. At
+         * mid-stroke the head stands 0.48 mm above the base top.
          */
         attribute pull : ForceValue = 270 [N];
+        attribute headOffset : LengthValue = 0.4 [mm];
+        attribute counterboreDiameter : LengthValue = 8.4 [mm];
+        attribute guideBoreDiameter : LengthValue = 4.5 [mm];
+    }
+
+    port def PreloadBoltMountInterface_v1 {
+        doc /*
+         * The hole in the base that one eccentric preload bolt NBK
+         * SLEC-M4-B sits in (stoq nbk/slec-b, EccentricScrewMountInterface
+         * 1.0): the counterbore, the 4.5 mm H8 guide bore and the M4
+         * thread of StripScrewInterface_v2.
+         *
+         * Base frame IF_preload_bolt_start (x 8.25 mm) and
+         * IF_preload_bolt_end (8.25 mm from the far end): on the screw axis,
+         * in the middle of the width, at the height of the head underside
+         * at mid-stroke (preload_strip_z - preload_head_h / 2), Z up, X
+         * along +Y of the base (the eccentric mark across the strip). It
+         * joins the frame IF_head_bottom of the bolt.
+         */
+        attribute guideBoreDiameter : LengthValue = 4.5 [mm];
     }
 
     port def EndWiperInterface_v1 {
@@ -370,7 +401,7 @@ package CompactStage {
          *
          * Six M3 countersunk screws ISO 10642 M3 x 10, 5.2 mm from the base
          * end, the first 7 mm from the low-y side, 39.2 mm apart. An 8.4 mm
-         * hole over each preload screw lets its head out. Around
+         * hole over each preload bolt lets its head out. Around
          * each one the clamp has an 8 mm boss that goes through a slot in
          * the strip into an 8.4 mm pocket in the base, with an M3 tapped
          * hole 8 mm deep under it.
@@ -908,7 +939,9 @@ package CompactStage {
         attribute material : String = "EN AW-7075 aluminium"; // Niels Bosmans 2026-12-14, chosen for its strength
         port machineMount : BaseMountInterface_v1;
         port slotSeal : SlotSealInterface_v1;
-        port stripScrews : StripScrewInterface_v1;
+        port stripScrews : StripScrewInterface_v2;
+        port preloadBoltStart : PreloadBoltMountInterface_v1;
+        port preloadBoltEnd : PreloadBoltMountInterface_v1;
         port magnetLongA : MagnetRingInterface_v1;
         port magnetLongB : MagnetRingInterface_v1;
         port clampStart : StripClampInterface_v1;
@@ -949,6 +982,16 @@ package CompactStage {
          */
         port base : ~RailPinRowInterface_v2;
         port rail : RailPinPushInterface_v2;
+    }
+
+    part def StripPreloadBolt {
+        doc /*
+         * Eccentric clamping screw with guide, NBK SLEC-M4-B (BOM MEC-005),
+         * bought: stoq:nbk/slec-b#SLEC-M4-B. From the parts library in
+         * modules/stoq/. A fitting tool: it sets the pull in the seal strip
+         * and comes out after the end clamps are tight. The stage has two.
+         */
+        port base : ~PreloadBoltMountInterface_v1;
     }
 
     part def MagnetTrack {
@@ -1059,7 +1102,7 @@ package CompactStage {
          */
         attribute thickness : LengthValue = 0.15 [mm];
         port slotSeal : ~SlotSealInterface_v1;
-        port stripScrews : ~StripScrewInterface_v1;
+        port stripScrews : ~StripScrewInterface_v2;
     }
 
     part def SealingStripClamp {
@@ -1123,6 +1166,8 @@ package CompactStage {
         part magnetLongB : MagnetStrip;
         part clampStart : SealingStripClamp;
         part clampEnd : SealingStripClamp;
+        part preloadBoltStart : StripPreloadBolt;
+        part preloadBoltEnd : StripPreloadBolt;
         part referenceRail : GuideRail;
         part secondRail : GuideRail;
         part pinRowAInner : RailPinRow;
@@ -1188,6 +1233,8 @@ package CompactStage {
         // The seal
         connect base.slotSeal to sealingStrip.slotSeal;
         connect base.stripScrews to sealingStrip.stripScrews;
+        connect base.preloadBoltStart to preloadBoltStart.base;
+        connect base.preloadBoltEnd to preloadBoltEnd.base;
 
         // MagnetRing: ten magnet strips in the ring pocket hold the seal strip flat
         connect base.magnetLongA to magnetLongA.ring;

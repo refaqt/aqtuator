@@ -23,7 +23,7 @@ command = ["python3", "run.py"]
 # its value from one of these CAD parameters. strip_t and sleeve_l are listed because the
 # design file compares the design with them. The last seven place the base under the strip
 # end for the 3D preload hole ([settings.screw3d]).
-params = ["strip_pull", "strip_t", "roller_d", "sleeve_l", "strip_preload_hole_d", "scraper_gap", "felt_press",
+params = ["strip_pull", "strip_t", "roller_d", "sleeve_l", "scraper_gap", "felt_press",
           "preload_screw_x", "strip_end_gap", "ramp_r", "ramp_x", "preload_bulge_t", "preload_bulge_flat",
           "preload_bulge_r"]
 files  = ["cad/assemblies/compact-stage/compact-stage.step", "cad/parts/carriage-top/carriage-top.FCStd"]   # cad_faces.py reads both; run it again when they change

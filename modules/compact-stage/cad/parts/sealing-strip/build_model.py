@@ -55,7 +55,8 @@ PROFILE = _HERE.parents[2] / "simulation" / "results" / "strip-seal-fit" / "prof
 
 #: Module parameters the strip reads, besides every `strip_*` one. The base and the end
 #: clamp read the same rows, so the three parts always fit.
-SHARED = ("base_l", "base_w", "base_h", "preload_screw_x", "ramp_r", "ramp_x",
+SHARED = ("base_l", "base_w", "base_h", "preload_screw_x", "preload_head_d", "preload_head_e",
+          "ramp_r", "ramp_x",
           "clamp_end_gap", "clamp_screw_inset", "clamp_screw_y0", "clamp_boss_d", "boss_gap")
 
 # EN 1.4310, Alleima 11R51, the same as the strip model of the seal strip designer page.
@@ -85,8 +86,11 @@ class Geometry:
         self.y1 = (self.W + f("strip_pocket_w")) / 2 - gap
         self.ps = f("preload_screw_x")
         self.y_mid = self.W / 2
-        self.d_preload = f("strip_preload_hole_d")
-        self.hole_x = f("strip_preload_hole_x")
+        # Preload slot for the eccentric bolt (NBK SLEC-M4-B). At mid-stroke the head offset
+        # points along Y, so the head touches the strip head_d / 2 outside the screw axis.
+        self.head_r = f("preload_head_d") / 2
+        self.head_e = f("preload_head_e")
+        self.slot_w = f("preload_head_d") + 2 * f("strip_preload_slot_gap")
         self.sx = f("clamp_end_gap") + f("clamp_screw_inset")
         pitch = (self.W - 2 * f("clamp_screw_y0")) / 5
         self.boss_y = [f("clamp_screw_y0") + k * pitch for k in range(6)]
@@ -108,16 +112,60 @@ class Geometry:
         """Plan x of the inner end of each slot round a clamp boss, at the start end."""
         return self.sx + self.slide + self.rb
 
-    def preload_phi(self):
-        """Angle of the centre of the round preload hole: `hole_x` (seen from above) from the
-        screw axis, towards the strip middle. The cone of the screw touches only the outer
-        side of the hole, in line with the pull. Past the end of the ramp the strip is flat."""
-        return self.phi(min(self.ps + self.hole_x, self.rx))
+    def slot_a_out(self):
+        """Arc length on the centre line, from where the ramp meets the floor towards the strip
+        end, to the outer side of the preload slot. That side touches the bolt head at
+        mid-stroke: plan x = preload_screw_x - head_d / 2, which lies on the ramp."""
+        return self.Rc * self.phi(self.ps - self.head_r)
 
-    def cut_d(self, d, phi):
-        """Diameter of a circle cut square to the strip at angle phi, so that seen from above
-        it is d long along X (the strip slopes there)."""
-        return d / math.cos(phi)
+    def centre_point(self, a, side, y):
+        """Point on the centre line and the unit normal of the strip, at arc length a from where
+        the ramp meets the floor (a > 0 on the ramp, towards the strip end; a < 0 on the flat
+        floor, towards the strip middle)."""
+        from FreeCAD import Vector as V
+        if a >= 0:
+            p = self.ramp_point(a / self.Rc, self.Rc, side, y)
+            c = self.ramp_point(a / self.Rc, 0.0, side, y)
+            n = p - c
+            n.normalize()
+            return p, n
+        x = self.rx - a if side == 0 else self.L - self.rx + a
+        return V(x, y, self.floor + self.t / 2), V(0, 0, 1)
+
+    def slot_outline(self, n_arc=24):
+        """The preload slot as cut from the flat sheet, in (a, y): a stadium, slot_w wide along
+        the strip and 2 e long along Y, its outer straight side at slot_a_out. The head centre
+        moves only along Y in it, by up to e each way, while the bolt turns."""
+        a_out, r, e, ym = self.slot_a_out(), self.slot_w / 2, self.head_e, self.y_mid
+        ac = a_out - r
+        pts = []
+        for k in range(n_arc + 1):              # end at +Y, from the outer side to the inner
+            t = k * math.pi / n_arc
+            pts.append((ac + r * math.cos(t), ym + e + r * math.sin(t)))
+        for k in range(n_arc + 1):              # end at -Y, from the inner side to the outer
+            t = math.pi + k * math.pi / n_arc
+            pts.append((ac + r * math.cos(t), ym - e + r * math.sin(t)))
+        return pts
+
+    def slot_cutter(self, side):
+        """A solid that cuts the preload slot square to the bent strip. The outline is laid on
+        the centre surface; each point is moved 0.5 mm each way along the local normal (the
+        cut through the strip), and from there straight down and up to two flat caps, so the
+        loft can close the solid."""
+        import Part
+        from FreeCAD import Vector as V
+        lo, hi = [], []
+        for a, y in self.slot_outline():
+            p, n = self.centre_point(a, side, y)
+            lo.append(p - n * 0.5)
+            hi.append(p + n * 0.5)
+        z_lo, z_hi = self.zc, self.H + 5
+        sections = [[V(q.x, q.y, z_lo) for q in lo], lo, hi, [V(q.x, q.y, z_hi) for q in hi]]
+        wires = [Part.makePolygon(q + [q[0]]) for q in sections]
+        solid = Part.makeLoft(wires, True, True)
+        if solid.Volume < 0:
+            solid.reverse()
+        return solid
 
 
 def read_profile(t, floor):
@@ -153,7 +201,7 @@ def _band_points(profile, t, y):
 
 def strip_shape(g, profile):
     """The strip as it lies in the assembly: one side profile, swept across the width,
-    with the slots round the clamp bosses and the preload slots."""
+    with the slots round the clamp bosses and the slots for the eccentric preload bolts."""
     import Part
     from FreeCAD import Vector as V
 
@@ -211,13 +259,8 @@ def strip_shape(g, profile):
                 box = Part.makeBox(x_in + 5, 2 * g.rb, hz, V(g.L - x_in, yb - g.rb, z0))
                 cyl = Part.makeCylinder(g.rb, hz, V(g.L - x_in, yb, z0))
             cuts += [box, cyl]
-        # Preload hole: one round hole, cut square to the strip at its centre.
-        ph, d = g.preload_phi(), g.d_preload
-        c = g.ramp_point(ph, g.Rc, side, g.y_mid)
-        cc = g.ramp_point(ph, 0.0, side, g.y_mid)
-        n = (c - cc)
-        n.normalize()
-        cuts.append(Part.makeCylinder(g.cut_d(d, ph) / 2, 2, c - n * 1, n))
+        # Preload slot for the eccentric bolt, cut square to the strip.
+        cuts.append(g.slot_cutter(side))
     result = strip.cut(Part.makeCompound(cuts)).removeSplitter()
     # The overlapping cylinders of a slot can leave a sliver with no volume. Keep the strip.
     return max(result.Solids, key=lambda s: s.Volume)
@@ -314,7 +357,7 @@ def flat_outline_sketch(doc, flat_body):
 
 
 def flat_holes_sketch(doc, flat_body):
-    """The slots round the clamp bosses and the two round preload holes of the strip as cut.
+    """The slots round the clamp bosses and the two preload slots of the strip as cut.
 
     Each slot is a stadium: its outer arc is centred on the strip end, so the slot is open
     there; its inner arc centre is `strip_flat_slot_x` from the strip end.
@@ -362,15 +405,45 @@ def flat_holes_sketch(doc, flat_body):
             dim(sk, C("DistanceY", -1, 1, a_out, 3, y),
                 f"{P}clamp_screw_y0 + {k} * {e_pitch}" if k else f"{P}clamp_screw_y0")
             dim(sk, C("DistanceX", -1, 1, a_in, 3, x_in), f"{e_xe} {sign} {P}strip_flat_slot_x")
-        # Preload hole: one circle, centre `strip_flat_preload_x` from the strip end.
-        rs = val("strip_flat_preload_d") / 2
-        yp = val("base_w") / 2
-        xs = xe + sx * val("strip_flat_preload_x")
-        g_s = sk.addGeometry(Part.Circle(V(xs, yp, 0), V(0, 0, 1), rs))
-        dim(sk, C("Diameter", g_s, 2 * rs), f"{P}strip_flat_preload_d")
-        dim(sk, C("DistanceX", -1, 1, g_s, 3, xs), f"{e_xe} {sign} {P}strip_flat_preload_x")
-        dim(sk, C("DistanceY", -1, 1, g_s, 3, yp), f"{P}base_w / 2")
+        # Preload slot: a stadium along Y. Its outer straight side is `strip_flat_preload_x`
+        # from the strip end; the bolt head touches that side.
+        _preload_slot(sk, xe + sx * val("strip_flat_preload_x"), sx, val("base_w") / 2,
+                      val("strip_flat_preload_w"), val("strip_flat_preload_l"),
+                      f"{e_xe} {sign} {P}strip_flat_preload_x")
     return sk
+
+
+def _preload_slot(sk, xo, sx, yp, w, length, e_xo):
+    """A fully constrained stadium: outer straight side at x = xo, the slot reaching w further
+    towards the strip middle (sx = +1 at the start end, -1 at the far end), straight sides
+    `length` long and centred on y = yp."""
+    import Part
+    import Sketcher
+    from FreeCAD import Vector as V
+
+    C = Sketcher.Constraint
+    r, h = w / 2, length / 2
+    xi, xm = xo + sx * w, xo + sx * r
+    top = sk.addGeometry(Part.ArcOfCircle(Part.Circle(V(xm, yp + h, 0), V(0, 0, 1), r), 0, math.pi))
+    bot = sk.addGeometry(Part.ArcOfCircle(Part.Circle(V(xm, yp - h, 0), V(0, 0, 1), r), math.pi, 2 * math.pi))
+    if sx > 0:      # the outer side is on the left
+        lo = sk.addGeometry(Part.LineSegment(V(xo, yp + h, 0), V(xo, yp - h, 0)))
+        li = sk.addGeometry(Part.LineSegment(V(xi, yp - h, 0), V(xi, yp + h, 0)))
+        joints = ((top, 2, lo, 1), (lo, 2, bot, 1), (bot, 2, li, 1), (li, 2, top, 1))
+        low_end = 2
+    else:           # the outer side is on the right
+        lo = sk.addGeometry(Part.LineSegment(V(xo, yp - h, 0), V(xo, yp + h, 0)))
+        li = sk.addGeometry(Part.LineSegment(V(xi, yp + h, 0), V(xi, yp - h, 0)))
+        joints = ((lo, 2, top, 1), (top, 2, li, 1), (li, 2, bot, 1), (bot, 2, lo, 1))
+        low_end = 1
+    for a, pa, b, pb in joints:
+        sk.addConstraint(C("Tangent", a, pa, b, pb))
+    sk.addConstraint(C("Vertical", lo))
+    sk.addConstraint(C("Equal", top, bot))
+    dim(sk, C("Radius", top, r), f"{P}strip_flat_preload_w / 2")
+    dim(sk, C("Distance", lo, length), f"{P}strip_flat_preload_l")
+    dim(sk, C("DistanceX", -1, 1, lo, 1, xo), e_xo)
+    dim(sk, C("DistanceY", -1, 1, lo, low_end, yp - h), f"{P}base_w / 2 - {P}strip_flat_preload_l / 2")
 
 
 def build(doc, params):
@@ -379,8 +452,10 @@ def build(doc, params):
     EN 1.4310 (AISI 301), see docs/decisions/2026-10-28_seal-strip-0-15-mm.md.
     At each base end the strip bends down over the ramp of the base, and the printed end
     clamp presses it there (docs/decisions/2026-11-20_strip-held-by-an-end-clamp.md).
-    Before the clamp is tightened, a countersunk screw (ISO 10642 M4) at each end sets the
-    pull. The clamp bosses pass through slots that are open at the strip ends.
+    Before the clamp is tightened, an eccentric bolt (NBK SLEC-M4-B) at each end sets the
+    pull: its head turns in a slot along Y and pushes the outer side of the slot. The strip
+    is drawn with both bolts at mid-stroke. The clamp bosses pass through slots that are open
+    at the strip ends.
 
     The file holds two shapes. `sealing-strip` is the strip as it lies in the
     assembly: bent and pulled. The assembly links only this one.
@@ -402,14 +477,16 @@ def build(doc, params):
     eps = g.pull / (E_STRIP * (g.y1 - g.y0) * g.t)
     flat = lambda s: s / (1 + eps)  # noqa: E731 - length on the strip as cut
     s_end = along(g.x_end)
-    s_hole = along(g.rx) - g.Rc * g.preload_phi()
+    s_slot_out = along(g.rx) - g.slot_a_out()
     # Inner end of a slot: the plan point of the bent slot, then back by the radius.
     s_slot = along(g.slot_boss_in())
     derived = {
         "strip_flat_l": round(-2 * flat(s_end), 4),
-        "strip_flat_preload_x": round(flat(s_hole) - flat(s_end), 4),
-        # The two circles as cut: larger than seen from above by 1 / cos(slope).
-        "strip_flat_preload_d": round(g.cut_d(g.d_preload, g.preload_phi()), 4),
+        # Preload slot: strip end to its outer side, its width along the strip, and the
+        # length of its straight sides along Y (2 e).
+        "strip_flat_preload_x": round(flat(s_slot_out) - flat(s_end), 4),
+        "strip_flat_preload_w": round(g.slot_w, 4),
+        "strip_flat_preload_l": round(2 * g.head_e, 4),
         "strip_flat_slot_x": round(flat(s_slot) - flat(s_end) - g.rb, 4),
     }
     units.update({k: "mm" for k in derived})

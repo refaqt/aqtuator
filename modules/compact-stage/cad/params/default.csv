@@ -11,10 +11,27 @@ base_l,440,mm,design,base Block,Length of the base along X (the travel)
 base_w,210,mm,design,base Block,Width of the base along Y
 base_h,40,mm,design,base Block,Height of the base. The strip pocket and the end clamps are measured from its top
 strip_pocket_w,186,mm,design,base Sketch007,Width of the strip pocket in the base. It is centred on the base width. The strip is strip_edge_gap narrower on each side
-preload_screw_x,8.25,mm,design,docs/log/2026-11-24_preload-screw-on-the-bulge.md,X of each ISO 10642 M4 preload screw from its base end. The screws sit in the middle of the width. A 3.5 mm bulge of the end wall (base Params preload_bulge_t) lets it sit 3.5 mm further in than the 4.75 mm of 2026-11-20; the countersink stays 9.8 mm and 0.5 mm from the cavity
+preload_screw_x,8.25,mm,design,docs/log/2026-12-14_eccentric-preload-bolt.md,"X of the axis of each NBK SLEC-M4-B eccentric preload bolt from its base end, in the middle of the width. A 3.5 mm bulge of the end wall (preload_bulge_t) carries its counterbore"
 preload_bulge_t,3.5,mm,design,docs/log/2026-11-24_preload-screw-on-the-bulge.md,How far each base end wall bulges into the cavity round the preload screw. carriage-bottom has a dent as deep at each end so the 2 mm crash gap stays. At the far end the forcer cable groove leaves 4.5 mm behind the end face of carriage-bottom; 1 mm stays
 preload_bulge_flat,4,mm,design,docs/log/2026-11-24_preload-screw-on-the-bulge.md,Length along y of the flat front of the bulge and of the dent. Centred on the preload screw
 preload_bulge_r,4,mm,design,8 mm cutter,Radius of the convex and concave arcs of the bulge and of the dent
+preload_head_d,7,mm,catalogue,NBK SLEC-B data sheet p. 696 (SLEC-M4-B) D1,Diameter of the eccentric head of the NBK SLEC-M4-B preload bolt
+preload_head_h,3,mm,catalogue,NBK SLEC-B data sheet p. 696 (SLEC-M4-B) L1,Height of the eccentric head of the preload bolt
+preload_head_e,0.4,mm,catalogue,NBK SLEC-B data sheet p. 696 (SLEC-M4-B) e,Offset of the head centre from the screw axis. One half turn moves the strip end 2 e = 0.8 mm
+preload_guide_d,4.5,mm,catalogue,NBK SLEC-B data sheet p. 696 (SLEC-M4-B) d (g7),Diameter of the ground guide under the head of the preload bolt. It sits in an H8 bore and takes the pull of the strip
+preload_guide_l,5,mm,catalogue,NBK SLEC-B data sheet p. 696 (SLEC-M4-B) L3,Length of the guide under the head of the preload bolt
+preload_thread_l,7,mm,catalogue,NBK SLEC-B data sheet p. 696 (SLEC-M4-B) L2,"Length of the M4 thread of the preload bolt, below the guide"
+preload_pitch,0.7,mm,standard,ISO 261 M4 coarse,Thread pitch of the preload bolt. A quarter turn moves the head 0.175 mm up or down
+preload_cbore_gap,0.3,mm,design,docs/log/2026-12-14_eccentric-preload-bolt.md,Room between the head of the preload bolt and the counterbore wall when the offset points at the wall
+preload_cbore_d,=preload_head_d + 2 * preload_head_e + 2 * preload_cbore_gap,mm,,,Diameter of the counterbore round each preload bolt in the base. The turning head sweeps preload_head_d + 2 e
+preload_strip_z,=base_h - strip_t - ramp_r + ((ramp_r + strip_t / 2) ** 2 - (ramp_x - preload_screw_x + preload_head_d / 2) ** 2) ** 0.5,mm,,,"Z of the middle of the strip where the bolt head touches it at mid-stroke: preload_head_d / 2 outside the screw axis, on the ramp"
+preload_cbore_free,0.2,mm,design,docs/log/2026-12-14_eccentric-preload-bolt.md,"Room left under the head at the end of the stroke, so the head never sits on the counterbore floor"
+preload_cbore_depth,=base_h - (preload_strip_z - preload_head_h / 2 - preload_pitch / 4 - preload_cbore_free),mm,,,Depth of the preload counterbore from the base top. At mid-stroke the head middle is level with the strip middle; a quarter turn more moves the head preload_pitch / 4 down
+preload_guide_extra,0.5,mm,design,docs/log/2026-12-14_eccentric-preload-bolt.md,How much deeper the guide bore is than the guide of the preload bolt
+preload_guide_depth,=preload_guide_l + preload_guide_extra,mm,,,Depth of the H8 guide bore below the counterbore floor
+preload_tap_extra,1,mm,design,docs/log/2026-12-14_eccentric-preload-bolt.md,How far the M4 thread goes past the end of the preload bolt when its head is at the counterbore floor
+preload_thread_depth,=preload_cbore_depth + preload_guide_l + preload_thread_l + preload_tap_extra,mm,,,Depth of the M4 thread of the preload hole from the base top
+preload_drill_depth,=preload_thread_depth + 2,mm,,,Depth of the tap drill of the preload hole from the base top: 2 mm past the thread for the tap
 ramp_r,15,mm,design,Niels Bosmans 2026-11-20,Radius of the ramp at each base end. The strip bends down over it under the end clamp
 ramp_x,10,mm,design,Niels Bosmans 2026-11-20,Distance from the base end to where the ramp meets the strip pocket floor. The ramp is tangent to the floor there
 clamp_h,3.5,mm,design,Niels Bosmans 2026-11-20,Height of the printed end clamp at its outer edge
@@ -29,11 +46,10 @@ clamp_boss_drop,1.1,mm,design,Niels Bosmans 2026-11-20,How far each boss reaches
 boss_gap,0.2,mm,design,docs/decisions/2026-11-20_strip-held-by-an-end-clamp.md,Room around each clamp boss in its base pocket and in its strip slot
 boss_pocket_extra,0.3,mm,design,docs/decisions/2026-11-20_strip-held-by-an-end-clamp.md,Room between the bottom of each clamp boss and the floor of its base pocket
 clamp_tap_depth,8,mm,design,docs/decisions/2026-11-20_strip-held-by-an-end-clamp.md,Depth of the M3 tapped hole under each boss pocket. An M3 x 10 screw engages about 5 mm
-clamp_notch_d,8.4,mm,design,docs/log/2026-11-20_preload-on-the-ramp-sealed.md,Hole in the end clamp over the preload screw. The ISO 10642 M4 head (8 mm) comes out through it
+clamp_notch_d,8.4,mm,design,docs/log/2026-12-14_eccentric-preload-bolt.md,Hole in the end clamp over the preload bolt. The eccentric head sweeps preload_head_d + 2 e = 7.8 mm
 strip_boss_slide,0.5,mm,design,docs/decisions/2026-11-20_strip-held-by-an-end-clamp.md,How far the strip can slide towards its end around each clamp boss while the preload screw pulls it
-strip_preload_hole_d,7.2,mm,design,docs/log/2026-11-24_preload-screw-on-the-bulge.md,Round preload hole at each strip end seen from above. The cone of the ISO 10642 M4 touches only its outer side: 2.5 mm outside the screw axis and in line with the pull. Cut square to the sloped strip it is larger by 1 / cos(slope)
-strip_preload_hole_x,1.1,mm,design,docs/log/2026-11-24_preload-screw-on-the-bulge.md,Distance seen from above from the screw axis to the centre of the preload hole towards the strip middle. The hole ends 0.56 mm before the cavity at the bulge
-strip_pull,270,N,design,simulation/cases/strip-seal-fit,Pull in the seal strip after the preload screws are tight. No carriage contact from 190 to 350 N
+strip_preload_slot_gap,0.2,mm,design,docs/log/2026-12-14_eccentric-preload-bolt.md,"Half the extra width of the strip slot along the strip: the slot is preload_head_d + 2 x this. The outer side touches the head, so 0.4 mm of room is left at the inner side. The straight part is 2 x preload_head_e long, so 0.2 mm is left at each round end"
+strip_pull,270,N,design,simulation/cases/strip-seal-fit,Pull in the seal strip after the preload bolts are set at mid-stroke. No carriage contact from 190 to 350 N
 cooling_block_gap,0.15,mm,design,carriage-bottom Sketch037,Room on each side between the printed cooling block and the wall of its pocket in carriage-bottom
 cooling_block_top_gap,0.1,mm,design,carriage-bottom Pad,Room between the top of the cooling block and the top face of carriage-bottom. The seal strip runs 1 mm above that face
 port_oring_id,5,mm,catalogue,ERIKS O-ring NBR 70 36624 5x1.5,Inside diameter of the O-ring that seals each cooling port between the block and the pocket floor
@@ -68,9 +84,9 @@ cooling_screw_b_x,140,mm,design,carriage-bottom Hole007,X of the second block sc
 cooling_screw_c_x,198,mm,design,docs/decisions/2026-11-09_cooling-block-to-the-edge-with-festo-fittings.md,X of the block screw near the side face. Niels Bosmans 2026-11-09: one screw here. 6 mm of carriage-bottom under the arm, open from below
 cooling_screw_d,2.5,mm,catalogue,ISO 10642 M2.5,Nominal diameter of the M2.5 block screws
 cooling_tap_depth,4,mm,design,2026-11-06 cooling block,Depth of the M2.5 holes tapped in the printed block
-fit_thread_d,5,mm,catalogue,"https://ftp.festo.com/public/PNEUMATIC/SOFTWARE_SERVICE/Documentation/2025/JA/NPQH_EN.PDF",M5 thread of the Festo NPQH-D-M5-Q4-P10 (page 5 D1)
-fit_thread_l,4,mm,catalogue,"https://ftp.festo.com/public/PNEUMATIC/SOFTWARE_SERVICE/Documentation/2025/JA/NPQH_EN.PDF",Thread length of the NPQH-D-M5-Q4-P10 (page 5 L2)
-fit_hex_af,9,mm,catalogue,"https://ftp.festo.com/public/PNEUMATIC/SOFTWARE_SERVICE/Documentation/2025/JA/NPQH_EN.PDF",Hex of the NPQH-D-M5-Q4-P10 across flats (page 5)
+fit_thread_d,5,mm,catalogue,https://ftp.festo.com/public/PNEUMATIC/SOFTWARE_SERVICE/Documentation/2025/JA/NPQH_EN.PDF,M5 thread of the Festo NPQH-D-M5-Q4-P10 (page 5 D1)
+fit_thread_l,4,mm,catalogue,https://ftp.festo.com/public/PNEUMATIC/SOFTWARE_SERVICE/Documentation/2025/JA/NPQH_EN.PDF,Thread length of the NPQH-D-M5-Q4-P10 (page 5 L2)
+fit_hex_af,9,mm,catalogue,https://ftp.festo.com/public/PNEUMATIC/SOFTWARE_SERVICE/Documentation/2025/JA/NPQH_EN.PDF,Hex of the NPQH-D-M5-Q4-P10 across flats (page 5)
 fit_tap_depth,5,mm,design,docs/decisions/2026-11-09_cooling-block-to-the-edge-with-festo-fittings.md,Depth of the M5 tapped hole: thread length plus 1 mm
 fit_wall,2,mm,design,Niels Bosmans 2026-11-09,Printed wall around each M5 thread
 fit_pitch,11,mm,design,docs/decisions/2026-11-09_cooling-block-to-the-edge-with-festo-fittings.md,Distance between the two fittings. The hex is 10.4 mm across corners; an internal 2.5 mm hex key tightens them
@@ -179,7 +195,7 @@ scraper_screw_pitch,=(scraper_l - 2 * scraper_screw_edge) / (scraper_screw_n - 1
 spacer_corner_r,=wiper_corner_r + scraper_side_play,mm,,,Radius of the two back corners of the spacer and the felt. They stay clear of the R4 corners of the wiper pocket
 lube_pin_d,4,mm,catalogue,"stoq:thk/ssr-xv-block (THK sheet A24-36, grease nipple PB1021B)",Diameter of the pin of the lube elbow. The same as the pin of the THK drive-in nipple PB1021B that it replaces. The press fit in the block is not confirmed
 lube_pin_depth,4.5,mm,catalogue,"stoq:thk/ssr-xv-block (THK sheet A24-36, grease nipple PB1021B)",Depth of the pin of the lube elbow in the nipple hole of the block. The same as the PB1021B pin
-lube_qz_l,9.5,mm,catalogue,"stoq:thk/qz-lubricator#SSR15X-QZ (THK catalogue 515-3E A1-114 and A1-592)",Length of the QZ lubricator on the centre end of each block. The grease port goes through it (THK by phone 2026-12-11)
+lube_qz_l,9.5,mm,catalogue,stoq:thk/qz-lubricator#SSR15X-QZ (THK catalogue 515-3E A1-114 and A1-592),Length of the QZ lubricator on the centre end of each block. The grease port goes through it (THK by phone 2026-12-11)
 lube_pin_l,=lube_pin_depth + lube_qz_l,mm,,,Length of the pin of the lube elbow: through the QZ lubricator and into the nipple hole of the block
 lube_axis_depth,4.5,mm,catalogue,"stoq:thk/ssr-xv-block (THK catalogue 515-3E A1-114, N)",Depth of the nipple axis under the top of the SSR15XV block
 lube_top_gap,0.5,mm,design,Niels Bosmans 2026-12-11,Gap between the top of the lube elbow and the top of the block. The carriage bottom rests on the block top
