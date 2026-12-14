@@ -266,6 +266,7 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-11 | [Our own lube elbow and an Indunorm fitting on each guide block](2026-12-11_lube-elbow-and-fitting-on-the-guide-blocks.md) | mechanical engineering, purchasing | 3 |
 | 2026-12-11 | [A QZ lubricator on the centre end of each guide block](2026-12-11_qz-lubricator-on-the-guide-blocks.md) | mechanical engineering, purchasing | 4 |
 | 2026-12-11 | [Seal strip tool: the preload hole in 3D dents at the first pull; the stress peak at the rollers is real, not made by the sharp sleeve edge](2026-12-11_strip-seal-tool-hole-3d-and-roller-edges.md) | engineering, simulation, software |  |
+| 2026-12-11 | [Suppliers of 90° lubrication fittings for the guide blocks: SKF banjo fitting online now, HIWIN and Indunorm to ask](2026-12-11_angle-lube-fittings-suppliers.md) | engineering, purchasing |  |
 | 2026-12-12 | [A middle roller at rollers 1 and 4 fits, if the two middle M5 holes get shorter](2026-12-12_middle-roller-at-rollers-1-and-4.md) | engineering, cad |  |
 | 2026-12-12 | [Seal strip with a middle roller at rollers 1 and 4: the bump is gone, but the strip still touches the ceiling of carriage-top](2026-12-12_middle-roller-strip-optimization.md) | engineering, simulation, software |  |
 | 2026-12-13 | [Seal strip 0.15 mm with a middle roller: every strip limit passes except the room to carriage-top](2026-12-13_middle-roller-strip-optimization-t0.15.md) | engineering, simulation |  |
