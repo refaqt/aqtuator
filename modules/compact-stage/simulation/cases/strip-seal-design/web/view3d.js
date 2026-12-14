@@ -198,7 +198,7 @@ const HoleView = (() => {
   // drawn k times larger}
   function draw(box, v, opts) {
     last = [box, v, opts];
-    const t = v.target, cam = { pos: [t[0] - 9, t[1] - 13, t[2] + 9], target: t, near: 0.05, far: 400 };
+    const t = v.target, cam = { pos: [t[0] - 14, t[1] - 22, t[2] + 17], target: t, near: 0.05, far: 400 };
     if (!three) three = Viewer.make(box, "3D view of the strip end at the eccentric preload bolt. Drag to turn, scroll to zoom.", cam);
     if (!three) return null;
     // aim at the contact once per new result (a new design can move it); keep the user's view otherwise
@@ -231,11 +231,17 @@ const HoleView = (() => {
     head.position.set(h.x, h.y, (h.z0 + h.z1) / 2);
     g.add(head);
     // the screw axis, and the base edges under the strip
-    const line = (pts, colour) => g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map((q) => new THREE.Vector3(...q))),
-      new THREE.LineBasicMaterial({ color: colour })));
-    line([[h.axis_x, 0, h.z0 - 1], [h.axis_x, 0, h.z1 + 1]], 0x6b7a88);
-    line(v.support.cbore, 0x8a5a2b);
-    line(v.support.cavity, 0x8a5a2b);
+    // the base edges lie under the strip: drawn through it (no depth test), so they show where
+    // the strip has no support from below
+    const line = (pts, colour, through) => {
+      const o = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map((q) => new THREE.Vector3(...q))),
+        new THREE.LineBasicMaterial({ color: colour, depthTest: !through, transparent: through }));
+      if (through) o.renderOrder = 10;
+      g.add(o);
+    };
+    line([[h.axis_x, 0, h.z0 - 1], [h.axis_x, 0, h.z1 + 1]], 0x6b7a88, false);
+    line(v.support.cbore, 0x8a5a2b, true);
+    line(v.support.cavity, 0x8a5a2b, true);
     return { lo, hi };
   }
 

@@ -149,28 +149,52 @@ patches. It also served as the reference for the new strip model.
 
 The steel strip itself is not measured yet.
 
-## The preload hole in 3D
+## The preload bolt in 3D
 
-`screw3d.py` models the strip end round the countersunk preload screw as a solid sheet (half
-of it, cut on the pull line). It has no screw body:
+Since 2026-12-14 an eccentric bolt, NBK SLEC-M4-B, sets the strip pull (see
+[the decision](../../../../../docs/decisions/2026-12-14_eccentric-bolt-for-strip-preload.md)).
+Its round head, 7 mm across and 0.4 mm off the screw axis, stands in a slot of the strip. It
+pushes the outer side of the slot towards the strip end. `screw3d.py` models the strip end
+round the slot as a solid sheet:
 
-- **Screw.** The nodes of the hole edge may slide along the 90° cone of the ISO 10642 head, but
-  not into it. No friction.
-- **Support.** The base holds the underside of the strip in z, outside the countersink and
-  before the cavity in the base. Inside the countersink the strip has no support.
+- **Strip.** The whole width that is modelled, laid on the R15 ramp and the floor as in the
+  CAD. At the head the strip slopes about 20°.
+- **Slot.** As the CAD: 7.4 mm along the strip, a straight part of 0.8 mm, round ends.
+- **Head.** A rigid upright cylinder. The input `bolt_turn` places it: 0° is mid-stroke (the head
+  meets the slot side where it turns into the round end), 90° is the end of the stroke (the head
+  meets the middle of the straight side). The default is 90°, the end of the stroke, where the
+  strip is pulled furthest. The slot side may slide on the head, but not into it. No friction.
+- **Support.** The base holds the underside along its normal, outside the counterbore and
+  before the cavity. Over the counterbore, round the slot, the strip has no support.
 - **Load.** The full pull, then back to 2 % of it. What stays is the permanent deformation.
 
-First result for the default design (270 N pull, 0.25 mm strip, 2026-12-11): the cone pushes
-the hole edge down with about the same force as the pull. Between the hole edge and the edge of
-the countersink the strip has no support, so it bends down and yields. The hole edge goes down
-0.80 mm under load and 0.56 mm of that stays. The hole becomes 0.11 mm longer for good. So the
-strip gets a permanent dent into the countersink at the first pull. The sheet model in 2D did
-not show this, because it has no push down.
+First result for the default design (270 N pull, 0.25 mm strip, bolt at 90°, 2026-12-14):
 
-Left out, so treat the numbers as a first estimate: friction on the cone (it lowers the push
-down), the end clamp on top of the strip, and the 7° slope of the ramp. The largest plastic
-strain sits at the sharp corner where the cone first touches, so that one number depends on
-the mesh. The hole growth and the dent depth depend on it much less.
+| Result | Under load | After unloading |
+| --- | --- | --- |
+| Slot longer | 68 µm | 42 µm |
+| Slot edge at the head lifted | 23 µm | 17 µm |
+| Largest plastic strain | | 60 % (at the lower corner) |
+
+The upright head touches only the lower corner of the sloping slot side, over 1.1 mm along
+the side. That corner yields: the bolt presses a mark into it, and the slot stays about 0.04 mm
+longer. So after the first pull the strip slackens by about 0.04 mm at each end. Set the bolt
+again after the first pull.
+
+How far to trust the numbers:
+
+- The largest plastic strain sits at a sharp corner against a rigid head. That one number
+  depends on the mesh (see the log of 2026-12-14). The longer slot and the lift depend on it
+  much less.
+- The highest stress (2500 MPa) is above the tensile strength (2050 MPa). It is the stress
+  extrapolated to a node at that corner. The steel itself does not carry more than its
+  tensile strength in the model.
+- Left out: friction (it lowers the push on the corner), the end clamp on top of the strip (it
+  is loose while the bolt is set), and the stress of bending the strip onto the ramp.
+
+The sheet model in 2D (`screw_fe.py`) has no slope. It spreads the load evenly over the
+thickness, so it gives a much smaller permanent strain. Its peak contact pressure without yield
+is 0.96 times the Hertz formula for a cylinder on a flat edge (`checks.py`).
 
 ## The stress at the roller sleeve ends
 
