@@ -4,7 +4,7 @@
 The expected tables below are written from the documents, not copied from the YAML files, so a
 typing error in one of them shows up as a failure. Run from the repository root:
 
-    python -m unittest discover -s modules/compact-stage/modules/drive-wiring/tests -v
+    python -m unittest discover -s modules/compact-stage/modules/drive-electronics/tests -v
 """
 
 import unittest

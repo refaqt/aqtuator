@@ -118,8 +118,8 @@ package CompactStage {
         doc /*
          * The electrical end of the motor: the D-sub 9W4 male plug at the
          * end of the MK21 forcer cable. The cable runs through the motor
-         * cable clamp; the plug hangs outside the stage. The drive wiring
-         * (modules/drive-wiring) plugs a 9W4 socket onto it.
+         * cable clamp; the plug hangs outside the stage. The drive electronics
+         * (modules/drive-electronics) plugs a 9W4 socket onto it.
          *
          * Pins, from the Saho Robot MK21 wiring sheet of 2025-12-16
          * (docs/documentation/maxwell-mk21-motor-wiring-2025-12-16.xls):
@@ -150,7 +150,7 @@ package CompactStage {
          * housing: shield.
          *
          * The RSF AK MC 15 B head has this plug. The LAMOTION ABS head has
-         * a 9-pin plug; the adapter in modules/drive-wiring turns it into
+         * a 9-pin plug; the adapter in modules/drive-electronics turns it into
          * this interface, so the drive side does not change.
          *
          * Supply: 5 V from the drive. RSF: typically 100 mA at 5 V.

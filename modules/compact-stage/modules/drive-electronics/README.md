@@ -1,4 +1,4 @@
-# Drive Wiring
+# Drive Electronics
 
 Cables, plugs and the bench cabinet that connect the compact stage (MAXWELL MK21 motor, RSF or
 LAMOTION read head) to an Inovance SV680NS5R5I-GINT servo drive.
@@ -85,7 +85,7 @@ Run the commands in PowerShell, one line at a time, from the repository root.
    installer, choose "Add Graphviz to the system PATH". Open a new PowerShell window. Check:
    `dot -V`
 3. **WireViz** turns each YAML file into a drawing and a parts list:
-   `pip install -r modules/compact-stage/modules/drive-wiring/requirements.txt`
+   `pip install -r modules/compact-stage/modules/drive-electronics/requirements.txt`
    Check: `wireviz --version` (this module uses 0.4.1).
 4. **A text editor for YAML.** VS Code is fine. Optional: the "YAML" extension by Red Hat.
 5. **Later, for the IEC schematic: QElectroTech** (qelectrotech.org, free, Windows installer).
@@ -96,12 +96,12 @@ Run the commands in PowerShell, one line at a time, from the repository root.
 ## Change a cable or the cabinet
 
 1. Edit the YAML file in `manufacturing/cables/` or `manufacturing/cabinet/`.
-2. Draw again: `python modules/compact-stage/modules/drive-wiring/render.py`
+2. Draw again: `python modules/compact-stage/modules/drive-electronics/render.py`
    It writes the `.svg` drawing and the `.bom.tsv` parts list next to each YAML file, and the
    sections below between the two marker lines.
-3. Before a pull request: `python modules/compact-stage/modules/drive-wiring/render.py --check`
+3. Before a pull request: `python modules/compact-stage/modules/drive-electronics/render.py --check`
    and the pin tests:
-   `python -m unittest discover -s modules/compact-stage/modules/drive-wiring/tests -v`
+   `python -m unittest discover -s modules/compact-stage/modules/drive-electronics/tests -v`
    The tests compare every pin with tables typed in again from the data sheets. When you change a
    pin on purpose, change the test too, from the data sheet.
 4. Commit the YAML, SVG and TSV files together. GitHub shows the SVG drawings and this page in

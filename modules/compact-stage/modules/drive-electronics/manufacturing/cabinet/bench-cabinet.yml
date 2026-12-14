@@ -23,7 +23,7 @@
 
 metadata:
   title: Bench cabinet, 230 VAC to the SV680N (-W10 to -W17)
-  pn: drive-wiring/bench-cabinet
+  pn: drive-electronics/bench-cabinet
   description: Mains plug, fuse, EMC filter, contactor with start and stop, emergency stop on STO, PE bar
 
 connectors:

@@ -31,7 +31,7 @@ description = "D-sub 9W4 male plug at the end of the MK21 forcer cable: A1 U, A2
 [[provides-interface]]
 name        = "EncoderConnectorInterface"
 version     = "1.0"
-description = "15-pin D-sub male plug at the end of the 0.5 m read head cable, RSF BiSS/Cu pin layout: 4 UP, 12 sensor UP, 2 0 V, 10 sensor 0 V, 5/13 SLO+/-, 8/15 MA+/-, shield on the housing. 5 V supply from the drive. The LAMOTION head reaches it through the adapter in modules/drive-wiring."
+description = "15-pin D-sub male plug at the end of the 0.5 m read head cable, RSF BiSS/Cu pin layout: 4 UP, 12 sensor UP, 2 0 V, 10 sensor 0 V, 5/13 SLO+/-, 8/15 MA+/-, shield on the housing. 5 V supply from the drive. The LAMOTION head reaches it through the adapter in modules/drive-electronics."
 
 # Parts we make. Bought parts come from the parts library in modules/stoq/.
 [[part]]
@@ -134,7 +134,7 @@ bom    = "MEC-019"
 sysml  = "WiperFelt"
 
 [[hasComponent]]
-component = "https://github.com/refaqt/aqtuator/blob/main/modules/compact-stage/modules/drive-wiring/okh.toml"
+component = "https://github.com/refaqt/aqtuator/blob/main/modules/compact-stage/modules/drive-electronics/okh.toml"
 
 [[bought-part]]
 bom   = "MEC-022"

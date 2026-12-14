@@ -1,4 +1,4 @@
-// The drive wiring of the compact stage: the cables and plugs between the
+// The drive electronics of the compact stage: the cables and plugs between the
 // stage and its servo drive, and the bench cabinet around the drive.
 //
 // The stage ends at its two plugs (MotorConnectorInterface_v1 and
@@ -9,7 +9,7 @@
 // The wire-by-wire design is in manufacturing/cables/*.yml and
 // manufacturing/cabinet/*.yml (WireViz). This file says only what joins
 // what. Tags follow IEC 81346: -W cable, -X plug.
-package DriveWiring {
+package DriveElectronics {
     private import ScalarValues::*;
     private import ISQ::*;
     private import SI::*;
@@ -89,9 +89,9 @@ package DriveWiring {
         port mains : ~MainsInterface_v1;
     }
 
-    part def DriveWiring {
+    part def DriveElectronics {
         doc /*
-         * One set of drive wiring for one compact stage. The feedback
+         * One set of drive electronics for one compact stage. The feedback
          * cable takes either read head: the first directly, the second
          * through the adapter.
          */

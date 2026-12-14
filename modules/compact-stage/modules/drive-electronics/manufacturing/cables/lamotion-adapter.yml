@@ -17,7 +17,7 @@
 
 metadata:
   title: LAMOTION adapter, 9-pin to 15-pin D-sub (-W4)
-  pn: drive-wiring/lamotion-adapter
+  pn: drive-electronics/lamotion-adapter
   description: LAMOTION ABS head plug (DE-9 male) to the 15-pin D-sub socket X4 of the feedback cable
 
 connectors:
