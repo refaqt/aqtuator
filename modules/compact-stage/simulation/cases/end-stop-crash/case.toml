@@ -150,7 +150,7 @@ gravity = 9.80665
 [cross_stage]
 # A second, identical stage turned by 90 degrees. Its base sits on the
 # carriage top, 40 mm off the carriage centre along its own travel (the
-# lower y), on the outer hole rows x = +-100 mm (CarriageMountInterface_v1).
+# lower y), on the outer hole rows x = +-100 mm (CarriageMountInterface_v2).
 offset_y = 40.0
 # Positions of the upper carriage along its own travel, from its middle.
 carriage_positions = [0.0, 108.0]

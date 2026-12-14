@@ -20,8 +20,8 @@ description = "Bottom face of the base, where the stage screws onto the machine.
 
 [[provides-interface]]
 name        = "CarriageMountInterface"
-version     = "1.0"
-description = "Top face of carriage-top, where the load screws onto the stage. Twelve M5 blind threaded holes, 80 mm pitch, in rows at x = ±80 and ±100 mm (STG-14 grid). The outer rows fit the base of a second stage turned 90 degrees, for a cross table. A 0.5 mm recess, 150 mm square, in the middle."
+version     = "2.0"
+description = "Top face of carriage-top, where the load screws onto the stage. Twelve M5 blind threaded holes, 80 mm pitch, in rows at x = ±80 and ±100 mm (STG-14 grid). Thread depth 6.5 mm in the outer rows, 10 mm in the inner rows. The outer rows fit the base of a second stage turned 90 degrees, for a cross table. A 0.5 mm recess, 150 mm square, in the middle."
 
 [[provides-interface]]
 name        = "MotorConnectorInterface"
