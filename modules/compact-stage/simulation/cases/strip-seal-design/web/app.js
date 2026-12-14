@@ -8,6 +8,9 @@
 
 (() => {
   const $ = (id) => document.getElementById(id);
+  // carriage faces as in case.toml [settings.geometry] (CAD of 2026-12-14): carriage-bottom slope
+  // height at x 16, and the end of the carriage-top slope with rollers 2/3 at their CAD place
+  const BOTTOM_Z16 = 36.852, TOP_SLOPE_END = 40.5;
   const el = (tag, attrs, text) => {
     const e = document.createElement(tag);
     for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
@@ -151,12 +154,14 @@
     const f = res.field, p = res.inputs, yc = p.roller_y + p.roller_len / 2;
     let jr = 0; f.y.forEach((y, j) => { if (Math.abs(y - yc) < Math.abs(f.y[jr] - yc)) jr = j; });
     const line = (j) => f.x.map((x, i) => [x, f.z[i][j] - 40]);
-    const tan = Math.tan(p.slope_deg * Math.PI / 180), xt = p.r1_x + (p.ceiling_z - 40.5) / tan, xb = 16 + (p.bottom_flat_z - 39.852) / tan;
+    const tan = Math.tan(p.slope_deg * Math.PI / 180), xb = 16 + (p.bottom_flat_z - BOTTOM_Z16) / tan;
+    // carriage-top: the slope ends at TOP_SLOPE_END (moves with rollers 2/3) with a step up to the ceiling
+    const xe = Math.min(TOP_SLOPE_END + p.r2_dx, p.r1_x + (p.ceiling_z - 40.5) / tan), ze = 0.5 + tan * (xe - p.r1_x);
     chart($("chart-along"), [
       { name: "middle of the strip", colour: COL[0], pts: line(0) },
       { name: "at the rollers", colour: COL[1], pts: line(jr), dash: "7 4" },
-      { name: "carriage-top face", colour: COL[2], thin: true, pts: [[6, 0.5], [p.r1_x, 0.5], [xt, p.ceiling_z - 40], [105, p.ceiling_z - 40]] },
-      { name: "carriage-bottom face", colour: COL[3], thin: true, pts: [[15, -0.4], [16, -0.148], [xb, p.bottom_flat_z - 40], [105, p.bottom_flat_z - 40]] },
+      { name: "carriage-top face", colour: COL[2], thin: true, pts: [[6, 0.5], [p.r1_x, 0.5], [xe, ze], [xe, p.ceiling_z - 40], [105, p.ceiling_z - 40]] },
+      { name: "carriage-bottom face", colour: COL[3], thin: true, pts: [[15, BOTTOM_Z16 - tan - 40], [16, BOTTOM_Z16 - 40], [xb, p.bottom_flat_z - 40], [105, p.bottom_flat_z - 40]] },
     ], { xlabel: "along the travel, from the carriage end face (mm)", ylabel: "strip top above the base top (mm)", label: "Strip height along the travel" });
   }
 
@@ -218,11 +223,13 @@
     add("rect", { x: 0, y: Z(0), width: W, height: Z(zB) - Z(0), fill: "#8894a0", opacity: 0.25 });
     add("text", { x: 6, y: Z(0) + 14 }, "base");
     // carriage-top (filled above its underside) and carriage-bottom (filled below its top face)
-    const tan = Math.tan(p.slope_deg * Math.PI / 180), xt = p.r1_x + (p.ceiling_z - 40.5) / tan, xb = 16 + (p.bottom_flat_z - 39.852) / tan;
-    const top = mirror([[6, 0.5], [p.r1_x, 0.5], [xt, p.ceiling_z - 40], [xm, p.ceiling_z - 40]]);
+    const tan = Math.tan(p.slope_deg * Math.PI / 180), xb = 16 + (p.bottom_flat_z - BOTTOM_Z16) / tan;
+    // carriage-top: the slope ends at TOP_SLOPE_END (moves with rollers 2/3) with a step up to the ceiling
+    const xe = Math.min(TOP_SLOPE_END + p.r2_dx, p.r1_x + (p.ceiling_z - 40.5) / tan), ze = 0.5 + tan * (xe - p.r1_x);
+    const top = mirror([[6, 0.5], [p.r1_x, 0.5], [xe, ze], [xe, p.ceiling_z - 40], [xm, p.ceiling_z - 40]]);
     add("path", { d: path(top) + `L${X(204)},${Z(zT)}L${X(6)},${Z(zT)}Z`, fill: "#5b6770", opacity: 0.28, stroke: "#5b6770", "stroke-width": 1.2 });
     add("text", { x: X(xm), y: Z(zT) + 14, "text-anchor": "middle" }, "carriage-top");
-    const bot = mirror([[15, -0.4], [16, -0.148], [xb, p.bottom_flat_z - 40], [xm, p.bottom_flat_z - 40]]);
+    const bot = mirror([[15, BOTTOM_Z16 - tan - 40], [16, BOTTOM_Z16 - 40], [xb, p.bottom_flat_z - 40], [xm, p.bottom_flat_z - 40]]);
     add("path", { d: path(bot) + "Z", fill: "#1c7a45", opacity: 0.22, stroke: "#1c7a45", "stroke-width": 1.2 });
     add("text", { x: X(xm), y: Z(p.bottom_flat_z - 40) + 16, "text-anchor": "middle" }, "carriage-bottom");
     // the strip: at the roller line and in the middle of the stage

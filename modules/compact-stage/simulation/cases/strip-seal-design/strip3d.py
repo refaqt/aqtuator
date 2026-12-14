@@ -30,13 +30,76 @@ Coordinates: mm, N, MPa. X along the travel from the carriage end face, positive
 the carriage. s across, from the middle of the stage (s = 0) to the strip edge. Z up;
 w = 0 is the flat strip (its middle plane at base_top_z - t/2).
 """
+import json
 import math
+import os
 
 import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
 G_ACC = 9.81e-3          # N per gram... here: m/s2 * 1e-3, with density in g/mm3 -> N/mm3
+HERE = os.path.dirname(os.path.abspath(__file__))
+_FACES = {}
+
+
+# -- the carriage faces -----------------------------------------------------------
+# One place for the shape of carriage-top and carriage-bottom, used by the solver (contact)
+# and by design.py (the room to each face).
+
+def top_surface(g, x):
+    """Underside of carriage-top at x: flat to roller 1, then the slope, then the ceiling.
+    The slope ends at top_slope_end_x with a step up to the ceiling (CAD of 2026-12-14).
+    Returns the height and where the slope is."""
+    tan = math.tan(math.radians(g["slope_deg"]))
+    xk = g["roller1_x"]
+    xe = g.get("top_slope_end_x", math.inf)
+    zs = g["top_under_z"] + tan * (x - xk)
+    on_slope = (x > xk) & (x < xe) & (zs < g["ceiling_z"])
+    zt = np.where(x <= xk, g["top_under_z"], np.where(on_slope, zs, g["ceiling_z"]))
+    return zt, on_slope
+
+
+def bottom_surface(g, x, down=0.0):
+    """Top of carriage-bottom at x: the slope, then the top face. down: how far it still
+    sits below its place while it rises in (see Strip.solve). Returns the height and where
+    the slope is."""
+    tan = math.tan(math.radians(g["slope_deg"]))
+    zb = np.minimum(g["bottom_flat_z"], g["bottom_slope_z0"] + tan * (x - g["bottom_slope_x0"])) - down
+    return zb, zb < g["bottom_flat_z"] - down - 1e-12
+
+
+def face_map(g):
+    """The map of the CAD faces named by g["faces"] (cad_faces.json, made by cad_faces.py),
+    or None: then every face counts as whole."""
+    name = g.get("faces")
+    if not name:
+        return None
+    path = name if os.path.isabs(name) else os.path.join(HERE, name)
+    if path not in _FACES:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        m = {k: d[k] for k in ("x0", "dx", "nx", "y0", "dy", "ny")}
+        for part in ("bottom", "top"):
+            m[part] = np.array([[c == "1" for c in row] for row in d[part]], dtype=bool)
+        _FACES[path] = m
+    return _FACES[path]
+
+
+def face_there(g, part, x, Y):
+    """True where the face of part ("top" or "bottom") is there in the CAD at x (from the
+    carriage end face) and Y (assembly), on the nearest point of the map. Outside the map,
+    and without a map: True."""
+    x, Y = np.broadcast_arrays(np.asarray(x, float), np.asarray(Y, float))
+    out = np.ones(x.shape, dtype=bool)
+    m = face_map(g)
+    if m is None:
+        return out
+    i = np.rint((x - m["x0"]) / m["dx"]).astype(int)
+    j = np.rint((Y - m["y0"]) / m["dy"]).astype(int)
+    ok = (i >= 0) & (i < m["nx"]) & (j >= 0) & (j < m["ny"])
+    out[ok] = m[part][j[ok], i[ok]]
+    return out
 
 
 def segments(spec):
@@ -385,24 +448,22 @@ class Strip:
             tan = math.tan(math.radians(g["slope_deg"]))
             cosa = 1 / math.hypot(1, tan)
             Y0 = self.S + g["y_mid"]
-            # carriage-top underside: flat to roller 1, then the slope, then the ceiling
-            xk = g["roller1_x"]
-            zt = np.where(x <= xk, g["top_under_z"], np.minimum(g["ceiling_z"], g["top_under_z"] + tan * (x - xk)))
-            sl = (x > xk) & (zt < g["ceiling_z"] - 1e-12)
+            # carriage-top underside: flat to roller 1, then the slope, then a step up to the ceiling
+            zt, sl = top_surface(g, x)
             c = np.where(sl, cosa, 1.0)
             nv = np.stack([np.where(sl, tan, 0.0) * c, np.zeros(self.N), -c], 1)
             rp = (x > g["roller_pocket_x"][0]) & (x < g["roller_pocket_x"][1]) & \
                  (((Y0 > g["roller_pocket_y"][0]) & (Y0 < g["roller_pocket_y"][1])) |
                   (mid & (Y0 > g["roller_mid_pocket_y"][0]) & (Y0 < g["roller_mid_pocket_y"][1])))
-            add("CTOP", (zt - (z + t / 2)) * c, nv, (x >= g["wiper_pocket_x"]) & ~rp, ka)
+            add("CTOP", (zt - (z + t / 2)) * c, nv, (x >= g["wiper_pocket_x"]) & ~rp & face_there(g, "top", x, Y0), ka)
             # carriage-bottom: slope, then the flat top; it rises with roller 2
-            zb = np.minimum(g["bottom_flat_z"], g["bottom_slope_z0"] + tan * (x - g["bottom_slope_x0"])) - down
-            sl = zb < g["bottom_flat_z"] - down - 1e-12
+            zb, sl = bottom_surface(g, x, down)
             c = np.where(sl, cosa, 1.0)
             nv = np.stack([-np.where(sl, tan, 0.0) * c, np.zeros(self.N), c], 1)
             bp = (x > g["bottom_pocket_x"][0]) & (x < g["bottom_pocket_x"][1]) & \
                  (Y0 > g["bottom_pocket_y"][0]) & (Y0 < g["bottom_pocket_y"][1])
-            add("CBOT", ((z - t / 2) - zb) * c, nv, (x >= g["carriage_bottom_x0"]) & (Y0 <= g["bottom_y_max"]) & ~bp, ka)
+            add("CBOT", ((z - t / 2) - zb) * c, nv, (x >= g["carriage_bottom_x0"]) & (Y0 <= g["bottom_y_max"]) & ~bp &
+                face_there(g, "bottom", x, Y0), ka)
         if o["base"]:
             ledge = self.S + g["y_mid"] >= g["slot_y"] - 1e-9
             nv = np.tile(np.array([0.0, 0.0, 1.0]), (self.N, 1))
