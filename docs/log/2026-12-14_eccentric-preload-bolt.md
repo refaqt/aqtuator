@@ -20,8 +20,16 @@ NBK SLEC-M4-B. The base and the strip changed with it. See
   All sizes are parameters in `cad/params/default.csv` (`preload_*`) and are linked in the model.
 - **Strip.** The round hole became a slot across the strip. It is 7.4 mm wide along the strip,
   with a straight part 0.8 mm long and round ends (R3.7). Its outer side touches the head.
-- **Assembly.** The two countersunk preload screws and their joints are removed. The bolt is not
-  in the assembly yet.
+- **Assembly.** The two countersunk preload screws and their joints are removed. The two bolts
+  (`preload_bolt_start`, `preload_bolt_end`) are in, each with a fixed joint from the frame
+  `IF_head_bottom` of the bolt to a new base frame, `IF_preload_bolt_start` or
+  `IF_preload_bolt_end`. Those frames sit on the screw axis at the head underside at mid-stroke
+  (z 37.48), with X across the strip, and are bound to the parameters. The system model has a
+  matching port def, `PreloadBoltMountInterface_v1`, and a part `StripPreloadBolt`.
+- **Fixes after review.** The base body showed an old state (a middle feature was saved visible,
+  the Tip hidden); now only the Tip is visible. The two joints of the middle rollers of
+  carriage-top were outside the `Joints` folder; they are moved in. See
+  [the mistake note](../mistakes/2026-12-14_model-tree-faults-after-scripted-edits.md).
 - **Library.** Our own model of the bolt, drawn from the data sheet, is in stoq
   ([refaqt/stoq#56](https://github.com/refaqt/stoq/pull/56)). The BOM row MEC-005 points at it.
   The stoq submodule points at stoq main with this model.
@@ -80,6 +88,12 @@ then tighten.
 - Head room: 0.3 mm to the counterbore wall over a full turn, 0.2 mm to its floor at the lowest
   position, and 0.3 mm to the end clamp bosses.
 - Assembly: no errors, no part moved.
+- Bolts in the assembly (in FreeCAD 26.3 with a window): the solve returns 0. A bolt moved and
+  turned 30° away comes back to x 8.25 / 431.75, y 105, z 37.48, with X along +Y. All other
+  94 links keep the placement of the saved file. Head and guide do not touch the base; the only
+  overlap is the M4 thread in its tapped hole (24.6 mm³), as for the other screws. The head
+  touches the strip slot side (overlap below 0.03 mm³, from the faceted strip). The STEP file
+  holds the bolt.
 - stoq: `bash doqs.sh check` passed.
 
 ## Risks and open points
