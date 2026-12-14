@@ -12,7 +12,8 @@ How: for each grid point it asks FreeCAD whether there is material 0.25 mm insid
 that the formula gives (under it for carriage-bottom, over it for carriage-top). The cooling
 block counts as part of carriage-bottom: its top lies at z 51.4, 0.1 mm under the top face.
 The pockets of the rollers are left marked as face: the model cuts them where the rollers are,
-because they move with the design inputs.
+because they move with the design inputs. That includes the middle roller pocket of carriage-top
+(in the CAD since 2026-12-14): the model cuts it only when the input r1_middle is on.
 
 Run with FreeCAD 1.0 or newer, from the repository root (about 10 minutes):
 
@@ -99,6 +100,10 @@ def main():
     xs = [X_RANGE[0] + i * DX for i in range(nx)]
     ys = [Y_RANGE[0] + j * DX for j in range(ny)]
 
+    # the middle roller pocket as the model draws it (design.strip_cfg): sleeve length plus the margin
+    sleeve = g["roller_y"][1] - g["roller_y"][0]
+    mid_y = [g["y_mid"] - sleeve / 2 - g["roller_mid_pocket_margin"], g["y_mid"] + sleeve / 2 + g["roller_mid_pocket_margin"]]
+
     def in_rect(x, y, rx, ry):
         return rx[0] <= x <= rx[1] and ry[0] <= y <= ry[1]
     rows_b, rows_t = [], []
@@ -117,7 +122,7 @@ def main():
             # carriage-top
             if x < g["wiper_pocket_x"]:
                 rt.append("0")
-            elif in_rect(x, y, g["roller_pocket_x"], g["roller_pocket_y"]):
+            elif in_rect(x, y, g["roller_pocket_x"], g["roller_pocket_y"]) or in_rect(x, y, g["roller_pocket_x"], mid_y):
                 rt.append("1")
             else:
                 rt.append("1" if ct.isInside(App.Vector(X, y, top(x) + INSET), 1e-6, True) else "0")

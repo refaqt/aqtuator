@@ -39,9 +39,12 @@ linear motor went 3 mm lower ([log](../../../../../docs/log/2026-12-14_magnet-tr
   (y 190 to 197.8), which the model left out before. `cad_faces.json` marks, on a 0.5 mm grid,
   where each face is really there; the strip only touches a face there, and the room to a face is
   only measured there. The cooling block counts as part of carriage-bottom (its top is at z 51.4,
-  0.1 mm under the top face). The roller pockets move with the rollers, as before.
+  0.1 mm under the top face). The roller pockets move with the rollers, as before. The map
+  counts them as face, the middle roller pocket of carriage-top too: the model cuts the middle
+  pocket only when the middle roller is on.
 
-`cad_faces.py` makes the map from the CAD (`freecadcmd cad_faces.py`, about 10 minutes). Run it
+`cad_faces.py` makes the map from the CAD (`freecadcmd cad_faces.py`, about 60 minutes since the
+middle roller pocket was added to carriage-top). Run it
 again after a change to carriage-top or carriage-bottom. The assembly STEP leaves carriage-top out,
 so the script reads `carriage-top.FCStd` and places it as the assembly fingerprint says.
 
