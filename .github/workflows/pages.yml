@@ -69,6 +69,8 @@ jobs:
           # the full model). Plain scripts, so the page also works from disk.
           cp modules/compact-stage/simulation/cases/strip-seal-design/web/index.html \
              modules/compact-stage/simulation/cases/strip-seal-design/web/params.js \
+             modules/compact-stage/simulation/cases/strip-seal-design/web/presets.js \
+             modules/compact-stage/simulation/cases/strip-seal-design/web/bolt_data.js \
              modules/compact-stage/simulation/cases/strip-seal-design/web/surrogate_data.js \
              modules/compact-stage/simulation/cases/strip-seal-design/web/model.js \
              modules/compact-stage/simulation/cases/strip-seal-design/web/view3d.js \

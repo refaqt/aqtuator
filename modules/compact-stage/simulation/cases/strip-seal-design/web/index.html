@@ -24,7 +24,14 @@ h3 { font-size: 14px; margin: 12px 0 4px; }
 .badge { padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line); font-size: 13px; }
 .badge.full { background: var(--okbg); color: var(--ok); border-color: var(--ok); }
 .badge.simple { background: var(--warnbg); color: var(--warn); border-color: var(--warn); }
-.actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.presets { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; }
+.presets select { min-height: 36px; max-width: 260px; }
+.optlive { margin-top: 8px; display: grid; gap: 8px; color: var(--ink); }
+.optlive .two { gap: 10px; }
+.optlive table { font-size: 13px; }
+.optlive svg.chart, #opt svg.chart { max-width: 760px; }
+svg.chart .dot-rough { fill: #8894a0; } svg.chart .dot-full { fill: var(--accent); }
 button { font: inherit; min-height: 36px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--panel); color: var(--accent); cursor: pointer; }
 button.primary { background: var(--accent); color: var(--panel); font-weight: 600; }
 button:disabled { opacity: 0.5; cursor: default; }
@@ -103,7 +110,9 @@ pre.log { max-height: 140px; overflow: auto; background: var(--bg); border: 1px 
   <div class="actions">
     <button id="btn-calc" class="primary" type="button">Calculate</button>
     <button id="btn-opt" type="button">Optimization</button>
-    <button id="btn-reset" type="button">Back to the current design</button>
+    <label class="presets">Presets <select id="presets" aria-label="Presets: stored designs"></select></label>
+    <button id="btn-preset" type="button">Save as preset…</button>
+    <button id="btn-reset" type="button">Back to default design</button>
     <button id="btn-save" type="button">Download design file</button>
     <button id="btn-stop" type="button" class="stop" hidden>Stop</button>
   </div>
@@ -111,11 +120,11 @@ pre.log { max-height: 140px; overflow: auto; background: var(--bg); border: 1px 
 <main>
   <aside aria-label="Design inputs">
     <h2>Design inputs</h2>
-    <p class="note">Defaults: the current CAD design, with a 0.25 mm strip.</p>
+    <p class="note">Default design: the current CAD design, with a 0.25 mm strip and a third roller in the middle at rollers 1 and 4. The menu Presets holds stored designs.</p>
     <form id="inputs" onsubmit="return false"></form>
     <details id="opt-box" open>
       <summary>Optimization range</summary>
-      <p class="note">The optimiser changes the pull and the place of rollers 2 and 3 inside this range around the current design. It does not check the CAD geometry.</p>
+      <p class="note">The optimiser changes the pull and the place of rollers 2 and 3 inside this range around the default design. On the PC it first searches with a coarse grid (seconds per run) and then refines with the full model. It does not check the CAD geometry.</p>
       <div id="ranges"></div>
     </details>
   </aside>
@@ -151,7 +160,7 @@ pre.log { max-height: 140px; overflow: auto; background: var(--bg); border: 1px 
       <section aria-labelledby="h-across">
         <h2 id="h-across">Shape across the width</h2>
         <div id="chart-across"></div>
-        <p class="note">Height of the strip top above the base top, across the strip. Grey bands: the rollers.</p>
+        <p class="note">Height of the strip top above the base top, across the strip: the same zero as the wiper figure. The line of rollers 2 and 3 is drawn lower, by the amount in its name, to fit. Grey bands: the rollers.</p>
       </section>
       <section aria-labelledby="h-along">
         <h2 id="h-along">Shape along the travel</h2>
@@ -202,6 +211,7 @@ pre.log { max-height: 140px; overflow: auto; background: var(--bg); border: 1px 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="./params.js"></script>
+<script src="./presets.js"></script>
 <script src="./surrogate_data.js"></script>
 <script src="./bolt_data.js"></script>
 <script src="./model.js"></script>

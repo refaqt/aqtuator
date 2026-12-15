@@ -200,6 +200,11 @@ strip_y_max       = 197.8    # strip edge (strip 185.6 mm wide, y 12.2 to 197.8)
 slot_y            = 193.0    # edge of the open slot (base: floor z 39.85 at y 12 to 14, magnet groove 14 to 17, slot from 17)
 magnet_y          = [193.0, 196.0]   # magnet strip under the strip edge (y 14 to 17 mirrored)
 magnet_pull       = 0.005    # MPa, estimate of the seal strip designer page: not confirmed
+# From the end clamp to the front of the sleeves of rollers 1 the strip edge stays on the magnet
+# strips, up and down (decision 2026-12-15_strip-edge-held-on-the-magnet-strips). The tool
+# reports the pull the magnets must give for this. The design input edge_hold switches it;
+# off: the edge may lift, held only by magnet_pull.
+edge_hold         = true
 x_mid             = 105.0    # middle of the carriage (210 mm long): the model is cut here
 slope_deg         = 19.44    # slopes of both carriage halves
 top_under_z       = 40.5     # underside of carriage-top from the end face to roller 1

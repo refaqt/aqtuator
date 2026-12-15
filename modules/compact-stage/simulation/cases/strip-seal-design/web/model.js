@@ -15,9 +15,12 @@
   const BOLT_KEYS = ["bolt_turn", "head_d", "head_e", "slot_gap"];
   const OLD_KEYS = ["hole_d", "cone_r", "bridge"];      // the countersunk screw, in older surrogate data
 
+  // The defaults of the page: the list of inputs (params.js) decides; an input whose default
+  // comes from the CAD takes the value stored with the grid of runs.
   function defaults() {
     const d = Object.assign({}, D().defaults);
     for (const k of OLD_KEYS) delete d[k];
+    for (const q of P().params) if (q.default !== null && q.default !== undefined) d[q.key] = q.default;
     if (B()) for (const k of BOLT_KEYS) d[k] = B().inputs_3d[k];
     return d;
   }
@@ -134,8 +137,9 @@
     strip.fatigue_life = strip.fatigue_use > 1 ? 0 : null;
     const field = lattice(cs);
     field.across = { y: field.y, roller1: acrossAt(field, p.r1_x), roller2: acrossAt(field, 49.0 + p.r2_dx), wiper: acrossAt(field, 2.6) };
+    // inputs the grid of runs does not cover: changed by the user, or not as the grid was built
     const ignored = P().params.filter((q) => !d.order.includes(q.key) && !["gap_min", "mesh", "wiper_run", "wiper_press"].concat(BOLT_KEYS).includes(q.key)
-      && p[q.key] !== d.defaults[q.key]).map((q) => q.label);
+      && p[q.key] !== (q.key in d.defaults ? d.defaults[q.key] : false)).map((q) => q.label);
     const res = { inputs: p, strip, field, screw: screw(p),
       model: { name: "simplified", level: "simplified", clamped: cs.clamped, ignored } };
     if (B()) {
@@ -220,7 +224,7 @@
 
   // ---- the design file for the CAD (as design.cad_design) -----------------------------------
   function cadDesign(p, res) {
-    const d0 = D().defaults, now = D().cad_now || {}, rows = [];
+    const d0 = defaults(), now = D().cad_now || {}, rows = [];
     for (const q of P().params) {
       if (q.group === "model" || q.key === "gap_min") continue;
       const cur = q.key in now ? now[q.key] : d0[q.key];

@@ -3,7 +3,7 @@
 """Checks of the models against things known without them.
 
     python checks.py            the quick checks (about 2 minutes)
-    python checks.py --grid     also the grid-size check of the strip model (about 5 minutes)
+    python checks.py --grid     also the grid-size checks of the strip model (about 10 minutes)
     python checks.py --edge     only the study of the stress at the roller sleeve ends (about 30 minutes)
 
 paper():  the paper test of 2026-12-10. A sheet of paper over rollers at the edges only,
@@ -11,7 +11,10 @@ paper():  the paper test of 2026-12-10. A sheet of paper over rollers at the edg
           between the two rollers 1 and goes down between the two rollers 2.
 hertz():  the preload bolt sheet model without yield against the Hertz formula for a
           cylinder (the bolt head) on a flat edge (the straight side of the slot).
+hold():   the strip edge held on the magnet strips stays on the base; the two figures of the
+          wiper line give the same lowest point.
 grid():   the strip model with a finer grid.
+coarse(): the coarse grid of the rough search of the optimiser against the full grid.
 edge():   the stress at the sharp ends of the roller sleeves: does it keep rising with a
           finer grid (made by the model) or not (real)? And with round ends.
 """
@@ -103,6 +106,38 @@ def edge(out_dir=None):
                        "The peak keeps rising with a finer grid: the sharp edge of the model makes it.")}
 
 
+def hold():
+    """The strip edge held on the magnet strips (coarse grid, about 20 s): held, it stays on
+    the base in front of rollers 1; not held, it lifts. And the two figures of the page that
+    show the wiper line have the same lowest point (one zero: the base top)."""
+    a = design.evaluate({}, parts=("strip",), warm=False, grid="coarse")
+    b = design.evaluate({"edge_hold": False}, parts=("strip",), warm=False, grid="coarse")["strip"]
+    m, ac = a["strip"], a["field"]["across"]
+    g = design.load_case()["settings"]["geometry"]
+    low = g["base_top_z"] - min(z for y, z in zip(ac["y"], ac["wiper"]) if y <= g["slot_y"] - g["y_mid"])
+    ok = m["edge_lift"] < 0.01 and b["edge_lift"] > 0.05 and abs(low - m["wiper_line_low"]) < 0.02
+    return {"edge_lift_held_mm": m["edge_lift"], "edge_lift_free_mm": b["edge_lift"], "edge_hold_line_n_mm": m["edge_hold_line"],
+            "wiper_low_figure_mm": low, "wiper_low_number_mm": m["wiper_line_low"], "ok": bool(ok),
+            "line": f"Strip edge in front of rollers 1 (coarse grid): held, it lifts {m['edge_lift']:.3f} mm and the magnets must pull "
+                    f"up to {m['edge_hold_line']:.2f} N per mm in front of the carriage; not held, it lifts {b['edge_lift']:.2f} mm. Lowest point under the wiper: "
+                    f"{low:.3f} mm in the figure across the width, {m['wiper_line_low']:.3f} mm as key number: "
+                    f"{'agrees' if ok else 'DOES NOT AGREE'}."}
+
+
+COARSE_KEYS = ("gap_bottom", "fatigue_use", "yield_use", "bearing_load", "roller1_force", "roller2_force")
+
+
+def coarse():
+    """The coarse grid of the rough search against the full grid, at the default design."""
+    a = design.evaluate({}, parts=("strip",), warm=False)["strip"]
+    b = design.evaluate({}, parts=("strip",), warm=False, grid="coarse")["strip"]
+    ch = {k: abs(b[k] - a[k]) / max(abs(a[k]), 1e-9) for k in COARSE_KEYS}
+    worst = max(ch, key=ch.get)
+    return {"coarse_change": ch[worst], "ok": bool(ch[worst] <= 0.15),
+            "line": f"Coarse grid of the rough search against the full grid: the main results differ by at most "
+                    f"{100 * ch[worst]:.1f} % ({worst})."}
+
+
 GRID_KEYS = ("roller1_force", "roller2_force", "stress_peak", "fatigue_amp", "wiper_line_low", "end_draw_in")
 
 
@@ -119,7 +154,7 @@ def grid(h_fine=1.5):
 
 def run_all(slow=False, log=print, edge_study=False):
     out = {}
-    for name, fn in (("paper", paper), ("hertz", hertz)) + ((("grid", grid),) if slow else ()) + \
+    for name, fn in (("paper", paper), ("hold", hold), ("hertz", hertz)) + ((("grid", grid), ("coarse", coarse)) if slow else ()) + \
             ((("edge", lambda: edge(WORK.parent)),) if edge_study else ()):
         try:
             out[name] = fn()

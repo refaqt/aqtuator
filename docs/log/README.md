@@ -278,3 +278,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-14 | [Seal strip tool: the eccentric preload bolt replaces the countersunk screw](2026-12-14_seal-tool-eccentric-bolt.md) | engineering, simulation | 1 |
 | 2026-12-14 | [Drive electronics: a cabinet for up to three drives](2026-12-14_drive-electronics-cabinet.md) | engineering, hardware | 0 |
 | 2026-12-14 | [Drive electronics: where to buy the cabinet parts](2026-12-14_drive-electronics-supplier-check.md) | engineering, hardware | 0 |
+| 2026-12-15 | [Seal strip tool: presets, the strip edge held on the magnets, and a faster optimization](2026-12-15_strip-seal-tool-presets-edge-hold-faster-search.md) | engineering, simulation, software | 0 |

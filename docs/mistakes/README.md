@@ -53,5 +53,6 @@ The table below is generated. Update it with `./doqs.sh mistakes`, or
 | 2026-12-11 | [A new CAD parameter was not in the case inputs, so `doqs sim run` failed](2026-12-11_cad-parameter-missing-from-case-inputs.md) | When a simulation case reads a new CAD parameter, add it to `[inputs] params` in its `case.toml` in the same change, and run the case once with `doqs … |
 | 2026-12-14 | [Two model-tree faults after scripted edits reached review](2026-12-14_model-tree-faults-after-scripted-edits.md) | **After every scripted edit of a model, check the tree, not only the shape.** Each Body shows only its Tip (no other feature is visible). Each joint … |
 | 2026-12-15 | [New base frames outside the Part, and four sliders on one carriage](2026-12-15_frames-outside-part-and-redundant-sliders.md) | **A frame lives inside the Part, every joint reference resolves, and the assembly has no redundant joints.** Create frames with `frame()` from … |
+| 2026-12-15 | [Two figures of the same line used a different zero, and the caption named the wrong one](2026-12-15_two-figures-with-different-zero.md) | On one page, give every height from the same zero, and name that zero the same way in the axis label and in the caption. When two figures show the … |
 
 <!-- mistakes-index:end -->

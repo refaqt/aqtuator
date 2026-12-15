@@ -24,7 +24,7 @@ import strip3d
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[4]
 CAD_PARAMS = ROOT / "modules/compact-stage/cad/params/default.csv"
-VERSION = "1.3"
+VERSION = "1.4"
 BEARINGS_PER_SLEEVE = 2      # each roller sleeve turns on two bearings (decision 2026-10-28)
 
 
@@ -82,6 +82,61 @@ def fill(inputs):
     return d
 
 
+# ---------------------------------------------------------------------------
+# presets: stored designs, in the repository (presets.json), also for the page (web/presets.js)
+
+PRESETS = HERE / "presets.json"
+
+
+def load_presets():
+    """The stored designs: a list of {"name", "date", "note", "inputs", "ranges"}."""
+    if not PRESETS.exists():
+        return []
+    return json.loads(PRESETS.read_text(encoding="utf-8"))["presets"]
+
+
+def preset(name):
+    for q in load_presets():
+        if q["name"] == name:
+            return q
+    raise KeyError(f"no preset with the name {name!r}; stored: {', '.join(q['name'] for q in load_presets()) or 'none'}")
+
+
+def write_presets(presets):
+    """presets.json, and web/presets.js so the page works when it is opened from disk."""
+    data = {"note": "Stored designs of the strip seal tool (the menu Presets). Saved by the page on the PC "
+                    "(app.py) or by design.save_preset(). web/presets.js is made from this file. Commit both.",
+            "presets": presets}
+    PRESETS.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (HERE / "web" / "presets.js").write_text(
+        "// Made from presets.json by design.write_presets(). Do not edit.\nwindow.STRIP_PRESETS = "
+        + json.dumps(presets, separators=(",", ":"), ensure_ascii=False) + ";\n", encoding="utf-8")
+
+
+def save_preset(name, inputs, note="", ranges=None, overwrite=False, date=None):
+    """Store a design under a name. All inputs are stored, so a later change of a default
+    does not change the preset. Raises ValueError for a bad name or an existing one."""
+    import datetime
+    name = " ".join(str(name).split())
+    if not 1 <= len(name) <= 60 or not name.isprintable() or name.lower() == "default design":
+        raise ValueError("a preset name has 1 to 60 characters and is not 'Default design'")
+    p = fill(inputs)                       # unknown inputs raise KeyError
+    presets = load_presets()
+    old = next((q for q in presets if q["name"] == name), None)
+    if old and not overwrite:
+        raise ValueError(f"a preset with the name {name!r} exists")
+    new = {"name": name, "date": date or datetime.date.today().isoformat(), "note": str(note)[:300],
+           "inputs": {k: v for k, v in p.items() if not k.startswith("_")}}
+    if ranges:
+        new["ranges"] = {k: [float(v[0]), float(v[1])] for k, v in ranges.items()}
+    if old:
+        presets[presets.index(old)] = new
+    else:
+        presets.append(new)
+    write_presets(presets)
+    return new
+
+
 def edge_h(p):
     """Grid spacing across the strip at the sleeve ends: a third of the edge radius, so
     the round edge has a few grid lines; 0.3 mm for a sharp end (checks.py --edge)."""
@@ -115,6 +170,8 @@ def strip_cfg(p, case=None, grid_edge=None):
         "bottom_pocket_x": [x + dx2 for x in g["bottom_pocket_x"]],
         "roller_pocket_x": [x + p["r1_x"] - S["geometry"]["roller1_x"] for x in g["roller_pocket_x"]],
         # the optional middle sleeve of rollers 1 and 4: same sleeve, centred on the width
+        "edge_hold": bool(p["edge_hold"]),
+        "edge_hold_to": p["r1_x"] - r,              # the front of the sleeves of rollers 1
         "roller_mid": bool(p["r1_middle"]),
         "roller_mid_len": p["roller_len"],
         "roller_mid_pocket_y": [g["y_mid"] - p["roller_len"] / 2 - g["roller_mid_pocket_margin"],
@@ -184,6 +241,23 @@ def strip_metrics(p, cfg, r):
     out["carriage_top_force"] = 4 * abs(f.get("CTOP", 0.0))        # whole carriage
     out["carriage_bottom_force"] = 4 * abs(f.get("CBOT", 0.0))
     out["end_draw_in"] = float(-r["end_travel"])                  # mm the strip end moved towards the carriage
+    # the strip edge held on the magnet strips (geometry edge_hold): the pull the magnets must
+    # give, per mm of strip length (the sum across the magnet band of the pulling part)
+    hold = np.clip(r["hold"], 0.0, None)
+    line = hold @ strip3d._trib(ys)                               # N per mm along the travel, one edge
+    # the largest value in front of the carriage end face. The peak at the end of the hold, near
+    # rollers 1, depends on the grid (1.2 N per mm coarse, 4.5 fine): it counts in the total only
+    outside = np.where(xs <= 0.0, line, 0.0)
+    i = int(np.argmax(outside))
+    out["edge_hold"] = bool(g.get("edge_hold"))
+    out["edge_hold_line"] = float(outside[i])
+    out["edge_hold_at"] = float(xs[i])                            # place on the flat strip, from the carriage end face
+    out["edge_hold_force"] = float(strip3d._trib(xs) @ line)      # N, one edge at one carriage end
+    mw = g["magnet_y"][1] - g["magnet_y"][0]
+    out["magnet_line_estimate"] = float(g.get("magnet_pull", 0.0) * mw)   # N per mm, not confirmed
+    held = Y >= g["slot_y"] - 1e-9
+    front = xs <= g["edge_hold_to"] + 1e-9
+    out["edge_lift"] = float(w[np.ix_(front, held)].max())        # mm above the base, in front of rollers 1
     # shape across the width at the rollers and at the wiper
     jr = int(np.argmin(abs(ys - (p["roller_y"] + p["roller_len"] / 2))))
     z1 = _line(xd, ztop, g["roller1_x"])
@@ -257,30 +331,47 @@ def field_for_page(aux, g, n_x=90, n_y=None):
                        "wiper": rnd(aux["zw"])}}
 
 
-_LAST = {}          # the last solved strip per grid, for a warm start
+_LAST = {}          # the last solved strip per kind of grid, for a warm start
+COARSE = {"mesh": 4.0, "edge": 4.8}     # the grid of the rough search of the optimiser (log 2026-12-15)
 
 
-def solve_strip(p, log=None, case=None, warm=True, grid_edge=None, tick=None):
+def _onto(xs0, ys0, q0, xs, ys):
+    """The displacements q0 of a solved strip on the grid (xs0, ys0), on the grid (xs, ys)."""
+    if len(xs0) == len(xs) and len(ys0) == len(ys) and np.allclose(xs0, xs) and np.allclose(ys0, ys):
+        return q0.copy()
+    a = q0.reshape(len(xs0), len(ys0), 3)
+    b = np.stack([[np.interp(xs, xs0, a[:, j, c]) for j in range(len(ys0))] for c in range(3)], axis=2)  # (ny0, nx, 3)
+    out = np.stack([[np.interp(ys, ys0, b[:, i, c]) for i in range(len(xs))] for c in range(3)], axis=2)  # (nx, ny, 3)
+    return out.reshape(-1)
+
+
+def solve_strip(p, log=None, case=None, warm=True, grid_edge=None, tick=None, mesh=None):
+    """mesh: the grid size, when it is not the design input (the rough search). A warm start
+    takes the last solved strip of the same kind; when a moved roller changed the grid lines,
+    its shape is first put onto the new grid."""
     cfg = strip_cfg(p, case, grid_edge)
-    s = strip3d.Strip(cfg, h=float(p["mesh"]))
+    s = strip3d.Strip(cfg, h=float(mesh or p["mesh"]))
     s.tick = tick
-    key = (s.nx, s.ny, round(float(s.xs[0]), 3), round(float(s.ys[-1]), 3), p["carriage"], bool(p["r1_middle"]))
-    start = _LAST.get(key) if warm else None
+    key = (round(float(mesh or p["mesh"]), 3), round(float(cfg["options"]["edge_h"]), 4), round(float(s.xs[0]), 3),
+           round(float(s.ys[-1]), 3), p["carriage"], bool(p["r1_middle"]))
+    last = _LAST.get(key) if warm else None
+    start = _onto(*last, s.xs, s.ys) if last else None
     r = s.solve(log=log, start=start)
-    _LAST[key] = s.q.copy()
+    _LAST[key] = (s.xs.copy(), s.ys.copy(), s.q.copy())
     return cfg, s, r
 
 
 def evaluate(inputs=None, log=None, parts=("strip", "screw", "wiper"), work=None, warm=True, grid_edge=None,
-             progress=None):
+             progress=None, grid="full"):
     """All results for one set of design inputs.
 
     parts: which models run. "strip": the 3D strip (always). "screw": the strip end at the
     eccentric preload bolt, as a sheet in 2D and as a solid in 3D (CalculiX, cached); a part
     that cannot be calculated gives {"error": why}. "wiper": the wiper against
     the strip (CalculiX section model, cached). progress: a progress.Progress (percent
-    for the page, and the Stop button). Returns {"inputs", "strip", "field", "screw",
-    "screw3d", "wiper", "checks", "model"}."""
+    for the page, and the Stop button). grid "coarse": the strip on the coarse grid COARSE,
+    for the rough search of the optimiser (a first estimate only). Returns {"inputs", "strip",
+    "field", "screw", "screw3d", "wiper", "checks", "model"}."""
     import progress as prog
     p = fill(inputs)
     case = load_case()
@@ -299,12 +390,14 @@ def evaluate(inputs=None, log=None, parts=("strip", "screw", "wiper"), work=None
         pr.check()
         n_it[0] += 1
         pr.set(0.03 * min(1.0, n_it[0] / 10) if lam is None else 0.03 + 0.97 * lam, key="strip")
-    cfg, s, r = solve_strip(p, log=None, case=case, warm=warm, grid_edge=grid_edge, tick=tick)
+    coarse = grid == "coarse"
+    cfg, s, r = solve_strip(p, log=None, case=case, warm=warm, grid_edge=COARSE["edge"] if coarse else grid_edge,
+                            tick=tick, mesh=COARSE["mesh"] if coarse else None)
     pr.finish("strip")
     m, aux = strip_metrics(p, cfg, r)
     res = {"inputs": {k: v for k, v in p.items() if not k.startswith("_")},
            "strip": m, "field": field_for_page(aux, cfg["geometry"]),
-           "model": {"name": "strip3d", "version": VERSION, "level": "full", "grid": [s.nx, s.ny],
+           "model": {"name": "strip3d", "version": VERSION, "level": "coarse" if coarse else "full", "grid": [s.nx, s.ny],
                      "warm_start": bool(getattr(s, "warm", False)), "residual_n": r["residual"]}}
     def part(key, text, fn):
         # Each part on its own: when one stops (Gmsh or CalculiX missing, no convergence), the
