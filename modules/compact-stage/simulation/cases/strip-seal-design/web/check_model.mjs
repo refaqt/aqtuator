@@ -9,7 +9,7 @@ import vm from "node:vm";
 const here = new URL(".", import.meta.url);
 const ctx = vm.createContext({});
 ctx.window = ctx;
-for (const f of ["params.js", "surrogate_data.js", "bolt_data.js", "model.js"]) {
+for (const f of ["params.js", "presets.js", "surrogate_data.js", "bolt_data.js", "model.js"]) {
   vm.runInContext(readFileSync(new URL(f, here), "utf8"), ctx, { filename: f });
 }
 const M = ctx.StripModel, D = ctx.STRIP_SURROGATE;
@@ -40,9 +40,11 @@ for (let flat = 0; flat < D.z.length; flat += 7) {
 }
 check(`grid points are returned unchanged (${n} points)`, worst < 1e-6, `largest difference ${worst.toExponential(1)}`);
 
-// 3. the shape across the width has the signs of the paper test
-check("default design: middle above the roller line at rollers 1", base.strip.bump_roller1 > 0, base.strip.bump_roller1.toFixed(3));
-check("default design: middle below the roller line at rollers 2", base.strip.bump_roller2 < 0, base.strip.bump_roller2.toFixed(3));
+// 3. the shape across the width has the signs of the paper test (edge rollers only)
+const edge = M.evaluate({ r1_middle: false }).strip;
+check("edge rollers only: middle above the roller line at rollers 1", edge.bump_roller1 > 0, edge.bump_roller1.toFixed(3));
+check("edge rollers only: middle below the roller line at rollers 2", edge.bump_roller2 < 0, edge.bump_roller2.toFixed(3));
+check("default design: the third roller in the middle is on", base.inputs.r1_middle === true);
 
 // 3b. a middle roller at rollers 1 and 4 carries load and takes the bump away (full model: -0.02 mm)
 const mid = M.evaluate({ r1_middle: true }).strip;
@@ -72,6 +74,22 @@ check("preload bolt: stored run marked as such, same inputs at the default", s3 
 check("preload bolt: other inputs are said to differ", M.evaluate({ pull: 190 }).screw3d.same_inputs === false);
 check("preload bolt: sheet model numbers at the default", Number.isFinite(base.screw.plastic_strain_peak) && Number.isFinite(base.screw.hertz_pressure),
   `${base.screw.plastic_strain_peak} ${base.screw.hertz_pressure}`);
+
+// 8. one zero for every figure: the lowest point of the wiper line in "Shape across the width"
+// (height above the base top) is the key number "lowest point below the base top"
+const P = ctx.STRIP_PARAMS, slot = 88;      // half width of the open slot (case.toml: slot_y - y_mid)
+const lowLine = Math.min(...base.field.across.wiper.filter((z, j) => base.field.across.y[j] <= slot)) - 40;
+check("wiper line: the figure and the key number give the same lowest point", Math.abs(-lowLine - base.strip.wiper_line_low) < 0.05,
+  `${(-lowLine).toFixed(3)} and ${base.strip.wiper_line_low.toFixed(3)} mm below the base top`);
+
+// 9. presets: known inputs, inside their limits, and a result for each
+const byKey = Object.fromEntries(P.params.map((q) => [q.key, q]));
+for (const q of ctx.STRIP_PRESETS) {
+  const bad = Object.entries(q.inputs).filter(([k, v]) => !byKey[k] || (typeof v === "number" && (v < byKey[k].min || v > byKey[k].max))
+    || (byKey[k] && byKey[k].choices && !byKey[k].choices.includes(v))).map(([k]) => k);
+  check(`preset "${q.name}": known inputs inside their limits`, bad.length === 0 && /^\d{4}-\d\d-\d\d$/.test(q.date), bad.join(", "));
+  check(`preset "${q.name}": the model gives a result`, Number.isFinite(M.evaluate(q.inputs).strip.bearing_load));
+}
 
 if (failed) { console.error(`${failed} check(s) failed`); process.exit(1); }
 console.log("all checks passed");

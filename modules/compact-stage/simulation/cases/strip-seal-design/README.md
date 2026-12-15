@@ -23,7 +23,21 @@ It answers these questions for a strip thickness, a pull and a place of the roll
 - **Forces.** A side drawing shows the rollers, carriage-top, carriage-bottom and the strip, with
   an arrow and a size for the force on each roller.
 
-The default is the current design, but with a 0.25 mm strip (the CAD has 0.15 mm).
+The default design is the current CAD design, but with a 0.25 mm strip (the CAD has 0.15 mm) and
+a third roller in the middle at rollers 1 and 4 (on by default since 2026-12-15).
+
+### Presets: stored designs
+
+The menu **Presets** on the page loads a stored design: all its inputs and its optimization
+range. "Default design" is always the first choice; **Back to default design** loads it too.
+The presets are in `presets.json`, so they are part of the repository.
+
+- **Save:** on the PC page, press **Save as preset…** and give a name and a short note. The page
+  writes `presets.json` and `web/presets.js`. Commit both files to keep the preset.
+- **On the web page** you can load presets, not save them (the web page cannot write files).
+- **Agents:** `python run.py --preset "NAME"`, or `design.save_preset(name, inputs, note)`.
+- To remove a preset, delete its entry in `presets.json` and run
+  `python -c "import design; design.write_presets(design.load_presets())"`.
 
 ### The carriage faces (since 2026-12-14)
 
@@ -66,8 +80,11 @@ the page says "first estimate". With the middle roller on, the simplified model 
 on the test points the fatigue value is 4.3 % off on average and 11 % at worst (1.1 % and 2.6 %
 without it). Check a design with the middle roller on the PC.
 
-A run on the PC shows how far it is in percent, with the stage and an estimate of the time
-left. The **Stop** button ends a Calculate or Optimization run and puts back the inputs and
+A Calculate run on the PC shows how far it is in percent, with the stage and an estimate of the
+time left. An Optimization run shows no percent, because nobody knows how many runs a search
+needs. It shows how the search converges: the score of every run in a chart, the step sizes now
+and at the end, and a table with the best design so far and the last run (inputs, every limit
+with pass or fail, the forces). The **Stop** button ends a Calculate or Optimization run and puts back the inputs and
 results from before the run. A stopped CalculiX run is not stored, so the next run starts it
 again.
 
@@ -84,6 +101,9 @@ python modules/compact-stage/simulation/cases/strip-seal-design/run.py --optimiz
 
 - `--set key=value` sets a design input. The keys, units and limits are in `params.json`.
 - `--optimize` searches the pull and the place of rollers 2 and 3 (`pull`, `r2_dx`, `r2_dz`).
+  It first searches with the 3D model on a coarse grid (seconds per run), then refines with the
+  full model around the best design. Every number in the result is from the full model.
+  `--no-rough` uses the full model for every run, as before 2026-12-15.
   By default the pull goes from 80 to 470 N. `--range pull=-100,150` sets the search range around
   the current design. The search does not
   check the CAD geometry.
@@ -98,7 +118,7 @@ python modules/compact-stage/simulation/cases/strip-seal-design/run.py --optimiz
 
 ### A third roller in the middle at rollers 1 and 4
 
-The input `r1_middle` (rollers group, off by default) adds a third sleeve on the line of
+The input `r1_middle` (rollers group, on by default since 2026-12-15) adds a third sleeve on the line of
 rollers 1 and 4, centred on the width: same diameter, length, height and edge radius as the
 edge sleeves. Rollers 2 and 3 keep their two edge sleeves. Carriage-top gets a pocket for it,
 3.8 mm wider than the sleeve on each side, like the edge pockets (`case.toml`,
@@ -128,15 +148,42 @@ limit of the strip passes except the room to carriage-top
 | `screw_fe.py` | The same as a flat sheet in 2D: the head as a steel disk against the straight slot side, contact model in CalculiX, steel with yield, load and unload. About a minute. Kept as a check against the Hertz formula |
 | `wiper_fe.py`, `wiper_link.py`, `engine.py`, `couple.py`, `sections.py`, `materials.py` | The wiper cross-section in CalculiX and its push on the strip |
 | `figs.py` | The wiper figures (cross-section, section, push from above), moved here from the old wiper tool |
-| `progress.py` | The percent of a run and the place where Stop stops it |
+| `progress.py` | The percent of a run, the state of a search for the page, and the place where Stop stops it |
+| `presets.json`, `web/presets.js` | The stored designs of the menu Presets |
 | `design.py` | All results and limits for one set of inputs; writes the design file |
-| `optimize.py` | The search behind the "Optimization" button |
+| `optimize.py` | The search behind the "Optimization" button: a rough search on a coarse grid, then the full model |
 | `surrogate.py` | Runs the grid for the simplified model and writes `web/surrogate_data.js`; `python surrogate.py bolt` writes `web/bolt_data.js` (the sheet model on a grid of thickness and pull, and the stored 3D run of the default design) |
 | `checks.py` | Checks of the models (paper test, Hertz formula, grid size) |
 | `app.py`, `web/` | The page and its local server |
 
 `strip_fe.py` is the older CalculiX model of the strip. The wiper code still uses its load
 patches. It also served as the reference for the new strip model.
+
+## The strip edge on the magnet strips
+
+Since 2026-12-15 the model holds the strip edge on the magnet strips of the base, up and down,
+from the end clamp to the front of the sleeves of rollers 1
+([decision](../../../../../docs/decisions/2026-12-15_strip-edge-held-on-the-magnet-strips.md)).
+Before, the base only stopped the edge from going down, and an estimated magnet pull
+(0.005 MPa, not confirmed) held it. With that estimate the edge lifted about 0.15 mm in front of
+the carriage.
+
+- The page gives **the pull the magnets must give** for this hold, in N per mm of strip length,
+  at the worst place. It is information, not a pass or fail: no data sheet of the magnet strip
+  is in the repository.
+- The hold stops at the front of rollers 1 and not at their axis. Behind that line the strip
+  edge rises towards rollers 2. A hold up to the axis carried the load of rollers 1 (about
+  68 N per mm at its last grid line), which no magnet strip does.
+- The input **Strip edge held on the magnet strips** (Model group) switches the hold off. Then
+  the page gives how far the edge lifts.
+
+## One zero for every height
+
+Every figure gives heights above the base top. Until 2026-12-15 the figure "Shape across the
+width" gave the height compared with the strip at the rollers, so its wiper line read about
+0.6 mm higher than the wiper figure
+([mistake note](../../../../../docs/mistakes/2026-12-15_two-figures-with-different-zero.md)).
+`checks.py` and `web/check_model.mjs` now compare the two.
 
 ## How we know the strip model is right
 
@@ -238,8 +285,9 @@ The new input `roller_edge_r` (rollers group) sets the edge radius of the sleeve
 ## Refresh the simplified model
 
 **Out of date since 2026-12-14:** the grid of the web page was built with the old carriage faces
-(the slope of carriage-bottom 3 mm higher, no pockets). Until it is built again, the web page
-gives results for the old carriage. Use the page on the PC.
+(the slope of carriage-bottom 3 mm higher, no pockets), and since 2026-12-15 also without the
+hold of the strip edge on the magnet strips. Until it is built again, the web page gives results
+for the old carriage and a strip edge that may lift, and says so. Use the page on the PC.
 
 After a change to a model or to the geometry in `case.toml`:
 

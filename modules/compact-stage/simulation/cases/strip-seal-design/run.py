@@ -71,6 +71,12 @@ def summary(res, chk, opt, seconds):
           f"- Force per roller sleeve: {m['roller1_force']:.0f} N (rollers 1, 4), {m['roller2_force']:.0f} N (rollers 2, 3). "
           + (f"{m['roller1m_force']:.0f} N (middle roller of rollers 1, 4). " if p.get("r1_middle") else "")
           + f"Per bearing: {m['bearing_load']:.0f} N.",
+          (f"- The strip edge is held on the magnet strips from the end clamp to the front of rollers 1. For this the "
+           f"magnets must pull with up to {m['edge_hold_line']:.2f} N per mm of strip length in front of the carriage "
+           f"({-m['edge_hold_at']:.0f} mm in front of the end face), and {m['edge_hold_force']:.0f} N in total for one edge at one "
+           f"carriage end (with the peak near rollers 1). The estimate of the magnet "
+           f"strip is {m['magnet_line_estimate']:.3f} N per mm (not confirmed)." if m["edge_hold"] else
+           f"- The strip edge is not held: it lifts up to {m['edge_lift']:.2f} mm off the base in front of rollers 1."),
           f"- Direction of the force of the strip on a sleeve: roller 1 {_deg(m['roller1_vec'])}, roller 2 {_deg(m['roller2_vec'])} "
           "from vertical (+: towards the carriage middle).",
           f"- Highest stress {m['stress_peak']:.0f} MPa, {m['stress_peak_at'][0]:.1f} mm from the carriage end face and "
@@ -125,7 +131,8 @@ def summary(res, chk, opt, seconds):
               f"and friction {w['friction_per_wiper']:.1f} N per wiper."]
     if opt:
         L += ["", "## Optimization", "",
-              f"- {opt['evaluations']} model runs. Search range: pull {opt['bounds']['pull'][0]:.0f} to {opt['bounds']['pull'][1]:.0f} N, "
+              f"- {opt['evaluations']} model runs, {opt['evaluations_full']} of them with the full model (the others: "
+              f"the rough search on a coarse grid). Search range: pull {opt['bounds']['pull'][0]:.0f} to {opt['bounds']['pull'][1]:.0f} N, "
               f"rollers 2/3 along the travel {opt['bounds']['r2_dx'][0]:+.1f} to {opt['bounds']['r2_dx'][1]:+.1f} mm, "
               f"in height {opt['bounds']['r2_dz'][0]:+.1f} to {opt['bounds']['r2_dz'][1]:+.1f} mm.",
               "- The CAD geometry is not checked: check pockets and walls after the change.",
@@ -148,7 +155,8 @@ def summary(res, chk, opt, seconds):
     L += ["", "## Not confirmed", "",
           "- The fatigue limit and the strengths are the values of the Alleima 11R51 data as used by the old fatigue tool. "
           "The plastic strain at the tensile strength (1 %) is an assumption.",
-          "- The magnet pull under the strip edges (0.005 N/mm²) is an estimate.",
+          "- The magnet pull under the strip edges (0.005 N/mm²) is an estimate. The model holds the strip edge on "
+          "the magnet strips in front of rollers 1; whether the real magnets give the pull named above is not confirmed.",
           "- The steel strip itself is not measured yet. Only the paper test confirms the shape across the width.",
           "- Wiper: felt stiffness, the HEMW lip shape and the friction values are not confirmed (see the README).",
           "- The round edge at the ends of the roller sleeves (input roller_edge_r): the CAD sleeve is a plain cut tube. "
@@ -166,24 +174,29 @@ def main(argv=None):
     ap.add_argument("--optimize", action="store_true", help="search pull and the position of rollers 2/3")
     ap.add_argument("--range", action="append", default=[], metavar="KEY=LOW,HIGH",
                     help="search range around the current design, for pull, r2_dx or r2_dz")
+    ap.add_argument("--no-rough", action="store_true",
+                    help="with --optimize: the full model for every run, without the rough search on a coarse grid")
+    ap.add_argument("--preset", help="start from a stored design (presets.json); --set changes it")
     ap.add_argument("--out", help="also write the design file here")
     ap.add_argument("--strip-only", action="store_true", help="skip the wiper and the preload bolt (no CalculiX)")
     ap.add_argument("--no-checks", action="store_true", help="skip the model checks")
     a = ap.parse_args(argv)
-    inputs = {k: _value(v) for k, v in (s.split("=", 1) for s in a.set)}
+    inputs = dict(design.preset(a.preset)["inputs"]) if a.preset else {}
+    inputs.update({k: _value(v) for k, v in (s.split("=", 1) for s in a.set)})
     ranges = {k: tuple(float(x) for x in v.split(",")) for k, v in (s.split("=", 1) for s in a.range)}
     t0 = time.time()
     log = lambda msg: print(f"[{time.time() - t0:5.0f} s] {msg}", flush=True)
     opt = None
     if a.optimize:
-        opt = optimize.optimise(inputs, ranges, log=log)
+        opt = optimize.optimise(inputs, ranges, log=log, rough=not a.no_rough)
         inputs = {k: opt["inputs"][k] for k in set(inputs) | set(optimize.VARS)}
     parts = ("strip",) if a.strip_only else ("strip", "screw", "wiper")
     res = design.evaluate(inputs, log=log, parts=parts)
     chk = {} if a.no_checks else checks.run_all(log=log)
     des = design.cad_design(design.fill(inputs), res)
     if opt:
-        des["optimization"] = {k: opt[k] for k in ("bounds", "evaluations", "limits_not_met", "cost", "limits_summary")}
+        des["optimization"] = {k: opt[k] for k in ("bounds", "evaluations", "evaluations_full", "limits_not_met", "cost",
+                                                           "limits_summary", "stages", "history")}
         des["optimization"]["start"] = opt["start"]["strip"]
 
     values = {f"{c['key']}_value": float(c["value"]) for c in res["checks"]}

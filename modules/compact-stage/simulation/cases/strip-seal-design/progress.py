@@ -2,6 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """How far a run is, in percent, and the place where the Stop button stops it.
 
+An optimization has no percent: nobody knows how many runs the search needs. Its state
+(stage, run, step sizes, the best design so far and every cost) goes to the page instead,
+which draws how the search converges (opt_run, opt_done).
+
 A run has stages (the strip, the preload bolt in 2D and in 3D, the wiper). Each stage has a
 weight: its usual run time in seconds on four cores, measured on 2026-12-11. A stage that
 comes from the cache is taken out at once. Inside a stage the model says how far it is: the
@@ -26,7 +30,7 @@ class Progress:
         self.stages = {k: {"w": WEIGHT.get(k, 60.0), "f": 0.0, "done": False, "text": ""} for k in stages}
         self.current = None
         self.t0 = time.time()
-        self.outer = None                 # (share done, share of one run) for the optimiser
+        self.opt = None                   # the state of the optimiser, see opt_run()
 
     # -- stages ----------------------------------------------------------------------
     def start(self, key, text=""):
@@ -68,13 +72,25 @@ class Progress:
         if tools.CANCEL.is_set():
             raise tools.Cancelled("stopped by the user")
 
-    # -- for the optimiser: one run of the model is a part of the whole --------------------
-    def outer_share(self, done, part):
-        """The optimiser is `done` (0 to 1) of the way, and one model run is `part` of it."""
+    # -- for the optimiser: the state of the search, which the page draws ------------------
+    def opt_run(self, stage, n, step, step_min, note=None):
+        """Run n of the search starts, in stage "rough" (coarse grid) or "full". note: what
+        this run is, when it is not a step of the search."""
         with self.lock:
-            self.outer = (max(self.outer[0] if self.outer else 0.0, done), part)
+            self.opt = self.opt or {"history": [], "best": {}, "t0": time.time()}
+            self.opt.update(stage=stage, run=n, step=dict(step), step_min=dict(step_min), run_t0=time.time(), note=note)
             for st in self.stages.values():
                 st.update(f=0.0, done=False)
+
+    def opt_done(self, rec, limits):
+        """A run of the search is done. rec: optimize._run_record."""
+        with self.lock:
+            o = self.opt
+            o["limits"] = limits
+            o["last"] = rec
+            if rec.get("best"):
+                o["best"][rec["stage"]] = rec
+            o["history"].append({k: rec.get(k) for k in ("n", "stage", "cost", "best", "seconds")})
 
     # -- what the page shows ---------------------------------------------------------------
     def inner(self):
@@ -88,14 +104,18 @@ class Progress:
     def snapshot(self):
         with self.lock:
             f = self.inner()
-            if self.outer:
-                f = min(1.0, self.outer[0] + self.outer[1] * f)
             cur = self.stages.get(self.current, {})
             el = time.time() - self.t0
-            left = el * (1 - f) / f if f > 0.03 else None
-            return {"percent": round(100 * f, 1),
-                    "stage": LABEL.get(self.current, self.current or "starting"),
-                    "text": cur.get("text", ""), "seconds_left": None if left is None else round(left)}
+            left = el * (1 - f) / f if f > 0.03 and not self.opt else None
+            out = {"percent": round(100 * f, 1),
+                   "stage": LABEL.get(self.current, self.current or "starting"),
+                   "text": cur.get("text", ""), "seconds_left": None if left is None else round(left)}
+            if self.opt:
+                o = self.opt
+                out["opt"] = {k: o.get(k) for k in ("stage", "run", "step", "step_min", "note", "limits", "last", "best")}
+                out["opt"]["history"] = o["history"][-400:]
+                out["opt"]["run_seconds"] = round(time.time() - o["run_t0"], 1)
+            return out
 
 
 class Null(Progress):

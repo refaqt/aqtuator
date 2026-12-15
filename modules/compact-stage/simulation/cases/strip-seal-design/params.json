@@ -120,7 +120,7 @@
    "group": "rollers",
    "label": "Rollers 1 and 4: a third roller in the middle of the width",
    "unit": "",
-   "default": false,
+   "default": true,
    "cad": null,
    "feature": "carriage-top: a third roller pocket, axle slot and axle screws in the middle of the width at rollers 1 and 4, and the two middle M5 holes 7 mm deep (log 2026-12-12_middle-roller-at-rollers-1-and-4). Same sleeve as the edge rollers"
   },
@@ -317,6 +317,14 @@
    "key": "carriage",
    "group": "model",
    "label": "Carriage faces (off: rollers only, as the paper test)",
+   "unit": "",
+   "default": true,
+   "cad": null
+  },
+  {
+   "key": "edge_hold",
+   "group": "model",
+   "label": "Strip edge held on the magnet strips, up to rollers 1 (off: the edge may lift)",
    "unit": "",
    "default": true,
    "cad": null

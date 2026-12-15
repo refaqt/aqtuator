@@ -11,6 +11,7 @@
   // carriage faces as in case.toml [settings.geometry] (CAD of 2026-12-14): carriage-bottom slope
   // height at x 16, and the end of the carriage-top slope with rollers 2/3 at their CAD place
   const BOTTOM_Z16 = 36.852, TOP_SLOPE_END = 40.5;
+  const BASE_Z = 40;       // top of the base (case.toml base_top_z): the zero of every height on the page
   const el = (tag, attrs, text) => {
     const e = document.createElement(tag);
     for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
@@ -27,6 +28,16 @@
     if (!progress) return;
     const box = el("div", { class: "prog" });
     if (progress === true) { box.appendChild(el("progress")); s.appendChild(box); return; }
+    if (progress.opt) {
+      // an optimization: no percent (nobody knows how many runs it needs), but how it converges
+      const o = progress.opt, pct = Math.max(0, Math.min(100, progress.percent || 0));
+      box.appendChild(el("progress", { max: 100, value: pct.toFixed(1), "aria-label": "Share of this model run done" }));
+      box.appendChild(el("span", { class: "pct" }, "run " + o.run));
+      box.appendChild(el("span", { class: "what" }, optLine(o) + ` This run: ${pct.toFixed(0)} % (${fmtTime(o.run_seconds)}).`));
+      s.appendChild(box);
+      s.appendChild(optPanel(o));
+      return;
+    }
     const pct = Math.max(0, Math.min(100, progress.percent || 0));
     box.appendChild(el("progress", { max: 100, value: pct.toFixed(1), "aria-label": "Share of the calculation done" }));
     box.appendChild(el("span", { class: "pct" }, pct.toFixed(0) + " %"));
@@ -137,16 +148,21 @@
     box.appendChild(key);
   }
 
+  // Height above the base top, the zero of the wiper figure. The line of rollers 2 and 3 lies
+  // about 11 mm higher: it is drawn lower, by the strip height at its rollers (said in its name).
   function drawAcross(res) {
     const a = res.field.across, p = res.inputs, yc = p.roller_y + p.roller_len / 2;
     const at = (arr) => { let j = 0; while (j < a.y.length - 2 && a.y[j + 1] < yc) j++; const s = (yc - a.y[j]) / (a.y[j + 1] - a.y[j]); return arr[j] * (1 - s) + arr[j + 1] * s; };
-    const mk = (arr) => { const ref = at(arr), half = a.y.map((y, j) => [y, arr[j] - ref]); return half.slice(1).reverse().map(([y, v]) => [-y, v]).concat(half); };
+    const mk = (arr, ref) => { const half = a.y.map((y, j) => [y, arr[j] - ref]); return half.slice(1).reverse().map(([y, v]) => [-y, v]).concat(half); };
+    const low2 = at(a.roller2) - BASE_Z, xw = res.strip.wiper_line_x == null ? 2.6 : res.strip.wiper_line_x;
+    const half = a.y[a.y.length - 1];
     chart($("chart-across"), [
-      { name: "on the line of rollers 1 and 4", colour: COL[0], pts: mk(a.roller1) },
-      { name: "on the line of rollers 2 and 3", colour: COL[1], pts: mk(a.roller2), dash: "7 4" },
-      { name: "under the wiper, in front of rollers 1", colour: COL[2], pts: mk(a.wiper), dash: "2 3" },
-    ], { xlabel: "across the strip, from the middle (mm)", ylabel: "height compared with the strip at the rollers (mm)",
-      label: "Strip height across the width on three lines", bands: [[-p.roller_y - p.roller_len, -p.roller_y], [p.roller_y, p.roller_y + p.roller_len]]
+      { name: "on the line of rollers 1 and 4", colour: COL[0], pts: mk(a.roller1, BASE_Z) },
+      { name: `on the line of rollers 2 and 3, drawn ${fmt(low2, 2)} mm lower`, colour: COL[1], pts: mk(a.roller2, BASE_Z + low2), dash: "7 4" },
+      { name: `under the wiper, ${fmt(xw, 1)} mm from the carriage end face`, colour: COL[2], pts: mk(a.wiper, BASE_Z), dash: "2 3" },
+      { name: "base top", colour: COL[3], thin: true, pts: [[-half, 0], [half, 0]] },
+    ], { xlabel: "across the strip, from the middle (mm)", ylabel: "strip top above the base top (mm)",
+      label: "Strip height above the base top, across the width, on three lines", bands: [[-p.roller_y - p.roller_len, -p.roller_y], [p.roller_y, p.roller_y + p.roller_len]]
         .concat(p.r1_middle ? [[-p.roller_len / 2, p.roller_len / 2]] : []), ymin: -0.2, ymax: 0.2 });
   }
 
@@ -323,7 +339,13 @@
       note += ` Smallest room to carriage-top: ${where(m.gap_top_at)}. Smallest room to carriage-bottom: ${where(m.gap_bottom_at)}.`;
     }
     if (!full && res.model.clamped.length) note += " Outside the fitted range for: " + res.model.clamped.join(", ") + ". The nearest fitted value is used.";
-    if (!full && res.model.ignored.length) note += " The simplified model ignores these changed inputs: " + res.model.ignored.join("; ") + ". Use the full model for them.";
+    if (!full && res.model.ignored.length) note += " The simplified model does not know these inputs as they are set: " + res.model.ignored.join("; ") + ". Use the full model for them.";
+    if (full && m.edge_hold) {
+      note += ` The strip edge is held on the magnet strips from the end clamp to the front of rollers 1. In front of the carriage the magnets must pull with up to ${fmt(m.edge_hold_line, 2)} N per mm of strip length for this` +
+        ` (${fmt(m.edge_hold_force, 0)} N for one edge at one carriage end, with the peak near rollers 1). The magnet strip is estimated at ${fmt(m.magnet_line_estimate, 3)} N per mm; this value is not confirmed` +
+        (m.magnet_line_estimate > 0 ? `, so the hold needs ${fmt(m.edge_hold_line / m.magnet_line_estimate, 0)} times the estimate.` : ".") +
+        " Switch the hold off under Model to see how far the edge lifts without it.";
+    } else if (full && m.edge_lift != null) note += ` The strip edge is not held: it lifts up to ${fmt(m.edge_lift, 2)} mm off the base in front of rollers 1.`;
     $("model-note").textContent = note;
     // tiles
     const T = $("tiles"); T.textContent = "";
@@ -341,6 +363,8 @@
     if (m.stress_sleeve_end != null) tile(fmt(m.stress_sleeve_end, 0) + " / " + fmt(m.stress_elsewhere, 0) + " MPa", "highest stress within 1 mm of a sleeve end / elsewhere");
     tile(fmt(m.fatigue_amp, 0) + " / " + fmt(m.fatigue_limit, 0) + " MPa", "fatigue amplitude / limit");
     tile(fmt(m.end_draw_in, 2) + " mm", "strip end drawn in by the carriage path");
+    if (m.edge_hold) tile(fmt(m.edge_hold_line, 2) + " N per mm", `pull the magnets must give to hold the strip edge, at the worst place in front of the carriage (${fmt(-m.edge_hold_at, 0)} mm in front of the end face)`);
+    else if (m.edge_lift != null) tile(fmt(m.edge_lift, 2) + " mm", "strip edge lifts off the base, in front of rollers 1 (edge not held)");
     draw3d(res); drawAcross(res); drawAlong(res); drawSide(res);
     // preload bolt
     const S = $("screw"); S.textContent = "";
@@ -494,25 +518,165 @@
     row("Fatigue amplitude / limit", fmt(s0.fatigue_use, 2), fmt(s1.fatigue_use, 2));
     row("Strip presses on the carriage (N)", fmt(s0.carriage_top_force + s0.carriage_bottom_force, 0), fmt(s1.carriage_top_force + s1.carriage_bottom_force, 0));
     t.appendChild(b); box.appendChild(t);
-    box.appendChild(el("p", { class: "note" }, `${o.evaluations} designs tried with the ${level} model. Bounds: pull ${o.bounds.pull.join(" to ")} N, along ${o.bounds.r2_dx.join(" to ")} mm, up ${o.bounds.r2_dz.join(" to ")} mm. The CAD geometry was not checked.`));
+    box.appendChild(el("p", { class: "note" }, (o.evaluations_full != null && o.evaluations_full < o.evaluations
+      ? `${o.evaluations} designs tried: ${o.evaluations - o.evaluations_full} in the rough search (coarse grid), ${o.evaluations_full} with the full model. Every number in the table is from the full model.`
+      : `${o.evaluations} designs tried with the ${level} model.`) + ` Bounds: pull ${o.bounds.pull.join(" to ")} N, along ${o.bounds.r2_dx.join(" to ")} mm, up ${o.bounds.r2_dz.join(" to ")} mm. The CAD geometry was not checked.`));
+    if (o.history && o.history.length > 1) {
+      box.appendChild(el("h3", null, "How the search went"));
+      box.appendChild(optChart(o.history));
+      box.appendChild(el("p", { class: "note" }, SCORE_NOTE));
+    }
     const use = el("button", { type: "button", class: "primary" }, "Use the optimised design");
     use.addEventListener("click", () => { writeInputs(o.inputs); onChange(); if (state.full) runFull("evaluate"); });
     box.appendChild(use);
   }
 
+  // ---- how the optimization is going ----------------------------------------------------------
+  const SCORE_NOTE = "Score of a design: load per bearing as a share of its rating, plus 20 times the sum of the missed limits. Lower is better; below 1 every limit is met or nearly met. " +
+    "Grey: rough search on the coarse grid. Blue: full model. Lines: the best score so far in each stage. The scores of the two stages come from different grids, so compare them inside a stage only.";
+  const STAGE = { rough: "Rough search (coarse grid)", full: "Refine (full model)" };
+  function optLine(o) {
+    const st = o.step || {}, sm = o.step_min || {};
+    const f = (d) => `${fmt(d.pull, 1)} N / ${fmt(d.r2_dx, 3)} mm / ${fmt(d.r2_dz, 3)} mm`;
+    const done = (o.history || []).filter((h) => h.stage === o.stage && h.seconds != null);
+    const mean = done.length ? done.reduce((a, h) => a + h.seconds, 0) / done.length : null;
+    return `${STAGE[o.stage] || o.stage}, run ${o.run}` + (mean == null ? "" : `, about ${fmtTime(mean)} per run`) +
+      (o.note ? `: ${o.note}.` : `. Steps now ${f(st)}; the search stops at ${f(sm)} (pull / rollers 2 and 3 along / up).`);
+  }
+  // cost of every run (dots) and the best so far in each stage (lines), on a log scale
+  function optChart(hist) {
+    const W = 520, H = 220, m = { l: 48, r: 12, t: 12, b: 34 }, ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("class", "chart"); svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Score of every run of the search, and the best score so far");
+    const add = (tag, at, text) => { const e = document.createElementNS(ns, tag); for (const k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; svg.appendChild(e); return e; };
+    const ok = hist.filter((h) => h.cost < 1e8), cs = ok.map((h) => h.cost);
+    const lo = Math.log10(Math.max(0.05, Math.min(...cs, 1) * 0.8)), hi = Math.log10(Math.max(...cs, 1) * 1.25);
+    const n1 = Math.max(hist.length, 8);
+    const X = (n) => m.l + (n - 0.5) / n1 * (W - m.l - m.r), Y = (c) => H - m.b - (Math.log10(Math.max(c, 0.05)) - lo) / (hi - lo || 1) * (H - m.t - m.b);
+    for (const v of [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500]) {
+      if (Math.log10(v) < lo || Math.log10(v) > hi) continue;
+      add("line", { class: "grid", x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }); add("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }, String(v));
+    }
+    const stepN = n1 <= 12 ? 1 : n1 <= 30 ? 5 : n1 <= 80 ? 10 : n1 <= 200 ? 25 : 50;
+    for (let n = stepN; n <= n1; n += stepN) add("text", { x: X(n), y: H - m.b + 15, "text-anchor": "middle" }, String(n));
+    add("rect", { class: "axis", x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b });
+    add("text", { x: (W + m.l) / 2, y: H - 4, "text-anchor": "middle" }, "run");
+    add("text", { x: 12, y: H / 2, "text-anchor": "middle", transform: `rotate(-90 12 ${H / 2})` }, "score (lower is better)");
+    const firstFull = hist.find((h) => h.stage === "full"), anyRough = hist.some((h) => h.stage === "rough");
+    if (firstFull && anyRough) {
+      const x = X(firstFull.n - 0.5);
+      add("line", { x1: x, x2: x, y1: m.t, y2: H - m.b, stroke: "var(--accent)", "stroke-dasharray": "5 4", "stroke-width": 1.2 });
+      add("text", { x: x + 4, y: m.t + 12 }, "full model from here");
+    }
+    for (const stage of ["rough", "full"]) {
+      let best = Infinity; const pts = [];
+      for (const h of ok.filter((q) => q.stage === stage)) { if (h.cost < best) { best = h.cost; } pts.push([h.n, best]); }
+      if (pts.length) add("polyline", { fill: "none", stroke: stage === "full" ? "var(--accent)" : "#8894a0", "stroke-width": 2,
+        points: pts.map(([n, c], i) => (i ? `${X(n).toFixed(1)},${Y(pts[i - 1][1]).toFixed(1)} ` : "") + `${X(n).toFixed(1)},${Y(c).toFixed(1)}`).join(" ") });
+    }
+    for (const h of ok) add("circle", { cx: X(h.n), cy: Y(h.cost), r: h.best ? 4 : 2.5, class: "dot-" + h.stage });
+    for (const h of hist.filter((q) => q.cost >= 1e8)) add("text", { x: X(h.n), y: m.t + 12, "text-anchor": "middle", fill: "var(--bad)" }, "✘");
+    return svg;
+  }
+  // the best design so far and the last run: inputs, limits (the conditions of the search), forces
+  function optPanel(o) {
+    const box = el("div", { class: "optlive" }), best = (o.best || {})[o.stage] || (o.best || {}).rough, last = o.last;
+    const of = (rec) => (rec ? ` (run ${rec.n}, ${rec.stage === "full" ? "full model" : "coarse grid"})` : "");
+    if (o.history && o.history.length) box.appendChild(optChart(o.history));
+    if (!best && !last) return box;
+    const t = el("table"), h = el("thead"), hr = el("tr");
+    for (const [x, c] of [["", ""], ["Best so far" + of(best), "num"], ["Last run" + of(last), "num"], ["Allowed", "num"]]) hr.appendChild(el("th", c ? { class: c } : null, x));
+    h.appendChild(hr); t.appendChild(h);
+    const b = el("tbody");
+    const row = (label, f, allowed, okf) => {
+      const r = el("tr"); r.appendChild(el("td", null, label));
+      for (const rec of [best, last]) {
+        const v = rec && !rec.error ? f(rec) : null, td = el("td", { class: "num" }, v == null ? (rec && rec.error ? "no solution" : "–") : v[0]);
+        if (v && okf) td.classList.add(okf(v[1]) ? "pass" : "fail");
+        r.appendChild(td);
+      }
+      r.appendChild(el("td", { class: "num" }, allowed || "")); b.appendChild(r);
+    };
+    const L = o.limits || {};
+    row("Score", (r) => [fmt(r.cost, 3), r.cost]);
+    row("Pull (N)", (r) => [fmt(r.x.pull, 0), 0]);
+    row("Rollers 2 and 3 towards the carriage middle (mm)", (r) => [fmt(r.x.r2_dx, 2), 0]);
+    row("Rollers 2 and 3 up (mm)", (r) => [fmt(r.x.r2_dz, 2), 0]);
+    const names = { gap_top: "Room to carriage-top (mm)", gap_bottom: "Room to carriage-bottom (mm)", fatigue: "Fatigue, with a margin of 1.1", yield: "Stress / yield strength", bearing: "Load per bearing / rating" };
+    for (const k of Object.keys(names)) {
+      const lim = L[k] || ["max", 1];
+      row(names[k], (r) => [fmt(r.limits[k], k.startsWith("gap") ? 3 : 2), r.limits[k]], (lim[0] === "min" ? "at least " : "at most ") + lim[1],
+        (v) => (lim[0] === "min" ? v >= lim[1] - 1e-9 : v <= lim[1] + 1e-9));
+    }
+    row("Force on one roller 1 / middle roller / roller 2 (N)", (r) => [`${fmt(r.forces.roller1, 0)} / ${fmt(r.forces.roller1m, 0)} / ${fmt(r.forces.roller2, 0)}`, 0]);
+    row("Load per roller bearing (N)", (r) => [fmt(r.forces.bearing_load, 1), 0]);
+    row("Strip presses on carriage-top / carriage-bottom (N)", (r) => [`${fmt(r.forces.carriage_top, 0)} / ${fmt(r.forces.carriage_bottom, 0)}`, 0]);
+    if ((best || last).forces && (best || last).forces.edge_hold_line != null) row("Pull to hold the strip edge on the magnets (N per mm)", (r) => [fmt(r.forces.edge_hold_line, 2), 0]);
+    t.appendChild(b); box.appendChild(t);
+    box.appendChild(el("p", { class: "note" }, SCORE_NOTE));
+    return box;
+  }
+
+  // ---- presets: stored designs (presets.json in the repository, presets.js for the page) ---------
+  function fillPresets(keep) {
+    const sel = $("presets"), list = window.STRIP_PRESETS || [];
+    sel.textContent = "";
+    sel.appendChild(el("option", { value: "" }, "Default design"));
+    list.forEach((q, i) => sel.appendChild(el("option", { value: String(i), title: q.note || "" }, `${q.name} (${q.date})`)));
+    const i = list.findIndex((q) => q.name === keep);
+    sel.value = i < 0 ? "" : String(i);
+  }
+  function setRanges(r) {
+    for (const k of StripModel.VARS) { const v = (r && r[k]) || StripModel.DEFAULT_RANGE[k]; $("lo-" + k).value = v[0]; $("hi-" + k).value = v[1]; }
+  }
+  function usePreset() {
+    const v = $("presets").value, d = StripModel.defaults();
+    if (v === "") { writeInputs(d); setRanges(null); onChange(); return; }
+    const q = window.STRIP_PRESETS[+v], known = Object.keys(d);
+    const unknown = Object.keys(q.inputs).filter((k) => !known.includes(k)), missing = known.filter((k) => !(k in q.inputs));
+    const p = Object.assign({}, d); for (const k of known) if (k in q.inputs) p[k] = q.inputs[k];
+    writeInputs(p); setRanges(q.ranges); onChange();
+    status(`Preset "${q.name}" of ${q.date} loaded` + (q.note ? `: ${q.note}` : ".") +
+      (missing.length ? ` Inputs the preset does not have take their default: ${missing.join(", ")}.` : "") +
+      (unknown.length ? ` Inputs of the preset that this tool no longer has: ${unknown.join(", ")}.` : "") +
+      (state.full ? " Simplified model shown. Press Calculate for the full model." : " Simplified model shown."), unknown.length ? "warn" : "");
+  }
+  async function savePreset() {
+    try {
+      if (!(await state.serverCheck)) { status("A preset is stored in the repository, so it can only be saved from the page on the PC (start-strip-seal-design.bat). On this page you can load presets.", "warn"); return; }
+      const name = window.prompt("Name of the preset (the inputs on the page and the optimization range are stored):");
+      if (!name) return;
+      const note = window.prompt("A short note, for example why this design works (may stay empty):", "") || "";
+      const body = { name, note, inputs: readInputs(), ranges: readRanges() };
+      let r = await fetch("api/presets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      let j = await r.json();
+      if (r.status === 409 && j.exists) {
+        if (!window.confirm(`A preset "${name.trim()}" exists. Replace it?`)) return;
+        r = await fetch("api/presets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign(body, { overwrite: true })) });
+        j = await r.json();
+      }
+      if (!r.ok) throw new Error(j.error || "the local server answered " + r.status);
+      window.STRIP_PRESETS = j.presets;
+      fillPresets(name.trim().replace(/\s+/g, " "));
+      status(`Preset "${name.trim()}" saved in presets.json and web/presets.js. Commit both files to keep it in the repository.`, "");
+    } catch (e) { fail(e); }
+  }
+
   // ---- the full model on this computer (app.py) -------------------------------------------
   function setBusy(b) {
-    for (const id of ["btn-calc", "btn-opt", "btn-reset"]) $(id).disabled = b;
+    for (const id of ["btn-calc", "btn-opt", "btn-reset", "btn-preset", "presets"]) $(id).disabled = b;
     const st = $("btn-stop"); st.hidden = !b; st.disabled = false;
     $("inputs").inert = b;
   }
 
   // what the page showed before a run: Stop brings it back
   function snapshot() {
-    return { inputs: Object.assign({}, state.inputs), result: state.result, design: state.design, opt: state.opt, optShown: !$("opt-section").hidden };
+    return { inputs: Object.assign({}, state.inputs), result: state.result, design: state.design, opt: state.opt, optShown: !$("opt-section").hidden, preset: $("presets").value };
   }
   function restore(b) {
     writeInputs(b.inputs); state.inputs = readInputs();
+    $("presets").value = b.preset;
     state.design = b.design;
     if (b.result) show(b.result);
     if (b.opt && b.optShown) showOpt(b.opt, "full"); else $("opt-section").hidden = !b.optShown;
@@ -612,7 +776,10 @@
         if (state.result) drawHole(state.result);
       });
       for (const id of ["h-colour", "h-k"]) $(id).addEventListener("input", () => state.result && drawHole(state.result));
-      $("btn-reset").addEventListener("click", () => { writeInputs(StripModel.defaults()); onChange(); });
+      $("btn-reset").addEventListener("click", () => { $("presets").value = ""; usePreset(); });
+      fillPresets(null);
+      $("presets").addEventListener("change", usePreset);
+      $("btn-preset").addEventListener("click", savePreset);
       for (const id of ["v-colour", "v-rollers"]) $(id).addEventListener("change", () => state.result && draw3d(state.result));
       state.serverCheck = findServer();
       onChange();
@@ -620,6 +787,9 @@
       const mode = $("mode");
       mode.className = "badge " + (state.full ? "full" : "simple");
       mode.textContent = state.full ? "Full model on this computer" : "Simplified model";
+      if (state.full) {      // the list in the repository now, not the one the page file was made with
+        try { window.STRIP_PRESETS = (await (await fetch("api/presets")).json()).presets; fillPresets(null); } catch (e) { /* keep presets.js */ }
+      }
       status(state.full ? "Simplified model shown. Press Calculate for the full model." :
         "Simplified model shown. For the full model, start start-strip-seal-design.bat (see the README) on a computer.", "");
     } catch (e) { fail(e); }

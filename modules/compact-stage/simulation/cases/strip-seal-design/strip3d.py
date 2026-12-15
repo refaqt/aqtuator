@@ -16,6 +16,8 @@ clamp in front; both cuts are symmetry planes):
   "roller_mid"). The model holds half of it, because the middle of the stage is a cut;
 - optional: carriage-top and carriage-bottom faces, the base ledge and magnet strip under
   the strip edge, gravity;
+- optional (geometry "edge_hold"): from the end clamp to the front of rollers 1 the strip edge stays on the
+  magnet strips of the base, up and down. The pull this needs is in the results ("fz");
 - the pull as one force on the clamped end (the end stays straight), or as an even force
   (to compare with strip_fe.py).
 
@@ -145,7 +147,11 @@ def default_grid(g, front, h=1.0, edge_h=None):
         far = 5.0 * h if y < r0 - 14.0 else (2.0 * h if y < r0 - 4.0 else 1.2 * h)
         return min(far, he + 0.3 * min(abs(y - e) for e in ends))
     ys = [0.0]
-    pins = sorted(e for e in ends if 0.0 < e < half) + [half]
+    pins = [e for e in ends if 0.0 < e < half]
+    if g.get("edge_hold") and g.get("magnet_y"):
+        # a line on each edge of the magnet band, so a coarse grid also has nodes that are held
+        pins += [m - g["y_mid"] for m in g["magnet_y"] if 0.0 < m - g["y_mid"] < half - 1e-6]
+    pins = sorted(set(round(e, 6) for e in pins)) + [half]
     for pin in pins:                       # march to each sleeve end, so a line lies on it
         a = ys[-1]
         pts = [a]
@@ -197,6 +203,14 @@ class Strip:
         self.C = self.E * self.t / (1 - self.nu ** 2)
         self.D = self.E * self.t ** 3 / (12 * (1 - self.nu ** 2))
         self.q = np.zeros(3 * self.N)
+        # nodes held on the magnet strips (geometry "edge_hold"): the magnet band, from the end clamp
+        # to the front of the sleeves of rollers 1. Not further: behind that line the strip edge
+        # rises towards rollers 2, and a hold there would carry the load of rollers 1 (68 N per mm
+        # in a first try, log 2026-12-15)
+        Y0 = self.S + g["y_mid"]
+        self.held = np.zeros(self.N, bool)
+        if self.opt["base"] and g.get("edge_hold") and g.get("magnet_y"):
+            self.held = (Y0 >= g["magnet_y"][0] - 1e-6) & (Y0 <= g["magnet_y"][1] + 1e-6) & (self.X <= g.get("edge_hold_to", g["roller1_x"] - g["roller_r"]) + 1e-9)
         self._topology()
         self._dofs()
         self.report = {}
@@ -396,10 +410,11 @@ class Strip:
         forces, fvec = {}, {}
         Fz = np.zeros(self.N)
 
-        def add(name, gap, nvec, mask, k_area):
-            """gap >= 0 allowed; nvec (n, 3) points from the body to the strip."""
+        def add(name, gap, nvec, mask, k_area, both=False):
+            """gap >= 0 allowed; nvec (n, 3) points from the body to the strip. both: the
+            spring also pulls back (gap > 0), so the strip stays on the body."""
             nonlocal E
-            act = mask & (gap <= 1e-12)        # touching counts: its stiffness steadies the first step
+            act = mask if both else mask & (gap <= 1e-12)   # touching counts: its stiffness steadies the first step
             idx = np.nonzero(act)[0]
             if len(idx) == 0:
                 forces[name] = 0.0
@@ -467,7 +482,11 @@ class Strip:
         if o["base"]:
             ledge = self.S + g["y_mid"] >= g["slot_y"] - 1e-9
             nv = np.tile(np.array([0.0, 0.0, 1.0]), (self.N, 1))
-            add("BASE", P[:, 2], nv, ledge, ka)
+            held = self.held
+            add("BASE", P[:, 2], nv, ledge & ~held, ka)
+            # the strip edge on the magnet strips, from the end clamp to the front of rollers 1: it stays on
+            # the base, up and down (decision 2026-12-15). The pull this needs is a result.
+            add("HOLD", P[:, 2], nv, held, ka, both=True)
         self._Fz = Fz
         self._fvec = fvec
         return E, forces
@@ -487,7 +506,7 @@ class Strip:
             lo = np.concatenate([[Y0[0]], 0.5 * (Y0[:-1] + Y0[1:])])
             hi = np.concatenate([0.5 * (Y0[:-1] + Y0[1:]), [Y0[-1]]])
             wy = np.clip(np.minimum(hi, g["magnet_y"][1]) - np.maximum(lo, g["magnet_y"][0]), 0, None)
-            a = np.outer(self.tx, wy).ravel()
+            a = np.where(self.held, 0.0, np.outer(self.tx, wy).ravel())     # held nodes: the hold replaces the magnet
             # full pull up to 0.2 mm of lift, none beyond 1 mm
             fade = np.clip((1.0 - w) / 0.8, 0.0, 1.0)
             grad[2::3] += g["magnet_pull"] * a * fade
@@ -643,6 +662,9 @@ class Strip:
         return {"xs": self.xs, "ys": self.ys, "u": q[0::3].reshape(shape), "v": q[1::3].reshape(shape), "w": w,
                 "kxx": kxx, "kyy": kyy, "nxx": nxx, "sb_x": sb_x, "sb_y": sb_y,
                 "forces": dict(self._forces), "fvec": dict(self._fvec), "fz": self._Fz.reshape(shape).copy(),
+                # pull per area that holds the strip edge on the magnet strips (MPa, + : the magnets
+                # must pull the strip down; - : the strip presses on the base)
+                "hold": np.where(self.held, self.opt["kc"] * q[2::3], 0.0).reshape(shape),
                 "end_travel": -float(q[0]), "energy": E,
                 "residual": float(np.max(np.abs(self.Tm.T @ grad))), "K": K}
 

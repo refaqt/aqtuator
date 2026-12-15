@@ -5,8 +5,8 @@
     python app.py            (or double-click start-strip-seal-design.bat)
 
 It serves web/ on http://127.0.0.1:8766 and opens the browser. The page then sends
-"Calculate" and "Optimization" here, asks how far the run is (percent), and can stop it
-("Stop"). Only this computer can reach it.
+"Calculate" and "Optimization" here, asks how far the run is, and can stop it ("Stop").
+It also stores a design as a preset (presets.json). Only this computer can reach it.
 Needs Python with numpy and scipy. The preload bolt and the wiper also need Gmsh and
 CalculiX (FreeCAD brings both); without them those two parts say so and the rest works.
 """
@@ -93,6 +93,8 @@ class Handler(SimpleHTTPRequestHandler):
         u = urlparse(self.path)
         if u.path == "/api/ping":
             return self._json({"tool": "strip-seal-design", "version": design.VERSION})
+        if u.path == "/api/presets":
+            return self._json({"presets": design.load_presets()})
         if u.path == "/api/job":
             job = JOBS.get(parse_qs(u.query).get("id", [""])[0])
             if not job:
@@ -114,9 +116,19 @@ class Handler(SimpleHTTPRequestHandler):
             if job.get("running"):
                 tools.CANCEL.set()          # the run checks it and stops; CalculiX is killed
             return self._json({"stopping": True})
-        if u.path != "/api/run":
+        if u.path not in ("/api/run", "/api/presets"):
             return self._json({"error": "unknown address"}, 404)
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if u.path == "/api/presets":
+            # store a design in presets.json and web/presets.js (the user commits both)
+            try:
+                design.save_preset(req.get("name", ""), req.get("inputs"), req.get("note", ""), req.get("ranges"),
+                                   overwrite=bool(req.get("overwrite")))
+            except ValueError as e:
+                return self._json({"error": str(e), "exists": "exists" in str(e)}, 409)
+            except KeyError as e:
+                return self._json({"error": str(e)}, 400)
+            return self._json({"presets": design.load_presets()})
         jid = f"j{len(JOBS) + 1}"
         JOBS[jid] = job = {"state": "running", "log": [], "t0": time.time(), "stop": False, "running": False}
         threading.Thread(target=_work, args=(job, req), daemon=True).start()
