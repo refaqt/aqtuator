@@ -49,6 +49,40 @@ Best design of the search (0.25 mm strip, room wanted 0.1 mm, pull 50 to 470 N):
 | Strip presses on carriage-bottom (whole carriage) | 97 N |
 | Fatigue (with margin 1.1) | 0.999 |
 
+**Rollers 1 and 4 higher than 0.5 mm** (a test asked by Niels Bosmans). Default design (0.25 mm
+strip, 270 N, rollers 2 and 3 not moved). Only the height of rollers 1 and 4 changes. The room
+under carriage-top in front of rollers 1 is set to 3 mm, so that carriage-top does not stop the
+strip there. Full grid:
+
+| Rollers 1/4 above the base top | Magnet pull needed, worst place (N per mm) | Needed / given | Hold force, one edge (N) | Strip edge above the base under the carriage |
+| --- | --- | --- | --- | --- |
+| 0 mm | 1.34 | 29.8 | 23.9 | touches (−0.008 mm) |
+| 0.5 mm | 0.48 | 10.7 | 15.2 | touches (−0.002 mm) |
+| 0.62 mm | 0.43 | 9.6 | 13.7 | +0.013 mm |
+| 0.75 mm | 0.51 | 11.4 | 12.8 | +0.032 mm |
+| 0.88 mm | 1.00 | 22.2 | 13.2 | +0.047 mm |
+| 1.0 mm | 2.35 | 52 | 16.6 | +0.063 mm |
+| 1.25 mm | 5.39 | 120 | 24.8 | +0.096 mm |
+
+- Raising rollers 1 and 4 helps up to about 0.6 to 0.75 mm. There the magnets must give about a
+  third of what they must give at 0 mm. The coarse grid gives the same shape, with its best
+  point at 0.75 mm (6.1 times).
+- Above about 0.8 mm it gets worse fast. The strip then wants to leave the base before the
+  carriage end face, and the magnets must pull it down at the last held point.
+- No height meets the magnet limit on its own: the best point still needs about 10 times the
+  1.5 N per cm².
+- Room under carriage-top in front of rollers 1 at 3 mm or 0.5 mm: no difference at 0 mm, a
+  small one at 0.5 mm (coarse grid: 8.5 against 9.5 times).
+
+## The pull of 270 N on the PC
+
+The page on the PC gave 270 N in every optimization. The cause was found and fixed on main the
+same day: an old server answered the page
+([mistake note](../mistakes/2026-12-15_old-local-server-answered-the-page.md)). Its search never
+moved the pull from the start value, 270 N. The current code, from the command line, 0.2 mm
+strip and the default inputs, finds 228 N (rollers 2/3 +2.00 / −0.59 mm, all limits met). It took
+13.5 minutes: 80 coarse runs, then 52 full runs. The first full run alone took 8 minutes.
+
 ## What changed in the tool
 
 - The optimization also searches the height of rollers 1 and 4, from 0 to 0.5 mm.
@@ -86,6 +120,9 @@ Best design of the search (0.25 mm strip, room wanted 0.1 mm, pull 50 to 470 N):
    possible. With 1.5 N per cm², no design in the range holds the edge.
 3. Decide whether a pull above 470 N is allowed (the preload bolt and the strip end were checked
    at 270 N).
+4. Decide whether the search range of rollers 1 and 4 goes to about 0.75 mm instead of 0.5 mm,
+   and whether carriage-top in front of rollers 1 may get more room. Above about 0.8 mm the
+   magnet pull rises again.
 
 <details>
 <summary>Technical notes</summary>
@@ -98,6 +135,12 @@ Best design of the search (0.25 mm strip, room wanted 0.1 mm, pull 50 to 470 N):
   30 times; edge 0.008 mm into the base 6 mm behind the end face; fatigue 1.28. The test with a
   middle roller at rollers 2 and 3 (removed again): 51 / 88 / 49 / 54 N (roller 1 / middle 1 /
   roller 2 / middle 2), fatigue 1.21, bearing 0.45 of the rating.
+- Height sweep: `design.evaluate(design.fill({"r1_bottom": h, "top_room": 3.0}), parts=("strip",), grid=...)`
+  for each height, in one Python process (warm start from the run before). The worst place is
+  the last held grid line (x = 0, the carriage end face), or 7.5 mm in front of it at 0.5 and
+  0.62 mm. The value in N per mm there is a point value and depends on the grid. The hold force
+  in N depends less on it.
+- 270 N check: origin/main 487bb7f, `run.py --optimize --strip-only --no-checks --set t=0.2`.
 - Model checks: paper test and edge hold pass. The Hertz check of the bolt did not run (no
   CalculiX here); this change does not touch the bolt model.
 - Code: `design.py` (`magnet_checks`, `edge_gap_inside`,
