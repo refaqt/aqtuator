@@ -34,8 +34,11 @@ repository root. Python tests: set `PYTHONPATH` to the root, then
   in `architecture/<module>.sysml`, and in `okh.toml` when it is on the outside of the module. Do
   not invent dimensions. Example: `modules/compact-stage/architecture/compact-stage.sysml`.
 - **Save a model only in FreeCAD with a window.** A headless save went wrong twice. After a
-  scripted edit, check that each Body shows only its Tip and each joint is in `Joints`
-  ([mistake](../../docs/mistakes/2026-12-14_model-tree-faults-after-scripted-edits.md)).
+  scripted edit, check that each Body shows only its Tip, each joint is in `Joints`, and each
+  `IF_` frame is inside the Part. Then open only the assembly in a fresh window: every joint
+  reference resolves, and Select Redundant Constraints selects nothing
+  ([mistake](../../docs/mistakes/2026-12-14_model-tree-faults-after-scripted-edits.md),
+  [mistake](../../docs/mistakes/2026-12-15_frames-outside-part-and-redundant-sliders.md)).
 - **Never edit `.FCStd` files directly.** After a parameter change, run
   `exec(open("doqs/scripts/cad_sync_params.py").read())` and then `sync_active()` in the FreeCAD
   Python console.
