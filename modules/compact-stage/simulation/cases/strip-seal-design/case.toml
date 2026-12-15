@@ -1,13 +1,13 @@
 # One tool for the design of the seal strip of the compact stage: the strip in 3D over the
-# roller sleeves at its edges, the wiper at the carriage ends, and the hole for the
-# countersunk preload screw. It replaces six older tools (see legacy/README.md).
+# roller sleeves at its edges, the wiper at the carriage ends, and the slot for the
+# eccentric preload bolt. It replaces six older tools (see legacy/README.md).
 # Re-run with: doqs sim run modules/compact-stage/strip-seal-design
 # Page on the PC: start-strip-seal-design.bat (or python app.py). See README.md.
 schema   = "doqs-simulation-case-v1"
-title    = "Seal strip design: strip, rollers, wiper and preload hole"
+title    = "Seal strip design: strip, rollers, wiper and preload bolt"
 question = """For a seal strip of a given thickness and pull, and given places of the rollers:
 does the strip keep room to the carriage, does it survive the bending (yield and fatigue),
-do the roller bearings carry the load, does the preload screw deform the hole for good, and
+do the roller bearings carry the load, does the preload bolt deform the strip slot for good, and
 does the wiper push the strip down less than 0.1 mm?"""
 verifies = []
 model    = "default"
@@ -21,11 +21,12 @@ command = ["python3", "run.py"]
 [inputs]
 # The design inputs and their defaults are in params.json. An input with default null takes
 # its value from one of these CAD parameters. strip_t and sleeve_l are listed because the
-# design file compares the design with them. The last seven place the base under the strip
-# end for the 3D preload hole ([settings.screw3d]).
+# design file compares the design with them. The parameters from preload_screw_x on place
+# the bolt, the slot and the base under the strip end ([settings.screw3d]).
 params = ["strip_pull", "strip_t", "roller_d", "sleeve_l", "scraper_gap", "felt_press",
-          "preload_screw_x", "strip_end_gap", "ramp_r", "ramp_x", "preload_bulge_t", "preload_bulge_flat",
-          "preload_bulge_r"]
+          "preload_head_d", "preload_head_e", "strip_preload_slot_gap",
+          "preload_screw_x", "preload_head_h", "preload_cbore_gap", "strip_end_gap", "ramp_r", "ramp_x",
+          "preload_bulge_t", "preload_bulge_flat", "preload_bulge_r"]
 files  = ["cad/assemblies/compact-stage/compact-stage.step", "cad/parts/carriage-top/carriage-top.FCStd"]   # cad_faces.py reads both; run it again when they change
 
 [settings.strip]
@@ -233,18 +234,20 @@ out_x             = [-20.0, 60.0]    # strip nodes written out
 
 # ---------------------------------------------------------------- model
 [settings.screw3d]
-# The base under the strip end round the preload screw, for the 3D preload hole model
-# (screw3d.py). A text value is the name of a CAD parameter in cad/params/default.csv and
-# is read at run time; a number is given here with its source. x from the base end.
-screw_x     = "preload_screw_x"     # axis of the ISO 10642 M4 preload screw
+# The strip end at the eccentric preload bolt (NBK SLEC-M4-B), for the 3D model (screw3d.py)
+# and the sheet model (screw_fe.py). A text value is the name of a CAD parameter in
+# cad/params/default.csv and is read at run time; a number is given here with its source.
+# x from the base end.
+screw_x     = "preload_screw_x"     # axis of the eccentric preload bolt
+head_h      = "preload_head_h"      # height of the bolt head (NBK page 696, L1)
+cbore_gap   = "preload_cbore_gap"   # room round the turning head in the counterbore of the base
 strip_end_x = "strip_end_gap"       # the strip end
-ramp_r      = "ramp_r"              # the strip lies on this ramp; it sinks by the ramp drop at the screw
+ramp_r      = "ramp_r"              # the strip lies on this ramp
 ramp_x      = "ramp_x"              # where the ramp meets the strip pocket floor
 bulge_t     = "preload_bulge_t"     # the end wall bulges this far into the cavity round the screw
 bulge_flat  = "preload_bulge_flat"
 bulge_r     = "preload_bulge_r"
 cavity_x    = 10.0                  # mm, the base cavity starts here (log 2026-11-20_preload-on-the-ramp-sealed)
-csk_d_top   = 9.82                  # mm, 90 degree countersink in the base at the base top (same log)
 
 [settings.model]
 front       = 300.0     # mm of strip in front of the carriage (checked against 600 in checks)
@@ -292,12 +295,12 @@ value = "bearing_value"
 max   = 1.0
 
 [[criterion]]
-name  = "Preload hole in 3D: largest permanent strain / 0.2 %"
+name  = "Preload bolt slot in 3D: largest permanent strain / 0.2 %"
 value = "screw3d_value"
 max   = 1.0
 
 [[criterion]]
-name  = "Preload hole, sheet model (2D): largest permanent strain / 0.2 %"
+name  = "Preload bolt slot, sheet model (2D): largest permanent strain / 0.2 %"
 value = "screw_value"
 max   = 1.0
 
@@ -317,7 +320,7 @@ value = "paper_bump_roller2_mm"
 max   = 0.0
 
 [[criterion]]
-name  = "Preload hole model without yield / Hertz formula"
+name  = "Preload bolt sheet model without yield / Hertz formula"
 value = "screw_hertz_ratio"
 min   = 0.9
 max   = 1.1

@@ -7,7 +7,7 @@
 It serves web/ on http://127.0.0.1:8766 and opens the browser. The page then sends
 "Calculate" and "Optimization" here, asks how far the run is (percent), and can stop it
 ("Stop"). Only this computer can reach it.
-Needs Python with numpy and scipy. The preload hole and the wiper also need Gmsh and
+Needs Python with numpy and scipy. The preload bolt and the wiper also need Gmsh and
 CalculiX (FreeCAD brings both); without them those two parts say so and the rest works.
 """
 import argparse
@@ -54,7 +54,7 @@ def _work(job, req):
                         # Gmsh or CalculiX missing or stopped: still give the strip
                         if parts == ("strip",):
                             raise
-                        log(f"preload hole or wiper not calculated: {e}")
+                        log(f"preload bolt or wiper not calculated: {e}")
                         pr = job["progress"] = progress.Progress()
                 res["design"] = design.cad_design(design.fill(req.get("inputs")), res)
         job.update(state="done", result=res)

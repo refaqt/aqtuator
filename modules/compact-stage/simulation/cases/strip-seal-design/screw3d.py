@@ -1,29 +1,39 @@
 # SPDX-FileCopyrightText: 2025-2026 Refaqt (BE 0804.145.539) and contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The strip end at the countersunk preload screw, in 3D.
+"""The strip end at the eccentric preload bolt (NBK SLEC-M4-B), in 3D.
 
-The strip end is a solid sheet (bricks through the thickness), half of it: the pull line
-is a symmetry plane. The pull acts on the far end. There is no screw body and no contact
-search (this set-up was asked for on 2026-12-11):
+Since 2026-12-14 an eccentric bolt sets the strip pull. Its round head (7 mm, 0.4 mm off the
+screw axis) stands in a slot of the strip and pushes the outer side of the slot towards the
+strip end. See docs/decisions/2026-12-14_eccentric-bolt-for-strip-preload.md.
 
-- Screw: every node of the hole wall, and of the top face near the hole, has a one-sided
-  link (CalculiX GAPUNI) along the normal of the 90 degree cone of the ISO 10642 head.
-  A node can slide along the cone face, but not into it. Its clearance is its distance to
-  the cone, so the top corner of the hole edge touches first, and the model finds how far
-  the contact spreads. No friction.
-- Support: the bottom face is held in z where the base is under the strip: outside the
-  countersink in the base, and before the edge of the base cavity (with the bulge round
-  the screw). Elsewhere the strip is free.
-- Steel with yield (0.2 % proof strength, tensile strength), large deflection. One step
-  loads the full pull, the next step takes it off again (2 % stays, so the sheet keeps its
-  place). What stays is the permanent deformation.
+The model (CalculiX, Gmsh for the mesh):
 
-Left out: the 7 degree slope of the ramp (the sheet is flat), the end clamp on top of the
-strip and the slots round its bosses, friction on the cone and on the base.
+- The strip end is a solid sheet (bricks through the thickness), the whole width that is
+  modelled (no symmetry plane). It is meshed flat and then laid on the R15 ramp and the
+  floor of the strip pocket, as the CAD has it: the 20 degree slope at the head is in the
+  model. The strip starts without stress (the bending onto the ramp is left out).
+- The slot is the one of the CAD: a stadium, (head diameter + 2 slot gaps) along the
+  strip, 2 e across, with round ends; cut square to the sheet.
+- The head is a rigid upright cylinder. The input bolt_turn places it: 0 degrees is
+  mid-stroke (the offset points across the strip, the head meets the slot side where it
+  turns into the round end), 90 degrees is the end of the stroke (the head meets the
+  middle of the straight side, the strip e further out). Every node of the slot side
+  near the head has a one-sided link (CalculiX GAPUNI) along the level normal of the
+  cylinder: it can slide up, down and along the head, but not into it. No friction.
+  Because the strip slopes, its lower corner touches first, and the push lifts the edge.
+- The base holds the underside along its normal, both ways (as the old screw model did; one
+  link per node that can lift off did not converge). The base is there outside the
+  counterbore round the screw axis and before the cavity in the base (with the bulge round
+  the screw). Over the counterbore, round the slot, the strip is free, so the slot edge
+  can lift.
+- Steel with yield, large deflection. One step loads the full pull, the next takes it off
+  again (2 % stays). What stays is the permanent deformation.
 
-Coordinates (mm): origin at the centre of the hole on the bottom face of the sheet; x along
-the pull (into the stage, away from the strip end); y across; z up, the sheet from 0 to t.
-The screw axis is at x = -(hole radius - cone radius).
+Left out: friction, the end clamp on top (it is loose while the bolt is set), and the
+stress of bending the strip onto the ramp (elastic for 0.15 to 0.25 mm at R15).
+
+Coordinates (mm), as the base: x from the base end into the stage, y across from the
+middle of the slot, z up from the floor of the strip pocket.
 """
 import hashlib
 import json
@@ -36,11 +46,12 @@ import numpy as np
 import tools
 
 HERE = Path(__file__).resolve().parent
-VERSION = 1
-L_MODEL, W_HALF = 30.0, 30.0         # mm of strip past the hole, and half the width modelled
+VERSION = 2                          # 2: the eccentric bolt in a slot (1 was the countersunk screw)
+S_FAR, W_HALF = 30.0, 30.0           # mm of strip past the outer slot side, and half the width modelled
 EPS_AT_RM = 0.01                     # as screw_fe.py: an assumption, not confirmed
 K_GAP = 2.0e6                        # N/mm per link: stiff against a node load of a few N
-CROP = 9.0                           # mm round the hole sent to the page
+CROP = 9.0                           # mm round the contact sent to the page
+REACH = 0.25                         # mm: slot side nodes closer than this to the head get a link
 
 
 def geometry(case):
@@ -51,57 +62,85 @@ def geometry(case):
     cad = design.cad_values(names)
     missing = [n for n in names if n not in cad]
     if missing:
-        raise RuntimeError("CAD parameters not found for the 3D preload hole: " + ", ".join(missing))
+        raise RuntimeError("CAD parameters not found for the preload bolt model: " + ", ".join(missing))
     return {k: float(cad[v]) if isinstance(v, str) else float(v) for k, v in raw.items()}
 
 
-def support_geometry(case, p):
-    """Where the base carries the strip, in model coordinates: the countersink radius at
-    the strip underside, its centre, and the cavity edge as a function of y.
+def bolt_geometry(case, p):
+    """Sizes of the strip end, the slot, the head and the base for the design inputs p.
 
-    From the CAD parameters (cad/params/default.csv, as copied into case.toml):
-    the countersink is 9.82 mm at the base top (log 2026-11-20); the strip underside lies
-    lower by the strip thickness and the drop of the ramp at the screw, so the 90 degree
-    countersink is smaller there. The cavity starts at ramp_x from the base end, and the
-    bulge brings it preload_bulge_t closer round the screw (log 2026-11-24)."""
+    As the strip build script (cad/parts/sealing-strip/build_model.py, slot_a_out): at
+    mid-stroke the outer slot side meets the head head_d / 2 outside the screw axis, on the
+    centre line of the strip, which lies on the ramp there. The strip length from its end to
+    that side (the bridge) follows from it; it stays the same when the bolt turns."""
     s = geometry(case)
-    rh, rc = p["hole_d"] / 2, p["cone_r"]
-    xs = -(rh - rc)                                      # screw axis in model x
-    drop = s["ramp_r"] - math.sqrt(s["ramp_r"] ** 2 - max(0.0, s["ramp_x"] - s["screw_x"]) ** 2)
-    r_csk = s["csk_d_top"] / 2 - (p["t"] + drop)         # 90 degree cone: radius falls as fast as depth
-    x_wall = xs + s["cavity_x"] - s["screw_x"]           # cavity edge away from the bulge
-    x_flat = x_wall + s["bulge_t"]                       # cavity edge on the flat of the bulge
-    yf, rb = s["bulge_flat"] / 2, s["bulge_r"]
-    # convex arc (centre below the flat) then concave arc (centre in the wall), tangent
-    cx1 = x_flat - rb
-    cx2 = x_wall + rb
+    t, R, e = p["t"], p["head_d"] / 2, p["head_e"]
+    Rc = s["ramp_r"] + t / 2                              # centre line of the strip on the ramp
+
+    def phi(x):                                         # angle on the ramp of plan x (x < ramp_x)
+        return math.asin(min(1.0, max(0.0, (s["ramp_x"] - x) / Rc)))
+    x_c = s["screw_x"] - R
+    bridge = Rc * (phi(s["strip_end_x"]) - phi(x_c))
+    turn = math.radians(p["bolt_turn"])
+    shift = e * math.sin(turn)                          # the strip goes this much further out
+    return {**s, "t": t, "R": R, "e": e, "Rc": Rc, "w": p["head_d"] + 2 * p["slot_gap"],
+            "bridge": bridge, "a_out": Rc * phi(x_c - shift), "yh": e * math.cos(turn),
+            "shift": shift, "r_cbore": R + e + s["cbore_gap"], "turn_deg": p["bolt_turn"]}
+
+
+def lay(g, s, y, zeta):
+    """Flat sheet coordinates -> base coordinates. s: along the strip from the outer slot
+    side into the stage; zeta: through the thickness from the centre line (-t/2 to t/2).
+    Returns the points and the outward normal of the strip there."""
+    s, y, zeta = (np.asarray(v, float) for v in (s, y, zeta))
+    a = g["a_out"] - s                                  # arc length on the ramp, towards the strip end
+    ph = np.where(a > 0, a / g["Rc"], 0.0)
+    xc = np.where(a > 0, g["ramp_x"] - g["Rc"] * np.sin(ph), g["ramp_x"] - a)
+    zc = np.where(a > 0, -g["ramp_r"] + g["Rc"] * np.cos(ph), g["t"] / 2)
+    nx, nz = -np.sin(ph), np.cos(ph)
+    P = np.stack([xc + zeta * nx, np.broadcast_to(y, xc.shape), zc + zeta * nz], -1)
+    N = np.stack([nx, np.zeros_like(nx), nz], -1)
+    return P, N
+
+
+def base_z(g, x):
+    """Height of the base top (the ramp, then the pocket floor) at plan x."""
+    x = np.asarray(x, float)
+    d = np.clip(g["ramp_x"] - x, 0.0, None)
+    return -g["ramp_r"] + np.sqrt(np.maximum(g["ramp_r"] ** 2 - d ** 2, 0.0))
+
+
+def cavity_x(g, y):
+    """x where the base cavity starts, at y from the screw axis: the end wall, with the bulge
+    round the screw (a flat, then a convex and a concave arc; log 2026-11-24)."""
+    x_wall, x_flat = g["cavity_x"], g["cavity_x"] + g["bulge_t"]
+    yf, rb = g["bulge_flat"] / 2, g["bulge_r"]
+    cx1, cx2 = x_flat - rb, x_wall + rb
     dy = math.sqrt(max(0.0, (2 * rb) ** 2 - (cx2 - cx1) ** 2))
     y2 = yf + dy
-
-    def cavity_x(y):
-        y = np.abs(np.asarray(y, float))
-        out = np.full(y.shape, x_wall)
-        a = y <= yf
-        out[a] = x_flat
-        b = (y > yf) & (y <= yf + dy / 2)
-        out[b] = cx1 + np.sqrt(np.maximum(rb ** 2 - (y[b] - yf) ** 2, 0.0))
-        c = (y > yf + dy / 2) & (y < y2)
-        out[c] = cx2 - np.sqrt(np.maximum(rb ** 2 - (y[c] - y2) ** 2, 0.0))
-        return out
-    x_end = xs - (s["screw_x"] - s["strip_end_x"])       # strip end
-    return {"screw_x": xs, "r_csk": r_csk, "cavity_x": cavity_x, "x_end": x_end, "drop": drop,
-            "outline": [[float(cavity_x(y)), float(y)] for y in np.linspace(0, W_HALF, 121)]}
+    y = np.abs(np.asarray(y, float))
+    out = np.full(y.shape, x_wall)
+    out[y <= yf] = x_flat
+    b = (y > yf) & (y <= yf + dy / 2)
+    out[b] = cx1 + np.sqrt(np.maximum(rb ** 2 - (y[b] - yf) ** 2, 0.0))
+    c = (y > yf + dy / 2) & (y < y2)
+    out[c] = cx2 - np.sqrt(np.maximum(rb ** 2 - (y[c] - y2) ** 2, 0.0))
+    return out
 
 
-def _mesh(work, rh, x_end, t, h0, grow, layers, xc):
-    """Bricks of the half sheet: a quad mesh of the face (Gmsh), stacked in layers through
-    the thickness here. (A sweep inside Gmsh ignored the size field.)"""
+def _mesh(work, g, h0, grow, layers):
+    """Bricks of the sheet: a quad mesh of the flat face (Gmsh), stacked in layers through the
+    thickness here. (A sweep inside Gmsh ignored the size field.)"""
+    w, e = g["w"], g["e"]
     geo = f"""
 SetFactory("OpenCASCADE");
-Rectangle(1) = {{{x_end}, 0, 0, {L_MODEL - x_end}, {W_HALF}}};
-Disk(2) = {{0, 0, 0, {rh}, {rh}}};
-BooleanDifference{{ Surface{{1}}; Delete; }}{{ Surface{{2}}; Delete; }}
-Field[1] = MathEval; Field[1].F = "{2 * h0} + {2 * grow} * Sqrt((x + ({-xc}))^2 + y^2) ^ 1.3";
+Rectangle(1) = {{{-g['bridge']}, {-W_HALF}, 0, {S_FAR + g['bridge']}, {2 * W_HALF}}};
+Disk(2) = {{{w / 2}, {e}, 0, {w / 2}, {w / 2}}};
+Disk(3) = {{{w / 2}, {-e}, 0, {w / 2}, {w / 2}}};
+Rectangle(4) = {{0, {-e}, 0, {w}, {2 * e}}};
+BooleanUnion(5) = {{ Surface{{2}}; Delete; }}{{ Surface{{3, 4}}; Delete; }};
+BooleanDifference{{ Surface{{1}}; Delete; }}{{ Surface{{5}}; Delete; }}
+Field[1] = MathEval; Field[1].F = "{2 * h0} + {2 * grow} * Sqrt(x^2 + (y - ({g['yh']}))^2) ^ 1.3";
 Background Field = 1;
 Mesh.CharacteristicLengthMax = 6;
 Mesh.CharacteristicLengthExtendFromBoundary = 0;
@@ -112,18 +151,18 @@ Mesh.RecombineAll = 1;
 Mesh.SubdivisionAlgorithm = 1;
 Mesh.ElementOrder = 1;
 """
-    g, m = Path(work) / "sheet3d.geo", Path(work) / "sheet3d.msh"
-    g.write_text(geo, encoding="utf-8")
-    subprocess.run([tools.find_tool("gmsh", "GMSH"), str(g), "-2", "-format", "msh2", "-o", str(m)],
+    gf, m = Path(work) / "sheet3d.geo", Path(work) / "sheet3d.msh"
+    gf.write_text(geo, encoding="utf-8")
+    subprocess.run([tools.find_tool("gmsh", "GMSH"), str(gf), "-2", "-format", "msh2", "-o", str(m)],
                    check=True, capture_output=True)
     lines = m.read_text().splitlines()
     i = lines.index("$Nodes")
     n = int(lines[i + 1])
-    ids, xy = {}, []
+    ids, sy = {}, []
     for k in range(n):
         v = lines[i + 2 + k].split()
         ids[int(v[0])] = k
-        xy.append((float(v[1]), float(v[2])))
+        sy.append((float(v[1]), float(v[2])))
     j = lines.index("$Elements")
     quads, other = [], 0
     for line in lines[j + 2: j + 2 + int(lines[j + 1])]:
@@ -134,77 +173,86 @@ Mesh.ElementOrder = 1;
             other += 1
     if other:
         raise RuntimeError(f"the sheet mesh has {other} triangles")
-    xy = np.array(xy)
+    sy = np.array(sy)
     used = np.unique(np.array(quads))
-    remap = -np.ones(len(xy), int)
+    remap = -np.ones(len(sy), int)
     remap[used] = np.arange(len(used))
-    xy, quads = xy[used], remap[np.array(quads)]
-    m2 = len(xy)
-    zs = np.linspace(0.0, t, layers + 1)
-    xyz = np.concatenate([np.column_stack([xy, np.full(m2, z)]) for z in zs])
-    hexes = np.concatenate([np.hstack([quads + k * m2, quads + (k + 1) * m2]) for k in range(layers)])
-    return xyz, hexes
-
-
-def cone_gap(P, xs, rc, t):
-    """Clearance of points P (n, 3) to the cone face along its normal, and the direction
-    in which a point closes the gap (towards the screw axis and up). The cone surface:
-    radius rc at z = t, growing 1 mm per mm upwards (90 degree head)."""
-    dx, dy = P[:, 0] - xs, P[:, 1]
-    rho = np.hypot(dx, dy)
-    er = np.stack([dx / rho, dy / rho], 1)
-    clr = (rho - rc - (P[:, 2] - t)) / math.sqrt(2)
-    d = np.stack([-er[:, 0], -er[:, 1], np.ones(len(P))], 1) / math.sqrt(2)
-    return clr, d
-
-
-def build(work, p, mat, pull, sup, plastic=True, h0=0.03, grow=0.06, layers=5, reach=0.25):
-    """Write work/screw3d.inp. Returns what is needed to read the results."""
-    t, rh, rc = p["t"], p["hole_d"] / 2, p["cone_r"]
-    if rc >= rh:
-        raise ValueError("the screw cone is larger than the hole")
-    xs = sup["screw_x"]
-    xyz, hexes = _mesh(work, rh, sup["x_end"], t, h0, grow, layers, -rh)
-    # nodes 0-3 bottom, 4-7 top; make the bottom face counter-clockwise
-    a, b, c = (xyz[hexes[:, k]] for k in range(3))
+    sy, quads = sy[used], remap[np.array(quads)]
+    # make every quad counter-clockwise in (s, y)
+    a, b, c = (sy[quads[:, k]] for k in range(3))
     flip = ((b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])) < 0
-    hexes[flip] = hexes[flip][:, [0, 3, 2, 1, 4, 7, 6, 5]]
+    quads[flip] = quads[flip][:, [0, 3, 2, 1]]
+    m2 = len(sy)
+    zetas = np.linspace(-g["t"] / 2, g["t"] / 2, layers + 1)
+    S = np.concatenate([np.column_stack([sy, np.full(m2, z)]) for z in zetas])   # (s, y, zeta)
+    hexes = np.concatenate([np.hstack([quads + k * m2, quads + (k + 1) * m2]) for k in range(layers)])
+    return S, hexes
+
+
+def on_slot(g, s, y, tol=1e-4):
+    """Is a flat point (s, y) on the slot outline?"""
+    w, e = g["w"], g["e"]
+    yy = np.abs(y)
+    straight = (yy <= e + tol) & ((np.abs(s) < tol) | (np.abs(s - w) < tol))
+    arc = (yy > e - tol) & (np.abs(np.hypot(s - w / 2, yy - e) - w / 2) < tol)
+    return straight | arc
+
+
+def head_gap(P, xh, yh, R):
+    """Clearance of points P (n, 3) to the upright head cylinder, and the level direction in
+    which a point closes the gap (towards the head axis)."""
+    dx, dy = P[:, 0] - xh, P[:, 1] - yh
+    rho = np.hypot(dx, dy)
+    d = np.stack([-dx / rho, -dy / rho, np.zeros(len(P))], 1)
+    return rho - R, d
+
+
+def build(work, g, mat, pull, plastic=True, h0=0.03, grow=0.06, layers=5):
+    """Write work/screw3d.inp. Returns what is needed to read the results."""
+    S, hexes = _mesh(work, g, h0, grow, layers)
+    xyz, nrm = lay(g, S[:, 0], S[:, 1], S[:, 2])
     ns = len(xyz)
+    wall = on_slot(g, S[:, 0], S[:, 1])
+    outer = wall & (S[:, 0] < g["w"] / 2)
+    # the head: upright cylinder at yh; at x where it just touches the outer slot side
+    R, yh = g["R"], g["yh"]
+    cand = outer & (np.abs(xyz[:, 1] - yh) < R)
+    xh = float(np.max(xyz[cand, 0] + np.sqrt(R ** 2 - (xyz[cand, 1] - yh) ** 2)))
+    clr, dirs = head_gap(xyz, xh, yh, R)
+    links = np.nonzero(outer & (clr < REACH))[0]
+    bot = np.abs(S[:, 2] + g["t"] / 2) < 1e-9
+    top = np.abs(S[:, 2] - g["t"] / 2) < 1e-9
+    plan_r = np.hypot(xyz[:, 0] - g["screw_x"], xyz[:, 1])
+    on_base = bot & (plan_r > g["r_cbore"]) & (xyz[:, 0] < cavity_x(g, xyz[:, 1]))
+    far = np.abs(S[:, 0] - S_FAR) < 1e-6
+    k_y = int(np.nonzero(far)[0][np.argmin(np.abs(xyz[far, 1]) + np.abs(S[far, 2]))])
     L = []
     A = L.append
-    A("** strip end at the preload screw in 3D, written by screw3d.py")
+    A("** strip end at the eccentric preload bolt in 3D, written by screw3d.py")
     A("*NODE")
     for k, (x, y, z) in enumerate(xyz):
         A(f"{k + 1}, {x:.7f}, {y:.7f}, {z:.7f}")
-    fixed = ns + 1                       # the screw: one fixed node for every link
-    master = ns + 2                      # the pull: the far face moves as one in x
-    A(f"{fixed}, {xs:.7f}, 0.0, {t:.7f}")
-    A(f"{master}, {L_MODEL:.7f}, 0.0, {t / 2:.7f}")
+    head, ground, master = ns + 1, ns + 2, ns + 3
+    zmid = float(xyz[links, 2].mean()) if len(links) else 0.0
+    A(f"{head}, {xh:.7f}, {yh:.7f}, {zmid:.7f}")
+    A(f"{ground}, {g['screw_x']:.7f}, 0.0, -1.0")
+    A(f"{master}, {g['ramp_x'] + S_FAR:.7f}, 0.0, {g['t'] / 2:.7f}")
     A("*ELEMENT, TYPE=C3D8I, ELSET=SHEET")
-    for e, hx in enumerate(hexes):
-        A(f"{e + 1}, " + ", ".join(str(q + 1) for q in hx))
+    for e_, hx in enumerate(hexes):
+        A(f"{e_ + 1}, " + ", ".join(str(q + 1) for q in hx))
     ne = len(hexes)
-    r_hole = np.hypot(xyz[:, 0], xyz[:, 1])
-    on_wall = np.abs(r_hole - rh) < 1e-4
-    top = np.abs(xyz[:, 2] - t) < 1e-7
-    bot = np.abs(xyz[:, 2]) < 1e-7
-    clr, dirs = cone_gap(xyz, xs, rc, t)
-    # links: hole wall and top face, on the screw side, where the cone can come within reach
-    near = (on_wall | top) & (xyz[:, 0] < 0) & (clr < reach) & (clr > -1e-6)
-    gap_nodes = np.nonzero(near)[0]
     eid = ne
-    for k in gap_nodes:
+
+    def gap(k, other, c, d):
+        nonlocal eid
         eid += 1
         A("*ELEMENT, TYPE=GAPUNI, ELSET=G%d" % eid)
-        A(f"{eid}, {k + 1}, {fixed}")
+        A(f"{eid}, {k + 1}, {other}")
         A("*GAP, ELSET=G%d" % eid)
-        A(f"{max(clr[k], 0.0):.7e}, {dirs[k, 0]:.7f}, {dirs[k, 1]:.7f}, {dirs[k, 2]:.7f}, 0., {K_GAP:.3e}")
-    # support: bottom face over solid base
-    d_csk = np.hypot(xyz[:, 0] - xs, xyz[:, 1])
-    on_base = bot & (d_csk > sup["r_csk"]) & (xyz[:, 0] < sup["cavity_x"](xyz[:, 1]))
-    far = np.abs(xyz[:, 0] - L_MODEL) < 1e-6
-    sym = np.abs(xyz[:, 1]) < 1e-9
-    for name, mask in (("BASE", on_base), ("FAR", far), ("SYM", sym), ("WALL", on_wall), ("TOP", top)):
+        A(f"{max(c, 0.0):.7e}, {d[0]:.7f}, {d[1]:.7f}, {d[2]:.7f}, 0., {K_GAP:.3e}")
+    for k in links:
+        gap(k, head, clr[k], dirs[k])
+    for name, mask in (("FAR", far), ("WALL", wall), ("TOP", top)):
         A(f"*NSET, NSET={name}")
         A(tools.chunk(np.nonzero(mask)[0] + 1))
     A("*NSET, NSET=MASTER")
@@ -213,6 +261,16 @@ def build(work, p, mat, pull, sup, plastic=True, h0=0.03, grow=0.06, layers=5, r
         A("*EQUATION")
         A("2")
         A(f"{n}, 1, 1.0, {master}, 1, -1.0")
+    # the base holds the bottom face along its normal (both ways, as the old model did: one-sided
+    # links on all these nodes did not converge). On the floor that is z; on the ramp a mix of x and z.
+    on_floor = on_base & (np.abs(nrm[:, 2]) > 1 - 1e-9)
+    for k in np.nonzero(on_base & ~on_floor & ~far)[0]:
+        nx, nz = nrm[k, 0], nrm[k, 2]
+        A("*EQUATION")
+        A("2")
+        A(f"{k + 1}, 3, {nz:.9f}, {k + 1}, 1, {nx:.9f}")
+    A("*NSET, NSET=FLOOR")
+    A(tools.chunk(np.nonzero(on_floor)[0] + 1))
     A("*MATERIAL, NAME=STRIP")
     A("*ELASTIC")
     A(f"{mat['E']}, {mat['nu']}")
@@ -222,36 +280,36 @@ def build(work, p, mat, pull, sup, plastic=True, h0=0.03, grow=0.06, layers=5, r
         A(f"{mat['Rm']:.1f}, {EPS_AT_RM}")
     A("*SOLID SECTION, ELSET=SHEET, MATERIAL=STRIP")
     A("*BOUNDARY")
-    A(f"{fixed}, 1, 3")
-    A("BASE, 3, 3")
-    A("SYM, 2, 2")
+    A(f"{head}, 1, 3")
+    A(f"{ground}, 1, 3")
+    A("FAR, 3, 3")                                      # the magnets hold the flat strip down
+    A("FLOOR, 3, 3")
+    A(f"{k_y + 1}, 2, 2")
     A(f"{master}, 2, 3")
     A("*AMPLITUDE, NAME=UNLOAD, TIME=TOTAL TIME")
     A("0.0, 1.0, 1.0, 1.0, 2.0, 0.02")
-    half = pull / 2
 
     def step(amp):
         A("*STEP, NLGEOM, INC=400")
         A("*STATIC")
         A("0.05, 1.0, 1e-5, 0.1")
         A("*CLOAD" + (", AMPLITUDE=UNLOAD" if amp else ""))
-        A(f"{master}, 1, {half:.6g}")
-        A("*NODE FILE")
+        A(f"{master}, 1, {pull:.6g}")
+        # every 4th increment and always the last one of a step: a run that stops early still
+        # has a recent state, and the file stays near 20 MB instead of 100 MB
+        A("*NODE FILE, FREQUENCY=4")
         A("U")
-        A("*EL FILE")
+        A("*EL FILE, FREQUENCY=4")
         A("S, PEEQ")
-        A("*NODE PRINT, NSET=WALL")
-        A("U")
         A("*NODE PRINT, NSET=MASTER")
         A("U")
-        A("*EL PRINT, ELSET=SHEET")
-        A("PEEQ")
         A("*END STEP")
     step(False)
     step(True)
     (Path(work) / "screw3d.inp").write_text("\n".join(L) + "\n", encoding="utf-8")
-    return {"xyz": xyz, "hexes": hexes, "n_el": ne, "n_gap": len(gap_nodes), "gap_nodes": gap_nodes,
-            "base": np.nonzero(on_base)[0], "wall": np.nonzero(on_wall)[0]}
+    return {"xyz": xyz, "S": S, "hexes": hexes, "n_el": ne, "n_links": len(links), "links": links,
+            "n_base": int(on_base.sum()), "base": np.nonzero(on_base)[0], "wall": np.nonzero(wall)[0],
+            "xh": xh, "yh": yh, "zmid": zmid}
 
 
 def read_frd(path):
@@ -291,18 +349,21 @@ def _load_reached(work):
     return last
 
 
-def solve(work, p, mat, pull, sup, plastic=True, threads=None, on_time=None, **mesh):
+def solve(work, g, mat, pull, plastic=True, threads=None, on_time=None, **mesh):
     work = Path(work)
     work.mkdir(parents=True, exist_ok=True)
-    desc = build(work, p, mat, pull, sup, plastic=plastic, **mesh)
+    desc = build(work, g, mat, pull, plastic=plastic, **mesh)
     tools.run_ccx("screw3d", work, threads=threads, stall=600, on_time=on_time)
     why = tools.ccx_failed(work, "screw3d")
     if why:
         reached = _load_reached(work)
         if plastic and reached is not None and 0.2 < reached < 1.0 and "increment size smaller" in why:
-            return {"collapse": True, "load_reached": reached, "n_elements": desc["n_el"]}
-        raise RuntimeError("CalculiX did not finish the 3D preload hole model: " + why)
-    return read_result(work, desc, p, sup)
+            # the steel at the slot yields through: still show the last load that converged
+            res = read_result(work, desc, g, last=True)
+            res.update({"collapse": True, "load_reached": reached})
+            return res
+        raise RuntimeError("CalculiX did not finish the 3D preload bolt model: " + why)
+    return read_result(work, desc, g)
 
 
 def _vm(s):
@@ -310,43 +371,42 @@ def _vm(s):
     return np.sqrt(0.5 * ((sxx - syy) ** 2 + (syy - szz) ** 2 + (szz - sxx) ** 2) + 3 * (sxy ** 2 + syz ** 2 + szx ** 2))
 
 
-def read_result(work, desc, p, sup):
-    xyz = desc["xyz"]
+def read_result(work, desc, g, last=False):
+    """The numbers and the view. last: the run stopped early; use its last converged load
+    for 'under load' and leave 'after unloading' the same."""
+    xyz, S = desc["xyz"], desc["S"]
     n = len(xyz)
     blocks = read_frd(Path(work) / "screw3d.frd")
 
     def field(name, time_, cols):
-        c = [b for b in blocks if b["name"] == name and b["time"] is not None and abs(b["time"] - time_) < 1e-6]
+        c = [b for b in blocks if b["name"] == name and b["time"] is not None and
+             (time_ is None or abs(b["time"] - time_) < 1e-6)]
         if not c:
-            raise RuntimeError(f"no {name} at time {time_} in the 3D preload hole results")
+            raise RuntimeError(f"no {name} at time {time_} in the 3D preload bolt results")
         out = np.zeros((n, cols))
         for k, v in c[-1]["values"].items():
             if k <= n:
                 out[k - 1] = v[:cols]
         return out
-    U1, U2 = field("DISP", 1.0, 3), field("DISP", 2.0, 3)
-    S1 = field("STRESS", 1.0, 6)
-    vm1 = _vm(S1)
+    t1, t2 = (None, None) if last else (1.0, 2.0)
+    U1, U2 = field("DISP", t1, 3), field("DISP", t2, 3)
+    vm1 = _vm(field("STRESS", t1, 6))
     has_pe = any(b["name"] == "PE" for b in blocks)
-    pe2 = field("PE", 2.0, 1)[:, 0] if has_pe else np.zeros(n)
-    rh = p["hole_d"] / 2
-    # hole growth along the pull: far point of the hole wall against the contact point, mid-thickness
-    t = p["t"]
+    pe2 = field("PE", t2, 1)[:, 0] if has_pe else np.zeros(n)
+    # the contact point: the lowest corner of the slot side where the head touches
+    links = desc["links"]
+    clr, dirs = head_gap(xyz[links], desc["xh"], desc["yh"], g["R"])
+    k_c = links[int(np.argmin(clr))]
+    # the same point of the slot side on the top face, and the inner slot side opposite
     wall = desc["wall"]
-    mid = wall[np.argsort(np.abs(xyz[wall, 2] - t / 2))]
-    zmid = xyz[mid[0], 2]
-    ring = wall[np.abs(xyz[wall, 2] - zmid) < 1e-7]
-    k_c = ring[np.argmin(xyz[ring, 0])]
-    k_f = ring[np.argmax(xyz[ring, 0])]
-    grow = lambda U: float(U[k_f, 0] - U[k_c, 0])
-    # top corner at the contact point: how far it went down, and the flat it was pressed to
-    corner = wall[np.abs(xyz[wall, 2] - t) < 1e-7]
-    k_top = corner[np.argmin(xyz[corner, 0])]
-    gaps = desc["gap_nodes"]
-    clr, dirs = cone_gap(xyz[gaps], sup["screw_x"], p["cone_r"], t)
-    shut1 = clr - np.einsum("ij,ij->i", U1[gaps], dirs) < 2e-4      # links closed under load (within 0.2 um)
-    touch = gaps[shut1]
-    ang = np.degrees(np.arctan2(xyz[touch, 1], -xyz[touch, 0])) if len(touch) else np.zeros(0)
+    same = wall[(np.abs(S[wall, 1] - S[k_c, 1]) < 1e-6) & (np.abs(S[wall, 0] - S[k_c, 0]) < 1e-6)]
+    k_top = same[np.argmax(S[same, 2])] if len(same) else k_c
+    inner = wall[S[wall, 0] > g["w"] / 2]
+    k_in = inner[np.argmin(np.hypot(S[inner, 0] - g["w"], S[inner, 1] - S[k_c, 1]) + np.abs(S[inner, 2] - S[k_c, 2]))]
+    pull_dir = np.array([1.0, 0.0, 0.0])
+    grow = lambda U: float((U[k_in] - U[k_c]) @ pull_dir)
+    shut = clr - np.einsum("ij,ij->i", U1[links], dirs) < 2e-4          # links closed under load
+    touch = links[shut]
     res = {
         "von_mises_peak": float(vm1.max()),
         "von_mises_peak_at": [float(v) for v in xyz[int(np.argmax(vm1))]],
@@ -354,21 +414,19 @@ def read_result(work, desc, p, sup):
         "plastic_strain_peak_at": [float(v) for v in xyz[int(np.argmax(pe2))]],
         "hole_growth_loaded_um": 1000 * grow(U1),
         "permanent_um": 1000 * grow(U2),
-        "corner_down_loaded_um": -1000 * float(U1[k_top, 2]),
-        "corner_down_permanent_um": -1000 * float(U2[k_top, 2]),
-        "corner_back_permanent_um": -1000 * float(U2[k_top, 0]),
-        "contact_angle_deg": float(ang.max()) if len(ang) else 0.0,
-        "contact_depth_mm": float(t - xyz[touch, 2].min()) if len(touch) else 0.0,
+        "edge_up_loaded_um": 1000 * float(U1[k_top, 2]),
+        "edge_up_permanent_um": 1000 * float(U2[k_top, 2]),
+        "contact_length_mm": float(np.ptp(xyz[touch, 1])) if len(touch) > 1 else 0.0,
         "n_links_closed": int(len(touch)),
-        "n_elements": desc["n_el"], "n_links": desc["n_gap"],
+        "n_elements": desc["n_el"], "n_links": desc["n_links"], "n_base_nodes": desc["n_base"],
     }
-    res["view"] = view_data(desc, U1, U2, vm1, pe2, sup, p)
+    res["view"] = view_data(desc, U1, U2, vm1, pe2, g)
     return res
 
 
-def view_data(desc, U1, U2, vm1, pe2, sup, p):
-    """Outer faces of the bricks near the hole, for the 3D view of the page (half model;
-    the page mirrors it about y = 0)."""
+def view_data(desc, U1, U2, vm1, pe2, g):
+    """Outer faces of the bricks near the head, the head and the base edges, for the 3D view
+    of the page."""
     xyz, hexes = desc["xyz"], desc["hexes"]
     faces = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
     seen = {}
@@ -376,61 +434,72 @@ def view_data(desc, U1, U2, vm1, pe2, sup, p):
         for f in faces:
             q = tuple(hx[list(f)])
             key = tuple(sorted(q))
-            if key in seen:
-                seen[key] = None
-            else:
-                seen[key] = q
+            seen[key] = None if key in seen else q
     quads = np.array([q for q in seen.values() if q is not None])
     cen = xyz[quads].mean(axis=1)
-    keep = (np.abs(cen[:, 0] - sup["screw_x"]) < CROP) & (cen[:, 1] < CROP) & (np.abs(cen[:, 1]) > 1e-9)
+    keep = (np.abs(cen[:, 0] - desc["xh"]) < CROP) & (np.abs(cen[:, 1] - desc["yh"]) < CROP)
     quads = quads[keep]
     used = np.unique(quads)
     idx = -np.ones(len(xyz), int)
     idx[used] = np.arange(len(used))
-    r = lambda a, k=5: np.round(np.asarray(a), k).tolist()
+    r = lambda a, k=4: np.round(np.asarray(a), k).tolist()
+    # base edges at the base top: the counterbore circle and the cavity edge
+    a = np.linspace(0, 2 * np.pi, 97)
+    cx, cy = g["screw_x"] + g["r_cbore"] * np.cos(a), g["r_cbore"] * np.sin(a)
+    ys = np.linspace(-CROP, CROP, 73)
+    vx = cavity_x(g, ys)
+    head_h = g.get("head_h", 3.0)
     return {"xyz": r(xyz[used]), "quads": idx[quads].tolist(),
-            "u_load": r(U1[used], 6), "u_unload": r(U2[used], 6),
+            "u_load": r(U1[used], 5), "u_unload": r(U2[used], 5),
             "vm": r(vm1[used], 0), "peeq": r(pe2[used], 6),
-            "screw": {"x": sup["screw_x"], "r": p["cone_r"], "t": p["t"]},
-            "support": {"r_csk": sup["r_csk"], "outline": [q for q in sup["outline"] if q[1] <= CROP]},
-            "hole_r": p["hole_d"] / 2}
+            "head": {"x": desc["xh"], "y": desc["yh"], "r": g["R"], "z0": desc["zmid"] - head_h / 2,
+                     "z1": desc["zmid"] + head_h / 2, "axis_x": g["screw_x"]},
+            "support": {"cbore": r(np.column_stack([cx, cy, base_z(g, cx) - 0.01]), 3),
+                        "cavity": r(np.column_stack([vx, ys, base_z(g, vx) - 0.01]), 3)},
+            "target": [desc["xh"] - g["R"], desc["yh"], desc["zmid"]]}
 
 
 def evaluate(p, case, work=None, log=None, progress=None):
-    """The 3D preload hole for the design inputs p. Cached by its inputs in work/."""
+    """The 3D preload bolt model for the design inputs p. Cached by its inputs in work/."""
     import life
     S = case["settings"]
     m = S["materials"][p["material"]]
     strength = life.MATERIALS[p["material"]]
     mat = {"E": float(m["E"]), "nu": float(m.get("nu", 0.3)), "Rp02": strength["Rp02"], "Rm": strength["Rm"]}
-    sup = support_geometry(case, p)
-    req = {"v": VERSION, "t": p["t"], "hole_d": p["hole_d"], "cone_r": p["cone_r"], "pull": p["pull"],
-           "mat": mat, "geo": geometry(case), "ccx": tools.tool_version("ccx", "CCX"),
-           "gmsh": tools.tool_version("gmsh", "GMSH")}
+    g = bolt_geometry(case, p)
+    req = {"v": VERSION, "pull": p["pull"], "mat": mat, "geo": g,
+           "ccx": tools.tool_version("ccx", "CCX"), "gmsh": tools.tool_version("gmsh", "GMSH")}
     work = Path(work or (HERE.parent.parent / "results" / HERE.name / "work"))
     d = work / ("screw3d-" + hashlib.sha1(json.dumps(req, sort_keys=True).encode()).hexdigest()[:12])
     f = d / "result.json"
     if f.exists():
         if log:
-            log("preload hole in 3D: from the cache")
+            log("preload bolt in 3D: from the cache")
         if progress:
             progress.cached("screw3d")
         return json.loads(f.read_text(encoding="utf-8"))
     if progress:
         progress.start("screw3d", "load and unload")
-    res = solve(d, p, mat, p["pull"], sup,
+    res = solve(d, g, mat, p["pull"],
                 on_time=(lambda t: progress.set(t / 2, key="screw3d")) if progress else None)
     if res.get("collapse"):
-        res.update({"permanent": True, "plastic_strain_peak": EPS_AT_RM, "view": None})
+        res.update({"permanent": True, "plastic_strain_peak": max(res["plastic_strain_peak"], EPS_AT_RM)})
     else:
         res.update({"collapse": False, "load_reached": 1.0,
                     "permanent": bool(res["plastic_strain_peak"] > 0.002)})
     res.update({"pull": p["pull"], "yield_strength": mat["Rp02"], "plastic_strain_limit": 0.002,
-                "support_r_csk": sup["r_csk"], "ramp_drop": sup["drop"],
-                "notes": ["3D solid sheet. The screw cone is a one-sided slide condition on the nodes, without friction.",
-                          "The base under the strip holds the bottom face in z outside the countersink and before the cavity.",
-                          "Left out: the 7 degree slope of the ramp, the end clamp on top, the slots round the clamp bosses.",
+                "bolt_turn": p["bolt_turn"], "head_d": p["head_d"], "head_e": p["head_e"],
+                "slot_w": g["w"], "cbore_r": g["r_cbore"], "bridge": g["bridge"],
+                "notes": ["3D solid sheet on the ramp. The head is a rigid upright cylinder; the slot side slides on it "
+                          "without friction.",
+                          "The base holds the underside along its normal (it cannot lift off there), outside the "
+                          "counterbore and before the cavity. Over the counterbore, round the slot, the strip is free.",
+                          "Left out: friction, the end clamp (loose while the bolt is set), the stress of bending the "
+                          "strip onto the ramp.",
                           f"Plastic strain at the tensile strength taken as {EPS_AT_RM:.0%}: not confirmed."]})
+    if res["collapse"]:
+        res["notes"].insert(0, f"The model carried {res['load_reached']:.0%} of the pull and then found no balance: "
+                               "the steel at the slot yields through. The view shows the last load that converged.")
     d.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps(res), encoding="utf-8")
     return res

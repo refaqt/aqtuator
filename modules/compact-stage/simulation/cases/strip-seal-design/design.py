@@ -275,8 +275,9 @@ def evaluate(inputs=None, log=None, parts=("strip", "screw", "wiper"), work=None
              progress=None):
     """All results for one set of design inputs.
 
-    parts: which models run. "strip": the 3D strip (always). "screw": the preload hole,
-    as a sheet in 2D and as a solid in 3D (CalculiX, cached). "wiper": the wiper against
+    parts: which models run. "strip": the 3D strip (always). "screw": the strip end at the
+    eccentric preload bolt, as a sheet in 2D and as a solid in 3D (CalculiX, cached); a part
+    that cannot be calculated gives {"error": why}. "wiper": the wiper against
     the strip (CalculiX section model, cached). progress: a progress.Progress (percent
     for the page, and the Stop button). Returns {"inputs", "strip", "field", "screw",
     "screw3d", "wiper", "checks", "model"}."""
@@ -305,20 +306,28 @@ def evaluate(inputs=None, log=None, parts=("strip", "screw", "wiper"), work=None
            "strip": m, "field": field_for_page(aux, cfg["geometry"]),
            "model": {"name": "strip3d", "version": VERSION, "level": "full", "grid": [s.nx, s.ny],
                      "warm_start": bool(getattr(s, "warm", False)), "residual_n": r["residual"]}}
+    def part(key, text, fn):
+        # Each part on its own: when one stops (Gmsh or CalculiX missing, no convergence), the
+        # others still give their results, and the page says which part is missing and why.
+        # Before, one stop dropped the 3D view of the preload bolt as well.
+        say(text)
+        try:
+            res[key] = fn()
+        except RuntimeError as e:
+            say(f"{key} not calculated: {e}")
+            res[key] = {"error": str(e)}
+        pr.finish(key)
     if "screw" in parts:
         import screw_fe
         import screw3d
-        say("preload hole: sheet model (a few minutes the first time, then stored)")
-        res["screw"] = screw_fe.evaluate(p, case, work=work, log=log, progress=pr)
-        pr.finish("screw")
-        say("preload hole in 3D (about 5 minutes the first time, then stored)")
-        res["screw3d"] = screw3d.evaluate(p, case, work=work, log=log, progress=pr)
-        pr.finish("screw3d")
+        part("screw", "preload bolt: sheet model (about a minute the first time, then stored)",
+             lambda: screw_fe.evaluate(p, case, work=work, log=log, progress=pr))
+        part("screw3d", "preload bolt in 3D (about 10 minutes the first time, then stored)",
+             lambda: screw3d.evaluate(p, case, work=work, log=log, progress=pr))
     if "wiper" in parts and p["wiper_run"] != "none":
         import wiper_link
-        say("wiper: section model and its push on the strip")
-        res["wiper"] = wiper_link.evaluate(p, case, cfg, s, r, work=work, log=log, progress=pr)
-        pr.finish("wiper")
+        part("wiper", "wiper: section model and its push on the strip",
+             lambda: wiper_link.evaluate(p, case, cfg, s, r, work=work, log=log, progress=pr))
     res["checks"] = verdicts(p, res)
     return res
 
@@ -340,10 +349,10 @@ def verdicts(p, res):
     ]
     s3 = res.get("screw3d")
     if s3 and "permanent" in s3:
-        out.append({"key": "screw3d", "label": "Preload hole in 3D: largest permanent strain / 0.2 % (the measure of the proof strength)",
+        out.append({"key": "screw3d", "label": "Preload bolt slot in 3D: largest permanent strain / 0.2 % (the measure of the proof strength)",
                     "value": s3["plastic_strain_peak"] / s3["plastic_strain_limit"], "max": 1.0, "unit": ""})
     if res.get("screw") and "permanent" in res["screw"]:
-        out.append({"key": "screw", "label": "Preload hole, sheet model (2D): largest permanent strain / 0.2 %",
+        out.append({"key": "screw", "label": "Preload bolt slot, sheet model (2D): largest permanent strain / 0.2 %",
                     "value": res["screw"]["plastic_strain_peak"] / res["screw"]["plastic_strain_limit"], "max": 1.0, "unit": ""})
     if res.get("wiper") and res["wiper"].get("push_max") is not None:
         out.append({"key": "wiper", "label": "Wiper pushes the strip down", "value": res["wiper"]["push_max"],

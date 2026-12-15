@@ -100,7 +100,9 @@ then tighten.
 
 - **Mark on the slot edge.** The head touches a straight edge. A Hertz estimate gives 3300 to
   4250 MPa contact pressure; the seal strip tool uses a yield strength of 1975 MPa for the strip
-  steel. So the edge gets a small local mark at the first pull. Not modelled yet.
+  steel. So the edge gets a small local mark at the first pull. Now modelled: see
+  [the seal tool log](2026-12-14_seal-tool-eccentric-bolt.md) (the slot stays about 0.04 mm
+  longer).
 - **The head lifts the strip edge.** The strip slopes 20° at the contact, so the head pushes the
   slot edge up with about 90 N while the clamp is still loose. The end clamp then presses it back.
 - The head top stands 0.48 mm above the base top at mid-stroke (0.66 mm at the highest). This is

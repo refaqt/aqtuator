@@ -81,37 +81,43 @@ def summary(res, chk, opt, seconds):
           f"{m['fatigue_limit']:.0f} MPa, worst at y = {m['fatigue_at_y']:.0f} mm.",
           f"- On the wiper line the strip middle is {m['wiper_line_low']:.2f} mm below the base top."]
     s3 = res.get("screw3d")
-    if s3 and s3.get("collapse"):
-        L += ["", "## Preload hole in 3D (countersunk screw)", "",
-              f"- The model carried {s3['load_reached']:.0%} of the pull and then found no balance: the strip next to "
-              "the hole yields through. **The hole deforms permanently.**"]
+    if s3 and s3.get("error"):
+        L += ["", "## Preload bolt slot in 3D (eccentric bolt)", "", f"- Not calculated: {s3['error']}"]
     elif s3:
-        L += ["", "## Preload hole in 3D (countersunk screw)", "",
+        L += ["", "## Preload bolt slot in 3D (eccentric bolt)", ""]
+        if s3.get("collapse"):
+            L += [f"- The model carried {s3['load_reached']:.0%} of the pull and then found no balance: the strip at "
+                  "the slot yields through. **The slot deforms permanently.** The numbers below are at that load."]
+        L += [f"- Head {s3['head_d']:g} mm at a turn of {s3['bolt_turn']:g}° from mid-stroke; slot {s3['slot_w']:.1f} mm "
+              f"along the strip; {s3['bridge']:.2f} mm of strip between the strip end and the slot.",
               f"- Highest stress under load {s3['von_mises_peak']:.0f} MPa; yield strength {s3['yield_strength']:.0f} MPa.",
               f"- Largest permanent strain {100 * s3['plastic_strain_peak']:.2f} % (limit 0.2 %). "
-              f"The hole stays {s3['permanent_um']:.0f} µm longer after the load is taken away "
+              f"The slot stays {s3['permanent_um']:.0f} µm longer after the load is taken away "
               f"({s3['hole_growth_loaded_um']:.0f} µm under load).",
-              f"- The hole edge at the screw goes down {s3['corner_down_loaded_um']:.0f} µm under load and stays "
-              f"{s3['corner_down_permanent_um']:.0f} µm down. The cone touches the edge over ±{s3['contact_angle_deg']:.0f}°.",
-              f"- Verdict: {'the hole deforms permanently' if s3['permanent'] else 'no permanent deformation by the 0.2 % rule'}.",
-              "- Why: the 45° cone pushes the edge outwards and down with the same force. Between the hole and the "
-              f"countersink edge in the base ({s3['support_r_csk']:.2f} mm from the screw axis) the strip has no support.",
-              "- Left out: the 7° slope of the ramp, the end clamp on top, the slots round the clamp bosses, friction."]
+              f"- The slot edge at the head lifts {s3['edge_up_loaded_um']:.0f} µm under load and stays "
+              f"{s3['edge_up_permanent_um']:.0f} µm up. The head touches the slot side over {s3['contact_length_mm']:.2f} mm.",
+              f"- Verdict: {'the slot deforms permanently' if s3['permanent'] else 'no permanent deformation by the 0.2 % rule'}.",
+              "- Why the edge lifts: the strip slopes about 20° at the head, so the upright head pushes on its lower "
+              f"corner. Over the counterbore ({s3['cbore_r']:.2f} mm round the screw axis) the strip has no support.",
+              "- Left out: friction, the end clamp on top (loose while the bolt is set), the stress of bending the "
+              "strip onto the ramp."]
     s = res.get("screw")
-    if s and s.get("collapse"):
-        L += ["", "## Preload hole (countersunk screw)", "",
+    if s and s.get("error"):
+        L += ["", "## Preload bolt slot, sheet model (2D)", "", f"- Not calculated: {s['error']}"]
+    elif s and s.get("collapse"):
+        L += ["", "## Preload bolt slot, sheet model (2D)", "",
               f"- The model carried {s['load_reached']:.0%} of the pull and then found no balance: the steel next to "
-              f"the hole yields through. **The hole deforms permanently.**",
+              f"the slot yields through. **The slot deforms permanently.**",
               f"- Hertz formula: {s['hertz_pressure']:.0f} MPa contact pressure; yield strength {s['yield_strength']:.0f} MPa."]
     elif s:
-        L += ["", "## Preload hole, sheet model (2D)", "",
-              f"- Highest contact pressure {s['pressure_peak']:.0f} MPa (Hertz formula {s['hertz_pressure']:.0f} MPa); "
-              f"yield strength {s['yield_strength']:.0f} MPa.",
+        L += ["", "## Preload bolt slot, sheet model (2D)", "",
+              f"- Highest contact pressure {s['pressure_peak']:.0f} MPa (Hertz formula for a cylinder on a flat edge "
+              f"{s['hertz_pressure']:.0f} MPa); yield strength {s['yield_strength']:.0f} MPa.",
               f"- Largest permanent strain {100 * s['plastic_strain_peak']:.3f} % (limit 0.2 %). "
-              f"The hole stays {s['permanent_um']:.2f} µm longer after the load is taken away.",
-              f"- Verdict: {'the hole deforms permanently' if s['permanent'] else 'no permanent deformation of the hole by the 0.2 % rule'}.",
-              f"- The 45° cone first touches the top corner of the hole. Estimate: the corner is pressed flat over about "
-              f"{s['corner_flat_mm']:.2f} mm. This is a local mark, and only an estimate."]
+              f"The slot stays {s['permanent_um']:.2f} µm longer after the load is taken away.",
+              f"- Verdict: {'the slot deforms permanently' if s['permanent'] else 'no permanent deformation by the 0.2 % rule'}.",
+              "- The sheet model has no slope: the load is spread evenly over the thickness. The 3D model has the "
+              "slope, so its contact is on the lower corner only."]
     w = res.get("wiper")
     if w and w.get("push_max") is not None:
         L += ["", "## Wiper", "",
@@ -147,8 +153,9 @@ def summary(res, chk, opt, seconds):
           "- Wiper: felt stiffness, the HEMW lip shape and the friction values are not confirmed (see the README).",
           "- The round edge at the ends of the roller sleeves (input roller_edge_r): the CAD sleeve is a plain cut tube. "
           "See the edge study in the README for how much it matters.",
-          "- Preload hole in 3D: the countersink (9.82 mm at the base top) and the cavity edge come from the CAD logs of "
-          "2026-11-20 and 2026-11-24; the cone slides without friction.",
+          "- Preload bolt: the head size and offset (NBK SLEC-M4-B, 7 mm, 0.4 mm) and the slot come from the CAD "
+          "parameters; the cavity edge from the CAD log of 2026-11-24. The head is rigid and the slot side slides on it "
+          "without friction.",
           "", f"Run time {seconds:.0f} s. Model: strip3d {res['model']['version']}, grid {res['model']['grid']}; {engine.solvers()}.", ""]
     return "\n".join(L)
 
@@ -160,7 +167,7 @@ def main(argv=None):
     ap.add_argument("--range", action="append", default=[], metavar="KEY=LOW,HIGH",
                     help="search range around the current design, for pull, r2_dx or r2_dz")
     ap.add_argument("--out", help="also write the design file here")
-    ap.add_argument("--strip-only", action="store_true", help="skip the wiper and the preload hole (no CalculiX)")
+    ap.add_argument("--strip-only", action="store_true", help="skip the wiper and the preload bolt (no CalculiX)")
     ap.add_argument("--no-checks", action="store_true", help="skip the model checks")
     a = ap.parse_args(argv)
     inputs = {k: _value(v) for k, v in (s.split("=", 1) for s in a.set)}
