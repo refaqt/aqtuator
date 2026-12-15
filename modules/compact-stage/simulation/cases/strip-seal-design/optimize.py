@@ -107,7 +107,6 @@ def _run_record(n, stage, q, c, m, v, seconds):
                      "magnet": m["magnet_use"] if m.get("edge_hold") else m["edge_lift"],
                      "edge_inside": m["edge_gap_inside"]}
     rec["forces"] = {"roller1": m["roller1_force"], "roller1m": m["roller1m_force"], "roller2": m["roller2_force"],
-                     "roller2m": m.get("roller2m_force", 0.0),
                      "bearing_load": m["bearing_load"], "carriage_top": m["carriage_top_force"],
                      "carriage_bottom": m["carriage_bottom_force"], "edge_hold_line": m.get("edge_hold_line")}
     return rec

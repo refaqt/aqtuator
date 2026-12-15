@@ -234,9 +234,6 @@ roller_pocket_y   = [162.5, 188.5]
 # Optional middle roller at rollers 1 and 4 (input r1_middle): a pocket in carriage-top like the
 # edge pockets, which are 3.8 mm wider than the sleeve on each side (26 mm for 18.4 mm).
 # It is centred on y_mid and grows with the sleeve length (log 2026-12-12_middle-roller-at-rollers-1-and-4).
-# The optional middle roller at rollers 2 and 3 (input r2_middle) gets a pocket in carriage-bottom
-# with the same margin, along the travel as the edge pockets (bottom_pocket_x). Its room in the
-# CAD is not checked.
 roller_mid_pocket_margin = 3.8
 brass_x           = [-1.5, 0.5]      # brass scraper (end-wiper-fit)
 lift_start        = 12.5     # roller 2 and carriage-bottom start this far down, under the flat strip

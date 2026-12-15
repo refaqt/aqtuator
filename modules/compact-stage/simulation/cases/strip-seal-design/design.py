@@ -175,10 +175,8 @@ def strip_cfg(p, case=None, grid_edge=None):
         "edge_hold": bool(p["edge_hold"]),
         "edge_hold_to": 0.0,                        # the carriage end face
         "magnet_pull": p["magnet_pull"] / 100.0,
-        # the optional middle sleeve of rollers 1 and 4, and of rollers 2 and 3: same sleeve,
-        # centred on the width
+        # the optional middle sleeve of rollers 1 and 4: same sleeve, centred on the width
         "roller_mid": bool(p["r1_middle"]),
-        "roller2_mid": bool(p["r2_middle"]),
         "roller_mid_len": p["roller_len"],
         "roller_mid_pocket_y": [g["y_mid"] - p["roller_len"] / 2 - g["roller_mid_pocket_margin"],
                                 g["y_mid"] + p["roller_len"] / 2 + g["roller_mid_pocket_margin"]],
@@ -219,11 +217,9 @@ def strip_metrics(p, cfg, r):
                                              in_pocket_y[None, :]) & strip3d.face_there(g, "top", xd, Y[None, :])
     gap_top = np.where(in_top, zt - ztop, np.inf)
     zb, _ = strip3d.bottom_surface(g, xd)
-    in_bpocket_y = (Y > g["bottom_pocket_y"][0]) & (Y < g["bottom_pocket_y"][1])
-    if g.get("roller2_mid"):
-        in_bpocket_y |= (Y > g["roller_mid_pocket_y"][0]) & (Y < g["roller_mid_pocket_y"][1])
     in_bot = (xd >= g["carriage_bottom_x0"]) & (Y[None, :] <= g["bottom_y_max"]) & \
-        ~((xd > g["bottom_pocket_x"][0]) & (xd < g["bottom_pocket_x"][1]) & in_bpocket_y[None, :]) & \
+        ~((xd > g["bottom_pocket_x"][0]) & (xd < g["bottom_pocket_x"][1]) &
+          (Y[None, :] > g["bottom_pocket_y"][0]) & (Y[None, :] < g["bottom_pocket_y"][1])) & \
         strip3d.face_there(g, "bottom", xd, Y[None, :])
     gap_bot = np.where(in_bot, (ztop - t) - zb, np.inf)
     for name, gp in (("top", gap_top), ("bottom", gap_bot)):
@@ -232,17 +228,14 @@ def strip_metrics(p, cfg, r):
         out[f"gap_{name}_at"] = [float(xd[i, j]), float(Y[j])]
     f = r["forces"]
     # the model is a quarter of the strip: one sleeve of roller 1 and one of roller 2, and
-    # half of the middle sleeve of roller 1 or 2 when there is one
+    # half of the middle sleeve of roller 1 when there is one
     out["roller1_force"] = abs(f.get("ROLL1", 0.0))
     out["roller2_force"] = abs(f.get("ROLL2", 0.0))
     out["roller1m_force"] = 2 * abs(f.get("ROLL1M", 0.0))
-    out["roller2m_force"] = 2 * abs(f.get("ROLL2M", 0.0))
-    out["bearing_load"] = max(out["roller1_force"], out["roller2_force"], out["roller1m_force"],
-                              out["roller2m_force"]) / BEARINGS_PER_SLEEVE
+    out["bearing_load"] = max(out["roller1_force"], out["roller2_force"], out["roller1m_force"]) / BEARINGS_PER_SLEEVE
     fv = r.get("fvec", {})
-    for name, key in (("ROLL1M", "roller1m_vec"), ("ROLL2M", "roller2m_vec")):
-        v = fv.get(name, [0.0, 0.0])                              # the whole middle sleeve
-        out[key] = [-2 * v[0], -2 * v[1]]
+    v = fv.get("ROLL1M", [0.0, 0.0])                              # the whole middle sleeve
+    out["roller1m_vec"] = [-2 * v[0], -2 * v[1]]
     # force of the strip on each body (x along the travel into the carriage, z up), per
     # sleeve for the rollers and per quarter of the strip for the carriage halves
     for name, key in (("ROLL1", "roller1_vec"), ("ROLL2", "roller2_vec"), ("CTOP", "carriage_top_vec"),
@@ -311,8 +304,7 @@ def strip_metrics(p, cfg, r):
     i, j = np.unravel_index(int(np.argmax(vmf)), vmf.shape)
     out["stress_peak_at"] = [float(xd[i, j]), float(Y[j])]
     # the same, split: within 1 mm of a sleeve end (across), and everywhere else
-    sleeve_ends = list(g["roller_y"]) + ([g["y_mid"] + 0.5 * g["roller_mid_len"]]
-                                         if g.get("roller_mid") or g.get("roller2_mid") else [])
+    sleeve_ends = list(g["roller_y"]) + ([g["y_mid"] + 0.5 * g["roller_mid_len"]] if g.get("roller_mid") else [])
     near_end = np.min(np.abs(Y[:, None] - np.array(sleeve_ends)[None, :]), axis=1) <= 1.0 + 1e-9
     out["stress_sleeve_end"] = float(vmf[:, near_end].max()) if near_end.any() else 0.0
     out["stress_elsewhere"] = float(vmf[:, ~near_end].max()) if (~near_end).any() else 0.0
@@ -384,7 +376,7 @@ def solve_strip(p, log=None, case=None, warm=True, grid_edge=None, tick=None, me
     s = strip3d.Strip(cfg, h=float(mesh or p["mesh"]))
     s.tick = tick
     key = (round(float(mesh or p["mesh"]), 3), round(float(cfg["options"]["edge_h"]), 4), round(float(s.xs[0]), 3),
-           round(float(s.ys[-1]), 3), p["carriage"], bool(p["r1_middle"]), bool(p["r2_middle"]))
+           round(float(s.ys[-1]), 3), p["carriage"], bool(p["r1_middle"]))
     last = _LAST.get(key) if warm else None
     start = _onto(*last, s.xs, s.ys) if last else None
     r = s.solve(log=log, start=start)

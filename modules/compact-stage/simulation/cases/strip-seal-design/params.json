@@ -177,15 +177,6 @@
    "optimise": true
   },
   {
-   "key": "r2_middle",
-   "group": "rollers",
-   "label": "Rollers 2 and 3: a third roller in the middle of the width",
-   "unit": "",
-   "default": false,
-   "cad": null,
-   "feature": "carriage-bottom: a third roller pocket, axle slot and axle screws in the middle of the width at rollers 2 and 3. Same sleeve as the edge rollers. The room in carriage-bottom (cooling pocket, linear motor) is not checked"
-  },
-  {
    "key": "top_room",
    "group": "carriage",
    "label": "Room under carriage-top, from the carriage end to rollers 1",
