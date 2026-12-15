@@ -7,11 +7,16 @@
 It serves web/ on http://127.0.0.1:8766 and opens the browser. The page then sends
 "Calculate" and "Optimization" here, asks how far the run is, and can stop it ("Stop").
 It also stores a design as a preset (presets.json). Only this computer can reach it.
+Only one server runs on a port: when one already runs with the same code, this opens the
+browser at it; when it runs older code, this says so and stops (close the old window first).
 Needs Python with numpy and scipy. The preload bolt and the wiper also need Gmsh and
 CalculiX (FreeCAD brings both); without them those two parts say so and the rest works.
 """
 import argparse
+import hashlib
 import json
+import os
+import socket
 import sys
 import threading
 import time
@@ -19,7 +24,9 @@ import traceback
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.error import URLError
 from urllib.parse import parse_qs, urlparse
+from urllib.request import urlopen
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -30,6 +37,21 @@ import tools      # noqa: E402
 
 JOBS = {}
 LOCK = threading.Lock()          # one model run at a time
+
+
+def code_print():
+    """A short fingerprint of the Python files of the tool as they are on disk now."""
+    h = hashlib.sha1()
+    for f in sorted(HERE.glob("*.py")):
+        h.update(f.name.encode())
+        h.update(f.read_bytes())
+    return h.hexdigest()[:12]
+
+
+# The code this server runs. A server that runs for hours keeps its old code in memory, while
+# the page files come fresh from disk: the page then shows results of the old code
+# (mistake 2026-12-15_old-local-server-answered-the-page).
+CODE = code_print()
 
 
 def _work(job, req):
@@ -100,7 +122,9 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path)
         if u.path == "/api/ping":
-            return self._json({"tool": "strip-seal-design", "version": design.VERSION})
+            # stale: the files on disk changed since this server started, so it runs old code
+            return self._json({"tool": "strip-seal-design", "version": design.VERSION, "code": CODE,
+                               "stale": code_print() != CODE})
         if u.path == "/api/presets":
             return self._json({"presets": design.load_presets()})
         if u.path == "/api/job":
@@ -143,13 +167,56 @@ class Handler(SimpleHTTPRequestHandler):
         self._json({"job": jid})
 
 
+class Server(ThreadingHTTPServer):
+    """Python's web server sets SO_REUSEADDR. On Windows that lets a second server take the same
+    port while the first one still runs, and the browser keeps talking to the first, old one.
+    Here a port in use always stops the start."""
+    allow_reuse_address = os.name != "nt"
+
+    def server_bind(self):
+        if os.name == "nt":
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+def ping(port):
+    """What answers on the port: the ping of a strip seal designer, {} for another program,
+    None for nothing."""
+    try:
+        with urlopen(f"http://127.0.0.1:{port}/api/ping", timeout=2) as r:
+            return json.loads(r.read())
+    except (URLError, OSError, ValueError):
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=1):
+                return {}
+        except OSError:
+            return None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--port", type=int, default=8766)
     ap.add_argument("--no-browser", action="store_true")
     a = ap.parse_args()
-    srv = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
     url = f"http://127.0.0.1:{a.port}/"
+    other = ping(a.port)
+    if other is not None and other.get("tool") == "strip-seal-design" and other.get("code") == CODE \
+            and not other.get("stale"):
+        print(f"The strip seal designer already runs with this code: {url}", flush=True)
+        if not a.no_browser:
+            webbrowser.open(url)
+        return 0
+    try:
+        srv = Server(("127.0.0.1", a.port), Handler)
+    except OSError:
+        if other and other.get("tool") == "strip-seal-design":
+            print(f"An older strip seal designer still runs on port {a.port} (version {other.get('version', '?')}).\n"
+                  "The page would show its results, not the results of the code on disk.\n"
+                  "Close the window of the old one (or end 'python app.py' in the Task Manager),\n"
+                  "then start this file again.", flush=True)
+        else:
+            print(f"Another program uses port {a.port}. Close it, or start with: python app.py --port 8767", flush=True)
+        return 1
     print(f"Strip seal designer: {url}  (close this window to stop)", flush=True)
     if not a.no_browser:
         threading.Timer(0.5, webbrowser.open, args=(url,)).start()
@@ -157,7 +224,8 @@ def main():
         srv.serve_forever()
     except KeyboardInterrupt:
         pass
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
