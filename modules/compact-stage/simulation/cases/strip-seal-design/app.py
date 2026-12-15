@@ -44,6 +44,14 @@ def _work(job, req):
             pr = job["progress"] = progress.Progress()
             if req["kind"] == "optimise":
                 res = optimize.optimise(req.get("inputs"), req.get("ranges"), log=log, progress=pr)
+                # the full strip result of the optimised design, so the page shows its 3D view,
+                # checks and magnet pull. Before, the page kept the picture it had before the
+                # search (often the simplified model, which has no edge hold). It starts from
+                # the strip of the last run, so it takes seconds.
+                log("optimised design: full strip model for the 3D view")
+                best = design.evaluate(res["inputs"], log=log, parts=("strip",), progress=pr)
+                best["design"] = design.cad_design(design.fill(res["inputs"]), best)
+                res["result"] = best
             else:
                 res = None
                 for parts in (("strip", "screw", "wiper"), ("strip",)):

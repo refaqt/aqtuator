@@ -84,7 +84,11 @@ A Calculate run on the PC shows how far it is in percent, with the stage and an 
 time left. An Optimization run shows no percent, because nobody knows how many runs a search
 needs. It shows how the search converges: the score of every run in a chart, the step sizes now
 and at the end, and a table with the best design so far and the last run (inputs, every limit
-with pass or fail, the forces). The **Stop** button ends a Calculate or Optimization run and puts back the inputs and
+with pass or fail, the forces). When the search is done, the page shows the full strip result of
+the optimised design: the checks, the 3D view, the charts and the magnet pull. (Until
+2026-12-15 it only filled the comparison table, and the 3D view kept the picture from before
+the search.) The preload bolt and the wiper of the optimised design need "Use the optimised
+design". The **Stop** button ends a Calculate or Optimization run and puts back the inputs and
 results from before the run. A stopped CalculiX run is not stored, so the next run starts it
 again.
 
@@ -176,6 +180,15 @@ the carriage.
   68 N per mm at its last grid line), which no magnet strip does.
 - The input **Strip edge held on the magnet strips** (Model group) switches the hold off. Then
   the page gives how far the edge lifts.
+- The page shows the pull in a tile, in the table of an optimization, and in the chart "Pull
+  the magnets must give to hold the strip edge" along the strip, against the estimate of the
+  magnet strip. The 3D view draws the magnet strips where the edge is held (magenta lines).
+- The 3D view draws the strip from a reference line: the roller line, but never below the base
+  top. The height compared with this line is drawn larger. A held edge then lies on the base
+  top in the view. Until 2026-12-15 the reference was the roller line only. In front of the
+  carriage that line dips up to about 0.6 mm into the open slot, so the held edge was drawn far above
+  the base and looked lifted.
+- The simplified model (the web page without the PC) has no edge hold and gives no magnet pull.
 
 ## One zero for every height
 
