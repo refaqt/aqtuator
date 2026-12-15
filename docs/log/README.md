@@ -281,3 +281,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-15 | [Seal strip tool: presets, the strip edge held on the magnets, and a faster optimization](2026-12-15_strip-seal-tool-presets-edge-hold-faster-search.md) | engineering, simulation, software | 0 |
 | 2026-12-15 | [Seal strip tool: the page shows the edge hold and the magnet pull after an optimization](2026-12-15_strip-seal-page-shows-the-edge-hold.md) | engineering, simulation, software | 2 |
 | 2026-12-15 | [Seal strip tool: the laptop page talked to an old server](2026-12-15_strip-seal-page-old-server.md) | engineering, simulation, software | 0 |
+| 2026-12-15 | [Compact stage: a middle roller fits at roller 2, but not at roller 3](2026-12-15_middle-roller-at-rollers-2-and-3.md) | engineering, cad | 1 |
