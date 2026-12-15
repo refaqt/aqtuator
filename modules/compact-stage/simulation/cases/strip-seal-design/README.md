@@ -95,6 +95,13 @@ design". The **Stop** button ends a Calculate or Optimization run and puts back 
 results from before the run. A stopped CalculiX run is not stored, so the next run starts it
 again.
 
+**One server at a time.** A server keeps the code it started with. After a `git pull`, close the
+window of the old server before you start the `.bat` file again. Since 2026-12-15 the start stops
+with a message when an older server still runs, and the page uses the simplified model (and says
+why) when its server runs older code than the files on disk. Before that, Windows let a second
+server start on the same port, and the page kept talking to the old one
+([mistake](../../../../../docs/mistakes/2026-12-15_old-local-server-answered-the-page.md)).
+
 The PC needs Python 3.10 or newer with `numpy` and `scipy` (the `.bat` file installs them when
 they are missing). The wiper and the preload bolt also need Gmsh and CalculiX, which come with
 FreeCAD 1.0. Without them, the page on the PC still runs the strip model and says what is missing.

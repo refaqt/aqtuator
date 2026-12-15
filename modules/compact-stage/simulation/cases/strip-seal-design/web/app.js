@@ -18,7 +18,7 @@
     if (text != null) e.textContent = text;
     return e;
   };
-  const state = { inputs: null, result: null, full: false, busy: false, opt: null, serverCheck: Promise.resolve(false) };
+  const state = { inputs: null, result: null, full: false, busy: false, opt: null, serverCheck: Promise.resolve(false), oldServer: null };
 
   // progress: true (a bar without a number) or {percent, stage, text, seconds_left}
   function status(text, kind, progress) {
@@ -782,6 +782,7 @@
     state.full = await state.serverCheck;
     if (state.full) return runFull("evaluate");
     onChange();
+    if (state.oldServer) status(OLD_SERVER(state.oldServer), "err");
   }
 
   async function optimise() {
@@ -790,7 +791,12 @@
     if (state.full) return runFull("optimise");
     status("Optimising with the simplified model…", "", true);
     setTimeout(() => {
-      try { showOpt(StripModel.optimise(state.inputs, readRanges()), "simplified"); status("Optimization done (simplified model). Confirm the result with the full model.", "warn"); $("opt-section").scrollIntoView({ behavior: "smooth" }); }
+      try {
+        showOpt(StripModel.optimise(state.inputs, readRanges()), "simplified");
+        if (state.oldServer) status(OLD_SERVER(state.oldServer), "err");
+        else status("Optimization done (simplified model). Confirm the result with the full model.", "warn");
+        $("opt-section").scrollIntoView({ behavior: "smooth" });
+      }
       catch (e) { fail(e); }
     }, 30);
   }
@@ -805,14 +811,24 @@
     } catch (e) { fail(e); }
   }
 
+  // The local server, when it runs the code on disk. A server that was started before the files
+  // changed keeps its old code, while this page comes fresh from disk: its results would be
+  // wrong, so the page does not use it and says why (state.oldServer).
   async function findServer() {
     if (!location.protocol.startsWith("http")) return false;
     try {
       const c = new AbortController(); setTimeout(() => c.abort(), 1500);
       const r = await fetch("api/ping", { signal: c.signal });
-      return r.ok && (await r.json()).tool === "strip-seal-design";
+      const j = r.ok ? await r.json() : {};
+      if (j.tool !== "strip-seal-design") return false;
+      // a server from before 2026-12-15 sends no "code": it is older than this page
+      if (!j.code || j.stale) { state.oldServer = j.version || "?"; return false; }
+      return true;
     } catch (e) { return false; }
   }
+  const OLD_SERVER = (v) => `The strip seal designer on this computer runs older code (version ${v}) than the files of this page. ` +
+    "Its results would be wrong, so the page shows the simplified model. Close every window of the strip seal designer " +
+    "(or end 'python app.py' in the Task Manager), then start start-strip-seal-design.bat again.";
 
   async function start() {
     try {
@@ -839,7 +855,8 @@
       state.full = await state.serverCheck;
       const mode = $("mode");
       mode.className = "badge " + (state.full ? "full" : "simple");
-      mode.textContent = state.full ? "Full model on this computer" : "Simplified model";
+      mode.textContent = state.full ? "Full model on this computer" : state.oldServer ? "Simplified model: old local server" : "Simplified model";
+      if (state.oldServer) { status(OLD_SERVER(state.oldServer), "err"); return; }
       if (state.full) {      // the list in the repository now, not the one the page file was made with
         try { window.STRIP_PRESETS = (await (await fetch("api/presets")).json()).presets; fillPresets(null); } catch (e) { /* keep presets.js */ }
       }

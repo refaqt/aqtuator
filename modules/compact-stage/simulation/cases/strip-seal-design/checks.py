@@ -17,6 +17,8 @@ grid():   the strip model with a finer grid.
 coarse(): the coarse grid of the rough search of the optimiser against the full grid.
 edge():   the stress at the sharp ends of the roller sleeves: does it keep rising with a
           finer grid (made by the model) or not (real)? And with round ends.
+server(): the page server (app.py) takes its port alone, and its ping says that it runs the
+          code on disk (mistake 2026-12-15_old-local-server-answered-the-page).
 """
 import sys
 from pathlib import Path
@@ -128,6 +130,31 @@ def hold():
                     f"The page gets the hold data: {'yes' if page_ok else 'NO'}."}
 
 
+def server():
+    """A second page server on the same port must not start, and the ping of the first one
+    gives the fingerprint of the code on disk and stale false (under a second)."""
+    import threading
+    import app
+    first = app.Server(("127.0.0.1", 0), app.Handler)
+    port = first.server_address[1]
+    threading.Thread(target=first.serve_forever, daemon=True).start()
+    try:
+        try:
+            app.Server(("127.0.0.1", port), app.Handler).server_close()
+            second = True
+        except OSError:
+            second = False
+        p = app.ping(port) or {}
+    finally:
+        first.shutdown()
+        first.server_close()
+    ok = not second and p.get("code") == app.CODE and p.get("stale") is False
+    return {"ok": bool(ok),
+            "line": f"Page server: a second server on the same port {'STARTED' if second else 'did not start'}; "
+                    f"the ping {'gives' if p.get('code') == app.CODE else 'DOES NOT GIVE'} the code on disk "
+                    f"(stale: {p.get('stale')})."}
+
+
 COARSE_KEYS = ("gap_bottom", "fatigue_use", "yield_use", "bearing_load", "roller1_force", "roller2_force")
 
 
@@ -158,7 +185,7 @@ def grid(h_fine=1.5):
 
 def run_all(slow=False, log=print, edge_study=False):
     out = {}
-    for name, fn in (("paper", paper), ("hold", hold), ("hertz", hertz)) + ((("grid", grid), ("coarse", coarse)) if slow else ()) + \
+    for name, fn in (("server", server), ("paper", paper), ("hold", hold), ("hertz", hertz)) + ((("grid", grid), ("coarse", coarse)) if slow else ()) + \
             ((("edge", lambda: edge(WORK.parent)),) if edge_study else ()):
         try:
             out[name] = fn()
