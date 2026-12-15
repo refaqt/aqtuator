@@ -31,6 +31,7 @@ that misses by the largest share of its own limit at the best design. It also gi
 limit, the closest any run of the search came to it, so a limit that no design in the range
 can meet shows up as well.
 """
+import math
 import time
 
 import design
@@ -55,8 +56,10 @@ def cost(p, m):
         "yield": max(0.0, m["yield_use"] - 1.0),
         "bearing": max(0.0, m["bearing_load"] / design.BEARING_C0R - 1.0),
         # in front of the carriage: the pull the magnets must give over what they give (edge
-        # held), or the lift of the edge (not held)
-        "magnet": max(0.0, m["magnet_use"] - 1.0) if m.get("edge_hold") else
+        # held), on a log scale, or the lift of the edge (not held). Linear, a miss of 5 times
+        # weighed as much as 5 mm of room, and the search laid the strip on carriage-bottom to
+        # lower it (rollers 2 without load, log 2026-12-15_strip-seal-magnet-limits)
+        "magnet": math.log(max(1.0, m["magnet_use"])) if m.get("edge_hold") else
         max(0.0, m["edge_lift"] - design.EDGE_LIFT_MAX) / design.EDGE_LIFT_MAX,
         # under the carriage: the strip edge must not touch the base
         "edge_inside": max(0.0, -m["edge_gap_inside"]) / EDGE_CONTACT,
@@ -70,7 +73,7 @@ def cost(p, m):
 LIMIT_LABELS = {"gap_top": "room to carriage-top", "gap_bottom": "room to carriage-bottom",
                 "fatigue": "fatigue with a margin of 1.1", "yield": "stress / yield strength",
                 "bearing": "load per roller bearing",
-                "magnet": "magnet pull in front of the carriage", "edge_inside": "strip edge clear of the base under the carriage"}
+                "magnet": "magnet pull in front of the carriage (miss: ln of needed / given)", "edge_inside": "strip edge clear of the base under the carriage (miss: contact depth / 0.01 mm)"}
 
 
 def share(p, key, v):
