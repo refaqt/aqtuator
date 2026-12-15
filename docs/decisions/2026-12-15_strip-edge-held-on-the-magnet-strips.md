@@ -1,7 +1,7 @@
 # The seal strip model holds the strip edge on the magnet strips, up to the front of rollers 1
 
 - **Date:** 2026-12-15
-- **Status:** Accepted
+- **Status:** Changed by [the next decision of the same day](2026-12-15_magnet-contact-only-outside-the-carriage.md): the hold ends at the carriage end face, and the magnet pull is a limit
 
 ## Context
 

@@ -22,6 +22,9 @@ It answers these questions for a strip thickness, a pull and a place of the roll
   and says so; the PC page runs it for your inputs.
 - **Forces.** A side drawing shows the rollers, carriage-top, carriage-bottom and the strip, with
   an arrow and a size for the force on each roller.
+- **Magnets.** In front of the carriage the magnet strips must hold the strip edge with no more
+  pull than they give. Under the carriage the strip edge must not touch them (since 2026-12-15,
+  see below).
 
 The default design is the current CAD design, but with a 0.25 mm strip (the CAD has 0.15 mm) and
 a third roller in the middle at rollers 1 and 4 (on by default since 2026-12-15).
@@ -104,13 +107,15 @@ python modules/compact-stage/simulation/cases/strip-seal-design/run.py --optimiz
 ```
 
 - `--set key=value` sets a design input. The keys, units and limits are in `params.json`.
-- `--optimize` searches the pull and the place of rollers 2 and 3 (`pull`, `r2_dx`, `r2_dz`).
+- `--optimize` searches the pull, the place of rollers 2 and 3 and, since 2026-12-15, the height
+  of rollers 1 and 4 (`pull`, `r2_dx`, `r2_dz`, `r1_bottom`; the height from 0 to 0.5 mm above
+  the base top).
   It first searches with the 3D model on a coarse grid (seconds per run), then refines with the
   full model around the best design. Every number in the result is from the full model.
   `--no-rough` uses the full model for every run, as before 2026-12-15.
   By default the pull goes from 80 to 470 N. `--range pull=-100,150` sets the search range around
-  the current design. The search does not
-  check the CAD geometry.
+  the current design. The limits of the search are the room to both carriage halves, yield,
+  fatigue, the bearing load and the two magnet limits. The search does not check the CAD geometry.
 - `design.json` lists each input with its CAD parameter (or the CAD feature to move), the CAD
   value now, the design value and `change: true` or `false`. Copy the changed values into
   `modules/compact-stage/cad/params/default.csv`, run the parameter sync in FreeCAD, and check
@@ -141,6 +146,27 @@ With the old carriage: `middle-roller-t0.25/`, `middle-roller-t0.20/` (pull from
 limit of the strip passes except the room to carriage-top
 ([log of 2026-12-13](../../../../../docs/log/2026-12-13_middle-roller-strip-optimization-t0.15.md)).
 
+### A third roller in the middle at rollers 2 and 3
+
+The input `r2_middle` (rollers group, off by default, since 2026-12-15) adds a third sleeve on
+the line of rollers 2 and 3, centred on the width, the same as `r1_middle` does at rollers 1 and
+4. It rises into place with rollers 2. Carriage-bottom gets a pocket for it, with the same margin
+of 3.8 mm on each side, and as long as the edge pockets of rollers 2. The results give the force
+on the whole sleeve (`roller2m_force`).
+
+**It touches the strip.** Without it, the strip middle sags between the two edge sleeves of
+rollers 2: 0.38 mm below the roller line on the coarse grid (the paper test shows the same).
+The middle sleeve takes about 42 N and lifts the middle back to the roller line (0.007 mm below
+it). See the log of 2026-12-15 on the magnet limits for the full-grid numbers.
+
+**Not checked:** the room for the pocket, the axle and its screws in carriage-bottom (the cooling
+pocket and the linear motor sit below). The simplified model of the web page has no middle
+roller at rollers 2 and 3: use the page on the PC.
+
+```bash
+python modules/compact-stage/simulation/cases/strip-seal-design/run.py --optimize --set r2_middle=true --set gap_min=0.1 --range pull=-220,200
+```
+
 ## The models
 
 | File | What it does |
@@ -165,30 +191,41 @@ patches. It also served as the reference for the new strip model.
 
 ## The strip edge on the magnet strips
 
-Since 2026-12-15 the model holds the strip edge on the magnet strips of the base, up and down,
-from the end clamp to the front of the sleeves of rollers 1
-([decision](../../../../../docs/decisions/2026-12-15_strip-edge-held-on-the-magnet-strips.md)).
-Before, the base only stopped the edge from going down, and an estimated magnet pull
-(0.005 MPa, not confirmed) held it. With that estimate the edge lifted about 0.15 mm in front of
-the carriage.
+Since 2026-12-15 the magnet strips hold the strip edge **only in front of the carriage**, and
+the magnet pull is a limit of the design
+([decision](../../../../../docs/decisions/2026-12-15_magnet-contact-only-outside-the-carriage.md)).
 
-- The page gives **the pull the magnets must give** for this hold, in N per mm of strip length,
-  at the worst place. It is information, not a pass or fail: no data sheet of the magnet strip
-  is in the repository.
-- The hold stops at the front of rollers 1 and not at their axis. Behind that line the strip
-  edge rises towards rollers 2. A hold up to the axis carried the load of rollers 1 (about
-  68 N per mm at its last grid line), which no magnet strip does.
+- **The magnet strip.** 1.5 N per cm², 3 mm wide (Niels Bosmans, 2026-12-15), so 0.045 N per mm
+  of strip length for one edge. It is the input **Pull of the magnet strip** (group Magnet
+  strips). No data sheet of the magnet strip is in the repository.
+- **In front of the carriage** the model holds the strip edge on the magnet strips, up and down,
+  from the end clamp to the carriage end face. The page gives **the pull the magnets must give**
+  for this, in N per mm of strip length, at the worst place in front of the carriage. **Limit:**
+  at most what the magnet strip gives.
+- **Under the carriage** the edge is free. The magnets pull it down with 1.5 N per cm² (full pull
+  up to 0.2 mm of lift, none beyond 1 mm: an assumption), and the base stops it from going
+  down. **Limit:** the edge must not touch the base there. The page gives the lowest lift of the
+  edge above the base under the carriage; it must be more than 0. With rollers 1 and 4 on the
+  base top, the edge touches just behind the carriage end face; raising rollers 1 and 4 lifts it
+  clear.
+- From 2026-12-15 (morning) to this change, the hold went on to the front of the sleeves of
+  rollers 1, under the carriage
+  ([older decision](../../../../../docs/decisions/2026-12-15_strip-edge-held-on-the-magnet-strips.md)).
+  Never hold further: behind that line the strip edge rises towards rollers 2, and a hold up to
+  the axis of rollers 1 carried the load of rollers 1 (about 68 N per mm at its last grid line).
 - The input **Strip edge held on the magnet strips** (Model group) switches the hold off. Then
-  the page gives how far the edge lifts.
+  the magnets only pull everywhere, and the limit in front of the carriage is that the edge
+  lifts at most 0.01 mm.
 - The page shows the pull in a tile, in the table of an optimization, and in the chart "Pull
-  the magnets must give to hold the strip edge" along the strip, against the estimate of the
-  magnet strip. The 3D view draws the magnet strips where the edge is held (magenta lines).
+  the magnets must give to hold the strip edge" along the strip, against what the magnet strip
+  gives. The 3D view draws the magnet strips where the edge is held (magenta lines).
 - The 3D view draws the strip from a reference line: the roller line, but never below the base
   top. The height compared with this line is drawn larger. A held edge then lies on the base
   top in the view. Until 2026-12-15 the reference was the roller line only. In front of the
   carriage that line dips up to about 0.6 mm into the open slot, so the held edge was drawn far above
   the base and looked lifted.
-- The simplified model (the web page without the PC) has no edge hold and gives no magnet pull.
+- The simplified model (the web page without the PC) has no edge hold, gives no magnet pull and
+  judges neither magnet limit.
 
 ## One zero for every height
 
@@ -299,7 +336,9 @@ The new input `roller_edge_r` (rollers group) sets the edge radius of the sleeve
 
 **Out of date since 2026-12-14:** the grid of the web page was built with the old carriage faces
 (the slope of carriage-bottom 3 mm higher, no pockets), and since 2026-12-15 also without the
-hold of the strip edge on the magnet strips. Until it is built again, the web page gives results
+hold of the strip edge on the magnet strips. It has no axis for the height of rollers 1 and 4
+and no middle roller at rollers 2 and 3, so the web search keeps the height of rollers 1 and 4
+as it is. Until it is built again, the web page gives results
 for the old carriage and a strip edge that may lift, and says so. Use the page on the PC.
 
 After a change to a model or to the geometry in `case.toml`:
@@ -324,5 +363,6 @@ It runs the sheet model 24 times and the 3D model once for the default design, a
 
 - Strengths and the fatigue limit of the strip: as in the old fatigue tool (Alleima 11R51 data).
   The plastic strain at the tensile strength (1 %) is an assumption.
-- The magnet pull under the strip edges, the felt stiffness, the shape and hardness of the HEMW
-  lip, and the friction values.
+- The magnet pull under the strip edges (1.5 N per cm², given by Niels Bosmans on 2026-12-15;
+  no data sheet), and how it fades when the edge lifts. The felt stiffness, the shape and
+  hardness of the HEMW lip, and the friction values.

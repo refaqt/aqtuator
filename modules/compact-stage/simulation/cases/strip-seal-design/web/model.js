@@ -139,7 +139,7 @@
     field.across = { y: field.y, roller1: acrossAt(field, p.r1_x), roller2: acrossAt(field, 49.0 + p.r2_dx), wiper: acrossAt(field, 2.6) };
     // inputs the grid of runs does not cover: changed by the user, or not as the grid was built
     const ignored = P().params.filter((q) => !d.order.includes(q.key) && !["gap_min", "mesh", "wiper_run", "wiper_press"].concat(BOLT_KEYS).includes(q.key)
-      && p[q.key] !== (q.key in d.defaults ? d.defaults[q.key] : false)).map((q) => q.label);
+      && p[q.key] !== (q.key in d.defaults ? d.defaults[q.key] : q.default !== null && q.default !== undefined ? q.default : false)).map((q) => q.label);
     const res = { inputs: p, strip, field, screw: screw(p),
       model: { name: "simplified", level: "simplified", clamped: cs.clamped, ignored } };
     if (B()) {
@@ -158,10 +158,12 @@
   }
 
   // ---- optimiser: the same pattern search as optimize.py --------------------------------
-  const VARS = ["pull", "r2_dx", "r2_dz"];
-  const STEP0 = { pull: 40, r2_dx: 2, r2_dz: 0.5 }, STEP_MIN = { pull: 2.5, r2_dx: 0.125, r2_dz: 0.03 };
-  const ROUND = { pull: 0, r2_dx: 2, r2_dz: 2 };
-  const DEFAULT_RANGE = { pull: [-190, 200], r2_dx: [-4, 6], r2_dz: [-2, 1] };
+  // r1_bottom: 0 to 0.5 mm (2026-12-15). The grid of runs has no axis for it, so the simplified
+  // model keeps it fixed; the full model on the PC searches it.
+  const VARS = ["pull", "r2_dx", "r2_dz", "r1_bottom"];
+  const STEP0 = { pull: 40, r2_dx: 2, r2_dz: 0.5, r1_bottom: 0.125 }, STEP_MIN = { pull: 2.5, r2_dx: 0.125, r2_dz: 0.03, r1_bottom: 0.02 };
+  const ROUND = { pull: 0, r2_dx: 2, r2_dz: 2, r1_bottom: 2 };
+  const DEFAULT_RANGE = { pull: [-190, 200], r2_dx: [-4, 6], r2_dz: [-2, 1], r1_bottom: [0, 0.5] };
 
   function cost(p, m) {
     const lim = D().limits, viol = {
@@ -181,8 +183,9 @@
     for (const q of P().params) meta[q.key] = q;
     const bounds = {};
     for (const k of VARS) {
-      // the simplified model only knows its grid: stay inside it
-      const ax = k in d.axes ? d.axes[k] : [-Infinity, Infinity];
+      // the simplified model only knows its grid: stay inside it, and keep an input without an axis
+      if (!(k in d.axes)) { bounds[k] = [p0[k], p0[k]]; continue; }
+      const ax = d.axes[k];
       bounds[k] = [Math.max(d.defaults[k] + rg[k][0], meta[k].min, ax[0]), Math.min(d.defaults[k] + rg[k][1], meta[k].max, ax[ax.length - 1])];
     }
     const seen = new Map();
@@ -226,7 +229,7 @@
   function cadDesign(p, res) {
     const d0 = defaults(), now = D().cad_now || {}, rows = [];
     for (const q of P().params) {
-      if (q.group === "model" || q.key === "gap_min") continue;
+      if (q.group === "model" || q.group === "magnet" || q.key === "gap_min") continue;
       const cur = q.key in now ? now[q.key] : d0[q.key];
       rows.push({ input: q.key, label: q.label, unit: q.unit, cad_parameter: q.cad || null, feature: q.feature || null,
         cad_now: cur, design: p[q.key], change: p[q.key] !== cur });
