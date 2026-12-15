@@ -72,8 +72,8 @@ def summary(res, chk, opt, seconds):
           + (f"{m['roller1m_force']:.0f} N (middle roller of rollers 1, 4). " if p.get("r1_middle") else "")
           + f"Per bearing: {m['bearing_load']:.0f} N.",
           (f"- The strip edge is held on the magnet strips from the end clamp to the front of rollers 1. For this the "
-           f"magnets must pull with up to {m['edge_hold_line']:.2f} N per mm of strip length in front of the carriage "
-           f"({-m['edge_hold_at']:.0f} mm in front of the end face), and {m['edge_hold_force']:.0f} N in total for one edge at one "
+           f"magnets must pull with up to {m['edge_hold_line']:.2f} N per mm of strip length in front of the carriage, "
+           f"and {m['edge_hold_force']:.0f} N in total for one edge at one "
            f"carriage end (with the peak near rollers 1). The estimate of the magnet "
            f"strip is {m['magnet_line_estimate']:.3f} N per mm (not confirmed)." if m["edge_hold"] else
            f"- The strip edge is not held: it lifts up to {m['edge_lift']:.2f} mm off the base in front of rollers 1."),

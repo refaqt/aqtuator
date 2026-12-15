@@ -251,7 +251,7 @@ def strip_metrics(p, cfg, r):
     i = int(np.argmax(outside))
     out["edge_hold"] = bool(g.get("edge_hold"))
     out["edge_hold_line"] = float(outside[i])
-    out["edge_hold_at"] = float(xd[i, -1])
+    out["edge_hold_at"] = float(xs[i])                            # place on the flat strip, from the carriage end face
     out["edge_hold_force"] = float(strip3d._trib(xs) @ line)      # N, one edge at one carriage end
     mw = g["magnet_y"][1] - g["magnet_y"][0]
     out["magnet_line_estimate"] = float(g.get("magnet_pull", 0.0) * mw)   # N per mm, not confirmed

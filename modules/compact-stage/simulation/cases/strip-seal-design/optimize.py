@@ -171,10 +171,12 @@ def optimise(inputs=None, ranges=None, evaluator=None, log=None, max_eval=400, p
                     step[k] = max(step[k] / 2, STEP_MIN[k] * 0.999)
                 if all(step[k] <= STEP_MIN[k] for k in VARS):
                     break
-        x = {k: round(x[k], ROUND[k]) for k in VARS}
-        r = f(x)
-        if r[0] > best[0] + 1e-6:              # the rounding made it worse: keep the rounded design, say so
-            say(f"  {stage}: rounding the inputs raised the cost from {best[0]:.3f} to {r[0]:.3f}")
+        xr_ = {k: round(x[k], ROUND[k]) for k in VARS}
+        r = f(xr_)
+        if r[0] > best[0] + 1e-3:              # the rounded design is worse: keep the design as found
+            say(f"  {stage}: rounding the inputs would raise the cost from {best[0]:.3f} to {r[0]:.3f}; kept as found")
+            return x, best, first
+        x = xr_
         return x, r, first
 
     x0 = {k: p0[k] for k in VARS}

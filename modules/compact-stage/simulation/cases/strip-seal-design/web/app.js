@@ -363,7 +363,7 @@
     if (m.stress_sleeve_end != null) tile(fmt(m.stress_sleeve_end, 0) + " / " + fmt(m.stress_elsewhere, 0) + " MPa", "highest stress within 1 mm of a sleeve end / elsewhere");
     tile(fmt(m.fatigue_amp, 0) + " / " + fmt(m.fatigue_limit, 0) + " MPa", "fatigue amplitude / limit");
     tile(fmt(m.end_draw_in, 2) + " mm", "strip end drawn in by the carriage path");
-    if (m.edge_hold) tile(fmt(m.edge_hold_line, 2) + " N per mm", `pull the magnets must give to hold the strip edge, at the worst place in front of the carriage (${fmt(-m.edge_hold_at, 0)} mm in front of the end face)`);
+    if (m.edge_hold) tile(fmt(m.edge_hold_line, 2) + " N per mm", `pull the magnets must give to hold the strip edge, at the worst place in front of the carriage`);
     else if (m.edge_lift != null) tile(fmt(m.edge_lift, 2) + " mm", "strip edge lifts off the base, in front of rollers 1 (edge not held)");
     draw3d(res); drawAcross(res); drawAlong(res); drawSide(res);
     // preload bolt
