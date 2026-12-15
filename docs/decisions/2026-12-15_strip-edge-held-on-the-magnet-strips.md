@@ -35,8 +35,8 @@ the model, and to make sure it is.
 
 - With the hold, the results of the strip change little (coarse grid, default design: fatigue
   value 1.30 against 1.29, force on roller 1 65 N against 63 N).
-- The magnets must give about 1.2 N per mm at the worst place, at the end of the hold, and 0.2 to
-  0.7 N per mm in front of the carriage (coarse grid, default design). The estimate of the magnet
+- In front of the carriage the magnets must give up to 0.94 N per mm of strip length, and 28 N in
+  total for one edge at one carriage end (full grid, default design). The estimate of the magnet
   strip is 0.015 N per mm (0.005 MPa on a 3 mm strip). **So the hold needs far more than the
   estimate.** Either the real magnets are much stronger than the estimate, or the real strip
   edge lifts a little, as the model without the hold says. This must be checked on the real
