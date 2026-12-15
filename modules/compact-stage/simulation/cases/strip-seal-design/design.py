@@ -258,6 +258,13 @@ def strip_metrics(p, cfg, r):
     held = Y >= g["slot_y"] - 1e-9
     front = xs <= g["edge_hold_to"] + 1e-9
     out["edge_lift"] = float(w[np.ix_(front, held)].max())        # mm above the base, in front of rollers 1
+    # for the page: where the hold is (the 3D view draws the magnet strips) and the pull along it
+    hold_page = {"held": out["edge_hold"], "magnet_y": [m - g["y_mid"] for m in g["magnet_y"]],
+                 "x_from": float(xs[0]), "x_to": float(g["edge_hold_to"]),
+                 "estimate_n_per_mm": out["magnet_line_estimate"]}
+    if out["edge_hold"]:
+        keep = xs <= g["edge_hold_to"] + 1e-9
+        hold_page.update(x=np.round(xs[keep], 2).tolist(), n_per_mm=np.round(line[keep], 4).tolist())
     # shape across the width at the rollers and at the wiper
     jr = int(np.argmin(abs(ys - (p["roller_y"] + p["roller_len"] / 2))))
     z1 = _line(xd, ztop, g["roller1_x"])
@@ -308,7 +315,8 @@ def strip_metrics(p, cfg, r):
     mt = mat["measured_t"]
     out["fatigue_extrapolated"] = bool(mt and not (mt[0] <= t <= mt[1]))
     out["radius_min"] = float(1 / max(1e-9, np.abs(r["kxx"]).max()))
-    return out, {"xd": xd, "ztop": ztop, "Y": Y, "z1": z1, "z2": z2, "zw": zw, "top": top, "bot": bot, "vm": vmf}
+    return out, {"xd": xd, "ztop": ztop, "Y": Y, "z1": z1, "z2": z2, "zw": zw, "top": top, "bot": bot, "vm": vmf,
+                 "hold": hold_page}
 
 
 def field_for_page(aux, g, n_x=90, n_y=None):
@@ -328,7 +336,9 @@ def field_for_page(aux, g, n_x=90, n_y=None):
     rnd = lambda a, k=3: np.round(a, k).tolist()
     return {"x": rnd(xl), "y": rnd(yl), "z": rnd(lat(ztop)), "stress": rnd(lat(aux["vm"]), 0),
             "across": {"y": rnd(Y - g["y_mid"]), "roller1": rnd(aux["z1"]), "roller2": rnd(aux["z2"]),
-                       "wiper": rnd(aux["zw"])}}
+                       "wiper": rnd(aux["zw"])},
+            # the strip edge on the magnet strips: where it is held, and the pull per mm along it
+            "hold": aux.get("hold")}
 
 
 _LAST = {}          # the last solved strip per kind of grid, for a warm start

@@ -115,13 +115,17 @@ def hold():
     m, ac = a["strip"], a["field"]["across"]
     g = design.load_case()["settings"]["geometry"]
     low = g["base_top_z"] - min(z for y, z in zip(ac["y"], ac["wiper"]) if y <= g["slot_y"] - g["y_mid"])
-    ok = m["edge_lift"] < 0.01 and b["edge_lift"] > 0.05 and abs(low - m["wiper_line_low"]) < 0.02
+    # the page gets where the edge is held and the pull along it (the 3D view and the chart)
+    fh = a["field"].get("hold") or {}
+    page_ok = bool(fh.get("held") and fh.get("x") and len(fh["x"]) == len(fh.get("n_per_mm", [])))
+    ok = m["edge_lift"] < 0.01 and b["edge_lift"] > 0.05 and abs(low - m["wiper_line_low"]) < 0.02 and page_ok
     return {"edge_lift_held_mm": m["edge_lift"], "edge_lift_free_mm": b["edge_lift"], "edge_hold_line_n_mm": m["edge_hold_line"],
             "wiper_low_figure_mm": low, "wiper_low_number_mm": m["wiper_line_low"], "ok": bool(ok),
             "line": f"Strip edge in front of rollers 1 (coarse grid): held, it lifts {m['edge_lift']:.3f} mm and the magnets must pull "
                     f"up to {m['edge_hold_line']:.2f} N per mm in front of the carriage; not held, it lifts {b['edge_lift']:.2f} mm. Lowest point under the wiper: "
                     f"{low:.3f} mm in the figure across the width, {m['wiper_line_low']:.3f} mm as key number: "
-                    f"{'agrees' if ok else 'DOES NOT AGREE'}."}
+                    f"{'agrees' if ok else 'DOES NOT AGREE'}. "
+                    f"The page gets the hold data: {'yes' if page_ok else 'NO'}."}
 
 
 COARSE_KEYS = ("gap_bottom", "fatigue_use", "yield_use", "bearing_load", "roller1_force", "roller2_force")

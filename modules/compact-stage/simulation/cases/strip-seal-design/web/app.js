@@ -181,6 +181,25 @@
     ], { xlabel: "along the travel, from the carriage end face (mm)", ylabel: "strip top above the base top (mm)", label: "Strip height along the travel" });
   }
 
+  // the pull the magnets must give along the strip edge (full model with the edge hold)
+  function drawHold(res) {
+    const hd = res.field.hold, m = res.strip, ok = !!(hd && hd.held && hd.x);
+    $("hold-box").hidden = !ok;
+    if (!ok) return;
+    const pts = hd.x.map((x, i) => [x, hd.n_per_mm[i]]);
+    const x0 = hd.x[0], x1 = hd.x[hd.x.length - 1];
+    chart($("chart-hold"), [
+      { name: "pull needed to hold the edge, one edge", colour: COL[0], pts },
+      { name: `estimate of the magnet strip, ${fmt(hd.estimate_n_per_mm, 3)} N per mm (not confirmed)`, colour: COL[1], pts: [[x0, hd.estimate_n_per_mm], [x1, hd.estimate_n_per_mm]], dash: "7 4" },
+    ], { xlabel: "along the travel, from the carriage end face (mm; negative: in front of the carriage)", ylabel: "pull per mm of strip (N/mm)",
+      label: "Pull the magnets must give to hold the strip edge, along the strip", ymin: 0, bands: [[0, x1]] });
+    $("hold-note").textContent = `From the end clamp to the front of rollers 1. Highest value in front of the carriage: ${fmt(m.edge_hold_line, 2)} N per mm, ` +
+      (Math.abs(m.edge_hold_at) < 0.5 ? "at the carriage end face" : `${fmt(-m.edge_hold_at, 0)} mm in front of the carriage end face`) + `. In total ${fmt(m.edge_hold_force, 0)} N for one edge at one carriage end. ` +
+      (hd.estimate_n_per_mm > 0 ? `That is ${fmt(m.edge_hold_line / hd.estimate_n_per_mm, 0)} times the estimate of the magnet strip at the worst place. ` : "") +
+      "Grey band: under the carriage, up to the front of rollers 1. The peak at the end of the hold, next to rollers 1, depends on the grid size; it counts in the total only. " +
+      "The magnet strip estimate is not confirmed: compare it with the data sheet or a pull test.";
+  }
+
   const kOf = () => Math.max(1, Math.round(Math.pow(200, +$("v-k").value / 100)));
   function draw3d(res) {
     const k = kOf();
@@ -188,14 +207,18 @@
     let colour = $("v-colour").value;
     const wv = res.wiper && res.wiper.view;
     const notes = [];
-    if (colour === "stress" && !res.field.stress) { colour = "rel"; notes.push("The simplified model has no stress field: the colour shows the height compared with the roller line."); }
-    if (colour === "wiper" && !wv) { colour = "rel"; notes.push("The push-down by the wiper needs the full model: the colour shows the height compared with the roller line."); }
+    if (colour === "stress" && !res.field.stress) { colour = "rel"; notes.push("The simplified model has no stress field: the colour shows the height compared with the reference line."); }
+    if (colour === "wiper" && !wv) { colour = "rel"; notes.push("The push-down by the wiper needs the full model: the colour shows the height compared with the reference line."); }
     const info = View3D.draw($("viewer"), res.field, res.inputs, { k, colour, rollers: $("v-rollers").checked, wiper: wv }, res.strip);
     // the size of the relative height, so the reader knows what is enlarged
-    const yc = res.inputs.roller_y + res.inputs.roller_len / 2, ref = View3D.refLine(res.field, yc);
+    const ref = View3D.reference(res.field, res.inputs);
     let rmin = Infinity, rmax = -Infinity;
     res.field.z.forEach((row, i) => row.forEach((z) => { rmin = Math.min(rmin, z - ref[i]); rmax = Math.max(rmax, z - ref[i]); }));
-    notes.unshift(`Height compared with the roller line: from ${fmt(rmin, 2)} to ${fmt(rmax, 2)} mm.`);
+    notes.unshift(`Height compared with the reference line: from ${fmt(rmin, 2)} to ${fmt(rmax, 2)} mm.`);
+    const hd = res.field.hold;
+    if (hd && hd.held) notes.push(`Magenta: the magnet strips where the model holds the strip edge, from the end clamp (${fmt(-hd.x_from, 0)} mm in front of the carriage; the view starts at 40 mm) to the front of rollers 1. The held edge lies on them.`);
+    else if (hd) notes.push("The strip edge is not held on the magnet strips in this run (switched off under Model).");
+    else notes.push("This view is from the simplified model, which has no edge hold: the strip edge may lift off the magnet strips here. Press Calculate on the PC for the full model.");
     $("v-note").textContent = notes.join(" ");
     if (!info) return;
     View3D.legend($("v-legend"));
@@ -346,6 +369,8 @@
         (m.magnet_line_estimate > 0 ? `, so the hold needs ${fmt(m.edge_hold_line / m.magnet_line_estimate, 0)} times the estimate.` : ".") +
         " Switch the hold off under Model to see how far the edge lifts without it.";
     } else if (full && m.edge_lift != null) note += ` The strip edge is not held: it lifts up to ${fmt(m.edge_lift, 2)} mm off the base in front of rollers 1.`;
+    else if (!full && res.inputs.edge_hold) note += " The simplified model has no edge hold: it does not hold the strip edge on the magnet strips and does not give the pull the magnets must give. The full model does (Calculate on the PC).";
+    if (res.optimised) note = "Optimised design (the inputs on the left are still the start design; press \"Use the optimised design\" to load them). " + note;
     $("model-note").textContent = note;
     // tiles
     const T = $("tiles"); T.textContent = "";
@@ -363,9 +388,12 @@
     if (m.stress_sleeve_end != null) tile(fmt(m.stress_sleeve_end, 0) + " / " + fmt(m.stress_elsewhere, 0) + " MPa", "highest stress within 1 mm of a sleeve end / elsewhere");
     tile(fmt(m.fatigue_amp, 0) + " / " + fmt(m.fatigue_limit, 0) + " MPa", "fatigue amplitude / limit");
     tile(fmt(m.end_draw_in, 2) + " mm", "strip end drawn in by the carriage path");
-    if (m.edge_hold) tile(fmt(m.edge_hold_line, 2) + " N per mm", `pull the magnets must give to hold the strip edge, at the worst place in front of the carriage`);
-    else if (m.edge_lift != null) tile(fmt(m.edge_lift, 2) + " mm", "strip edge lifts off the base, in front of rollers 1 (edge not held)");
-    draw3d(res); drawAcross(res); drawAlong(res); drawSide(res);
+    if (m.edge_hold) {
+      tile(fmt(m.edge_hold_line, 2) + " N per mm", `pull the magnets must give to hold the strip edge, at the worst place in front of the carriage (estimate of the magnet strip: ${fmt(m.magnet_line_estimate, 3)} N per mm, not confirmed)`);
+      tile(fmt(m.edge_hold_force, 0) + " N", "pull the magnets must give in total, one strip edge at one carriage end");
+    } else if (m.edge_lift != null) tile(fmt(m.edge_lift, 2) + " mm", "strip edge lifts off the base, in front of rollers 1 (edge not held)");
+    else if (res.inputs.edge_hold) tile("full model only", "pull the magnets must give to hold the strip edge");
+    draw3d(res); drawHold(res); drawAcross(res); drawAlong(res); drawSide(res);
     // preload bolt
     const S = $("screw"); S.textContent = "";
     const s = res.screw && !res.screw.error ? res.screw : null, s3 = res.screw3d && !res.screw3d.error ? res.screw3d : null;
@@ -395,6 +423,7 @@
       S.appendChild(el("p", { class: "note" }, "The strip slopes about 20° where it meets the head, so the upright head pushes on its lower corner and lifts the slot edge. Inside the counterbore round the bolt the strip has no support from below (brown lines in the view)."
         + (s3.cbore_r ? ` The counterbore edge is ${fmt(s3.cbore_r, 2)} mm from the screw axis.` : "")));
     } else if (res.screw3d && res.screw3d.error) S.appendChild(el("p", { class: "unk" }, "The 3D model of the bolt slot was not calculated: " + res.screw3d.error));
+    else if (full && res.optimised) S.appendChild(el("p", { class: "note" }, "The optimization runs the strip only. Press \"Use the optimised design\" to calculate the preload bolt and the wiper of this design."));
     else if (full) S.appendChild(el("p", { class: "unk" }, "The 3D model of the bolt slot was not calculated (Gmsh or CalculiX missing?)."));
     else S.appendChild(el("p", { class: "note" }, "The 3D model of the bolt slot needs the full model on a PC (start-strip-seal-design.bat)."));
     if (s) {
@@ -517,7 +546,12 @@
     row("Room to carriage-bottom (mm)", fmt(s0.gap_bottom, 3), fmt(s1.gap_bottom, 3));
     row("Fatigue amplitude / limit", fmt(s0.fatigue_use, 2), fmt(s1.fatigue_use, 2));
     row("Strip presses on the carriage (N)", fmt(s0.carriage_top_force + s0.carriage_bottom_force, 0), fmt(s1.carriage_top_force + s1.carriage_bottom_force, 0));
+    if (s1.edge_hold) {
+      row("Pull the magnets must give, worst place in front of the carriage (N per mm)", fmt(s0.edge_hold_line, 2), fmt(s1.edge_hold_line, 2));
+      row("Pull the magnets must give, one edge at one carriage end (N)", fmt(s0.edge_hold_force, 0), fmt(s1.edge_hold_force, 0));
+    } else if (s1.edge_lift != null) row("Strip edge lifts off the base, in front of rollers 1 (mm)", fmt(s0.edge_lift, 2), fmt(s1.edge_lift, 2));
     t.appendChild(b); box.appendChild(t);
+    if (s1.edge_hold) box.appendChild(el("p", { class: "note" }, `The search does not limit the magnet pull. The estimate of the magnet strip is ${fmt(s1.magnet_line_estimate, 3)} N per mm (not confirmed).`));
     box.appendChild(el("p", { class: "note" }, (o.evaluations_full != null && o.evaluations_full < o.evaluations
       ? `${o.evaluations} designs tried: ${o.evaluations - o.evaluations_full} in the rough search (coarse grid), ${o.evaluations_full} with the full model. Every number in the table is from the full model.`
       : `${o.evaluations} designs tried with the ${level} model.`) + ` Bounds: pull ${o.bounds.pull.join(" to ")} N, along ${o.bounds.r2_dx.join(" to ")} mm, up ${o.bounds.r2_dz.join(" to ")} mm. The CAD geometry was not checked.`));
@@ -529,6 +563,14 @@
     const use = el("button", { type: "button", class: "primary" }, "Use the optimised design");
     use.addEventListener("click", () => { writeInputs(o.inputs); onChange(); if (state.full) runFull("evaluate"); });
     box.appendChild(use);
+    // the results, the 3D view and the magnet pull of the optimised design (full model): before,
+    // they stayed as they were before the search
+    if (o.result) {
+      o.result.optimised = true;
+      state.design = o.result.design;
+      show(o.result);
+      box.appendChild(el("p", { class: "note" }, "The results, the 3D view and the charts on this page now show the optimised design (full model, strip only)."));
+    }
   }
 
   // ---- how the optimization is going ----------------------------------------------------------

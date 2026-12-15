@@ -143,18 +143,23 @@ pre.log { max-height: 140px; overflow: auto; background: var(--bg); border: 1px 
       <h2 id="h-3d">3D bending of the strip</h2>
       <div class="viewbar">
         <label>Colour <select id="v-colour">
-          <option value="rel" selected>height compared with the roller line</option>
+          <option value="rel" selected>height compared with the reference line</option>
           <option value="height">height above the base top</option>
           <option value="stress">highest stress (full model only)</option>
           <option value="wiper">push-down by the wiper (full model only)</option></select></label>
-        <label for="v-k">Height compared with the roller line drawn</label>
+        <label for="v-k">Height compared with the reference line drawn</label>
         <input type="range" id="v-k" min="0" max="100" value="65" aria-describedby="v-kout"><output id="v-kout" for="v-k"></output>
         <label><input type="checkbox" id="v-rollers" checked> Show the rollers</label>
         <span class="legend"><span id="v-lo"></span><canvas id="v-legend" width="160" height="12" aria-hidden="true"></canvas><span id="v-hi"></span></span>
       </div>
       <div id="viewer"></div>
-      <p class="note">One carriage, the whole strip width. Black lines: the roller line, along the travel through the middle of the roller sleeves on each side. The roller line, the rollers and the carriage are at true scale; only the height of the strip compared with the roller line is drawn larger. Red dots: the place of the highest stress (full model). Dark rollers: 1 and 4 (in carriage-top, they press down). Brown rollers: 2 and 3 (in carriage-bottom, they lift). Drag to turn, scroll to zoom.</p>
+      <p class="note">One carriage, the whole strip width. Reference line: the roller line (along the travel through the middle of the roller sleeves), but never below the base top. The reference line, the rollers and the base top are at true scale; only the height of the strip compared with the reference line is drawn larger. So a strip edge that lies on the magnet strips is drawn on the base top, and the dip of the strip into the open slot is drawn larger. Black lines: the strip on the roller line, on each side. Magenta lines: the magnet strips where the model holds the strip edge (full model). Red dots: the place of the highest stress (full model). Dark rollers: 1 and 4 (in carriage-top, they press down). Brown rollers: 2 and 3 (in carriage-bottom, they lift). Drag to turn, scroll to zoom.</p>
       <p id="v-note" class="note"></p>
+    </section>
+    <section id="hold-box" aria-labelledby="h-hold" hidden>
+      <h2 id="h-hold">Pull the magnets must give to hold the strip edge</h2>
+      <div id="chart-hold" style="max-width: 760px"></div>
+      <p id="hold-note" class="note"></p>
     </section>
     <div class="two">
       <section aria-labelledby="h-across">

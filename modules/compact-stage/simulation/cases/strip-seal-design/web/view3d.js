@@ -8,9 +8,13 @@
 // View3D input: the result field of the model (a quarter of the strip: x from in front of
 // the carriage to its middle, y from the middle of the stage to the strip edge, z of the top
 // face). The view mirrors it to the whole strip under one carriage and draws the eight roller
-// sleeves. The reference line runs along the travel through the middle of the roller sleeves.
+// sleeves. The reference line runs along the travel through the middle of the roller sleeves,
+// but never below the base top: in front of the carriage the strip on the roller line dips
+// into the open slot, and a reference that dipped with it drew the strip edge, which lies on
+// the magnet strips, far above the base (screenshot of Niels Bosmans, 2026-12-15).
 // The strip is drawn as: the height of the reference line at true scale, plus the height
-// relative to the reference line made k times larger. The rollers are at true scale.
+// relative to the reference line made k times larger. The rollers and the base top are at
+// true scale. Where the model holds the strip edge on the magnet strips, the view draws them.
 "use strict";
 
 const Viewer = (() => {
@@ -95,6 +99,8 @@ const View3D = (() => {
     const s = Math.min(1, Math.max(0, (yc - f.y[j]) / (f.y[j + 1] - f.y[j])));
     return f.z.map((row) => row[j] * (1 - s) + row[j + 1] * s);
   }
+  // the reference line of the view: the roller line, but never below the base top
+  const reference = (f, inputs) => refLine(f, inputs.roller_y + inputs.roller_len / 2).map((z) => Math.max(z, Z0));
 
   // value of a field on another lattice (x along, y across), 0 outside
   function sample(src, x, y) {
@@ -125,7 +131,7 @@ const View3D = (() => {
     const g = three.group, k = opts.k;
     Viewer.clear(g);
     const yc = inputs.roller_y + inputs.roller_len / 2;
-    const ref = refLine(field, yc);
+    const ref = reference(field, inputs), roll = refLine(field, yc);
     const rel = field.z.map((row, i) => row.map((z) => z - ref[i]));
     let wip = null;
     if (opts.colour === "wiper" && opts.wiper) wip = field.x.map((x) => field.y.map((y) => sample(opts.wiper, x, y)));
@@ -148,11 +154,26 @@ const View3D = (() => {
       idx.push(a, b, a + 1, b, b + 1, a + 1);
     }
     for (const o of Viewer.surface(pos, col, idx, 0.06)) g.add(o);
-    // the reference line (both sides), a little above the strip so it stays visible
+    // the roller line (both sides), on the strip as drawn, a little above it so it stays visible
     const lineMat = new THREE.LineBasicMaterial({ color: 0x111111 });
+    const wr = whole(field, { r: field.z.map((row, i) => row.map(() => roll[i])) }).r;
     for (const s of [-1, 1]) {
-      const pts = w.xs.map((x, i) => new THREE.Vector3(x, s * yc, w.ref[i][0] - Z0 + 0.15));
+      const pts = w.xs.map((x, i) => new THREE.Vector3(x, s * yc, w.ref[i][0] - Z0 + k * (wr[i][0] - w.ref[i][0]) + 0.15));
       g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat));
+    }
+    // the magnet strips where the model holds the strip edge: from the end clamp (the view
+    // starts 40 mm in front of the carriage) to the front of rollers 1, at both carriage ends.
+    // Drawn through the strip (no depth test): the held edge lies on them.
+    const hd = field.hold;
+    if (hd && hd.held) {
+      const magMat = new THREE.LineBasicMaterial({ color: 0xd61f9e, depthTest: false, transparent: true });
+      const x0 = w.xs[0], x1 = hd.x_to, [y0, y1] = hd.magnet_y;
+      for (const [a, b] of [[x0, x1], [2 * xMid - x1, 2 * xMid - x0]]) for (const s of [-1, 1]) {
+        const pts = [[a, y0], [b, y0], [b, y1], [a, y1], [a, y0]].map(([x, y]) => new THREE.Vector3(x, s * y, 0.05));
+        const o = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), magMat);
+        o.renderOrder = 10;
+        g.add(o);
+      }
     }
     if (opts.rollers) {
       const r = inputs.roller_d / 2, len = inputs.roller_len;
@@ -184,7 +205,7 @@ const View3D = (() => {
     return { lo, hi, colour: pick ? opts.colour : "rel" };
   }
 
-  return { draw, legend: Viewer.legend, ramp: Viewer.ramp, refLine, redraw: () => last && draw(...last) };
+  return { draw, legend: Viewer.legend, ramp: Viewer.ramp, refLine, reference, redraw: () => last && draw(...last) };
 })();
 
 // The strip end at the preload screw: the outer faces of the 3D model near the hole (half
