@@ -1,6 +1,6 @@
 # Seal strip design: result
 
-Design: strip 0.25 mm (301), pull 470 N, rollers 2/3 moved +5.88 mm along the travel and -1.00 mm in height, rollers 1/4 0.47 mm above the base top. Rollers 1 and 4 have a third roller in the middle of the width. Rollers 2 and 3 have a third roller in the middle of the width. Room wanted to the carriage: 0.1 mm. This is the result of the optimization.
+Design: strip 0.25 mm (301), pull 470 N, rollers 2/3 moved +6.00 mm along the travel and -0.88 mm in height, rollers 1/4 0.47 mm above the base top. Rollers 1 and 4 have a third roller in the middle of the width. Rollers 2 and 3 have a third roller in the middle of the width. Room wanted to the carriage: 0.1 mm. This is the result of the optimization.
 
 ## Limits
 
@@ -28,7 +28,7 @@ Design: strip 0.25 mm (301), pull 470 N, rollers 2/3 moved +5.88 mm along the tr
 
 ## Optimization
 
-- 76 model runs, 19 of them with the full model (the others: the rough search on a coarse grid). Search range: pull 50 to 470 N, rollers 2/3 along the travel -4.0 to +6.0 mm, in height -2.0 to +1.0 mm, rollers 1/4 0.00 to 0.50 mm above the base top.
+- 92 model runs, 18 of them with the full model (the others: the rough search on a coarse grid). Search range: pull 50 to 470 N, rollers 2/3 along the travel -4.0 to +6.0 mm, in height -2.0 to +1.0 mm, rollers 1/4 0.00 to 0.50 mm above the base top.
 - The CAD geometry is not checked: check pockets and walls after the change.
 - Limits still not met: gap_top, gap_bottom, magnet.
 
@@ -38,13 +38,13 @@ Miss at the best design: how far it misses the limit (mm for the room, a ratio f
 
 | Limit | Miss at the best design | Share of the limit | Closest in the search | Runs that fail it |
 | --- | --- | --- | --- | --- |
-| magnet pull in front of the carriage | 5.101 | 510% | 5.101 | 19 of 19 |
-| room to carriage-bottom | 0.122 | 122% | 0.000 | 18 of 19 |
-| room to carriage-top | 0.105 | 105% | 0.100 | 19 of 19 |
-| fatigue with a margin of 1.1 | 0.000 | 0% | 0.000 | 1 of 19 |
-| stress / yield strength | 0.000 | 0% | 0.000 | 0 of 19 |
-| load per roller bearing | 0.000 | 0% | 0.000 | 0 of 19 |
-| strip edge clear of the base under the carriage | 0.000 | 0% | 0.000 | 1 of 19 |
+| magnet pull in front of the carriage (miss: ln of needed / given) | 1.808 | 181% | 1.808 | 18 of 18 |
+| room to carriage-bottom | 0.122 | 122% | 0.000 | 17 of 18 |
+| room to carriage-top | 0.105 | 105% | 0.100 | 18 of 18 |
+| fatigue with a margin of 1.1 | 0.000 | 0% | 0.000 | 1 of 18 |
+| stress / yield strength | 0.000 | 0% | 0.000 | 0 of 18 |
+| load per roller bearing | 0.000 | 0% | 0.000 | 0 of 18 |
+| strip edge clear of the base under the carriage (miss: contact depth / 0.01 mm) | 0.000 | 0% | 0.000 | 1 of 18 |
 
 Blocking most: **magnet pull in front of the carriage**, and no design in the search range meets it.
 
@@ -60,4 +60,4 @@ Blocking most: **magnet pull in front of the carriage**, and no design in the se
 - The round edge at the ends of the roller sleeves (input roller_edge_r): the CAD sleeve is a plain cut tube. See the edge study in the README for how much it matters.
 - Preload bolt: the head size and offset (NBK SLEC-M4-B, 7 mm, 0.4 mm) and the slot come from the CAD parameters; the cavity edge from the CAD log of 2026-11-24. The head is rigid and the slot side slides on it without friction.
 
-Run time 682 s. Model: strip3d 1.5, grid [84, 67]; Gmsh 4.15.2, CalculiX 2.24.
+Run time 656 s. Model: strip3d 1.5, grid [84, 67]; Gmsh 4.15.2, CalculiX 2.24.

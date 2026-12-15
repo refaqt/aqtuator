@@ -280,3 +280,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-14 | [Drive electronics: where to buy the cabinet parts](2026-12-14_drive-electronics-supplier-check.md) | engineering, hardware | 0 |
 | 2026-12-15 | [Seal strip tool: presets, the strip edge held on the magnets, and a faster optimization](2026-12-15_strip-seal-tool-presets-edge-hold-faster-search.md) | engineering, simulation, software | 0 |
 | 2026-12-15 | [Seal strip tool: the page shows the edge hold and the magnet pull after an optimization](2026-12-15_strip-seal-page-shows-the-edge-hold.md) | engineering, simulation, software | 2 |
+| 2026-12-15 | [Seal strip tool: a middle roller at rollers 2 and 3 touches the strip; with 1.5 N/cm² no design holds the strip edge on the magnets](2026-12-15_strip-seal-magnet-limits.md) | engineering, simulation, software | 0 |

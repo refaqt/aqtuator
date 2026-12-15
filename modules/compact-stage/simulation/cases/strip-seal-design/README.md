@@ -155,9 +155,10 @@ of 3.8 mm on each side, and as long as the edge pockets of rollers 2. The result
 on the whole sleeve (`roller2m_force`).
 
 **It touches the strip.** Without it, the strip middle sags between the two edge sleeves of
-rollers 2: 0.38 mm below the roller line on the coarse grid (the paper test shows the same).
-The middle sleeve takes about 42 N and lifts the middle back to the roller line (0.007 mm below
-it). See the log of 2026-12-15 on the magnet limits for the full-grid numbers.
+rollers 2: 0.35 mm below the roller line (full grid, default design; the paper test shows the
+same). The middle sleeve takes 54 N and lifts the middle back to the roller line (0.005 mm below
+it). The edge sleeves of rollers 2 then carry 49 N instead of 79 N
+([log](../../../../../docs/log/2026-12-15_strip-seal-magnet-limits.md)).
 
 **Not checked:** the room for the pocket, the axle and its screws in carriage-bottom (the cooling
 pocket and the linear motor sit below). The simplified model of the web page has no middle
@@ -195,6 +196,10 @@ Since 2026-12-15 the magnet strips hold the strip edge **only in front of the ca
 the magnet pull is a limit of the design
 ([decision](../../../../../docs/decisions/2026-12-15_magnet-contact-only-outside-the-carriage.md)).
 
+- **Result (2026-12-15):** with 1.5 N per cm² no design in the search range meets the magnet
+  limit; the best needs about 6 times the pull of the magnet strip
+  ([log](../../../../../docs/log/2026-12-15_strip-seal-magnet-limits.md)). The number depends
+  on the grid by up to a factor of about 2: the grid near the carriage end face is still coarse.
 - **The magnet strip.** 1.5 N per cm², 3 mm wide (Niels Bosmans, 2026-12-15), so 0.045 N per mm
   of strip length for one edge. It is the input **Pull of the magnet strip** (group Magnet
   strips). No data sheet of the magnet strip is in the repository.

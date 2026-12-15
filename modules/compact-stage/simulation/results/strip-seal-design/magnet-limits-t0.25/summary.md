@@ -1,34 +1,34 @@
 # Seal strip design: result
 
-Design: strip 0.25 mm (301), pull 470 N, rollers 2/3 moved +5.88 mm along the travel and -1.50 mm in height, rollers 1/4 0.49 mm above the base top. Rollers 1 and 4 have a third roller in the middle of the width. Room wanted to the carriage: 0.1 mm. This is the result of the optimization.
+Design: strip 0.25 mm (301), pull 470 N, rollers 2/3 moved +4.38 mm along the travel and -0.56 mm in height, rollers 1/4 0.49 mm above the base top. Rollers 1 and 4 have a third roller in the middle of the width. Room wanted to the carriage: 0.1 mm. This is the result of the optimization.
 
 ## Limits
 
 | Limit | Value | Allowed | Result |
 | --- | --- | --- | --- |
-| Room to carriage-top | -0.005 mm | at least 0.1 mm | **FAIL** |
-| Room to carriage-bottom | -0.021 mm | at least 0.1 mm | **FAIL** |
-| Highest stress / yield strength | 0.291  | at most 1.0  | pass |
-| Fatigue: Goodman amplitude / limit, with a margin of 1.1 | 0.801  | at most 1.0  | pass |
-| Load per roller bearing / static rating (NSK F692ZZ, 98 N) | 0.254  | at most 1.0  | pass |
-| Pull the magnets must give in front of the carriage / what the magnet strip gives (1.5 N/cm² on 3 mm: 0.045 N per mm) | 6.089  | at most 1.0  | **FAIL** |
-| Strip edge under the carriage: lift above the base (it must not touch the magnet strips there) | 0.017 mm | at least 0.0 mm | pass |
+| Room to carriage-top | -0.004 mm | at least 0.1 mm | **FAIL** |
+| Room to carriage-bottom | -0.006 mm | at least 0.1 mm | **FAIL** |
+| Highest stress / yield strength | 0.330  | at most 1.0  | pass |
+| Fatigue: Goodman amplitude / limit, with a margin of 1.1 | 0.999  | at most 1.0  | pass |
+| Load per roller bearing / static rating (NSK F692ZZ, 98 N) | 0.270  | at most 1.0  | pass |
+| Pull the magnets must give in front of the carriage / what the magnet strip gives (1.5 N/cm² on 3 mm: 0.045 N per mm) | 6.587  | at most 1.0  | **FAIL** |
+| Strip edge under the carriage: lift above the base (it must not touch the magnet strips there) | 0.012 mm | at least 0.0 mm | pass |
 
 ## Strip (3D model)
 
-- Across the width, the strip middle is -0.01 mm against the roller line at rollers 1 and 4, and +0.12 mm at rollers 2 and 3. Between the middle roller and an edge roller the strip rises 0.08 mm at most above the edge roller line.
-- Room to carriage-top -0.01 mm, to carriage-bottom -0.02 mm (0 means the strip touches). The smallest room to carriage-top is 12 mm from the carriage end face and 30 mm from the middle of the stage; to carriage-bottom 58 mm and 88 mm.
-- Force per roller sleeve: 35 N (rollers 1, 4), 0 N (rollers 2, 3). 50 N (middle roller of rollers 1, 4). Per bearing: 25 N.
-- The strip edge is held on the magnet strips from the end clamp to the carriage end face. For this the magnets must pull with up to 0.274 N per mm of strip length in front of the carriage, 6.1 times what the magnet strip gives (0.045 N per mm: 1.5 N/cm² on 3 mm), and 9 N in total for one edge at one carriage end.
-- Under the carriage the strip edge is 0.017 mm above the base at the lowest place, 2.0 mm from the carriage end face (0 or less: it touches the magnet strips).
-- Direction of the force of the strip on a sleeve: roller 1 -9°, roller 2 -0° from vertical (+: towards the carriage middle).
-- Highest stress 575 MPa, 13.0 mm from the carriage end face and -53.9 mm from the inner end of the roller sleeve. Within 1 mm of a sleeve end 523 MPa, elsewhere 575 MPa. Sleeve ends rounded with 0.5 mm (not confirmed).
-- Fatigue amplitude 564 MPa against a limit of 775 MPa, worst at y = 112 mm.
-- On the wiper line the strip middle is 0.27 mm below the base top.
+- Across the width, the strip middle is -0.01 mm against the roller line at rollers 1 and 4, and -0.28 mm at rollers 2 and 3. Between the middle roller and an edge roller the strip rises 0.08 mm at most above the edge roller line.
+- Room to carriage-top -0.00 mm, to carriage-bottom -0.01 mm (0 means the strip touches). The smallest room to carriage-top is 12 mm from the carriage end face and 37 mm from the middle of the stage; to carriage-bottom 57 mm and 0 mm.
+- Force per roller sleeve: 49 N (rollers 1, 4), 53 N (rollers 2, 3). 43 N (middle roller of rollers 1, 4). Per bearing: 26 N.
+- The strip edge is held on the magnet strips from the end clamp to the carriage end face. For this the magnets must pull with up to 0.296 N per mm of strip length in front of the carriage, 6.6 times what the magnet strip gives (0.045 N per mm: 1.5 N/cm² on 3 mm), and 10 N in total for one edge at one carriage end.
+- Under the carriage the strip edge is 0.012 mm above the base at the lowest place, 2.0 mm from the carriage end face (0 or less: it touches the magnet strips).
+- Direction of the force of the strip on a sleeve: roller 1 -10°, roller 2 +11° from vertical (+: towards the carriage middle).
+- Highest stress 652 MPa, 52.4 mm from the carriage end face and +2.1 mm from the inner end of the roller sleeve. Within 1 mm of a sleeve end 608 MPa, elsewhere 652 MPa. Sleeve ends rounded with 0.5 mm (not confirmed).
+- Fatigue amplitude 704 MPa against a limit of 775 MPa, worst at y = 168 mm.
+- On the wiper line the strip middle is 0.32 mm below the base top.
 
 ## Optimization
 
-- 93 model runs, 42 of them with the full model (the others: the rough search on a coarse grid). Search range: pull 50 to 470 N, rollers 2/3 along the travel -4.0 to +6.0 mm, in height -2.0 to +1.0 mm, rollers 1/4 0.00 to 0.50 mm above the base top.
+- 115 model runs, 25 of them with the full model (the others: the rough search on a coarse grid). Search range: pull 50 to 470 N, rollers 2/3 along the travel -4.0 to +6.0 mm, in height -2.0 to +1.0 mm, rollers 1/4 0.00 to 0.50 mm above the base top.
 - The CAD geometry is not checked: check pockets and walls after the change.
 - Limits still not met: gap_top, gap_bottom, magnet.
 
@@ -38,13 +38,13 @@ Miss at the best design: how far it misses the limit (mm for the room, a ratio f
 
 | Limit | Miss at the best design | Share of the limit | Closest in the search | Runs that fail it |
 | --- | --- | --- | --- | --- |
-| magnet pull in front of the carriage | 5.089 | 509% | 5.089 | 42 of 42 |
-| room to carriage-bottom | 0.121 | 121% | 0.000 | 41 of 42 |
-| room to carriage-top | 0.105 | 105% | 0.100 | 42 of 42 |
-| fatigue with a margin of 1.1 | 0.000 | 0% | 0.000 | 1 of 42 |
-| stress / yield strength | 0.000 | 0% | 0.000 | 0 of 42 |
-| load per roller bearing | 0.000 | 0% | 0.000 | 0 of 42 |
-| strip edge clear of the base under the carriage | 0.000 | 0% | 0.000 | 1 of 42 |
+| magnet pull in front of the carriage (miss: ln of needed / given) | 1.885 | 189% | 1.846 | 25 of 25 |
+| room to carriage-bottom | 0.106 | 106% | 0.000 | 24 of 25 |
+| room to carriage-top | 0.104 | 104% | 0.100 | 25 of 25 |
+| fatigue with a margin of 1.1 | 0.000 | 0% | 0.000 | 8 of 25 |
+| stress / yield strength | 0.000 | 0% | 0.000 | 0 of 25 |
+| load per roller bearing | 0.000 | 0% | 0.000 | 0 of 25 |
+| strip edge clear of the base under the carriage (miss: contact depth / 0.01 mm) | 0.000 | 0% | 0.000 | 1 of 25 |
 
 Blocking most: **magnet pull in front of the carriage**, and no design in the search range meets it.
 
@@ -60,4 +60,4 @@ Blocking most: **magnet pull in front of the carriage**, and no design in the se
 - The round edge at the ends of the roller sleeves (input roller_edge_r): the CAD sleeve is a plain cut tube. See the edge study in the README for how much it matters.
 - Preload bolt: the head size and offset (NBK SLEC-M4-B, 7 mm, 0.4 mm) and the slot come from the CAD parameters; the cavity edge from the CAD log of 2026-11-24. The head is rigid and the slot side slides on it without friction.
 
-Run time 812 s. Model: strip3d 1.5, grid [84, 67]; Gmsh 4.15.2, CalculiX 2.24.
+Run time 800 s. Model: strip3d 1.5, grid [84, 67]; Gmsh 4.15.2, CalculiX 2.24.
