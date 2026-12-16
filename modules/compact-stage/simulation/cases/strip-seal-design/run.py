@@ -142,6 +142,13 @@ def summary(res, chk, opt, seconds):
               f"in height {opt['bounds']['r2_dz'][0]:+.1f} to {opt['bounds']['r2_dz'][1]:+.1f} mm, rollers 1/4 "
               f"{opt['bounds']['r1_bottom'][0]:.2f} to {opt['bounds']['r1_bottom'][1]:.2f} mm above the base top.",
               "- The CAD geometry is not checked: check pockets and walls after the change.",
+              ("- Rough search: a scan of " + str(opt.get("scan", 0)) + " designs over the range, then a search from "
+               + str(opt.get("starts", 0)) + " starts (the current design and the best scan designs). "
+               "When the starts end at different designs, the score has more than one low point in the range."
+               if opt.get("scan") else "- One search from the current design (no scan)."),
+              *[f"  - {s['stage']} from {optimize._fmt(s['start'])}: ends at {optimize._fmt(s['best'])}, "
+                f"cost {s['cost']:.3f} ({s['runs']} runs{', coarse grid' if s['stage'] == 'rough' else ', full model'})"
+                for s in opt.get("stages", []) if "start" in s],
               ("- Limits still not met: " + ", ".join(opt["limits_not_met"]) + "."
                if opt["limits_not_met"] else "- All limits of the search are met.")]
         if opt["limits_not_met"]:
@@ -204,7 +211,7 @@ def main(argv=None):
     chk = {} if a.no_checks else checks.run_all(log=log)
     des = design.cad_design(design.fill(inputs), res)
     if opt:
-        des["optimization"] = {k: opt[k] for k in ("bounds", "evaluations", "evaluations_full", "limits_not_met", "cost",
+        des["optimization"] = {k: opt[k] for k in ("bounds", "evaluations", "evaluations_full", "scan", "starts", "limits_not_met", "cost",
                                                            "limits_summary", "stages", "history")}
         des["optimization"]["start"] = opt["start"]["strip"]
 

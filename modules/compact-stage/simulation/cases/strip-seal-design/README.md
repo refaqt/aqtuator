@@ -121,9 +121,18 @@ python modules/compact-stage/simulation/cases/strip-seal-design/run.py --optimiz
   by default): the room above the roller bottom stays `top_room`. Without it, carriage-top there
   stops the strip above 0.5 mm. `design.json` gives the new height of that underside in the row
   `top_room`.
-  It first searches with the 3D model on a coarse grid (seconds per run), then refines with the
-  full model around the best design. Every number in the result is from the full model.
-  `--no-rough` uses the full model for every run, as before 2026-12-15.
+  It first searches with the 3D model on a coarse grid (about a second per run), then refines
+  with the full model around the best designs. Every number in the result is from the full model.
+  `--no-rough` uses the full model for every run, from the current design only, as before 2026-12-15.
+- **More than one start (since 2026-12-16).** A search from one design can stop at a design that
+  is only the best nearby (a local optimum). So the rough search first scans 81 designs spread
+  over the range (3 values of each of the 4 inputs). It then searches from the current design and
+  from the 3 best scan designs that are not next to each other. The full model refines the 2 best
+  end designs that differ. `summary.md` lists where each start ended: when the starts end at
+  different designs, the score has more than one low point in the range. This makes a local
+  optimum less likely, but it does not prove that the best design in the range was found. The
+  web page does the same with the simplified model. `python checks.py` tests it on a made-up score
+  with a trap near the current design.
   By default the pull goes from 80 to 470 N. `--range pull=-100,150` sets the search range around
   the current design. The limits of the search are the room to both carriage halves, yield,
   fatigue, the bearing load and the two magnet limits. The search does not check the CAD geometry.
@@ -196,7 +205,7 @@ python modules/compact-stage/simulation/cases/strip-seal-design/run.py --optimiz
 | `progress.py` | The percent of a run, the state of a search for the page, and the place where Stop stops it |
 | `presets.json`, `web/presets.js` | The stored designs of the menu Presets |
 | `design.py` | All results and limits for one set of inputs; writes the design file |
-| `optimize.py` | The search behind the "Optimization" button: a rough search on a coarse grid, then the full model |
+| `optimize.py` | The search behind the "Optimization" button: a scan and a rough search from more than one start on a coarse grid, then the full model |
 | `surrogate.py` | Runs the grid for the simplified model and writes `web/surrogate_data.js`; `python surrogate.py bolt` writes `web/bolt_data.js` (the sheet model on a grid of thickness and pull, and the stored 3D run of the default design) |
 | `checks.py` | Checks of the models (paper test, Hertz formula, grid size) |
 | `app.py`, `web/` | The page and its local server |

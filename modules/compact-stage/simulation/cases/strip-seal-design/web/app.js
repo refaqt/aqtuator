@@ -561,7 +561,8 @@
     if (s1.edge_hold) box.appendChild(el("p", { class: "note" }, `The magnet strip gives ${fmt(s1.magnet_line_estimate, 3)} N per mm (${fmt(o.inputs.magnet_pull, 1)} N/cm² on 3 mm; no data sheet in the repository). The search keeps the pull the magnets must give in front of the carriage below it, and keeps the strip edge off the base under the carriage.`));
     box.appendChild(el("p", { class: "note" }, (o.evaluations_full != null && o.evaluations_full < o.evaluations
       ? `${o.evaluations} designs tried: ${o.evaluations - o.evaluations_full} in the rough search (coarse grid), ${o.evaluations_full} with the full model. Every number in the table is from the full model.`
-      : `${o.evaluations} designs tried with the ${level} model.`) + ` Bounds: pull ${o.bounds.pull.join(" to ")} N, along ${o.bounds.r2_dx.join(" to ")} mm, up ${o.bounds.r2_dz.join(" to ")} mm` + (o.bounds.r1_bottom ? `, rollers 1 and 4 ${o.bounds.r1_bottom.join(" to ")} mm above the base top` : "") + ". The CAD geometry was not checked."));
+      : `${o.evaluations} designs tried with the ${level} model.`) +
+      (o.scan ? ` The search scanned ${o.scan} designs spread over the range, and searched from ${o.starts} starts (the current design and the best scan designs), so that it does not stop at a design that is only the best nearby.` : "") + ` Bounds: pull ${o.bounds.pull.join(" to ")} N, along ${o.bounds.r2_dx.join(" to ")} mm, up ${o.bounds.r2_dz.join(" to ")} mm` + (o.bounds.r1_bottom ? `, rollers 1 and 4 ${o.bounds.r1_bottom.join(" to ")} mm above the base top` : "") + ". The CAD geometry was not checked."));
     if (o.history && o.history.length > 1) {
       box.appendChild(el("h3", null, "How the search went"));
       box.appendChild(optChart(o.history));
