@@ -17,6 +17,8 @@ grid():   the strip model with a finer grid.
 coarse(): the coarse grid of the rough search of the optimiser against the full grid.
 edge():   the stress at the sharp ends of the roller sleeves: does it keep rising with a
           finer grid (made by the model) or not (real)? And with round ends.
+multistart(): the optimiser on a made-up score with a trap near the current design: one start
+          stops in the trap, the scan and the starts of the rough search find the deeper best.
 server(): the page server (app.py) takes its port alone, and its ping says that it runs the
           code on disk (mistake 2026-12-15_old-local-server-answered-the-page).
 """
@@ -169,6 +171,36 @@ def coarse():
                     f"{100 * ch[worst]:.1f} % ({worst})."}
 
 
+def multistart():
+    """The search on a made-up score with a trap: a shallow best near the current design and a
+    deeper best far from it (in the corner of high pull, rollers 2/3 back and down, rollers 1/4
+    up). One pattern search from the current design must stop in the trap, or the test proves
+    nothing; the rough search with its scan and starts must find the deeper best."""
+    import optimize
+    b = optimize.search_bounds()
+    u = lambda q: np.array([(q[k] - b[k][0]) / (b[k][1] - b[k][0]) for k in optimize.VARS])
+    x0 = {k: min(max(design.defaults()[k], b[k][0]), b[k][1]) for k in optimize.VARS}
+    trap, deep = u(x0), np.array([0.8, 0.75, 0.2, 0.8])
+
+    def score(q):
+        z = u(q)
+        load = 1.0 - 0.3 * np.exp(-np.sum((z - trap) ** 2) / 0.15 ** 2) - 0.6 * np.exp(-np.sum((z - deep) ** 2) / 0.15 ** 2)
+        return {"gap_top": 5.0, "gap_bottom": 5.0, "fatigue_use": 0.5, "yield_use": 0.5, "edge_hold": True,
+                "magnet_use": 0.5, "edge_lift": 0.0, "edge_gap_inside": 1.0, "carriage_top_force": 0.0,
+                "carriage_bottom_force": 0.0, "roller1_force": 0.0, "roller1m_force": 0.0, "roller2_force": 0.0,
+                "bearing_load": float(load) * design.BEARING_C0R}
+
+    one = optimize.optimise(evaluator=score, rough=False)
+    multi = optimize.optimise(evaluator=score, rough=True)
+    off = lambda r: float(np.max(abs(u(r["inputs"]) - deep)))
+    ok = off(one) > 0.3 and off(multi) < 0.05
+    return {"ok": bool(ok),
+            "line": f"Search with a trap: one start {'stops in the trap' if off(one) > 0.3 else 'DOES NOT STOP IN THE TRAP'} "
+                    f"(cost {one['cost']:.2f}); the scan and {optimize.N_STARTS} starts "
+                    f"{'find' if off(multi) < 0.05 else 'DO NOT FIND'} the deeper best (cost {multi['cost']:.2f}, "
+                    f"{multi['evaluations']} runs)."}
+
+
 GRID_KEYS = ("roller1_force", "roller2_force", "stress_peak", "fatigue_amp", "wiper_line_low", "end_draw_in")
 
 
@@ -185,7 +217,7 @@ def grid(h_fine=1.5):
 
 def run_all(slow=False, log=print, edge_study=False):
     out = {}
-    for name, fn in (("server", server), ("paper", paper), ("hold", hold), ("hertz", hertz)) + ((("grid", grid), ("coarse", coarse)) if slow else ()) + \
+    for name, fn in (("server", server), ("multistart", multistart), ("paper", paper), ("hold", hold), ("hertz", hertz)) + ((("grid", grid), ("coarse", coarse)) if slow else ()) + \
             ((("edge", lambda: edge(WORK.parent)),) if edge_study else ()):
         try:
             out[name] = fn()

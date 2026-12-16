@@ -164,6 +164,7 @@
   const STEP0 = { pull: 40, r2_dx: 2, r2_dz: 0.5, r1_bottom: 0.25 }, STEP_MIN = { pull: 2.5, r2_dx: 0.125, r2_dz: 0.03, r1_bottom: 0.02 };
   const ROUND = { pull: 0, r2_dx: 2, r2_dz: 2, r1_bottom: 2 };
   const DEFAULT_RANGE = { pull: [-190, 200], r2_dx: [-4, 6], r2_dz: [-2, 1], r1_bottom: [0, 1] };
+  const SCAN = 3, N_STARTS = 4;   // as optimize.py
 
   function cost(p, m) {
     const lim = D().limits, viol = {
@@ -197,33 +198,63 @@
       }
       return seen.get(key);
     };
-    let x = {};
-    for (const k of VARS) x[k] = Math.min(Math.max(p0[k], bounds[k][0]), bounds[k][1]);
-    let best = f(x);
-    const start = best, step = Object.assign({}, STEP0);
-    while (seen.size < 2000 && VARS.some((k) => step[k] > STEP_MIN[k])) {
-      let improved = false;
-      for (const k of VARS) {
-        for (const sgn of [1, -1]) {
-          const y = Object.assign({}, x);
-          y[k] = +Math.min(Math.max(x[k] + sgn * step[k], bounds[k][0]), bounds[k][1]).toFixed(4);
-          if (y[k] === x[k]) continue;
-          const r = f(y);
-          if (r[0] < best[0] - 1e-6) { x = y; best = r; improved = true; break; }
+    const search = (x0) => {
+      let x = Object.assign({}, x0), best = f(x);
+      const step = Object.assign({}, STEP0), n0 = seen.size;
+      while (seen.size - n0 < 2000 && VARS.some((k) => step[k] > STEP_MIN[k])) {
+        let improved = false;
+        for (const k of VARS) {
+          for (const sgn of [1, -1]) {
+            const y = Object.assign({}, x);
+            y[k] = +Math.min(Math.max(x[k] + sgn * step[k], bounds[k][0]), bounds[k][1]).toFixed(4);
+            if (y[k] === x[k]) continue;
+            const r = f(y);
+            if (r[0] < best[0] - 1e-6) { x = y; best = r; improved = true; break; }
+          }
+        }
+        if (!improved) {
+          for (const k of VARS) step[k] = Math.max(step[k] / 2, STEP_MIN[k] * 0.999);
+          if (VARS.every((k) => step[k] <= STEP_MIN[k])) break;
         }
       }
-      if (!improved) {
-        for (const k of VARS) step[k] = Math.max(step[k] / 2, STEP_MIN[k] * 0.999);
-        if (VARS.every((k) => step[k] <= STEP_MIN[k])) break;
-      }
+      const xr = {};
+      for (const k of VARS) xr[k] = +x[k].toFixed(ROUND[k]);
+      const r = f(xr);
+      return r[0] > best[0] + 1e-3 ? [x, best] : [xr, r];   // the rounded design is worse: keep it as found
+    };
+    // as optimize.py since 2026-12-16: a scan of the range, then a search from the current design
+    // and from the best scan designs, so the search does not stop at a design that is only the
+    // best nearby (a local optimum)
+    const x0 = {};
+    for (const k of VARS) x0[k] = Math.min(Math.max(p0[k], bounds[k][0]), bounds[k][1]);
+    const start = f(x0), pts = scanPoints(bounds), scanned = pts.map((x) => [x, f(x)]);
+    const starts = [x0];
+    for (const [x] of scanned.sort((a, b) => a[1][0] - b[1][0])) {
+      if (starts.length >= N_STARTS) break;
+      if (!starts.some((y) => near(x, y))) starts.push(x);
     }
-    for (const k of VARS) x[k] = +x[k].toFixed(ROUND[k]);
-    best = f(x);
+    let x = x0, best = start;
+    for (const s of starts) {
+      const [xe, be] = search(s);
+      if (be[0] < best[0] - 1e-6) { x = xe; best = be; }
+    }
     const notMet = {};
     for (const k of Object.keys(best[2])) if (best[2][k] > 1e-9) notMet[k] = best[2][k];
     return { inputs: Object.assign({}, p0, x), strip: best[1], cost: best[0], limits_not_met: notMet,
-      evaluations: seen.size, bounds, start: { strip: start[1], cost: start[0] } };
+      evaluations: seen.size, scan: pts.length, starts: starts.length, bounds, start: { strip: start[1], cost: start[0] } };
   }
+
+  // the designs of the scan: SCAN values of each input, at the middle of SCAN equal parts of its range
+  function scanPoints(bounds) {
+    let pts = [{}];
+    for (const k of VARS) {
+      const [lo, hi] = bounds[k], vals = hi - lo < 1e-9 ? [lo] : Array.from({ length: SCAN }, (_, i) => +(lo + (i + 0.5) * (hi - lo) / SCAN).toFixed(4));
+      pts = pts.flatMap((p) => vals.map((v) => Object.assign({}, p, { [k]: v })));
+    }
+    return pts;
+  }
+  // two designs too close to search both: every input within half a start step
+  const near = (a, b) => VARS.every((k) => Math.abs(a[k] - b[k]) <= STEP0[k] / 2);
 
   // ---- the design file for the CAD (as design.cad_design) -----------------------------------
   function cadDesign(p, res) {

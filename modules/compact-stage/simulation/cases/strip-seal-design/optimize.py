@@ -19,11 +19,18 @@ search first finds a design that meets the limits and then lowers the bearing lo
 web/model.js holds the same search for the page.
 
 Two stages since 2026-12-15, because one run of the full model takes minutes:
-1. Rough search: the same 3D model on a coarse grid (design.COARSE, seconds per run), over the
-   whole range.
-2. Refine: the full model at the start design and at the best design of the rough search, then
-   the pattern search from the better one, with start steps a quarter of the usual ones.
+1. Rough search: the same 3D model on a coarse grid (design.COARSE, about a second per run).
+   Since 2026-12-16 it starts from more than one design, because a pattern search from one
+   start can stop at a design that is only the best nearby (a local optimum):
+   a. Scan: SCAN values of each input, spread evenly over its range (3**4 = 81 designs).
+   b. Pattern search from the current design and from the best designs of the scan, N_STARTS
+      starts in all. A scan design next to a start that is already chosen is skipped.
+2. Refine: the full model at the start design, and the pattern search with the full model from
+   the N_REFINE best end designs of the rough search that differ (start steps a quarter of the
+   usual ones). If the start design is better than every refined design, refine from it too.
 The coarse grid is a first estimate only: every number in the result is from the full model.
+More starts make a local optimum less likely, but they do not prove that the best design in the
+range was found.
 optimise() keeps a history of all runs, which the page draws while the search runs.
 
 When no design meets every limit, limits_summary() says which limit blocks most: the one
@@ -31,6 +38,7 @@ that misses by the largest share of its own limit at the best design. It also gi
 limit, the closest any run of the search came to it, so a limit that no design in the range
 can meet shows up as well.
 """
+import itertools
 import math
 import time
 
@@ -46,6 +54,9 @@ STEP0 = {"pull": 40.0, "r2_dx": 2.0, "r2_dz": 0.5, "r1_bottom": 0.25}
 STEP_MIN = {"pull": 2.5, "r2_dx": 0.125, "r2_dz": 0.03, "r1_bottom": 0.02}
 ROUND = {"pull": 0, "r2_dx": 2, "r2_dz": 2, "r1_bottom": 2}
 EDGE_CONTACT = 0.01    # mm: scale of the penalty for an edge that touches the base under the carriage
+SCAN = 3               # values per input in the scan of the rough search: 3**4 = 81 designs
+N_STARTS = 4           # pattern searches on the coarse grid: the current design and the best scan designs
+N_REFINE = 2           # end designs of the rough search that the full model refines
 
 
 def cost(p, m):
@@ -114,12 +125,60 @@ def _run_record(n, stage, q, c, m, v, seconds):
     return rec
 
 
-def optimise(inputs=None, ranges=None, evaluator=None, log=None, max_eval=400, progress=None, rough=True):
+def _fmt(x):
+    return (f"pull {x['pull']:.0f} N, dx {x['r2_dx']:+.2f}, dz {x['r2_dz']:+.2f}, "
+            f"r1 {x['r1_bottom']:.2f}")
+
+
+def search_bounds(ranges=None):
+    """{input: (low, high)}: the range around the default design, inside the limits of params.json."""
+    ranges = {**DEFAULT_RANGE, **(ranges or {})}
+    base = design.defaults()
+    plist = {q["key"]: q for q in design.load_params()["params"]}
+    bounds = {}
+    for k in VARS:
+        lo, hi = base[k] + ranges[k][0], base[k] + ranges[k][1]
+        bounds[k] = (max(lo, plist[k]["min"]), min(hi, plist[k]["max"]))
+    return bounds
+
+
+def scan_points(bounds, n=SCAN):
+    """The designs of the scan: n values of each input, at the middle of n equal parts of its
+    range, so no design lies on a bound. An input with no range keeps its one value."""
+    axes = []
+    for k in VARS:
+        lo, hi = bounds[k]
+        axes.append([lo] if hi - lo < 1e-9 else [round(lo + (i + 0.5) * (hi - lo) / n, 4) for i in range(n)])
+    return [dict(zip(VARS, v)) for v in itertools.product(*axes)]
+
+
+def near(a, b):
+    """Two designs are too close to search or refine both: every input within half a start step."""
+    return all(abs(a[k] - b[k]) <= STEP0[k] / 2 for k in VARS)
+
+
+def distinct(cands, n, taken=()):
+    """The n designs of cands [(x, (cost, ...))] with the lowest cost, leaving out a design near
+    one that is already chosen or near one of `taken`."""
+    out, used = [], list(taken)
+    for x, r in sorted(cands, key=lambda c: c[1][0]):
+        if len(out) >= n:
+            break
+        if not any(near(x, y) for y in used):
+            out.append((x, r))
+            used.append(x)
+    return out
+
+
+def optimise(inputs=None, ranges=None, evaluator=None, log=None, max_eval=400, progress=None, rough=None):
     """Returns {"inputs": best inputs, "strip": its results, "cost", "limits_not_met",
     "evaluations", "start": the results of the start design, "bounds", "history", "stages"}.
-    evaluator(p) -> the "strip" results, for a test or another model: then the search has one
-    stage. Default: the 3D model, coarse grid first and then the full grid (rough=False: the
-    full grid only, as before 2026-12-15).
+    evaluator(p) -> the "strip" results, for a test or another model; it serves both grids.
+    rough: True runs the rough search (scan and starts on the coarse grid) before the full model.
+    Default: True with the 3D model, False with an evaluator. rough=False: one pattern search
+    with the full grid from the current design, as before 2026-12-15.
+    max_eval: the most new runs of one pattern search of the rough search; a refine gets an
+    eighth of it (at least 8).
     progress: a progress.Progress. It gets the state of the search after every run."""
     import progress as prog
     p0 = design.fill(inputs)
@@ -128,54 +187,54 @@ def optimise(inputs=None, ranges=None, evaluator=None, log=None, max_eval=400, p
     if evaluator is None:
         model = lambda q, grid: design.evaluate({k: v for k, v in q.items() if not k.startswith("_")},
                                                 parts=("strip",), progress=pr, grid=grid)["strip"]
+        rough = True if rough is None else rough
     else:
-        model, rough = (lambda q, grid: evaluator(q)), False
-    ranges = {**DEFAULT_RANGE, **(ranges or {})}
-    base = design.defaults()
-    plist = {q["key"]: q for q in design.load_params()["params"]}
-    bounds = {}
-    for k in VARS:
-        lo, hi = base[k] + ranges[k][0], base[k] + ranges[k][1]
-        bounds[k] = (max(lo, plist[k]["min"]), min(hi, plist[k]["max"]))
+        model, rough = (lambda q, grid: evaluator(q)), bool(rough)
+    bounds = search_bounds(ranges)
     history = []
     limits = {"gap_top": ["min", p0["gap_min"]], "gap_bottom": ["min", p0["gap_min"]], "fatigue": ["max", 1.0],
               "yield": ["max", 1.0], "bearing": ["max", 1.0],
               "magnet": ["max", 1.0] if p0["edge_hold"] else ["max", design.EDGE_LIFT_MAX], "edge_inside": ["min", 0.0]}
+    cache = {"coarse": {}, "full": {}}     # a design is never run twice on the same grid
+    best_cost = {}                         # the lowest cost so far in each stage: marks a run "best"
+
+    def clamp(x):
+        return {k: min(max(x[k], bounds[k][0]), bounds[k][1]) for k in VARS}
+
+    def f(stage, grid, x, step, note=None):
+        """One run of the model, or its stored result. Returns (cost, results, violations)."""
+        seen = cache[grid]
+        key = tuple(round(x[k], 4) for k in VARS)
+        if key not in seen:
+            pr.check()
+            pr.opt_run(stage, len(history) + 1, step, STEP_MIN, note)
+            q = dict(p0, **x)
+            t0 = time.time()
+            try:
+                m = model(q, grid)
+                c, v = cost(q, m)
+            except RuntimeError as e:          # a design the model cannot solve
+                m, c, v = None, 1e9, {"model": str(e)}
+            seen[key] = (c, m, v)
+            rec = _run_record(len(history) + 1, stage, q, c, m, v, time.time() - t0)
+            if c < best_cost.get(stage, math.inf) - 1e-6:
+                best_cost[stage] = c
+                rec["best"] = True
+            history.append(rec)
+            pr.opt_done(rec, limits)
+            say(f"    {stage} run {rec['n']}: {_fmt(q)}: cost {c:.3f}, "
+                + (", ".join(f"{k} {val:.3f}" for k, val in rec["not_met"].items()) or "all limits met")
+                + f" ({rec['seconds']:.0f} s)")
+        return seen[key]
 
     def search(stage, grid, x, step0, budget, note=None):
         """The pattern search with one model, for at most `budget` new runs. Returns the best
         x, its (cost, results, violations), and the same for the first x."""
-        seen = cache[grid]                     # a design is never run twice on the same grid
+        seen = cache[grid]
         n0 = len(seen)
-        state = {"best": None, "step": dict(step0)}
-
-        def f(x):
-            key = tuple(round(x[k], 4) for k in VARS)
-            if key not in seen:
-                pr.check()
-                pr.opt_run(stage, len(history) + 1, state["step"], STEP_MIN, note)
-                q = dict(p0, **x)
-                t0 = time.time()
-                try:
-                    m = model(q, grid)
-                    c, v = cost(q, m)
-                except RuntimeError as e:          # a design the model cannot solve
-                    m, c, v = None, 1e9, {"model": str(e)}
-                seen[key] = (c, m, v)
-                rec = _run_record(len(history) + 1, stage, q, c, m, v, time.time() - t0)
-                if state["best"] is None or c < state["best"][0] - 1e-6:
-                    state["best"] = seen[key]
-                    rec["best"] = True
-                history.append(rec)
-                pr.opt_done(rec, limits)
-                say(f"    {stage} run {rec['n']}: pull {q['pull']:.0f} N, dx {q['r2_dx']:+.2f}, dz {q['r2_dz']:+.2f}, "
-                    f"r1 {q['r1_bottom']:.2f}: cost {c:.3f}, "
-                    + (", ".join(f"{k} {val:.3f}" for k, val in rec["not_met"].items()) or "all limits met")
-                    + f" ({rec['seconds']:.0f} s)")
-            return seen[key]
-        x = {k: min(max(x[k], bounds[k][0]), bounds[k][1]) for k in VARS}
-        best = first = f(x)
-        step = state["step"]
+        step = dict(step0)
+        x = clamp(x)
+        best = first = f(stage, grid, x, step, note)
         while len(seen) - n0 < budget and any(step[k] > STEP_MIN[k] for k in VARS):
             improved = False
             for k in VARS:
@@ -184,7 +243,7 @@ def optimise(inputs=None, ranges=None, evaluator=None, log=None, max_eval=400, p
                     y[k] = round(min(max(x[k] + sgn * step[k], bounds[k][0]), bounds[k][1]), 4)
                     if y[k] == x[k]:
                         continue
-                    r = f(y)
+                    r = f(stage, grid, y, step, note)
                     if r[0] < best[0] - 1e-6:
                         x, best, improved = y, r, True
                         break
@@ -194,32 +253,50 @@ def optimise(inputs=None, ranges=None, evaluator=None, log=None, max_eval=400, p
                 if all(step[k] <= STEP_MIN[k] for k in VARS):
                     break
         xr_ = {k: round(x[k], ROUND[k]) for k in VARS}
-        r = f(xr_)
+        r = f(stage, grid, xr_, step, note)
         if r[0] > best[0] + 1e-3:              # the rounded design is worse: keep the design as found
             say(f"  {stage}: rounding the inputs would raise the cost from {best[0]:.3f} to {r[0]:.3f}; kept as found")
             return x, best, first
-        x = xr_
-        return x, r, first
+        return xr_, r, first
 
-    x0 = {k: p0[k] for k in VARS}
+    x0 = clamp({k: p0[k] for k in VARS})
     stages = []
-    cache = {"coarse": {}, "full": {}}
+    refine_step = {k: STEP0[k] / 4 for k in VARS}
+    refine_budget = max(8, max_eval // 8)
     if rough:
-        say("rough search: coarse grid")
-        xr, br, _ = search("rough", "coarse", x0, STEP0, max_eval)
-        stages.append({"stage": "rough", "runs": len(history), "best": xr, "cost": br[0]})
-        say(f"rough search done: {len(history)} runs, pull {xr['pull']:.0f} N, dx {xr['r2_dx']:+.2f}, dz {xr['r2_dz']:+.2f}, "
-            f"r1 {xr['r1_bottom']:.2f}")
+        pts = scan_points(bounds)
+        say(f"rough search: scan of {len(pts)} designs on the coarse grid")
+        scanned = [(x, f("rough", "coarse", x, STEP0, f"scan of the range, design {i} of {len(pts)}"))
+                   for i, x in enumerate(pts, 1)]
+        best_scan = min(scanned, key=lambda c: c[1][0])
+        stages.append({"stage": "scan", "runs": len(pts), "best": best_scan[0], "cost": best_scan[1][0]})
+        starts = [x0] + [x for x, _ in distinct(scanned, N_STARTS - 1, taken=[x0])]
+        ends = []
+        for i, xs in enumerate(starts, 1):
+            n_before = len(history)
+            say(f"rough search {i} of {len(starts)}, from {_fmt(xs)}")
+            xe, be, _ = search("rough", "coarse", xs, STEP0, max_eval)
+            ends.append((xe, be))
+            stages.append({"stage": "rough", "start": xs, "runs": len(history) - n_before, "best": xe, "cost": be[0]})
+            say(f"  ends at {_fmt(xe)}, cost {be[0]:.3f}")
         say("refine: full model")
-        # the full model at the start design (for the comparison) and from the rough best
+        # the full model at the start design (for the comparison), then from the best rough ends
         n_before = len(history)
         start = search("full", "full", x0, {k: STEP_MIN[k] * 0.999 for k in VARS}, 1,
                        note="the start design with the full model, for the comparison")[2]
-        x, best, _ = search("full", "full", xr, {k: STEP0[k] / 4 for k in VARS}, max(8, max_eval // 8))
-        if start[0] < best[0] - 1e-6:          # the rough search led away from a better start: keep the start
-            say("  the start design is better than the refined design of the rough search: refine from the start")
-            x, best, _ = search("full", "full", x0, {k: STEP0[k] / 4 for k in VARS}, max(8, max_eval // 8))
-        stages.append({"stage": "full", "runs": len(history) - n_before, "best": x, "cost": best[0]})
+        refined = []
+        for xr, _ in distinct(ends, N_REFINE):
+            n_r = len(history)
+            x, best, _ = search("full", "full", xr, refine_step, refine_budget)
+            refined.append((x, best))
+            stages.append({"stage": "full", "start": xr, "runs": len(history) - n_r, "best": x, "cost": best[0]})
+        x, best = min(refined, key=lambda c: c[1][0])
+        if start[0] < best[0] - 1e-6:          # the rough search led away from a better start: refine it too
+            say("  the start design is better than every refined design of the rough search: refine from the start")
+            n_r = len(history)
+            x, best, _ = search("full", "full", x0, refine_step, refine_budget)
+            stages.append({"stage": "full", "start": x0, "runs": len(history) - n_r, "best": x, "cost": best[0]})
+        stages.append({"stage": "result", "runs": len(history) - n_before, "best": x, "cost": best[0]})
     else:
         x, best, start = search("full", "full", x0, STEP0, max_eval)
         stages.append({"stage": "full", "runs": len(history), "best": x, "cost": best[0]})
@@ -230,4 +307,6 @@ def optimise(inputs=None, ranges=None, evaluator=None, log=None, max_eval=400, p
             "limits_not_met": {k: v for k, v in best[2].items() if v and v > 1e-9},
             "evaluations": len(history), "evaluations_full": sum(1 for h in history if h["stage"] == "full"),
             "bounds": {k: list(bounds[k]) for k in VARS},
+            "scan": sum(s["runs"] for s in stages if s["stage"] == "scan"),
+            "starts": sum(1 for s in stages if s["stage"] == "rough"),
             "start": {"strip": start[1], "cost": start[0]}, "history": history, "stages": stages, "limits": limits}
