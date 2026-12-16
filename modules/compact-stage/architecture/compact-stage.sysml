@@ -165,7 +165,7 @@ package CompactStage {
     // Interfaces between the parts of the stage
     // ---------------------------------------------------------------------
 
-    port def CarriageJointInterface_v1 {
+    port def CarriageJointInterface_v2 {
         doc /*
          * carriage-bottom and carriage-top screw together, and move as one
          * body. carriage-bottom is screwed onto the guide blocks. It has no
@@ -184,7 +184,7 @@ package CompactStage {
          * carriage-top stay 0.5 mm above the base.
          *
          * Six M4 screws go down through carriage-top into carriage-bottom:
-         * three in the middle of each side strip, 74.1 mm apart along the
+         * three in the middle of each side strip, 66 mm apart along the
          * travel, the middle one at the centre of the carriage. Each hole
          * in carriage-top has a counterbore for the screw head. In
          * carriage-bottom the holes are threaded and blind, 9 mm deep,
@@ -195,14 +195,41 @@ package CompactStage {
          * There is no screw in the middle of the carriage. The sealing
          * strip runs there, in the 2 mm gap between the two halves.
          *
+         * Position along the travel (X) and sideways (Y) is set at the -X
+         * end only (Niels Bosmans, 2026-12-16):
+         * - Two M4 x 25 pull screws (ISO 4762) go along X through the -X
+         *   end wall of carriage-top, in 8 mm deep counterbores, 5 mm from
+         *   each side face. Each screws 8 mm into the -X end face of one
+         *   strip and pulls the strip against the pocket end wall. That
+         *   end wall is the X reference. At the +X end each strip has a
+         *   0.1 mm gap to the end wall.
+         * - The +Y strip has a 45 deg face (4 mm leg, full strip height) at
+         *   its -X inner corner. carriage-top has the matching face. The
+         *   pull of the +Y screw on this face pulls carriage-top to -Y.
+         * - So the -Y pocket wall of carriage-top presses on the inner
+         *   face of the -Y strip: that is the Y reference. Over its +X half
+         *   the -Y wall is set back 0.1 mm (relief), so it touches at the
+         *   -X end. The +Y strip is 10.9 mm wide where carriage-top reaches
+         *   it (above the slopes), which gives a 0.1 mm gap on +Y.
+         * The inner faces exist only above the slopes at the two ends. In
+         * the middle both parts are flat at the contact plane.
+         *
+         * v2 (2026-12-16): the X and Y location above, the pull screws, and
+         * the vertical hole pitch 66 mm (was 74.1 mm), so that the pull
+         * screw threads stay 2.35 mm clear of the outer vertical holes.
+         *
          * In the CAD, the frame IF_carriage_joint sits on the contact
          * plane, at the centre of the carriage, in both parts. Z points
          * up, from carriage-bottom into carriage-top. X runs along the
          * travel, towards the start of the carriage. The two frames are
          * the same place, so the joint needs no offset.
          */
-        attribute holePitch : LengthValue = 74.1 [mm];      // along the travel
+        attribute holePitch : LengthValue = 66 [mm];        // along the travel
         attribute screwCount : Natural = 6;
+        attribute pullScrewCount : Natural = 2;               // along X, at the -X end
+        attribute pullScrewInset : LengthValue = 5 [mm];      // from each side face
+        attribute endGap : LengthValue = 0.1 [mm];            // at the +X strip ends
+        attribute sideGap : LengthValue = 0.1 [mm];           // on +Y, and the -Y relief
     }
 
     port def BlockMountInterface_v4 {
@@ -1006,7 +1033,7 @@ package CompactStage {
     part def CarriageBottom {
         doc /* The moving part inside the base. CAD: cad/parts/carriage-bottom/. */
         attribute material : String = "EN AW-7075 aluminium"; // Niels Bosmans 2026-12-14, chosen for its strength
-        port carriageJoint : CarriageJointInterface_v1;
+        port carriageJoint : CarriageJointInterface_v2;
         port blockAStartMount : BlockMountInterface_v4;
         port blockAEndMount : BlockMountInterface_v4;
         port blockBStartMount : BlockMountInterface_v4;
@@ -1080,7 +1107,7 @@ package CompactStage {
          */
         attribute material : String = "EN AW-7075 aluminium"; // Niels Bosmans 2026-12-14, chosen for its strength
         port loadMount : CarriageMountInterface_v2;
-        port carriageJoint : ~CarriageJointInterface_v1;
+        port carriageJoint : ~CarriageJointInterface_v2;
         port rollerAStart : RollerMountInterface_v1;
         port rollerBStart : RollerMountInterface_v1;
         port rollerAEnd : RollerMountInterface_v1;

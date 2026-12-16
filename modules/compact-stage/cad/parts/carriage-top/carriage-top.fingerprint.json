@@ -3,7 +3,7 @@
   "errors": [],
   "objects": {
     "Body": {
-      "area": 110835.0,
+      "area": 111602.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -14,24 +14,24 @@
       ],
       "closed": true,
       "com": [
-        0.0,
-        4.33838e-08,
-        13.6973
+        0.300906,
+        0.0222508,
+        13.6987
       ],
       "counts": {
-        "edges": 868,
-        "faces": 313,
+        "edges": 761,
+        "faces": 277,
         "shells": 1,
         "solids": 1,
-        "verts": 564
+        "verts": 494
       },
       "label": "Body",
       "type": "PartDesign::Body",
       "valid": true,
-      "volume": 398277.0
+      "volume": 398074.0
     },
     "CentreMountHoles": {
-      "area": 108050.0,
+      "area": 107998.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -42,30 +42,30 @@
       ],
       "closed": true,
       "com": [
-        0.0,
-        0.0,
-        13.3981
+        -0.0215524,
+        0.0205224,
+        13.3747
       ],
       "counts": {
-        "edges": 500,
-        "faces": 182,
+        "edges": 377,
+        "faces": 139,
         "shells": 1,
         "solids": 1,
-        "verts": 326
+        "verts": 246
       },
       "label": "CentreMountHoles",
       "type": "PartDesign::Hole",
       "valid": true,
-      "volume": 430518.0
+      "volume": 431660.0
     },
     "CentreMountSketch": {
       "area": 0.0,
       "bbox": [
         -102.5,
-        -2.5,
+        -2.48177,
         19.5,
         102.5,
-        2.5,
+        2.48177,
         19.5
       ],
       "closed": true,
@@ -87,7 +87,7 @@
       "volume": 0.0
     },
     "CornerMountHoles": {
-      "area": 108456.0,
+      "area": 108404.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -98,30 +98,30 @@
       ],
       "closed": true,
       "com": [
-        0.0,
-        0.0,
-        13.396
+        -0.0215744,
+        0.0205432,
+        13.3725
       ],
       "counts": {
-        "edges": 520,
-        "faces": 190,
+        "edges": 397,
+        "faces": 147,
         "shells": 1,
         "solids": 1,
-        "verts": 338
+        "verts": 258
       },
       "label": "CornerMountHoles",
       "type": "PartDesign::Hole",
       "valid": true,
-      "volume": 430079.0
+      "volume": 431221.0
     },
     "CornerMountSketch": {
       "area": 0.0,
       "bbox": [
         -102.5,
-        -82.5,
+        -82.4818,
         19.5,
         102.5,
-        82.5,
+        82.4818,
         19.5
       ],
       "closed": true,
@@ -143,7 +143,7 @@
       "volume": 0.0
     },
     "Hole": {
-      "area": 103166.0,
+      "area": 103114.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -154,24 +154,24 @@
       ],
       "closed": true,
       "com": [
-        0.0,
-        0.0,
-        13.1285
+        -0.0206054,
+        0.0196205,
+        13.1067
       ],
       "counts": {
-        "edges": 228,
-        "faces": 88,
+        "edges": 106,
+        "faces": 45,
         "shells": 1,
         "solids": 1,
-        "verts": 148
+        "verts": 69
       },
       "label": "Hole",
       "type": "PartDesign::Hole",
       "valid": true,
-      "volume": 450358.0
+      "volume": 451500.0
     },
     "Hole001": {
-      "area": 104056.0,
+      "area": 104004.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -182,24 +182,24 @@
       ],
       "closed": true,
       "com": [
-        0.704972,
-        -0.54286,
-        13.1861
+        0.682411,
+        -0.521706,
+        13.164
       ],
       "counts": {
-        "edges": 289,
-        "faces": 109,
+        "edges": 167,
+        "faces": 66,
         "shells": 1,
         "solids": 1,
-        "verts": 188
+        "verts": 109
       },
       "label": "Hole001",
       "type": "PartDesign::Hole",
       "valid": true,
-      "volume": 446917.0
+      "volume": 448059.0
     },
     "InnerMountHoles": {
-      "area": 109340.0,
+      "area": 109288.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -210,30 +210,30 @@
       ],
       "closed": true,
       "com": [
-        0.0,
-        0.0,
-        13.3951
+        -0.021622,
+        0.0205886,
+        13.3716
       ],
       "counts": {
-        "edges": 550,
-        "faces": 202,
+        "edges": 427,
+        "faces": 159,
         "shells": 1,
         "solids": 1,
-        "verts": 356
+        "verts": 276
       },
       "label": "InnerMountHoles",
       "type": "PartDesign::Hole",
       "valid": true,
-      "volume": 429130.0
+      "volume": 430272.0
     },
     "InnerMountSketch": {
       "area": 0.0,
       "bbox": [
         -82.5,
-        -82.5,
+        -82.4818,
         19.5,
         82.5,
-        82.5,
+        82.4818,
         19.5
       ],
       "closed": true,
@@ -255,7 +255,7 @@
       "volume": 0.0
     },
     "MidAxleScrewHoles": {
-      "area": 110290.0,
+      "area": 110238.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -266,30 +266,30 @@
       ],
       "closed": true,
       "com": [
-        0.782775,
-        4.27909e-08,
-        13.6115
+        0.757512,
+        0.0219471,
+        13.5859
       ],
       "counts": {
-        "edges": 783,
-        "faces": 284,
+        "edges": 660,
+        "faces": 241,
         "shells": 1,
         "solids": 1,
-        "verts": 508
+        "verts": 428
       },
       "label": "MidAxleScrewHoles",
       "type": "PartDesign::Hole",
       "valid": true,
-      "volume": 402496.0
+      "volume": 403638.0
     },
     "MidAxleScrewSketch": {
       "area": 0.0,
       "bbox": [
         -91.5334,
-        -14.7,
+        -14.6876,
         5.5,
         -88.1334,
-        14.7,
+        14.6876,
         5.5
       ],
       "closed": true,
@@ -311,7 +311,7 @@
       "volume": 0.0
     },
     "MidAxleSlot": {
-      "area": 110116.0,
+      "area": 110064.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -322,30 +322,30 @@
       ],
       "closed": true,
       "com": [
-        0.748691,
-        4.27773e-08,
-        13.6101
+        0.723534,
+        0.0219389,
+        13.5844
       ],
       "counts": {
-        "edges": 773,
-        "faces": 280,
+        "edges": 650,
+        "faces": 237,
         "shells": 1,
         "solids": 1,
-        "verts": 502
+        "verts": 422
       },
       "label": "MidAxleSlot",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 402647.0
+      "volume": 403789.0
     },
     "MidAxleSlotSketch": {
       "area": 0.0,
       "bbox": [
         -93.8334,
-        -18.5,
+        -18.4708,
         0.0,
         -85.8334,
-        18.5,
+        18.4708,
         0.0
       ],
       "closed": true,
@@ -367,7 +367,7 @@
       "volume": 0.0
     },
     "MidRollerLipPocket": {
-      "area": 110332.0,
+      "area": 110280.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -378,30 +378,30 @@
       ],
       "closed": true,
       "com": [
-        0.851659,
-        4.28215e-08,
-        13.6171
+        0.826182,
+        0.0219628,
+        13.5913
       ],
       "counts": {
-        "edges": 783,
-        "faces": 284,
+        "edges": 660,
+        "faces": 241,
         "shells": 1,
         "solids": 1,
-        "verts": 508
+        "verts": 428
       },
       "label": "MidRollerLipPocket",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 402209.0
+      "volume": 403351.0
     },
     "MidRollerLipSketch": {
       "area": 0.0,
       "bbox": [
         -98.3334,
-        -13.0,
+        -12.9745,
         0.0,
         -91.3334,
-        13.0,
+        12.9745,
         0.0
       ],
       "closed": true,
@@ -423,7 +423,7 @@
       "volume": 0.0
     },
     "MidRollerMirror": {
-      "area": 110835.0,
+      "area": 110783.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -434,24 +434,24 @@
       ],
       "closed": true,
       "com": [
-        0.0,
-        4.33838e-08,
-        13.6973
+        -0.0232922,
+        0.022179,
+        13.6711
       ],
       "counts": {
-        "edges": 868,
-        "faces": 313,
+        "edges": 745,
+        "faces": 270,
         "shells": 1,
         "solids": 1,
-        "verts": 564
+        "verts": 484
       },
       "label": "MidRollerMirror",
       "type": "PartDesign::Mirrored",
       "valid": true,
-      "volume": 398277.0
+      "volume": 399419.0
     },
     "MidRollerPocket": {
-      "area": 110010.0,
+      "area": 109958.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -462,21 +462,21 @@
       ],
       "closed": true,
       "com": [
-        0.633504,
-        4.26139e-08,
-        13.5969
+        0.608704,
+        0.0219112,
+        13.5713
       ],
       "counts": {
-        "edges": 749,
-        "faces": 272,
+        "edges": 626,
+        "faces": 229,
         "shells": 1,
         "solids": 1,
-        "verts": 486
+        "verts": 406
       },
       "label": "MidRollerPocket",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 403158.0
+      "volume": 404300.0
     },
     "MidRollerPocketSketch": {
       "area": 0.0,
@@ -507,7 +507,7 @@
       "volume": 0.0
     },
     "MidWiperOpening": {
-      "area": 110369.0,
+      "area": 110317.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -518,21 +518,21 @@
       ],
       "closed": true,
       "com": [
-        0.735083,
-        4.28775e-08,
-        13.6309
+        0.709906,
+        0.0219894,
+        13.6051
       ],
       "counts": {
-        "edges": 795,
-        "faces": 288,
+        "edges": 672,
+        "faces": 245,
         "shells": 1,
         "solids": 1,
-        "verts": 516
+        "verts": 436
       },
       "label": "MidWiperOpening",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 401721.0
+      "volume": 402863.0
     },
     "MidWiperOpeningSketch": {
       "area": 0.0,
@@ -563,7 +563,7 @@
       "volume": 0.0
     },
     "MultiTransform": {
-      "area": 106893.0,
+      "area": 106841.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -574,21 +574,21 @@
       ],
       "closed": true,
       "com": [
-        0.0,
-        0.0,
-        13.3841
+        -0.0213093,
+        0.0202908,
+        13.361
       ],
       "counts": {
-        "edges": 472,
-        "faces": 172,
+        "edges": 349,
+        "faces": 129,
         "shells": 1,
         "solids": 1,
-        "verts": 308
+        "verts": 228
       },
       "label": "MultiTransform",
       "type": "PartDesign::MultiTransform",
       "valid": true,
-      "volume": 435444.0
+      "volume": 436586.0
     },
     "Pad": {
       "area": 103662.0,
@@ -619,7 +619,7 @@
       "volume": 851760.0
     },
     "Part": {
-      "area": 110835.0,
+      "area": 111602.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -630,21 +630,21 @@
       ],
       "closed": true,
       "com": [
-        0.0,
-        4.33838e-08,
-        13.6973
+        0.300906,
+        0.0222508,
+        13.6987
       ],
       "counts": {
-        "edges": 868,
-        "faces": 313,
+        "edges": 761,
+        "faces": 277,
         "shells": 1,
         "solids": 1,
-        "verts": 564
+        "verts": 494
       },
       "label": "carriage_top",
       "type": "App::Part",
       "valid": true,
-      "volume": 398277.0
+      "volume": 398074.0
     },
     "Pocket": {
       "area": 108360.0,
@@ -675,7 +675,7 @@
       "volume": 491881.0
     },
     "Pocket001": {
-      "area": 102394.0,
+      "area": 102293.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -686,52 +686,24 @@
       ],
       "closed": true,
       "com": [
-        0.0,
-        0.0,
-        13.1196
+        -0.0205272,
+        0.0195462,
+        13.119
       ],
       "counts": {
-        "edges": 104,
-        "faces": 38,
+        "edges": 70,
+        "faces": 27,
         "shells": 1,
         "solids": 1,
-        "verts": 68
+        "verts": 45
       },
       "label": "Pocket001",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 453137.0
-    },
-    "Pocket002": {
-      "area": 102345.0,
-      "bbox": [
-        -105.0,
-        -104.0,
-        0.0,
-        105.0,
-        104.0,
-        19.5
-      ],
-      "closed": true,
-      "com": [
-        0.0,
-        0.0,
-        13.1406
-      ],
-      "counts": {
-        "edges": 192,
-        "faces": 70,
-        "shells": 1,
-        "solids": 1,
-        "verts": 124
-      },
-      "label": "Pocket002",
-      "type": "PartDesign::Pocket",
-      "valid": true,
-      "volume": 452077.0
+      "volume": 453219.0
     },
     "Pocket003": {
-      "area": 103776.0,
+      "area": 103724.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -742,24 +714,24 @@
       ],
       "closed": true,
       "com": [
-        0.57063,
-        -0.437739,
-        13.1735
+        0.548445,
+        -0.416883,
+        13.1515
       ],
       "counts": {
-        "edges": 255,
-        "faces": 97,
+        "edges": 133,
+        "faces": 54,
         "shells": 1,
         "solids": 1,
-        "verts": 166
+        "verts": 87
       },
       "label": "Pocket003",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 447579.0
+      "volume": 448721.0
     },
     "Pocket004": {
-      "area": 103882.0,
+      "area": 103830.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -770,24 +742,24 @@
       ],
       "closed": true,
       "com": [
-        0.674301,
-        -0.518794,
-        13.1849
+        0.651826,
+        -0.497708,
+        13.1629
       ],
       "counts": {
-        "edges": 279,
-        "faces": 105,
+        "edges": 157,
+        "faces": 62,
         "shells": 1,
         "solids": 1,
-        "verts": 182
+        "verts": 103
       },
       "label": "Pocket004",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 447069.0
+      "volume": 448210.0
     },
     "Pocket005": {
-      "area": 107848.0,
+      "area": 107796.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -798,24 +770,24 @@
       ],
       "closed": true,
       "com": [
-        0.0,
-        0.0,
-        13.3992
+        -0.0215415,
+        0.0205119,
+        13.3758
       ],
       "counts": {
-        "edges": 490,
-        "faces": 178,
+        "edges": 367,
+        "faces": 135,
         "shells": 1,
         "solids": 1,
-        "verts": 320
+        "verts": 240
       },
       "label": "Pocket005",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 430738.0
+      "volume": 431880.0
     },
     "Pocket006": {
-      "area": 104098.0,
+      "area": 104046.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -826,24 +798,24 @@
       ],
       "closed": true,
       "com": [
-        0.766954,
-        -0.588565,
-        13.1908
+        0.744221,
+        -0.56728,
+        13.1687
       ],
       "counts": {
-        "edges": 289,
-        "faces": 109,
+        "edges": 166,
+        "faces": 66,
         "shells": 1,
         "solids": 1,
-        "verts": 188
+        "verts": 108
       },
       "label": "Pocket006",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 446630.0
+      "volume": 447772.0
     },
     "Pocket007": {
-      "area": 109632.0,
+      "area": 109580.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -854,24 +826,24 @@
       ],
       "closed": true,
       "com": [
-        0.0,
-        0.0,
-        13.2381
+        -0.0222002,
+        0.0211392,
+        13.2144
       ],
       "counts": {
-        "edges": 574,
-        "faces": 211,
+        "edges": 451,
+        "faces": 168,
         "shells": 1,
         "solids": 1,
-        "verts": 372
+        "verts": 292
       },
       "label": "Pocket007",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 417923.0
+      "volume": 419065.0
     },
-    "ScraperScrewHole": {
-      "area": 109313.0,
+    "PullScrewHoles": {
+      "area": 111602.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -882,24 +854,80 @@
       ],
       "closed": true,
       "com": [
-        -1.45348,
-        0.00943376,
-        13.3868
+        0.300906,
+        0.0222508,
+        13.6987
       ],
       "counts": {
-        "edges": 633,
-        "faces": 231,
+        "edges": 761,
+        "faces": 277,
         "shells": 1,
         "solids": 1,
-        "verts": 411
+        "verts": 494
+      },
+      "label": "PullScrewHoles (M4 pull screws, counterbored, pull the strips to the -X wall)",
+      "type": "PartDesign::Hole",
+      "valid": true,
+      "volume": 398074.0
+    },
+    "PullScrewSketch": {
+      "area": 0.0,
+      "bbox": [
+        -105.0,
+        -101.0,
+        3.51458,
+        -105.0,
+        101.0,
+        7.48542
+      ],
+      "closed": true,
+      "com": [
+        -105.0,
+        0.0,
+        5.5
+      ],
+      "counts": {
+        "edges": 2,
+        "faces": 0,
+        "shells": 0,
+        "solids": 0,
+        "verts": 2
+      },
+      "label": "PullScrewSketch (M4 pull screws through the -X end wall)",
+      "type": "Sketcher::SketchObject",
+      "valid": true,
+      "volume": 0.0
+    },
+    "ScraperScrewHole": {
+      "area": 109261.0,
+      "bbox": [
+        -105.0,
+        -104.0,
+        0.0,
+        105.0,
+        104.0,
+        19.5
+      ],
+      "closed": true,
+      "com": [
+        -1.47198,
+        0.0308469,
+        13.3624
+      ],
+      "counts": {
+        "edges": 510,
+        "faces": 188,
+        "shells": 1,
+        "solids": 1,
+        "verts": 331
       },
       "label": "ScraperScrewHole",
       "type": "PartDesign::Hole",
       "valid": true,
-      "volume": 412059.0
+      "volume": 413201.0
     },
     "ScraperScrewPattern": {
-      "area": 109400.0,
+      "area": 109348.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -910,21 +938,21 @@
       ],
       "closed": true,
       "com": [
-        0.0,
-        4.23253e-08,
-        13.544
+        -0.0228539,
+        0.0217616,
+        13.5187
       ],
       "counts": {
-        "edges": 722,
-        "faces": 263,
+        "edges": 599,
+        "faces": 220,
         "shells": 1,
         "solids": 1,
-        "verts": 468
+        "verts": 388
       },
       "label": "ScraperScrewPattern",
       "type": "PartDesign::MultiTransform",
       "valid": true,
-      "volume": 405937.0
+      "volume": 407079.0
     },
     "ScraperScrewSketch": {
       "area": 0.0,
@@ -955,7 +983,7 @@
       "volume": 0.0
     },
     "ScraperStep": {
-      "area": 109246.0,
+      "area": 109194.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -966,21 +994,21 @@
       ],
       "closed": true,
       "com": [
-        -1.44289,
-        0.0,
-        13.3862
+        -1.46142,
+        0.0214369,
+        13.3617
       ],
       "counts": {
-        "edges": 628,
-        "faces": 229,
+        "edges": 505,
+        "faces": 186,
         "shells": 1,
         "solids": 1,
-        "verts": 408
+        "verts": 328
       },
       "label": "ScraperStep",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 412102.0
+      "volume": 413244.0
     },
     "ScraperStepSketch": {
       "area": 0.0,
@@ -1069,55 +1097,27 @@
     "Sketch002": {
       "area": 0.0,
       "bbox": [
-        -81.5251,
+        -80.0,
         -104.0,
         0.0,
-        81.5251,
+        80.1,
         104.0,
         0.0
       ],
       "closed": true,
       "com": [
-        0.0,
-        0.0,
+        0.341507,
+        -0.33005,
         0.0
       ],
       "counts": {
-        "edges": 24,
+        "edges": 11,
         "faces": 0,
         "shells": 0,
         "solids": 0,
-        "verts": 24
+        "verts": 11
       },
-      "label": "Sketch002",
-      "type": "Sketcher::SketchObject",
-      "valid": true,
-      "volume": 0.0
-    },
-    "Sketch003": {
-      "area": 0.0,
-      "bbox": [
-        -84.068,
-        -102.821,
-        0.0,
-        84.068,
-        102.821,
-        0.0
-      ],
-      "closed": true,
-      "com": [
-        0.0,
-        0.0,
-        0.0
-      ],
-      "counts": {
-        "edges": 24,
-        "faces": 0,
-        "shells": 0,
-        "solids": 0,
-        "verts": 24
-      },
-      "label": "Sketch003",
+      "label": "Sketch002 (side pockets: -X end touches, +X end 0.1 gap, 45 deg face, -Y relief)",
       "type": "Sketcher::SketchObject",
       "valid": true,
       "volume": 0.0
@@ -1125,11 +1125,11 @@
     "Sketch004": {
       "area": 0.0,
       "bbox": [
-        -76.1,
-        -100.5,
+        -68.0,
+        -100.485,
         19.5,
-        76.1,
-        100.5,
+        68.0,
+        100.485,
         19.5
       ],
       "closed": true,
@@ -1182,10 +1182,10 @@
       "area": 0.0,
       "bbox": [
         -93.8334,
-        52.0,
+        52.0292,
         0.0,
         -85.8334,
-        89.0,
+        88.9708,
         0.0
       ],
       "closed": true,
@@ -1210,10 +1210,10 @@
       "area": 0.0,
       "bbox": [
         -91.5334,
-        55.8,
+        55.8124,
         5.5,
         -88.1334,
-        85.2,
+        85.1876,
         5.5
       ],
       "closed": true,
@@ -1266,10 +1266,10 @@
       "area": 0.0,
       "bbox": [
         -98.3334,
-        57.5,
+        57.5255,
         0.0,
         -91.3334,
-        83.5,
+        83.4745,
         0.0
       ],
       "closed": true,
@@ -1319,7 +1319,7 @@
       "volume": 0.0
     },
     "WiperMirror": {
-      "area": 108927.0,
+      "area": 108875.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -1330,24 +1330,24 @@
       ],
       "closed": true,
       "com": [
-        -0.0105864,
-        0.00956894,
-        13.5392
+        -0.0333937,
+        0.0312876,
+        13.5139
       ],
       "counts": {
-        "edges": 687,
-        "faces": 249,
+        "edges": 564,
+        "faces": 206,
         "shells": 1,
         "solids": 1,
-        "verts": 447
+        "verts": 367
       },
       "label": "WiperMirror",
       "type": "PartDesign::Mirrored",
       "valid": true,
-      "volume": 406238.0
+      "volume": 407380.0
     },
     "WiperPocket": {
-      "area": 109241.0,
+      "area": 109189.0,
       "bbox": [
         -105.0,
         -104.0,
@@ -1358,21 +1358,21 @@
       ],
       "closed": true,
       "com": [
-        -1.29833,
-        0.0,
-        13.3781
+        -1.31723,
+        0.0214078,
+        13.3537
       ],
       "counts": {
-        "edges": 616,
-        "faces": 225,
+        "edges": 493,
+        "faces": 182,
         "shells": 1,
         "solids": 1,
-        "verts": 400
+        "verts": 320
       },
       "label": "WiperPocket",
       "type": "PartDesign::Pocket",
       "valid": true,
-      "volume": 412664.0
+      "volume": 413806.0
     },
     "WiperPocketSketch": {
       "area": 0.0,
@@ -1442,13 +1442,6 @@
           "Length is a typed number: 11"
         ]
       },
-      "Pocket002": {
-        "label": "Pocket002",
-        "type": "PartDesign::Pocket",
-        "unlinked": [
-          "Length is a typed number: 7.5"
-        ]
-      },
       "Pocket007": {
         "label": "Pocket007",
         "type": "PartDesign::Pocket",
@@ -1456,13 +1449,21 @@
           "Length is a typed number: 0.5"
         ]
       },
+      "PullScrewSketch": {
+        "dof": 0,
+        "label": "PullScrewSketch (M4 pull screws through the -X end wall)",
+        "type": "Sketcher::SketchObject",
+        "unlinked": [
+          "Constraint1 (Diameter) is a typed number: 4 mm"
+        ]
+      },
       "Sketch": {
         "dof": 0,
         "label": "Sketch",
         "type": "Sketcher::SketchObject",
         "unlinked": [
-          "Constraint9 (DistanceY) is a typed number: 208 mm",
-          "Constraint10 (DistanceX) is a typed number: 210 mm"
+          "w_top (DistanceY) is a typed number: 208 mm",
+          "l_top (DistanceX) is a typed number: 210 mm"
         ]
       },
       "Sketch001": {
@@ -1475,24 +1476,10 @@
       },
       "Sketch002": {
         "dof": 0,
-        "label": "Sketch002",
+        "label": "Sketch002 (side pockets: -X end touches, +X end 0.1 gap, 45 deg face, -Y relief)",
         "type": "Sketcher::SketchObject",
         "unlinked": [
-          "Constraint10 (Angle) is a typed number: 45 deg",
-          "Constraint20 (Radius) is a typed number: 3.5 mm",
-          "Constraint22 (Distance) is a typed number: 2 mm",
-          "Constraint23 (DistanceX) is a typed number: 152 mm",
-          "Constraint28 (DistanceX) is a typed number: 160.2 mm",
-          "Constraint29 (Distance) is a typed number: 4.5 mm"
-        ]
-      },
-      "Sketch003": {
-        "dof": 0,
-        "label": "Sketch003",
-        "type": "Sketcher::SketchObject",
-        "unlinked": [
-          "Constraint5 (Radius) is a typed number: 4 mm",
-          "Constraint19 (DistanceY) is a typed number: 1 mm"
+          "Constraint18 (Angle) is a typed number: 45 deg"
         ]
       },
       "Sketch004": {
@@ -1500,9 +1487,7 @@
         "label": "Sketch004",
         "type": "Sketcher::SketchObject",
         "unlinked": [
-          "Constraint8 (Distance) is a typed number: 6 mm",
-          "Constraint10 (Distance) is a typed number: 5.5 mm",
-          "Constraint13 (Diameter) is a typed number: 4 mm"
+          "Constraint11 (Diameter) is a typed number: 4 mm"
         ]
       },
       "Sketch008": {
@@ -1530,6 +1515,6 @@
   "saved": true,
   "schema": 1,
   "sources": {
-    "carriage-top.FCStd": "61ee268f0b6d36739a90f85c7ea29d42ef3714d6ba0069b2a609ecadabb89c39"
+    "carriage-top.FCStd": "923a8db94ff0a53621a1ce474a935ed4feab18b6df61b851423133d81b48ef85"
   }
 }
