@@ -13,11 +13,13 @@ clamp in front; both cuts are symmetry planes):
 - rollers 1 and 2 as rigid cylinders that touch the strip only over their sleeve length
   (rollers 4 and 3 are their mirror images);
 - optional: a third sleeve on the line of roller 1, in the middle of the width (geometry
-  "roller_mid"). The model holds half of it, because the middle of the stage is a cut;
+  "roller_mid"), and the same on the line of roller 2 (geometry "roller2_mid", with a pocket in
+  carriage-bottom). The model holds half of each, because the middle of the stage is a cut;
 - optional: carriage-top and carriage-bottom faces, the base ledge and magnet strip under
   the strip edge, gravity;
-- optional (geometry "edge_hold"): from the end clamp to the front of rollers 1 the strip edge stays on the
-  magnet strips of the base, up and down. The pull this needs is in the results ("fz");
+- optional (geometry "edge_hold"): from the end clamp to edge_hold_to (the carriage end face since
+  2026-12-15) the strip edge stays on the magnet strips of the base, up and down. The pull this
+  needs is in the results ("hold"). Behind that line the magnets pull with magnet_pull;
 - the pull as one force on the clamped end (the end stays straight), or as an even force
   (to compare with strip_fe.py).
 
@@ -139,7 +141,7 @@ def default_grid(g, front, h=1.0, edge_h=None):
     spec += [[b2, xb, h], [xb, g["x_mid"], 2.5 * h]]
     xs = segments([sp_ for sp_ in spec if sp_[1] > sp_[0] + 1e-9])
     ends = [g["roller_y"][0] - g["y_mid"], g["roller_y"][1] - g["y_mid"]]
-    if g.get("roller_mid"):                # the end of the middle sleeve of roller 1
+    if g.get("roller_mid") or g.get("roller2_mid"):   # the end of a middle sleeve (roller 1 or 2)
         ends.append(0.5 * g["roller_mid_len"])
     he = min(1.2 * h, edge_h or 1.2 * h)
 
@@ -204,9 +206,9 @@ class Strip:
         self.D = self.E * self.t ** 3 / (12 * (1 - self.nu ** 2))
         self.q = np.zeros(3 * self.N)
         # nodes held on the magnet strips (geometry "edge_hold"): the magnet band, from the end clamp
-        # to the front of the sleeves of rollers 1. Not further: behind that line the strip edge
-        # rises towards rollers 2, and a hold there would carry the load of rollers 1 (68 N per mm
-        # in a first try, log 2026-12-15)
+        # to edge_hold_to. design.py sets the carriage end face (decision 2026-12-15: the magnets
+        # touch the strip in front of the carriage only); before, the front of the sleeves of
+        # rollers 1. Never further: behind that line a hold carries the load of rollers 1
         Y0 = self.S + g["y_mid"]
         self.held = np.zeros(self.N, bool)
         if self.opt["base"] and g.get("edge_hold") and g.get("magnet_y"):
@@ -448,17 +450,21 @@ class Strip:
             nv = np.stack([dx / d, np.zeros_like(d), dz / d], 1)
             add(name, d - R, nv, on_roller, ka)
         mid = bool(g.get("roller_mid"))
-        if mid:
-            # the middle sleeve of roller 1: from the middle of the stage (the cut) to half its
-            # length; a round edge only at that outer end
+        mid2 = bool(g.get("roller2_mid"))
+        # the middle sleeve of roller 1 or 2: from the middle of the stage (the cut) to half its
+        # length; a round edge only at that outer end. The one of roller 2 rises with roller 2.
+        for name, on, xc, zc in (("ROLL1M", mid, g["roller1_x"], g["roller1_axis_z"]),
+                                 ("ROLL2M", mid2, g["roller2_x"], g["roller2_axis_z"] - down)):
+            if not on:
+                continue
             hm = 0.5 * g["roller_mid_len"]
             on_mid = np.abs(self.S) <= hm + 1e-9
             em = hm - np.abs(self.S)
             fm = np.where(em < re, re - np.sqrt(np.maximum(re * re - (re - np.maximum(em, 0.0)) ** 2, 0.0)), 0.0) if re > 0 else 0.0
-            dx, dz = x - g["roller1_x"], z - g["roller1_axis_z"]
+            dx, dz = x - xc, z - zc
             d = np.hypot(dx, dz)
             nv = np.stack([dx / d, np.zeros_like(d), dz / d], 1)
-            add("ROLL1M", d - (g["roller_r"] + t / 2 - fm), nv, on_mid, ka)
+            add(name, d - (g["roller_r"] + t / 2 - fm), nv, on_mid, ka)
         if o["carriage"]:
             tan = math.tan(math.radians(g["slope_deg"]))
             cosa = 1 / math.hypot(1, tan)
@@ -476,7 +482,8 @@ class Strip:
             c = np.where(sl, cosa, 1.0)
             nv = np.stack([-np.where(sl, tan, 0.0) * c, np.zeros(self.N), c], 1)
             bp = (x > g["bottom_pocket_x"][0]) & (x < g["bottom_pocket_x"][1]) & \
-                 (Y0 > g["bottom_pocket_y"][0]) & (Y0 < g["bottom_pocket_y"][1])
+                 (((Y0 > g["bottom_pocket_y"][0]) & (Y0 < g["bottom_pocket_y"][1])) |
+                  (mid2 & (Y0 > g["roller_mid_pocket_y"][0]) & (Y0 < g["roller_mid_pocket_y"][1])))
             add("CBOT", ((z - t / 2) - zb) * c, nv, (x >= g["carriage_bottom_x0"]) & (Y0 <= g["bottom_y_max"]) & ~bp &
                 face_there(g, "bottom", x, Y0), ka)
         if o["base"]:
@@ -484,7 +491,7 @@ class Strip:
             nv = np.tile(np.array([0.0, 0.0, 1.0]), (self.N, 1))
             held = self.held
             add("BASE", P[:, 2], nv, ledge & ~held, ka)
-            # the strip edge on the magnet strips, from the end clamp to the front of rollers 1: it stays on
+            # the strip edge on the magnet strips, from the end clamp to edge_hold_to: it stays on
             # the base, up and down (decision 2026-12-15). The pull this needs is a result.
             add("HOLD", P[:, 2], nv, held, ka, both=True)
         self._Fz = Fz

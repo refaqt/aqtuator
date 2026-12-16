@@ -163,7 +163,7 @@
       { name: "base top", colour: COL[3], thin: true, pts: [[-half, 0], [half, 0]] },
     ], { xlabel: "across the strip, from the middle (mm)", ylabel: "strip top above the base top (mm)",
       label: "Strip height above the base top, across the width, on three lines", bands: [[-p.roller_y - p.roller_len, -p.roller_y], [p.roller_y, p.roller_y + p.roller_len]]
-        .concat(p.r1_middle ? [[-p.roller_len / 2, p.roller_len / 2]] : []), ymin: -0.2, ymax: 0.2 });
+        .concat(p.r1_middle || p.r2_middle ? [[-p.roller_len / 2, p.roller_len / 2]] : []), ymin: -0.2, ymax: 0.2 });
   }
 
   function drawAlong(res) {
@@ -190,14 +190,13 @@
     const x0 = hd.x[0], x1 = hd.x[hd.x.length - 1];
     chart($("chart-hold"), [
       { name: "pull needed to hold the edge, one edge", colour: COL[0], pts },
-      { name: `estimate of the magnet strip, ${fmt(hd.estimate_n_per_mm, 3)} N per mm (not confirmed)`, colour: COL[1], pts: [[x0, hd.estimate_n_per_mm], [x1, hd.estimate_n_per_mm]], dash: "7 4" },
+      { name: `what the magnet strip gives, ${fmt(hd.estimate_n_per_mm, 3)} N per mm (${fmt(res.inputs.magnet_pull, 1)} N/cm² on 3 mm)`, colour: COL[1], pts: [[x0, hd.estimate_n_per_mm], [x1, hd.estimate_n_per_mm]], dash: "7 4" },
     ], { xlabel: "along the travel, from the carriage end face (mm; negative: in front of the carriage)", ylabel: "pull per mm of strip (N/mm)",
-      label: "Pull the magnets must give to hold the strip edge, along the strip", ymin: 0, bands: [[0, x1]] });
-    $("hold-note").textContent = `From the end clamp to the front of rollers 1. Highest value in front of the carriage: ${fmt(m.edge_hold_line, 2)} N per mm, ` +
+      label: "Pull the magnets must give to hold the strip edge, along the strip", ymin: 0 });
+    $("hold-note").textContent = `From the end clamp to the carriage end face: under the carriage the strip edge is not held, and it must not touch the base. Highest value: ${fmt(m.edge_hold_line, 3)} N per mm, ` +
       (Math.abs(m.edge_hold_at) < 0.5 ? "at the carriage end face" : `${fmt(-m.edge_hold_at, 0)} mm in front of the carriage end face`) + `. In total ${fmt(m.edge_hold_force, 0)} N for one edge at one carriage end. ` +
-      (hd.estimate_n_per_mm > 0 ? `That is ${fmt(m.edge_hold_line / hd.estimate_n_per_mm, 0)} times the estimate of the magnet strip at the worst place. ` : "") +
-      "Grey band: under the carriage, up to the front of rollers 1. The peak at the end of the hold, next to rollers 1, depends on the grid size; it counts in the total only. " +
-      "The magnet strip estimate is not confirmed: compare it with the data sheet or a pull test.";
+      (hd.estimate_n_per_mm > 0 ? `That is ${fmt(m.edge_hold_line / hd.estimate_n_per_mm, 1)} times what the magnet strip gives (limit: 1). ` : "") +
+      "The magnet pull is the value of 2026-12-15 (1.5 N/cm²); no data sheet of the magnet strip is in the repository.";
   }
 
   const kOf = () => Math.max(1, Math.round(Math.pow(200, +$("v-k").value / 100)));
@@ -216,7 +215,7 @@
     res.field.z.forEach((row, i) => row.forEach((z) => { rmin = Math.min(rmin, z - ref[i]); rmax = Math.max(rmax, z - ref[i]); }));
     notes.unshift(`Height compared with the reference line: from ${fmt(rmin, 2)} to ${fmt(rmax, 2)} mm.`);
     const hd = res.field.hold;
-    if (hd && hd.held) notes.push(`Magenta: the magnet strips where the model holds the strip edge, from the end clamp (${fmt(-hd.x_from, 0)} mm in front of the carriage; the view starts at 40 mm) to the front of rollers 1. The held edge lies on them.`);
+    if (hd && hd.held) notes.push(`Magenta: the magnet strips where the model holds the strip edge, from the end clamp (${fmt(-hd.x_from, 0)} mm in front of the carriage; the view starts at 40 mm) to the carriage end face. The held edge lies on them.`);
     else if (hd) notes.push("The strip edge is not held on the magnet strips in this run (switched off under Model).");
     else notes.push("This view is from the simplified model, which has no edge hold: the strip edge may lift off the magnet strips here. Press Calculate on the PC for the full model.");
     $("v-note").textContent = notes.join(" ");
@@ -316,6 +315,8 @@
       `Each roller line has two sleeves, one at each strip edge: the force is for one sleeve, and each sleeve turns on two bearings. ` +
       (p.r1_middle ? `Rollers 1 and 4 also have a middle sleeve, behind roller 1 in this view: the strip presses on it with ${fmt(m.roller1m_force, 0)} N` +
         (m.roller1m_vec ? `, ${fmt(Math.atan2(Math.abs(m.roller1m_vec[0]), Math.abs(m.roller1m_vec[1])) * 180 / Math.PI, 0)}° from the vertical. ` : ". ") : "") +
+      (p.r2_middle ? `Rollers 2 and 3 also have a middle sleeve, behind roller 2 in this view: the strip presses on it with ${fmt(m.roller2m_force, 0)} N` +
+        (m.roller2m_vec ? `, ${fmt(Math.atan2(Math.abs(m.roller2m_vec[0]), Math.abs(m.roller2m_vec[1])) * 180 / Math.PI, 0)}° from the vertical. ` : ". ") : "") +
       (fs[0].est ? "Simplified model: the force size comes from the grid of runs; its direction is half-way between the strip directions on both sides of the roller (an estimate). " : "") +
       `The strip presses on carriage-top with ${fmt(m.carriage_top_force, 0)} N and on carriage-bottom with ${fmt(m.carriage_bottom_force, 0)} N (whole carriage).`;
   }
@@ -364,11 +365,12 @@
     if (!full && res.model.clamped.length) note += " Outside the fitted range for: " + res.model.clamped.join(", ") + ". The nearest fitted value is used.";
     if (!full && res.model.ignored.length) note += " The simplified model does not know these inputs as they are set: " + res.model.ignored.join("; ") + ". Use the full model for them.";
     if (full && m.edge_hold) {
-      note += ` The strip edge is held on the magnet strips from the end clamp to the front of rollers 1. In front of the carriage the magnets must pull with up to ${fmt(m.edge_hold_line, 2)} N per mm of strip length for this` +
-        ` (${fmt(m.edge_hold_force, 0)} N for one edge at one carriage end, with the peak near rollers 1). The magnet strip is estimated at ${fmt(m.magnet_line_estimate, 3)} N per mm; this value is not confirmed` +
-        (m.magnet_line_estimate > 0 ? `, so the hold needs ${fmt(m.edge_hold_line / m.magnet_line_estimate, 0)} times the estimate.` : ".") +
+      note += ` The strip edge is held on the magnet strips from the end clamp to the carriage end face. For this the magnets must pull with up to ${fmt(m.edge_hold_line, 3)} N per mm of strip length` +
+        ` (${fmt(m.edge_hold_force, 0)} N for one edge at one carriage end). The magnet strip gives ${fmt(m.magnet_line_estimate, 3)} N per mm (${fmt(res.inputs.magnet_pull, 1)} N/cm² on 3 mm, no data sheet)` +
+        (m.magnet_line_estimate > 0 ? `, so the hold needs ${fmt(m.edge_hold_line / m.magnet_line_estimate, 1)} times what it gives.` : ".") +
         " Switch the hold off under Model to see how far the edge lifts without it.";
-    } else if (full && m.edge_lift != null) note += ` The strip edge is not held: it lifts up to ${fmt(m.edge_lift, 2)} mm off the base in front of rollers 1.`;
+    } else if (full && m.edge_lift != null) note += ` The strip edge is not held: it lifts up to ${fmt(m.edge_lift, 3)} mm off the base in front of the carriage.`;
+    if (full && m.edge_gap_inside != null) note += ` Under the carriage the strip edge is ${fmt(m.edge_gap_inside, 3)} mm above the base at the lowest place, ${fmt(m.edge_gap_inside_at, 1)} mm from the carriage end face (0 or less: it touches the magnet strips).`;
     else if (!full && res.inputs.edge_hold) note += " The simplified model has no edge hold: it does not hold the strip edge on the magnet strips and does not give the pull the magnets must give. The full model does (Calculate on the PC).";
     if (res.optimised) note = "Optimised design (the inputs on the left are still the start design; press \"Use the optimised design\" to load them). " + note;
     $("model-note").textContent = note;
@@ -378,6 +380,7 @@
     tile(fmt(res.inputs.pull, 0) + " N", "pull in the strip");
     tile(fmt(m.roller1_force, 0) + " / " + fmt(m.roller2_force, 0) + " N", "force on one roller 1 / roller 2");
     if (res.inputs.r1_middle) tile(fmt(m.roller1m_force, 0) + " N", "force on the middle roller of rollers 1 and 4");
+    if (res.inputs.r2_middle && m.roller2m_force != null) tile(fmt(m.roller2m_force, 0) + " N", "force on the middle roller of rollers 2 and 3");
     tile(fmt(m.bearing_load, 0) + " N", "load per roller bearing");
     tile(fmt(m.bump_roller1, 2) + " mm", "middle above the rollers, on the line of rollers 1");
     if (res.inputs.r1_middle && m.bump_roller1_max != null) tile(fmt(m.bump_roller1_max, 2) + " mm", "highest point between the middle and an edge roller, on the line of rollers 1");
@@ -389,9 +392,10 @@
     tile(fmt(m.fatigue_amp, 0) + " / " + fmt(m.fatigue_limit, 0) + " MPa", "fatigue amplitude / limit");
     tile(fmt(m.end_draw_in, 2) + " mm", "strip end drawn in by the carriage path");
     if (m.edge_hold) {
-      tile(fmt(m.edge_hold_line, 2) + " N per mm", `pull the magnets must give to hold the strip edge, at the worst place in front of the carriage (estimate of the magnet strip: ${fmt(m.magnet_line_estimate, 3)} N per mm, not confirmed)`);
+      tile(fmt(m.edge_hold_line, 3) + " N per mm", `pull the magnets must give to hold the strip edge, at the worst place in front of the carriage (the magnet strip gives ${fmt(m.magnet_line_estimate, 3)} N per mm)`);
       tile(fmt(m.edge_hold_force, 0) + " N", "pull the magnets must give in total, one strip edge at one carriage end");
-    } else if (m.edge_lift != null) tile(fmt(m.edge_lift, 2) + " mm", "strip edge lifts off the base, in front of rollers 1 (edge not held)");
+    } else if (m.edge_lift != null) tile(fmt(m.edge_lift, 3) + " mm", "strip edge lifts off the base, in front of the carriage (edge not held)");
+    if (m.edge_gap_inside != null) tile(fmt(m.edge_gap_inside, 3) + " mm", "strip edge above the base under the carriage, lowest place (0 or less: it touches)");
     else if (res.inputs.edge_hold) tile("full model only", "pull the magnets must give to hold the strip edge");
     draw3d(res); drawHold(res); drawAcross(res); drawAlong(res); drawSide(res);
     // preload bolt
@@ -532,7 +536,7 @@
     const box = $("opt"); box.textContent = "";
     const met = Object.keys(o.limits_not_met).length === 0;
     box.appendChild(el("p", { class: met ? "pass" : "fail" }, met ? "✔ A design that meets every limit was found."
-      : "✘ No design in this range meets every limit. Best found; not met: " + Object.keys(o.limits_not_met).map((k) => ({ gap_top: "room to carriage-top", gap_bottom: "room to carriage-bottom", fatigue: "fatigue", yield: "yield", bearing: "bearing load", model: "the model found no solution" })[k] || k).join(", ") + "."));
+      : "✘ No design in this range meets every limit. Best found; not met: " + Object.keys(o.limits_not_met).map((k) => ({ gap_top: "room to carriage-top", gap_bottom: "room to carriage-bottom", fatigue: "fatigue", yield: "yield", bearing: "bearing load", magnet: "magnet pull in front of the carriage", edge_inside: "strip edge clear of the base under the carriage", model: "the model found no solution" })[k] || k).join(", ") + "."));
     const t = el("table"), h = el("thead"), hr = el("tr");
     for (const [x, c] of [["", ""], ["Start", "num"], ["Optimised", "num"]]) hr.appendChild(el("th", c ? { class: c } : null, x));
     h.appendChild(hr); t.appendChild(h);
@@ -541,20 +545,23 @@
     row("Pull (N)", fmt(i0.pull, 0), fmt(i1.pull, 0));
     row("Rollers 2 and 3 towards the carriage middle (mm)", fmt(i0.r2_dx, 2), fmt(i1.r2_dx, 2));
     row("Rollers 2 and 3 up (mm)", fmt(i0.r2_dz, 2), fmt(i1.r2_dz, 2));
+    row("Rollers 1 and 4: lowest point above the base top (mm)", fmt(i0.r1_bottom, 2), fmt(i1.r1_bottom, 2));
     row("Load per bearing (N)", fmt(s0.bearing_load, 1), fmt(s1.bearing_load, 1));
     row("Room to carriage-top (mm)", fmt(s0.gap_top, 3), fmt(s1.gap_top, 3));
     row("Room to carriage-bottom (mm)", fmt(s0.gap_bottom, 3), fmt(s1.gap_bottom, 3));
     row("Fatigue amplitude / limit", fmt(s0.fatigue_use, 2), fmt(s1.fatigue_use, 2));
     row("Strip presses on the carriage (N)", fmt(s0.carriage_top_force + s0.carriage_bottom_force, 0), fmt(s1.carriage_top_force + s1.carriage_bottom_force, 0));
     if (s1.edge_hold) {
-      row("Pull the magnets must give, worst place in front of the carriage (N per mm)", fmt(s0.edge_hold_line, 2), fmt(s1.edge_hold_line, 2));
+      row("Pull the magnets must give, worst place in front of the carriage (N per mm)", fmt(s0.edge_hold_line, 3), fmt(s1.edge_hold_line, 3));
+      row("The same / what the magnet strip gives (at most 1)", fmt(s0.magnet_use, 2), fmt(s1.magnet_use, 2));
       row("Pull the magnets must give, one edge at one carriage end (N)", fmt(s0.edge_hold_force, 0), fmt(s1.edge_hold_force, 0));
-    } else if (s1.edge_lift != null) row("Strip edge lifts off the base, in front of rollers 1 (mm)", fmt(s0.edge_lift, 2), fmt(s1.edge_lift, 2));
+    } else if (s1.edge_lift != null) row("Strip edge lifts off the base, in front of the carriage (mm)", fmt(s0.edge_lift, 3), fmt(s1.edge_lift, 3));
+    if (s1.edge_gap_inside != null) row("Strip edge above the base under the carriage, lowest place (mm, at least 0)", fmt(s0.edge_gap_inside, 3), fmt(s1.edge_gap_inside, 3));
     t.appendChild(b); box.appendChild(t);
-    if (s1.edge_hold) box.appendChild(el("p", { class: "note" }, `The search does not limit the magnet pull. The estimate of the magnet strip is ${fmt(s1.magnet_line_estimate, 3)} N per mm (not confirmed).`));
+    if (s1.edge_hold) box.appendChild(el("p", { class: "note" }, `The magnet strip gives ${fmt(s1.magnet_line_estimate, 3)} N per mm (${fmt(o.inputs.magnet_pull, 1)} N/cm² on 3 mm; no data sheet in the repository). The search keeps the pull the magnets must give in front of the carriage below it, and keeps the strip edge off the base under the carriage.`));
     box.appendChild(el("p", { class: "note" }, (o.evaluations_full != null && o.evaluations_full < o.evaluations
       ? `${o.evaluations} designs tried: ${o.evaluations - o.evaluations_full} in the rough search (coarse grid), ${o.evaluations_full} with the full model. Every number in the table is from the full model.`
-      : `${o.evaluations} designs tried with the ${level} model.`) + ` Bounds: pull ${o.bounds.pull.join(" to ")} N, along ${o.bounds.r2_dx.join(" to ")} mm, up ${o.bounds.r2_dz.join(" to ")} mm. The CAD geometry was not checked.`));
+      : `${o.evaluations} designs tried with the ${level} model.`) + ` Bounds: pull ${o.bounds.pull.join(" to ")} N, along ${o.bounds.r2_dx.join(" to ")} mm, up ${o.bounds.r2_dz.join(" to ")} mm` + (o.bounds.r1_bottom ? `, rollers 1 and 4 ${o.bounds.r1_bottom.join(" to ")} mm above the base top` : "") + ". The CAD geometry was not checked."));
     if (o.history && o.history.length > 1) {
       box.appendChild(el("h3", null, "How the search went"));
       box.appendChild(optChart(o.history));
@@ -579,11 +586,11 @@
   const STAGE = { rough: "Rough search (coarse grid)", full: "Refine (full model)" };
   function optLine(o) {
     const st = o.step || {}, sm = o.step_min || {};
-    const f = (d) => `${fmt(d.pull, 1)} N / ${fmt(d.r2_dx, 3)} mm / ${fmt(d.r2_dz, 3)} mm`;
+    const f = (d) => `${fmt(d.pull, 1)} N / ${fmt(d.r2_dx, 3)} mm / ${fmt(d.r2_dz, 3)} mm` + (d.r1_bottom != null ? ` / ${fmt(d.r1_bottom, 3)} mm` : "");
     const done = (o.history || []).filter((h) => h.stage === o.stage && h.seconds != null);
     const mean = done.length ? done.reduce((a, h) => a + h.seconds, 0) / done.length : null;
     return `${STAGE[o.stage] || o.stage}, run ${o.run}` + (mean == null ? "" : `, about ${fmtTime(mean)} per run`) +
-      (o.note ? `: ${o.note}.` : `. Steps now ${f(st)}; the search stops at ${f(sm)} (pull / rollers 2 and 3 along / up).`);
+      (o.note ? `: ${o.note}.` : `. Steps now ${f(st)}; the search stops at ${f(sm)} (pull / rollers 2 and 3 along / up / rollers 1 and 4 height).`);
   }
   // cost of every run (dots) and the best so far in each stage (lines), on a log scale
   function optChart(hist) {
@@ -645,16 +652,20 @@
     row("Pull (N)", (r) => [fmt(r.x.pull, 0), 0]);
     row("Rollers 2 and 3 towards the carriage middle (mm)", (r) => [fmt(r.x.r2_dx, 2), 0]);
     row("Rollers 2 and 3 up (mm)", (r) => [fmt(r.x.r2_dz, 2), 0]);
-    const names = { gap_top: "Room to carriage-top (mm)", gap_bottom: "Room to carriage-bottom (mm)", fatigue: "Fatigue, with a margin of 1.1", yield: "Stress / yield strength", bearing: "Load per bearing / rating" };
+    if ((best || last).x.r1_bottom != null) row("Rollers 1 and 4 above the base top (mm)", (r) => [fmt(r.x.r1_bottom, 2), 0]);
+    const names = { gap_top: "Room to carriage-top (mm)", gap_bottom: "Room to carriage-bottom (mm)", fatigue: "Fatigue, with a margin of 1.1", yield: "Stress / yield strength", bearing: "Load per bearing / rating",
+      magnet: "Magnet pull needed in front of the carriage / what it gives", edge_inside: "Strip edge above the base under the carriage (mm)" };
     for (const k of Object.keys(names)) {
+      const rec = best || last;
+      if (rec.limits && !(k in rec.limits)) continue;      // a search of an older version of the tool
       const lim = L[k] || ["max", 1];
-      row(names[k], (r) => [fmt(r.limits[k], k.startsWith("gap") ? 3 : 2), r.limits[k]], (lim[0] === "min" ? "at least " : "at most ") + lim[1],
+      row(names[k], (r) => [fmt(r.limits[k], k.startsWith("gap") || k === "edge_inside" ? 3 : 2), r.limits[k]], (lim[0] === "min" ? "at least " : "at most ") + lim[1],
         (v) => (lim[0] === "min" ? v >= lim[1] - 1e-9 : v <= lim[1] + 1e-9));
     }
-    row("Force on one roller 1 / middle roller / roller 2 (N)", (r) => [`${fmt(r.forces.roller1, 0)} / ${fmt(r.forces.roller1m, 0)} / ${fmt(r.forces.roller2, 0)}`, 0]);
+    row("Force on one roller 1 / middle roller 1 / roller 2 / middle roller 2 (N)", (r) => [`${fmt(r.forces.roller1, 0)} / ${fmt(r.forces.roller1m, 0)} / ${fmt(r.forces.roller2, 0)} / ${fmt(r.forces.roller2m || 0, 0)}`, 0]);
     row("Load per roller bearing (N)", (r) => [fmt(r.forces.bearing_load, 1), 0]);
     row("Strip presses on carriage-top / carriage-bottom (N)", (r) => [`${fmt(r.forces.carriage_top, 0)} / ${fmt(r.forces.carriage_bottom, 0)}`, 0]);
-    if ((best || last).forces && (best || last).forces.edge_hold_line != null) row("Pull to hold the strip edge on the magnets (N per mm)", (r) => [fmt(r.forces.edge_hold_line, 2), 0]);
+    if ((best || last).forces && (best || last).forces.edge_hold_line != null) row("Pull to hold the strip edge on the magnets (N per mm)", (r) => [fmt(r.forces.edge_hold_line, 3), 0]);
     t.appendChild(b); box.appendChild(t);
     box.appendChild(el("p", { class: "note" }, SCORE_NOTE));
     return box;

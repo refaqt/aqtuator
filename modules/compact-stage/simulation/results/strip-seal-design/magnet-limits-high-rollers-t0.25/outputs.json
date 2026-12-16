@@ -1,0 +1,20 @@
+{
+ "values": {
+  "gap_top_value": 0.3063,
+  "gap_bottom_value": -0.0052,
+  "yield_value": 0.3336,
+  "fatigue_value": 1.0004,
+  "bearing_value": 0.2879,
+  "magnet_value": 5.8943,
+  "edge_inside_value": 0.0183,
+  "bump_roller1_mm": -0.0041,
+  "bump_roller2_mm": -0.293,
+  "roller1m_force_n": 52.7131,
+  "roller2m_force_n": 0.0,
+  "edge_hold_line_n_mm": 0.2652,
+  "edge_gap_inside_mm": 0.0183
+ },
+ "tool": {
+  "version": "strip3d 1.6; Gmsh 4.15.2, CalculiX 2.24"
+ }
+}

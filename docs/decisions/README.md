@@ -59,3 +59,4 @@ Template: [`.agents/templates/adr.md`](../../.agents/templates/adr.md).
 | 2026-12-14 | [An eccentric bolt sets the seal strip pull, not a countersunk screw](2026-12-14_eccentric-bolt-for-strip-preload.md) |
 | 2026-12-14 | [One DIN-rail cabinet for up to three drives, with a split cable entry, an IEC inlet and a safety relay](2026-12-14_drive-electronics-cabinet.md) |
 | 2026-12-15 | [The seal strip model holds the strip edge on the magnet strips, up to the front of rollers 1](2026-12-15_strip-edge-held-on-the-magnet-strips.md) |
+| 2026-12-15 | [The seal strip touches the magnet strips only in front of the carriage, and the magnet pull is a limit](2026-12-15_magnet-contact-only-outside-the-carriage.md) |

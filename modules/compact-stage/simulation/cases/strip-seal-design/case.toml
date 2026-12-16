@@ -198,12 +198,14 @@ base_top_z        = 40.0     # top of the base; the strip top lies level with it
 y_mid             = 105.0    # middle of the stage: the model is cut here (symmetric)
 strip_y_max       = 197.8    # strip edge (strip 185.6 mm wide, y 12.2 to 197.8)
 slot_y            = 193.0    # edge of the open slot (base: floor z 39.85 at y 12 to 14, magnet groove 14 to 17, slot from 17)
-magnet_y          = [193.0, 196.0]   # magnet strip under the strip edge (y 14 to 17 mirrored)
-magnet_pull       = 0.005    # MPa, estimate of the seal strip designer page: not confirmed
-# From the end clamp to the front of the sleeves of rollers 1 the strip edge stays on the magnet
-# strips, up and down (decision 2026-12-15_strip-edge-held-on-the-magnet-strips). The tool
-# reports the pull the magnets must give for this. The design input edge_hold switches it;
-# off: the edge may lift, held only by magnet_pull.
+magnet_y          = [193.0, 196.0]   # magnet strip under the strip edge (y 14 to 17 mirrored), 3 mm wide
+# The pull of the magnet strip is the design input magnet_pull (1.5 N/cm2, Niels Bosmans,
+# 2026-12-15; no data sheet in the repository). design.py sets it in the geometry in MPa.
+# From the end clamp to the carriage end face the strip edge stays on the magnet strips, up and
+# down (decision 2026-12-15_magnet-contact-only-outside-the-carriage; before: up to the front of
+# rollers 1). The tool reports the pull the magnets must give for this and compares it with
+# magnet_pull. Under the carriage the magnets pull with magnet_pull, and the strip edge must not
+# touch the base. The design input edge_hold switches the hold; off: the edge may lift.
 edge_hold         = true
 x_mid             = 105.0    # middle of the carriage (210 mm long): the model is cut here
 slope_deg         = 19.44    # slopes of both carriage halves
@@ -232,6 +234,9 @@ roller_pocket_y   = [162.5, 188.5]
 # Optional middle roller at rollers 1 and 4 (input r1_middle): a pocket in carriage-top like the
 # edge pockets, which are 3.8 mm wider than the sleeve on each side (26 mm for 18.4 mm).
 # It is centred on y_mid and grows with the sleeve length (log 2026-12-12_middle-roller-at-rollers-1-and-4).
+# The optional middle roller at rollers 2 and 3 (input r2_middle) gets a pocket in carriage-bottom
+# with the same margin, along the travel as the edge pockets (bottom_pocket_x). Its room in the
+# CAD is not checked.
 roller_mid_pocket_margin = 3.8
 brass_x           = [-1.5, 0.5]      # brass scraper (end-wiper-fit)
 lift_start        = 12.5     # roller 2 and carriage-bottom start this far down, under the flat strip
@@ -298,6 +303,16 @@ max   = 1.0
 name  = "Load per roller bearing / static rating"
 value = "bearing_value"
 max   = 1.0
+
+[[criterion]]
+name  = "Magnet pull needed in front of the carriage / magnet strip pull (1.5 N/cm2 on 3 mm)"
+value = "magnet_value"
+max   = 1.0
+
+[[criterion]]
+name  = "Strip edge under the carriage: lift above the base (must not touch the magnets) (mm)"
+value = "edge_inside_value"
+min   = 0.0
 
 [[criterion]]
 name  = "Preload bolt slot in 3D: largest permanent strain / 0.2 %"

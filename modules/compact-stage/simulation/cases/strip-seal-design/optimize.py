@@ -1,13 +1,17 @@
 # SPDX-FileCopyrightText: 2025-2026 Refaqt (BE 0804.145.539) and contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Optimise the pull and the place of rollers 2 and 3.
+"""Optimise the pull, the place of rollers 2 and 3, and the height of rollers 1 and 4.
 
 Goal (as legacy/strip-seal-fit/roller_position.mjs): the lowest load per roller bearing,
 while the strip keeps its room to both carriage halves, stays below the yield strength
-and has an infinite fatigue life with a margin of 1.1.
+and has an infinite fatigue life with a margin of 1.1. Since 2026-12-15 also: in front of
+the carriage the magnet strips hold the strip edge with no more pull than they give, and under
+the carriage the strip edge does not touch the base (design.magnet_checks).
 
-The search only knows the bounds of the three inputs, given as a range around the
-current design. It does not check the CAD geometry (pockets, walls): do that after.
+The search only knows the bounds of the four inputs, given as a range around the
+current design. The height of rollers 1 and 4 (r1_bottom) goes from 0 to 1 mm above the
+base top (Niels Bosmans, 2026-12-15 and 2026-12-16). It does not check the CAD geometry
+(pockets, walls): do that after.
 
 Method: a pattern search (try a step up and down in each input, keep the best, halve the
 steps when nothing improves). A limit that is not met adds a large penalty, so the
@@ -27,17 +31,21 @@ that misses by the largest share of its own limit at the best design. It also gi
 limit, the closest any run of the search came to it, so a limit that no design in the range
 can meet shows up as well.
 """
+import math
 import time
 
 import design
 
-VARS = ("pull", "r2_dx", "r2_dz")
+VARS = ("pull", "r2_dx", "r2_dz", "r1_bottom")
 # pull: a change from the default 270 N, so 80 to 470 N. The low end was 150 N until the middle
 # roller (log 2026-12-12): the preload hole carries less at a low pull.
-DEFAULT_RANGE = {"pull": (-190.0, 200.0), "r2_dx": (-4.0, 6.0), "r2_dz": (-2.0, 1.0)}
-STEP0 = {"pull": 40.0, "r2_dx": 2.0, "r2_dz": 0.5}
-STEP_MIN = {"pull": 2.5, "r2_dx": 0.125, "r2_dz": 0.03}
-ROUND = {"pull": 0, "r2_dx": 2, "r2_dz": 2}
+# r1_bottom: from the default 0, so 0 to 1 mm (Niels Bosmans: 0.5 mm on 2026-12-15, 1 mm on
+# 2026-12-16). Carriage-top in front of rollers 1 moves up with it (design.top_room).
+DEFAULT_RANGE = {"pull": (-190.0, 200.0), "r2_dx": (-4.0, 6.0), "r2_dz": (-2.0, 1.0), "r1_bottom": (0.0, 1.0)}
+STEP0 = {"pull": 40.0, "r2_dx": 2.0, "r2_dz": 0.5, "r1_bottom": 0.25}
+STEP_MIN = {"pull": 2.5, "r2_dx": 0.125, "r2_dz": 0.03, "r1_bottom": 0.02}
+ROUND = {"pull": 0, "r2_dx": 2, "r2_dz": 2, "r1_bottom": 2}
+EDGE_CONTACT = 0.01    # mm: scale of the penalty for an edge that touches the base under the carriage
 
 
 def cost(p, m):
@@ -48,6 +56,14 @@ def cost(p, m):
         "fatigue": max(0.0, m["fatigue_use"] * 1.1 - 1.0),
         "yield": max(0.0, m["yield_use"] - 1.0),
         "bearing": max(0.0, m["bearing_load"] / design.BEARING_C0R - 1.0),
+        # in front of the carriage: the pull the magnets must give over what they give (edge
+        # held), on a log scale, or the lift of the edge (not held). Linear, a miss of 5 times
+        # weighed as much as 5 mm of room, and the search laid the strip on carriage-bottom to
+        # lower it (rollers 2 without load, log 2026-12-15_strip-seal-magnet-limits)
+        "magnet": math.log(max(1.0, m["magnet_use"])) if m.get("edge_hold") else
+        max(0.0, m["edge_lift"] - design.EDGE_LIFT_MAX) / design.EDGE_LIFT_MAX,
+        # under the carriage: the strip edge must not touch the base
+        "edge_inside": max(0.0, -m["edge_gap_inside"]) / EDGE_CONTACT,
     }
     # a strip that lies on a carriage face has no room left to lose: its contact force
     # then tells the search which way is better
@@ -57,12 +73,13 @@ def cost(p, m):
 
 LIMIT_LABELS = {"gap_top": "room to carriage-top", "gap_bottom": "room to carriage-bottom",
                 "fatigue": "fatigue with a margin of 1.1", "yield": "stress / yield strength",
-                "bearing": "load per roller bearing"}
+                "bearing": "load per roller bearing",
+                "magnet": "magnet pull in front of the carriage (miss: ln of needed / given)", "edge_inside": "strip edge clear of the base under the carriage (miss: contact depth / 0.01 mm)"}
 
 
 def share(p, key, v):
     """A violation as a share of its limit: the gaps are in mm, the others are ratios to 1."""
-    return v / p["gap_min"] if key.startswith("gap_") and p["gap_min"] > 0 else v
+    return v / p["gap_min"] if key.startswith("gap_") and p["gap_min"] > 0 else v   # magnet, edge_inside: already shares
 
 
 def limits_summary(p, best_viol, all_viol):
@@ -87,8 +104,11 @@ def _run_record(n, stage, q, c, m, v, seconds):
         rec["error"] = v.get("model", "no solution")
         return rec
     rec["limits"] = {"gap_top": m["gap_top"], "gap_bottom": m["gap_bottom"], "fatigue": m["fatigue_use"] * 1.1,
-                     "yield": m["yield_use"], "bearing": m["bearing_load"] / design.BEARING_C0R}
+                     "yield": m["yield_use"], "bearing": m["bearing_load"] / design.BEARING_C0R,
+                     "magnet": m["magnet_use"] if m.get("edge_hold") else m["edge_lift"],
+                     "edge_inside": m["edge_gap_inside"]}
     rec["forces"] = {"roller1": m["roller1_force"], "roller1m": m["roller1m_force"], "roller2": m["roller2_force"],
+                     "roller2m": m.get("roller2m_force", 0.0),
                      "bearing_load": m["bearing_load"], "carriage_top": m["carriage_top_force"],
                      "carriage_bottom": m["carriage_bottom_force"], "edge_hold_line": m.get("edge_hold_line")}
     return rec
@@ -119,7 +139,8 @@ def optimise(inputs=None, ranges=None, evaluator=None, log=None, max_eval=400, p
         bounds[k] = (max(lo, plist[k]["min"]), min(hi, plist[k]["max"]))
     history = []
     limits = {"gap_top": ["min", p0["gap_min"]], "gap_bottom": ["min", p0["gap_min"]], "fatigue": ["max", 1.0],
-              "yield": ["max", 1.0], "bearing": ["max", 1.0]}
+              "yield": ["max", 1.0], "bearing": ["max", 1.0],
+              "magnet": ["max", 1.0] if p0["edge_hold"] else ["max", design.EDGE_LIFT_MAX], "edge_inside": ["min", 0.0]}
 
     def search(stage, grid, x, step0, budget, note=None):
         """The pattern search with one model, for at most `budget` new runs. Returns the best
@@ -147,7 +168,8 @@ def optimise(inputs=None, ranges=None, evaluator=None, log=None, max_eval=400, p
                     rec["best"] = True
                 history.append(rec)
                 pr.opt_done(rec, limits)
-                say(f"    {stage} run {rec['n']}: pull {q['pull']:.0f} N, dx {q['r2_dx']:+.2f}, dz {q['r2_dz']:+.2f}: cost {c:.3f}, "
+                say(f"    {stage} run {rec['n']}: pull {q['pull']:.0f} N, dx {q['r2_dx']:+.2f}, dz {q['r2_dz']:+.2f}, "
+                    f"r1 {q['r1_bottom']:.2f}: cost {c:.3f}, "
                     + (", ".join(f"{k} {val:.3f}" for k, val in rec["not_met"].items()) or "all limits met")
                     + f" ({rec['seconds']:.0f} s)")
             return seen[key]
@@ -186,7 +208,8 @@ def optimise(inputs=None, ranges=None, evaluator=None, log=None, max_eval=400, p
         say("rough search: coarse grid")
         xr, br, _ = search("rough", "coarse", x0, STEP0, max_eval)
         stages.append({"stage": "rough", "runs": len(history), "best": xr, "cost": br[0]})
-        say(f"rough search done: {len(history)} runs, pull {xr['pull']:.0f} N, dx {xr['r2_dx']:+.2f}, dz {xr['r2_dz']:+.2f}")
+        say(f"rough search done: {len(history)} runs, pull {xr['pull']:.0f} N, dx {xr['r2_dx']:+.2f}, dz {xr['r2_dz']:+.2f}, "
+            f"r1 {xr['r1_bottom']:.2f}")
         say("refine: full model")
         # the full model at the start design (for the comparison) and from the rough best
         n_before = len(history)
