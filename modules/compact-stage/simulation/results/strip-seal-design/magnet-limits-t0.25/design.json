@@ -1,0 +1,4679 @@
+{
+ "schema": "strip-seal-design-v1",
+ "tool_version": "1.5",
+ "how_to_use": "For each row with change true: set cad_parameter in modules/compact-stage/cad/params/default.csv to 'design'. A row without cad_parameter names the CAD feature to move instead. Then run the normal parameter sync in FreeCAD (never edit a .FCStd file directly) and ./doqs.sh pre-pr. The optimiser does not check the CAD geometry: check the pockets and walls after the change.",
+ "parameters": [
+  {
+   "input": "t",
+   "label": "Strip thickness",
+   "unit": "mm",
+   "cad_parameter": "strip_t",
+   "feature": null,
+   "cad_now": 0.15,
+   "design": 0.25,
+   "change": true
+  },
+  {
+   "input": "pull",
+   "label": "Pull in the strip",
+   "unit": "N",
+   "cad_parameter": "strip_pull",
+   "feature": null,
+   "cad_now": 270.0,
+   "design": 470.0,
+   "change": true
+  },
+  {
+   "input": "width",
+   "label": "Strip width",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "strip_pocket_w - 2 * strip_edge_gap",
+   "cad_now": 185.6,
+   "design": 185.6,
+   "change": false
+  },
+  {
+   "input": "front",
+   "label": "Free strip from the carriage end to the end clamp",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "strip length 427 mm between the preload screws, carriage 210 mm, mid travel",
+   "cad_now": 108.5,
+   "design": 108.5,
+   "change": false
+  },
+  {
+   "input": "material",
+   "label": "Strip steel",
+   "unit": "",
+   "cad_parameter": null,
+   "feature": null,
+   "cad_now": "301",
+   "design": "301",
+   "change": false
+  },
+  {
+   "input": "roller_d",
+   "label": "Roller diameter",
+   "unit": "mm",
+   "cad_parameter": "roller_d",
+   "feature": null,
+   "cad_now": 10.0,
+   "design": 10.0,
+   "change": false
+  },
+  {
+   "input": "roller_len",
+   "label": "Roller sleeve length",
+   "unit": "mm",
+   "cad_parameter": "sleeve_l",
+   "feature": null,
+   "cad_now": 18.4,
+   "design": 18.4,
+   "change": false
+  },
+  {
+   "input": "roller_y",
+   "label": "Inner end of each roller, from the middle of the stage",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "roller pockets across the width (sleeve y 166.3 to 184.7)",
+   "cad_now": 61.3,
+   "design": 61.3,
+   "change": false
+  },
+  {
+   "input": "roller_edge_r",
+   "label": "Round edge at each end of a roller sleeve",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "roller-sleeve ends: the CAD has a plain cut tube with sharp ends. 0.5 mm is not confirmed: set the edge on the sleeve drawing",
+   "cad_now": 0.5,
+   "design": 0.5,
+   "change": false
+  },
+  {
+   "input": "r1_middle",
+   "label": "Rollers 1 and 4: a third roller in the middle of the width",
+   "unit": "",
+   "cad_parameter": null,
+   "feature": "carriage-top: a third roller pocket, axle slot and axle screws in the middle of the width at rollers 1 and 4, and the two middle M5 holes 7 mm deep (log 2026-12-12_middle-roller-at-rollers-1-and-4). Same sleeve as the edge rollers",
+   "cad_now": true,
+   "design": true,
+   "change": false
+  },
+  {
+   "input": "r1_x",
+   "label": "Rollers 1 and 4: axis, from the carriage end face",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "roller 1/4 pocket in carriage-top",
+   "cad_now": 12.17,
+   "design": 12.17,
+   "change": false
+  },
+  {
+   "input": "r1_bottom",
+   "label": "Rollers 1 and 4: lowest point above the base top",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "roller 1/4 axis height in carriage-top (axis z 45). The optimisation searches 0 to 0.5 mm (Niels Bosmans, 2026-12-15)",
+   "cad_now": 0.0,
+   "design": 0.4888,
+   "change": true
+  },
+  {
+   "input": "r2_dx",
+   "label": "Rollers 2 and 3: move towards the carriage middle",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "roller 2/3 pocket in carriage-bottom, along the travel (today: axis 49.0 mm from the carriage end face)",
+   "cad_now": 0.0,
+   "design": 4.375,
+   "change": true
+  },
+  {
+   "input": "r2_dz",
+   "label": "Rollers 2 and 3: move up",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "roller 2/3 pocket in carriage-bottom, height (today: axis z 46.5, top z 51.5)",
+   "cad_now": 0.0,
+   "design": -0.5625,
+   "change": true
+  },
+  {
+   "input": "top_room",
+   "label": "Room under carriage-top, from the carriage end to rollers 1",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "carriage-top: height of the underside above the strip, between the end face and the pocket of rollers 1 (0.5 mm now)",
+   "cad_now": 0.5,
+   "design": 0.5,
+   "change": false
+  },
+  {
+   "input": "ceiling_z",
+   "label": "Ceiling of carriage-top (z)",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "carriage-top ceiling",
+   "cad_now": 53.5,
+   "design": 53.5,
+   "change": false
+  },
+  {
+   "input": "bottom_flat_z",
+   "label": "Top face of carriage-bottom (z)",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "carriage-bottom top face",
+   "cad_now": 51.5,
+   "design": 51.5,
+   "change": false
+  },
+  {
+   "input": "slope_deg",
+   "label": "Slope of both carriage halves",
+   "unit": "deg",
+   "cad_parameter": null,
+   "feature": "slopes of carriage-top and carriage-bottom",
+   "cad_now": 19.44,
+   "design": 19.44,
+   "change": false
+  },
+  {
+   "input": "wiper_run",
+   "label": "Wiper",
+   "unit": "",
+   "cad_parameter": null,
+   "feature": null,
+   "cad_now": "felt-firm",
+   "design": "felt-firm",
+   "change": false
+  },
+  {
+   "input": "wiper_press",
+   "label": "Wiper reach below the strip top",
+   "unit": "mm",
+   "cad_parameter": "felt_press",
+   "feature": null,
+   "cad_now": 0.5,
+   "design": 0.5,
+   "change": false
+  },
+  {
+   "input": "bolt_turn",
+   "label": "Turn of the bolt from mid-stroke (0: offset across the strip, 90: end of the stroke)",
+   "unit": "deg",
+   "cad_parameter": null,
+   "feature": "not a CAD size: where the bolt stands when the pull is set. At 90 deg the head meets the middle of the straight slot side, the worst case",
+   "cad_now": 90.0,
+   "design": 90.0,
+   "change": false
+  },
+  {
+   "input": "head_d",
+   "label": "Head diameter of the eccentric bolt",
+   "unit": "mm",
+   "cad_parameter": "preload_head_d",
+   "feature": null,
+   "cad_now": 7.0,
+   "design": 7.0,
+   "change": false
+  },
+  {
+   "input": "head_e",
+   "label": "Offset of the head from the screw axis",
+   "unit": "mm",
+   "cad_parameter": "preload_head_e",
+   "feature": null,
+   "cad_now": 0.4,
+   "design": 0.4,
+   "change": false
+  },
+  {
+   "input": "slot_gap",
+   "label": "Room between the head and the slot, each side along the strip",
+   "unit": "mm",
+   "cad_parameter": "strip_preload_slot_gap",
+   "feature": null,
+   "cad_now": 0.2,
+   "design": 0.2,
+   "change": false
+  }
+ ],
+ "results": {
+  "strip": {
+   "gap_top": -0.004339833570071505,
+   "gap_top_at": [
+    12.341327785301472,
+    142.04594618598588
+   ],
+   "gap_bottom": -0.005740074394459782,
+   "gap_bottom_at": [
+    57.256335126014186,
+    105.0
+   ],
+   "roller1_force": 48.86259386247093,
+   "roller2_force": 52.89542789614892,
+   "roller1m_force": 43.34926981599432,
+   "bearing_load": 26.44771394807446,
+   "roller1m_vec": [
+    -7.418259843069806,
+    43.34926981599432
+   ],
+   "roller1_vec": [
+    -8.300773260951951,
+    48.86259386247093
+   ],
+   "roller2_vec": [
+    10.18922744557978,
+    -52.89542789614892
+   ],
+   "carriage_top_vec": [
+    -5.355218927045038,
+    15.173149681085
+   ],
+   "carriage_bottom_vec": [
+    8.235572197813834,
+    -24.137777600419565
+   ],
+   "carriage_top_force": 60.69259872434,
+   "carriage_bottom_force": 96.55111040167826,
+   "end_draw_in": 1.4848753022361638,
+   "edge_hold": true,
+   "edge_hold_line": 0.29639861819775,
+   "edge_hold_at": -7.5,
+   "edge_hold_force": 9.596360063016387,
+   "magnet_line_estimate": 0.045,
+   "magnet_use": 6.58663595995,
+   "edge_lift": 0.0012364153973309648,
+   "edge_gap_inside": 0.0123107120834727,
+   "edge_gap_inside_at": 2.0,
+   "bump_roller1": -0.005529325241411698,
+   "bump_roller1_max": 0.0819369112795485,
+   "bump_roller2": -0.2836398240348288,
+   "wiper_line_x": 2.5999999999999996,
+   "wiper_line_low": 0.32004148377979647,
+   "wiper_line_edge": -0.005882059078949453,
+   "stress_peak_at": [
+    52.36735683728717,
+    168.42990154249995
+   ],
+   "stress_sleeve_end": 607.7057289974229,
+   "stress_elsewhere": 651.993786538718,
+   "roller_edge_r": 0.5,
+   "stress_peak": 651.993786538718,
+   "yield_use": 0.3301234362221357,
+   "fatigue_amp": 704.0435419508007,
+   "fatigue_limit": 775.0,
+   "fatigue_use": 0.908443279936517,
+   "fatigue_life": null,
+   "fatigue_at_y": 167.80994569932662,
+   "fatigue_extrapolated": false,
+   "radius_min": 39.034814554791794
+  },
+  "checks": [
+   {
+    "key": "gap_top",
+    "label": "Room to carriage-top",
+    "value": -0.004339833570071505,
+    "min": 0.1,
+    "unit": "mm",
+    "ok": false
+   },
+   {
+    "key": "gap_bottom",
+    "label": "Room to carriage-bottom",
+    "value": -0.005740074394459782,
+    "min": 0.1,
+    "unit": "mm",
+    "ok": false
+   },
+   {
+    "key": "yield",
+    "label": "Highest stress / yield strength",
+    "value": 0.3301234362221357,
+    "max": 1.0,
+    "unit": "",
+    "ok": true
+   },
+   {
+    "key": "fatigue",
+    "label": "Fatigue: Goodman amplitude / limit, with a margin of 1.1",
+    "value": 0.9992876079301688,
+    "max": 1.0,
+    "unit": "",
+    "ok": true
+   },
+   {
+    "key": "bearing",
+    "label": "Load per roller bearing / static rating (NSK F692ZZ, 98 N)",
+    "value": 0.2698746321232088,
+    "max": 1.0,
+    "unit": "",
+    "ok": true
+   },
+   {
+    "key": "magnet",
+    "label": "Pull the magnets must give in front of the carriage / what the magnet strip gives (1.5 N/cm\u00b2 on 3 mm: 0.045 N per mm)",
+    "value": 6.58663595995,
+    "max": 1.0,
+    "unit": "",
+    "ok": false
+   },
+   {
+    "key": "edge_inside",
+    "label": "Strip edge under the carriage: lift above the base (it must not touch the magnet strips there)",
+    "value": 0.0123107120834727,
+    "min": 0.0,
+    "unit": "mm",
+    "ok": true
+   }
+  ],
+  "model": {
+   "name": "strip3d",
+   "version": "1.5",
+   "level": "full",
+   "grid": [
+    84,
+    67
+   ],
+   "warm_start": true,
+   "residual_n": 2.5496076598852113e-06
+  }
+ },
+ "optimization": {
+  "bounds": {
+   "pull": [
+    50.0,
+    470.0
+   ],
+   "r2_dx": [
+    -4.0,
+    6.0
+   ],
+   "r2_dz": [
+    -2.0,
+    1.0
+   ],
+   "r1_bottom": [
+    0.0,
+    0.5
+   ]
+  },
+  "evaluations": 115,
+  "evaluations_full": 25,
+  "limits_not_met": {
+   "gap_top": 0.1043398338274443,
+   "gap_bottom": 0.10574007524525655,
+   "magnet": 1.8850427348705294
+  },
+  "cost": 43.74476489803819,
+  "limits_summary": [
+   {
+    "limit": "magnet",
+    "label": "magnet pull in front of the carriage (miss: ln of needed / given)",
+    "miss_at_best": 1.8850427348705294,
+    "share_at_best": 1.8850427348705294,
+    "closest_in_search": 1.8456097048487041,
+    "met_somewhere": false,
+    "runs_failing": 25,
+    "runs": 25
+   },
+   {
+    "limit": "gap_bottom",
+    "label": "room to carriage-bottom",
+    "miss_at_best": 0.10574007524525655,
+    "share_at_best": 1.0574007524525655,
+    "closest_in_search": 0.0,
+    "met_somewhere": true,
+    "runs_failing": 24,
+    "runs": 25
+   },
+   {
+    "limit": "gap_top",
+    "label": "room to carriage-top",
+    "miss_at_best": 0.1043398338274443,
+    "share_at_best": 1.043398338274443,
+    "closest_in_search": 0.100197182290826,
+    "met_somewhere": false,
+    "runs_failing": 25,
+    "runs": 25
+   },
+   {
+    "limit": "fatigue",
+    "label": "fatigue with a margin of 1.1",
+    "miss_at_best": 0.0,
+    "share_at_best": 0.0,
+    "closest_in_search": 0.0,
+    "met_somewhere": true,
+    "runs_failing": 8,
+    "runs": 25
+   },
+   {
+    "limit": "yield",
+    "label": "stress / yield strength",
+    "miss_at_best": 0.0,
+    "share_at_best": 0.0,
+    "closest_in_search": 0.0,
+    "met_somewhere": true,
+    "runs_failing": 0,
+    "runs": 25
+   },
+   {
+    "limit": "bearing",
+    "label": "load per roller bearing",
+    "miss_at_best": 0.0,
+    "share_at_best": 0.0,
+    "closest_in_search": 0.0,
+    "met_somewhere": true,
+    "runs_failing": 0,
+    "runs": 25
+   },
+   {
+    "limit": "edge_inside",
+    "label": "strip edge clear of the base under the carriage (miss: contact depth / 0.01 mm)",
+    "miss_at_best": 0.0,
+    "share_at_best": 0.0,
+    "closest_in_search": 0.0,
+    "met_somewhere": true,
+    "runs_failing": 1,
+    "runs": 25
+   }
+  ],
+  "stages": [
+   {
+    "stage": "rough",
+    "runs": 90,
+    "best": {
+     "pull": 470.0,
+     "r2_dx": 5.125,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 36.54502317534204
+   },
+   {
+    "stage": "full",
+    "runs": 25,
+    "best": {
+     "pull": 470.0,
+     "r2_dx": 4.375,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 43.74476489803819
+   }
+  ],
+  "history": [
+   {
+    "n": 1,
+    "stage": "rough",
+    "x": {
+     "pull": 270.0,
+     "r2_dx": 0.0,
+     "r2_dz": 0.0,
+     "r1_bottom": 0.0
+    },
+    "cost": 75.23222572900337,
+    "seconds": 12.1,
+    "not_met": {
+     "gap_top": 0.10011231560309,
+     "fatigue": 0.4328636490195301,
+     "magnet": 2.8055036687748798,
+     "edge_inside": 0.3876045524406036
+    },
+    "limits": {
+     "gap_top": -0.00011231560308999633,
+     "gap_bottom": 1.1219206090404938,
+     "fatigue": 1.4328636490195301,
+     "yield": 0.4715267769661642,
+     "bearing": 0.38270769118389375,
+     "magnet": 16.535402174801373,
+     "edge_inside": -0.0038760455244060362
+    },
+    "forces": {
+     "roller1": 64.89439282869245,
+     "roller1m": 50.52014922524974,
+     "roller2": 75.01070747204318,
+     "bearing_load": 37.50535373602159,
+     "carriage_top": 32.78343210574129,
+     "carriage_bottom": 0.0,
+     "edge_hold_line": 0.7440930978660617
+    },
+    "best": true
+   },
+   {
+    "n": 2,
+    "stage": "rough",
+    "x": {
+     "pull": 310.0,
+     "r2_dx": 0.0,
+     "r2_dz": 0.0,
+     "r1_bottom": 0.0
+    },
+    "cost": 75.72491505257857,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.1001156165583609,
+     "fatigue": 0.4998089127368168,
+     "magnet": 2.761738388369167,
+     "edge_inside": 0.3891526888209751
+    },
+    "limits": {
+     "gap_top": -0.00011561655836089813,
+     "gap_bottom": 1.0693727078753668,
+     "fatigue": 1.4998089127368168,
+     "yield": 0.4938893704838475,
+     "bearing": 0.4123057296799218,
+     "magnet": 15.827333098832405,
+     "edge_inside": -0.0038915268882097507
+    },
+    "forces": {
+     "roller1": 70.90121609455107,
+     "roller1m": 51.15358001137793,
+     "roller2": 80.81192301726468,
+     "bearing_load": 40.40596150863234,
+     "carriage_top": 29.629719319224442,
+     "carriage_bottom": 0.0,
+     "edge_hold_line": 0.7122299894474582
+    }
+   },
+   {
+    "n": 3,
+    "stage": "rough",
+    "x": {
+     "pull": 230.0,
+     "r2_dx": 0.0,
+     "r2_dz": 0.0,
+     "r1_bottom": 0.0
+    },
+    "cost": 74.72125145174142,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.1001093566293946,
+     "fatigue": 0.3646449504317657,
+     "magnet": 2.849353580512618,
+     "edge_inside": 0.3860759403890472
+    },
+    "limits": {
+     "gap_top": -0.0001093566293945969,
+     "gap_bottom": 1.176723544085334,
+     "fatigue": 1.3646449504317657,
+     "yield": 0.44852852788298575,
+     "bearing": 0.35369132914009943,
+     "magnet": 17.276610292634437,
+     "edge_inside": -0.003860759403890472
+    },
+    "forces": {
+     "roller1": 58.867873522372776,
+     "roller1m": 49.932729144407055,
+     "roller2": 69.32350051145949,
+     "bearing_load": 34.66175025572974,
+     "carriage_top": 36.38835633448097,
+     "carriage_bottom": 0.0,
+     "edge_hold_line": 0.7774474631685496
+    },
+    "best": true
+   },
+   {
+    "n": 4,
+    "stage": "rough",
+    "x": {
+     "pull": 230.0,
+     "r2_dx": 2.0,
+     "r2_dz": 0.0,
+     "r1_bottom": 0.0
+    },
+    "cost": 70.32565293258853,
+    "seconds": 0.5,
+    "not_met": {
+     "gap_top": 0.10009419405635214,
+     "fatigue": 0.26359578388640537,
+     "magnet": 2.7615781733952156,
+     "edge_inside": 0.3601054343530626
+    },
+    "limits": {
+     "gap_top": -9.419405635213707e-05,
+     "gap_bottom": 0.88490136251027,
+     "fatigue": 1.2635957838864054,
+     "yield": 0.4164642257674928,
+     "bearing": 0.32048193608826214,
+     "magnet": 15.824797526196036,
+     "edge_inside": -0.0036010543435306256
+    },
+    "forces": {
+     "roller1": 53.577766285682884,
+     "roller1m": 45.73461832129851,
+     "roller2": 62.81445947329938,
+     "bearing_load": 31.40722973664969,
+     "carriage_top": 29.769928267955606,
+     "carriage_bottom": 0.0,
+     "edge_hold_line": 0.7121158886788216
+    },
+    "best": true
+   },
+   {
+    "n": 5,
+    "stage": "rough",
+    "x": {
+     "pull": 230.0,
+     "r2_dx": 2.0,
+     "r2_dz": 0.5,
+     "r1_bottom": 0.0
+    },
+    "cost": 74.55507814336421,
+    "seconds": 0.6,
+    "not_met": {
+     "gap_top": 0.10014915332856447,
+     "fatigue": 0.3584798474456128,
+     "magnet": 2.837963585755215,
+     "edge_inside": 0.38522651665556246
+    },
+    "limits": {
+     "gap_top": -0.0001491533285644664,
+     "gap_bottom": 1.3056186369572416,
+     "fatigue": 1.3584798474456128,
+     "yield": 0.4577849741946584,
+     "bearing": 0.3703083149151467,
+     "magnet": 17.080946213711673,
+     "edge_inside": -0.0038522651665556244
+    },
+    "forces": {
+     "roller1": 55.71035522243727,
+     "roller1m": 52.67876312645725,
+     "roller2": 72.58042972336875,
+     "bearing_load": 36.290214861684376,
+     "carriage_top": 54.83877647499792,
+     "carriage_bottom": 0.0,
+     "edge_hold_line": 0.7686425796170252
+    }
+   },
+   {
+    "n": 6,
+    "stage": "rough",
+    "x": {
+     "pull": 230.0,
+     "r2_dx": 2.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.0
+    },
+    "cost": 67.87175860632145,
+    "seconds": 0.8,
+    "not_met": {
+     "gap_top": 0.10006283048166012,
+     "fatigue": 0.19394416352227983,
+     "magnet": 2.7409676790446773,
+     "edge_inside": 0.3381486876414726
+    },
+    "limits": {
+     "gap_top": -6.28304816601144e-05,
+     "gap_bottom": 0.44732698762474143,
+     "fatigue": 1.1939441635222798,
+     "yield": 0.39344590415739195,
+     "bearing": 0.2849499969654619,
+     "magnet": 15.501978780649935,
+     "edge_inside": -0.0033814868764147263
+    },
+    "forces": {
+     "roller1": 53.20562014817638,
+     "roller1m": 39.09944952357878,
+     "roller2": 55.85019940523054,
+     "bearing_load": 27.92509970261527,
+     "carriage_top": 12.434139555417637,
+     "carriage_bottom": 0.0,
+     "edge_hold_line": 0.697589045129247
+    },
+    "best": true
+   },
+   {
+    "n": 7,
+    "stage": "rough",
+    "x": {
+     "pull": 230.0,
+     "r2_dx": 2.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.125
+    },
+    "cost": 63.24282990911708,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.10005954288231181,
+     "fatigue": 0.17915549553919674,
+     "magnet": 2.4761648419476385,
+     "edge_inside": 0.38699834238024095
+    },
+    "limits": {
+     "gap_top": -5.9542882311802714e-05,
+     "gap_bottom": 0.42614275976699645,
+     "fatigue": 1.1791554955391967,
+     "yield": 0.38912052954460247,
+     "bearing": 0.28063277974910017,
+     "magnet": 11.895555487972414,
+     "edge_inside": -0.0038699834238024094
+    },
+    "forces": {
+     "roller1": 50.762510368468696,
+     "roller1m": 36.955177001435395,
+     "roller2": 55.00402483082364,
+     "bearing_load": 27.50201241541182,
+     "carriage_top": 11.463267438021662,
+     "carriage_bottom": 0.0,
+     "edge_hold_line": 0.5352999969587586
+    },
+    "best": true
+   },
+   {
+    "n": 8,
+    "stage": "rough",
+    "x": {
+     "pull": 270.0,
+     "r2_dx": 2.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.125
+    },
+    "cost": 63.26136616192125,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10005636300582524,
+     "fatigue": 0.24634555989652096,
+     "magnet": 2.42134334959858,
+     "edge_inside": 0.37571202623191935
+    },
+    "limits": {
+     "gap_top": -5.6363005825232904e-05,
+     "gap_bottom": 0.3802223055156162,
+     "fatigue": 1.246345559896521,
+     "yield": 0.41256847323349793,
+     "bearing": 0.3078221417473112,
+     "magnet": 11.26097658709559,
+     "edge_inside": -0.003757120262319194
+    },
+    "forces": {
+     "roller1": 56.3857309650363,
+     "roller1m": 37.443211957155114,
+     "roller2": 60.333139782473,
+     "bearing_load": 30.1665698912365,
+     "carriage_top": 8.439804551702588,
+     "carriage_bottom": 0.0,
+     "edge_hold_line": 0.5067439464193015
+    }
+   },
+   {
+    "n": 9,
+    "stage": "rough",
+    "x": {
+     "pull": 190.0,
+     "r2_dx": 2.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.125
+    },
+    "cost": 63.16558943995857,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10006060447796586,
+     "fatigue": 0.11065805409769891,
+     "magnet": 2.5292189667054923,
+     "edge_inside": 0.39812953589195255
+    },
+    "limits": {
+     "gap_top": -6.060447796585322e-05,
+     "gap_bottom": 0.4714272051245274,
+     "fatigue": 1.110658054097699,
+     "yield": 0.36608404301613073,
+     "bearing": 0.25410290459827045,
+     "magnet": 12.543705258317063,
+     "edge_inside": -0.003981295358919525
+    },
+    "forces": {
+     "roller1": 45.12408226553367,
+     "roller1m": 36.483373429484196,
+     "roller2": 49.80416930126101,
+     "bearing_load": 24.902084650630506,
+     "carriage_top": 15.014331189811534,
+     "carriage_bottom": 0.0,
+     "edge_hold_line": 0.5644667366242678
+    },
+    "best": true
+   },
+   {
+    "n": 10,
+    "stage": "rough",
+    "x": {
+     "pull": 190.0,
+     "r2_dx": 4.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.125
+    },
+    "cost": 59.6202864713236,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10004529254042041,
+     "gap_bottom": 0.04474889849217903,
+     "fatigue": 0.030428303766284692,
+     "magnet": 2.436615860804265,
+     "edge_inside": 0.35211976437754106
+    },
+    "limits": {
+     "gap_top": -4.52925404204052e-05,
+     "gap_bottom": 0.05525110150782098,
+     "fatigue": 1.0304283037662847,
+     "yield": 0.3398955937463729,
+     "bearing": 0.23150523702020762,
+     "magnet": 11.434279998791347,
+     "edge_inside": -0.003521197643775411
+    },
+    "forces": {
+     "roller1": 41.762499905314634,
+     "roller1m": 33.469364092491936,
+     "roller2": 45.37502645596069,
+     "bearing_load": 22.687513227980347,
+     "carriage_top": 10.961883468958876,
+     "carriage_bottom": 0.0,
+     "edge_hold_line": 0.5145425999456106
+    },
+    "best": true
+   },
+   {
+    "n": 11,
+    "stage": "rough",
+    "x": {
+     "pull": 190.0,
+     "r2_dx": 4.0,
+     "r2_dz": 0.0,
+     "r1_bottom": 0.125
+    },
+    "cost": 61.42706019463936,
+    "seconds": 0.5,
+    "not_met": {
+     "gap_top": 0.10006152758216161,
+     "fatigue": 0.09437117687039276,
+     "magnet": 2.4790440741973803,
+     "edge_inside": 0.37213743125676546
+    },
+    "limits": {
+     "gap_top": -6.152758216160237e-05,
+     "gap_bottom": 0.6103230896437069,
+     "fatigue": 1.0943711768703928,
+     "yield": 0.36540681260767793,
+     "bearing": 0.26134858445452636,
+     "magnet": 11.929854909266828,
+     "edge_inside": -0.0037213743125676544
+    },
+    "forces": {
+     "roller1": 42.31790449149057,
+     "roller1m": 38.83148060906535,
+     "roller2": 51.22432255308716,
+     "bearing_load": 25.61216127654358,
+     "carriage_top": 25.342741205083392,
+     "carriage_bottom": 0.0,
+     "edge_hold_line": 0.5368434709170072
+    }
+   },
+   {
+    "n": 12,
+    "stage": "rough",
+    "x": {
+     "pull": 190.0,
+     "r2_dx": 4.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.125
+    },
+    "cost": 57.62593974842511,
+    "seconds": 0.9,
+    "not_met": {
+     "gap_top": 0.10004987403939083,
+     "gap_bottom": 0.10605033308504944,
+     "magnet": 2.3202810436207537,
+     "edge_inside": 0.28001837352082865
+    },
+    "limits": {
+     "gap_top": -4.987403939082924e-05,
+     "gap_bottom": -0.006050333085049431,
+     "fatigue": 0.9160335432177654,
+     "yield": 0.36460592502182193,
+     "bearing": 0.21018094730016446,
+     "magnet": 10.17853451632702,
+     "edge_inside": -0.0028001837352082865
+    },
+    "forces": {
+     "roller1": 31.738270482162086,
+     "roller1m": 41.195465670832235,
+     "roller2": 11.127684771981361,
+     "bearing_load": 20.597732835416117,
+     "carriage_top": 9.733014003046367,
+     "carriage_bottom": 119.04361757740274,
+     "edge_hold_line": 0.45803405323471585
+    },
+    "best": true
+   },
+   {
+    "n": 13,
+    "stage": "rough",
+    "x": {
+     "pull": 190.0,
+     "r2_dx": 4.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.25
+    },
+    "cost": 51.38771173750126,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10004991541388222,
+     "gap_bottom": 0.10632235757672107,
+     "magnet": 2.1658671194489227,
+     "edge_inside": 0.12126290103971771
+    },
+    "limits": {
+     "gap_top": -4.991541388221776e-05,
+     "gap_bottom": -0.0063223575767210605,
+     "fatigue": 0.8931283443957087,
+     "yield": 0.3557170289838782,
+     "bearing": 0.20362538935001,
+     "magnet": 8.722161794847896,
+     "edge_inside": -0.001212629010397177
+    },
+    "forces": {
+     "roller1": 29.982103183967297,
+     "roller1m": 39.91057631260196,
+     "roller2": 9.614925354408877,
+     "bearing_load": 19.95528815630098,
+     "carriage_top": 9.250964126057598,
+     "carriage_bottom": 122.15308373058018,
+     "edge_hold_line": 0.39249728076815527
+    },
+    "best": true
+   },
+   {
+    "n": 14,
+    "stage": "rough",
+    "x": {
+     "pull": 230.0,
+     "r2_dx": 4.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.25
+    },
+    "cost": 50.5207837554971,
+    "seconds": 0.2,
+    "not_met": {
+     "gap_top": 0.10008384957764918,
+     "gap_bottom": 0.10702705449334929,
+     "magnet": 2.1255702842917126,
+     "edge_inside": 0.1101588819056589
+    },
+    "limits": {
+     "gap_top": -8.384957764917544e-05,
+     "gap_bottom": -0.007027054493349283,
+     "fatigue": 0.931531175368072,
+     "yield": 0.3694476123884498,
+     "bearing": 0.2174582167221124,
+     "magnet": 8.377673781834053,
+     "edge_inside": -0.001101588819056589
+    },
+    "forces": {
+     "roller1": 33.65206222573332,
+     "roller1m": 42.621810477534034,
+     "roller2": 9.868941174651628,
+     "bearing_load": 21.310905238767017,
+     "carriage_top": 5.794998654986181,
+     "carriage_bottom": 138.85741468577191,
+     "edge_hold_line": 0.37699532018253235
+    },
+    "best": true
+   },
+   {
+    "n": 15,
+    "stage": "rough",
+    "x": {
+     "pull": 230.0,
+     "r2_dx": 6.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.25
+    },
+    "cost": 49.88493752616745,
+    "seconds": 0.7,
+    "not_met": {
+     "gap_top": 0.10008041503789969,
+     "gap_bottom": 0.1097271018759173,
+     "magnet": 2.092380675528186,
+     "edge_inside": 0.08500378766816548
+    },
+    "limits": {
+     "gap_top": -8.041503789968374e-05,
+     "gap_bottom": -0.009727101875917299,
+     "fatigue": 0.9269539631849008,
+     "yield": 0.3672713861965229,
+     "bearing": 0.21598813965014077,
+     "magnet": 8.104185653273458,
+     "edge_inside": -0.0008500378766816548
+    },
+    "forces": {
+     "roller1": 31.763476231505607,
+     "roller1m": 42.33367537142759,
+     "roller2": 0.0,
+     "bearing_load": 21.166837685713794,
+     "carriage_top": 12.748875607487127,
+     "carriage_bottom": 179.76210282390636,
+     "edge_hold_line": 0.36468835439730557
+    },
+    "best": true
+   },
+   {
+    "n": 16,
+    "stage": "rough",
+    "x": {
+     "pull": 230.0,
+     "r2_dx": 6.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.25
+    },
+    "cost": 50.23012092494632,
+    "seconds": 0.5,
+    "not_met": {
+     "gap_top": 0.10009213182234192,
+     "gap_bottom": 0.10264238558697372,
+     "magnet": 2.1322921089635756,
+     "edge_inside": 0.11671275328859873
+    },
+    "limits": {
+     "gap_top": -9.213182234191208e-05,
+     "gap_bottom": -0.0026423855869737167,
+     "fatigue": 0.8997421716625008,
+     "yield": 0.35828119769403083,
+     "bearing": 0.20670410036711628,
+     "magnet": 8.434176724844585,
+     "edge_inside": -0.0011671275328859873
+    },
+    "forces": {
+     "roller1": 35.11996050149922,
+     "roller1m": 40.51400367195479,
+     "roller2": 22.41265662836526,
+     "bearing_load": 20.257001835977395,
+     "carriage_top": 7.51926906149559,
+     "carriage_bottom": 91.34365407344436,
+     "edge_hold_line": 0.3795379526180063
+    }
+   },
+   {
+    "n": 17,
+    "stage": "rough",
+    "x": {
+     "pull": 230.0,
+     "r2_dx": 6.0,
+     "r2_dz": -1.5,
+     "r1_bottom": 0.25
+    },
+    "cost": 49.88493866268634,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10008041504565171,
+     "gap_bottom": 0.10972710182082182,
+     "magnet": 2.0923806748719045,
+     "edge_inside": 0.0850037874092718
+    },
+    "limits": {
+     "gap_top": -8.041504565170499e-05,
+     "gap_bottom": -0.009727101820821815,
+     "fatigue": 0.9269539631849008,
+     "yield": 0.36727138585346747,
+     "bearing": 0.21598813937083064,
+     "magnet": 8.10418564795483,
+     "edge_inside": -0.0008500378740927179
+    },
+    "forces": {
+     "roller1": 31.76347619165488,
+     "roller1m": 42.33367531668281,
+     "roller2": 0.0,
+     "bearing_load": 21.166837658341404,
+     "carriage_top": 12.748991582703193,
+     "carriage_bottom": 179.7621024535481,
+     "edge_hold_line": 0.36468835415796735
+    }
+   },
+   {
+    "n": 18,
+    "stage": "rough",
+    "x": {
+     "pull": 230.0,
+     "r2_dx": 6.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.375
+    },
+    "cost": 45.38852848034814,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10008671896772228,
+     "gap_bottom": 0.1094898559496528,
+     "magnet": 1.955114112958195
+    },
+    "limits": {
+     "gap_top": -8.671896772227683e-05,
+     "gap_bottom": -0.009489855949652792,
+     "fatigue": 0.901875992051093,
+     "yield": 0.3576737608490029,
+     "bearing": 0.20858774693914475,
+     "magnet": 7.064725154391559,
+     "edge_inside": 0.013790256885163076
+    },
+    "forces": {
+     "roller1": 30.365187454395073,
+     "roller1m": 40.883198400072374,
+     "roller2": 0.0,
+     "bearing_load": 20.441599200036187,
+     "carriage_top": 11.823803542538162,
+     "carriage_bottom": 176.78889404722173,
+     "edge_hold_line": 0.31791263194762015
+    },
+    "best": true
+   },
+   {
+    "n": 19,
+    "stage": "rough",
+    "x": {
+     "pull": 270.0,
+     "r2_dx": 6.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.375
+    },
+    "cost": 44.308118114536605,
+    "seconds": 0.2,
+    "not_met": {
+     "gap_top": 0.1000769110385619,
+     "gap_bottom": 0.11015195313947004,
+     "magnet": 1.8924628862739503
+    },
+    "limits": {
+     "gap_top": -7.691103856188874e-05,
+     "gap_bottom": -0.010151953139470038,
+     "fatigue": 0.9400321826364618,
+     "yield": 0.37138134554957325,
+     "bearing": 0.22250011282768933,
+     "magnet": 6.635691525713943,
+     "edge_inside": 0.015768149649520703
+    },
+    "forces": {
+     "roller1": 33.89859454035524,
+     "roller1m": 43.61002211422711,
+     "roller2": 0.0,
+     "bearing_load": 21.805011057113553,
+     "carriage_top": 8.749633903930924,
+     "carriage_bottom": 194.42866536299638,
+     "edge_hold_line": 0.29860611865712744
+    },
+    "best": true
+   },
+   {
+    "n": 20,
+    "stage": "rough",
+    "x": {
+     "pull": 270.0,
+     "r2_dx": 4.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.375
+    },
+    "cost": 44.81323097563209,
+    "seconds": 0.6,
+    "not_met": {
+     "gap_top": 0.10008172455799383,
+     "gap_bottom": 0.10804436864193293,
+     "magnet": 1.9408238900505375
+    },
+    "limits": {
+     "gap_top": -8.172455799382305e-05,
+     "gap_bottom": -0.00804436864193292,
+     "fatigue": 0.9430876217967962,
+     "yield": 0.3727128083737232,
+     "bearing": 0.22308843039072612,
+     "magnet": 6.964486578756937,
+     "edge_inside": 0.012332631519908115
+    },
+    "forces": {
+     "roller1": 35.61590149579113,
+     "roller1m": 43.72533235658232,
+     "roller2": 8.646691427204596,
+     "bearing_load": 21.86266617829116,
+     "carriage_top": 2.3939556327984124,
+     "carriage_bottom": 158.72033239040994,
+     "edge_hold_line": 0.31340189604406216
+    }
+   },
+   {
+    "n": 21,
+    "stage": "rough",
+    "x": {
+     "pull": 270.0,
+     "r2_dx": 6.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.375
+    },
+    "cost": 44.447345736714546,
+    "seconds": 0.6,
+    "not_met": {
+     "gap_top": 0.10003077376738503,
+     "gap_bottom": 0.10345315365720467,
+     "magnet": 1.9512247120447848
+    },
+    "limits": {
+     "gap_top": -3.077376738502835e-05,
+     "gap_bottom": -0.003453153657204666,
+     "fatigue": 0.910030535416253,
+     "yield": 0.3609192511437003,
+     "bearing": 0.2115919878136618,
+     "magnet": 7.03730097231395,
+     "edge_inside": 0.011486331741535297
+    },
+    "forces": {
+     "roller1": 37.12746516040638,
+     "roller1m": 41.472029611477716,
+     "roller2": 21.509006510952652,
+     "bearing_load": 20.736014805738858,
+     "carriage_top": 4.146588633966772,
+     "carriage_bottom": 110.01150731737263,
+     "edge_hold_line": 0.31667854375412774
+    }
+   },
+   {
+    "n": 22,
+    "stage": "rough",
+    "x": {
+     "pull": 270.0,
+     "r2_dx": 6.0,
+     "r2_dz": -1.5,
+     "r1_bottom": 0.375
+    },
+    "cost": 44.30811803582302,
+    "seconds": 0.5,
+    "not_met": {
+     "gap_top": 0.10007691104334385,
+     "gap_bottom": 0.1101519532878669,
+     "magnet": 1.8924628839867839
+    },
+    "limits": {
+     "gap_top": -7.691104334384136e-05,
+     "gap_bottom": -0.010151953287866888,
+     "fatigue": 0.9400321826364618,
+     "yield": 0.3713813438970717,
+     "bearing": 0.22250011092235197,
+     "magnet": 6.635691510537012,
+     "edge_inside": 0.015768149658540807
+    },
+    "forces": {
+     "roller1": 33.89859411838143,
+     "roller1m": 43.61002174078099,
+     "roller2": 0.0,
+     "bearing_load": 21.805010870390493,
+     "carriage_top": 8.74963475484495,
+     "carriage_bottom": 194.42866109923247,
+     "edge_hold_line": 0.29860611797416553
+    }
+   },
+   {
+    "n": 23,
+    "stage": "rough",
+    "x": {
+     "pull": 270.0,
+     "r2_dx": 6.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.5
+    },
+    "cost": 41.97935567790703,
+    "seconds": 0.5,
+    "not_met": {
+     "gap_top": 0.10166431793088151,
+     "gap_bottom": 0.10943573984833535,
+     "magnet": 1.7525052846476925
+    },
+    "limits": {
+     "gap_top": -0.0016643179308815093,
+     "gap_bottom": -0.009435739848335345,
+     "fatigue": 0.8054367524465386,
+     "yield": 0.3139283424364518,
+     "bearing": 0.16347786346273865,
+     "magnet": 5.769037668075466,
+     "edge_inside": 0.04138052012495348
+    },
+    "forces": {
+     "roller1": 25.352630913499137,
+     "roller1m": 32.041661238696776,
+     "roller2": 0.0,
+     "bearing_load": 16.020830619348388,
+     "carriage_top": 61.35250277766822,
+     "carriage_bottom": 193.0245938129424,
+     "edge_hold_line": 0.25960669506339595
+    },
+    "best": true
+   },
+   {
+    "n": 24,
+    "stage": "rough",
+    "x": {
+     "pull": 310.0,
+     "r2_dx": 6.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.5
+    },
+    "cost": 40.8735145347714,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.10184477097833025,
+     "gap_bottom": 0.11006192467009726,
+     "magnet": 1.684602131475258
+    },
+    "limits": {
+     "gap_top": -0.0018447709783302457,
+     "gap_bottom": -0.010061924670097255,
+     "fatigue": 0.8278435835729739,
+     "yield": 0.32154187786417576,
+     "bearing": 0.17008654272118992,
+     "magnet": 5.3903058726064845,
+     "edge_inside": 0.042628231773462276
+    },
+    "forces": {
+     "roller1": 27.666741375910718,
+     "roller1m": 33.336962373353224,
+     "roller2": 0.0,
+     "bearing_load": 16.668481186676612,
+     "carriage_top": 66.3671208262574,
+     "carriage_bottom": 210.9580241313933,
+     "edge_hold_line": 0.2425637642672918
+    },
+    "best": true
+   },
+   {
+    "n": 25,
+    "stage": "rough",
+    "x": {
+     "pull": 310.0,
+     "r2_dx": 4.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.5
+    },
+    "cost": 41.475752271673365,
+    "seconds": 0.6,
+    "not_met": {
+     "gap_top": 0.10181418548700663,
+     "gap_bottom": 0.10877791996754241,
+     "magnet": 1.7332476579531706
+    },
+    "limits": {
+     "gap_top": -0.0018141854870066254,
+     "gap_bottom": -0.008777919967542402,
+     "fatigue": 0.8358886630375764,
+     "yield": 0.32478977715484836,
+     "bearing": 0.1725995343870771,
+     "magnet": 5.659002601967962,
+     "edge_inside": 0.04041692246070772
+    },
+    "forces": {
+     "roller1": 29.5253302422037,
+     "roller1m": 33.82950873986711,
+     "roller2": 7.027908397099609,
+     "bearing_load": 16.914754369933554,
+     "carriage_top": 59.70265521699295,
+     "carriage_bottom": 182.93309169619707,
+     "edge_hold_line": 0.25465511708855826
+    }
+   },
+   {
+    "n": 26,
+    "stage": "rough",
+    "x": {
+     "pull": 310.0,
+     "r2_dx": 6.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.5
+    },
+    "cost": 40.97043262458155,
+    "seconds": 1.1,
+    "not_met": {
+     "gap_top": 0.10171653663461769,
+     "gap_bottom": 0.10386288345315933,
+     "magnet": 1.7392976272700005
+    },
+    "limits": {
+     "gap_top": -0.0017165366346176825,
+     "gap_bottom": -0.003862883453159327,
+     "fatigue": 0.8095908729050644,
+     "yield": 0.3151643918803637,
+     "bearing": 0.16431211312394275,
+     "magnet": 5.693343169017457,
+     "edge_inside": 0.04019712349795215
+    },
+    "forces": {
+     "roller1": 31.322973255585254,
+     "roller1m": 32.20517417229278,
+     "roller2": 19.926913000537795,
+     "bearing_load": 16.10258708614639,
+     "carriage_top": 57.84080679751554,
+     "carriage_bottom": 133.0171496326907,
+     "edge_hold_line": 0.25620044260578556
+    }
+   },
+   {
+    "n": 27,
+    "stage": "rough",
+    "x": {
+     "pull": 310.0,
+     "r2_dx": 6.0,
+     "r2_dz": -1.5,
+     "r1_bottom": 0.5
+    },
+    "cost": 40.873514538868015,
+    "seconds": 0.5,
+    "not_met": {
+     "gap_top": 0.10184477097850078,
+     "gap_bottom": 0.11006192466456924,
+     "magnet": 1.6846021317093807
+    },
+    "limits": {
+     "gap_top": -0.001844770978500776,
+     "gap_bottom": -0.010061924664569233,
+     "fatigue": 0.8278435835729739,
+     "yield": 0.32154187790528166,
+     "bearing": 0.17008654275247148,
+     "magnet": 5.390305873868477,
+     "edge_inside": 0.04262823176702846
+    },
+    "forces": {
+     "roller1": 27.666741381367984,
+     "roller1m": 33.33696237948441,
+     "roller2": 0.0,
+     "bearing_load": 16.668481189742206,
+     "carriage_top": 66.36712080951612,
+     "carriage_bottom": 210.95802409713679,
+     "edge_hold_line": 0.24256376432408144
+    }
+   },
+   {
+    "n": 28,
+    "stage": "rough",
+    "x": {
+     "pull": 310.0,
+     "r2_dx": 6.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.375
+    },
+    "cost": 43.203269569971084,
+    "seconds": 0.5,
+    "not_met": {
+     "gap_top": 0.10004261340599499,
+     "gap_bottom": 0.11086004668887597,
+     "magnet": 1.8283841996429213
+    },
+    "limits": {
+     "gap_top": -4.261340599498453e-05,
+     "gap_bottom": -0.010860046688875968,
+     "fatigue": 0.9773870227173794,
+     "yield": 0.3847461631205294,
+     "bearing": 0.2363254702268366,
+     "magnet": 6.22382207560395,
+     "edge_inside": 0.01766944253260527
+    },
+    "forces": {
+     "roller1": 37.443941657858666,
+     "roller1m": 46.31979216445997,
+     "roller2": 0.0,
+     "bearing_load": 23.159896082229984,
+     "carriage_top": 5.871818257369956,
+     "carriage_bottom": 212.24887224146974,
+     "edge_hold_line": 0.28007199340217775
+    }
+   },
+   {
+    "n": 29,
+    "stage": "rough",
+    "x": {
+     "pull": 350.0,
+     "r2_dx": 6.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.5
+    },
+    "cost": 39.75402415655953,
+    "seconds": 0.5,
+    "not_met": {
+     "gap_top": 0.10203567059754307,
+     "gap_bottom": 0.11074647131615337,
+     "magnet": 1.6156378646169267
+    },
+    "limits": {
+     "gap_top": -0.00203567059754306,
+     "gap_bottom": -0.010746471316153361,
+     "fatigue": 0.8499122513789071,
+     "yield": 0.32906476800510753,
+     "bearing": 0.17670163358251884,
+     "magnet": 5.031096058342089,
+     "edge_inside": 0.04380822199787086
+    },
+    "forces": {
+     "roller1": 29.98667260144209,
+     "roller1m": 34.63352018217369,
+     "roller2": 0.0,
+     "bearing_load": 17.316760091086845,
+     "carriage_top": 71.70307988260711,
+     "carriage_bottom": 229.18915935384797,
+     "edge_hold_line": 0.226399322625394
+    },
+    "best": true
+   },
+   {
+    "n": 30,
+    "stage": "rough",
+    "x": {
+     "pull": 350.0,
+     "r2_dx": 4.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.5
+    },
+    "cost": 40.486766118653826,
+    "seconds": 0.5,
+    "not_met": {
+     "gap_top": 0.10198695708665753,
+     "gap_bottom": 0.10968367148347938,
+     "magnet": 1.6675645299446642
+    },
+    "limits": {
+     "gap_top": -0.001986957086657526,
+     "gap_bottom": -0.009683671483479372,
+     "fatigue": 0.8640707816578213,
+     "yield": 0.33350284657877577,
+     "bearing": 0.18033743962280854,
+     "magnet": 5.299245913399911,
+     "edge_inside": 0.04152329684820077
+    },
+    "forces": {
+     "roller1": 31.97823973622979,
+     "roller1m": 35.346138166070475,
+     "roller2": 6.817969387154912,
+     "bearing_load": 17.673069083035237,
+     "carriage_top": 67.10990183708888,
+     "carriage_bottom": 205.06264903641002,
+     "edge_hold_line": 0.238466066102996
+    }
+   },
+   {
+    "n": 31,
+    "stage": "rough",
+    "x": {
+     "pull": 350.0,
+     "r2_dx": 6.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.5
+    },
+    "cost": 39.90050161816525,
+    "seconds": 0.5,
+    "not_met": {
+     "gap_top": 0.10188931011089011,
+     "gap_bottom": 0.10448920895480854,
+     "magnet": 1.6715670964433005
+    },
+    "limits": {
+     "gap_top": -0.0018893101108901078,
+     "gap_bottom": -0.004489208954808532,
+     "fatigue": 0.8347820349424745,
+     "yield": 0.3231242073066613,
+     "bearing": 0.17220259373267707,
+     "magnet": 5.3204990026385905,
+     "edge_inside": 0.04151321613982933
+    },
+    "forces": {
+     "roller1": 33.75170837160471,
+     "roller1m": 33.56247468491205,
+     "roller2": 20.122041337080528,
+     "bearing_load": 16.875854185802353,
+     "carriage_top": 64.4966372229455,
+     "carriage_bottom": 152.44203420231372,
+     "edge_hold_line": 0.23942245511873658
+    }
+   },
+   {
+    "n": 32,
+    "stage": "rough",
+    "x": {
+     "pull": 350.0,
+     "r2_dx": 6.0,
+     "r2_dz": -1.5,
+     "r1_bottom": 0.5
+    },
+    "cost": 39.75402342899053,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10203567037549136,
+     "gap_bottom": 0.11074646979802907,
+     "magnet": 1.6156378521543189
+    },
+    "limits": {
+     "gap_top": -0.0020356703754913497,
+     "gap_bottom": -0.010746469798029068,
+     "fatigue": 0.8499122513789071,
+     "yield": 0.32906476579385685,
+     "bearing": 0.17670163252905813,
+     "magnet": 5.031095995641513,
+     "edge_inside": 0.04380822205011625
+    },
+    "forces": {
+     "roller1": 29.986672110735775,
+     "roller1m": 34.63351997569539,
+     "roller2": 0.0,
+     "bearing_load": 17.316759987847696,
+     "carriage_top": 71.70307484038261,
+     "carriage_bottom": 229.18912015008533,
+     "edge_hold_line": 0.22639931980386807
+    }
+   },
+   {
+    "n": 33,
+    "stage": "rough",
+    "x": {
+     "pull": 350.0,
+     "r2_dx": 6.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.375
+    },
+    "cost": 42.35719276564536,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.1000729385697369,
+     "gap_bottom": 0.11156930742796903,
+     "fatigue": 0.014512223697570992,
+     "magnet": 1.7625794711975542
+    },
+    "limits": {
+     "gap_top": -7.293856973689117e-05,
+     "gap_bottom": -0.011569307427969022,
+     "fatigue": 1.014512223697571,
+     "yield": 0.3978630687901294,
+     "bearing": 0.2501584801095584,
+     "magnet": 5.827449762911178,
+     "edge_inside": 0.01951531173604711
+    },
+    "forces": {
+     "roller1": 40.985252287159085,
+     "roller1m": 49.031062101473445,
+     "roller2": 0.0,
+     "bearing_load": 24.515531050736723,
+     "carriage_top": 3.096471939667801,
+     "carriage_bottom": 230.13907482824948,
+     "edge_hold_line": 0.262235239331003
+    }
+   },
+   {
+    "n": 34,
+    "stage": "rough",
+    "x": {
+     "pull": 390.0,
+     "r2_dx": 6.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.5
+    },
+    "cost": 38.640842964469144,
+    "seconds": 0.5,
+    "not_met": {
+     "gap_top": 0.10227588290821502,
+     "gap_bottom": 0.11157432862779473,
+     "magnet": 1.5460367771327423
+    },
+    "limits": {
+     "gap_top": -0.00227588290821501,
+     "gap_bottom": -0.011574328627794728,
+     "fatigue": 0.8725413060582219,
+     "yield": 0.3366345701235475,
+     "bearing": 0.18343580765234152,
+     "magnet": 4.692834529241167,
+     "edge_inside": 0.044880612214480496
+    },
+    "forces": {
+     "roller1": 32.35559688536328,
+     "roller1m": 35.95341829985894,
+     "roller2": 0.0,
+     "bearing_load": 17.97670914992947,
+     "carriage_top": 77.7056896589834,
+     "carriage_bottom": 248.26104868519212,
+     "edge_hold_line": 0.2111775538158525
+    },
+    "best": true
+   },
+   {
+    "n": 35,
+    "stage": "rough",
+    "x": {
+     "pull": 390.0,
+     "r2_dx": 4.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.5
+    },
+    "cost": 39.46176497098202,
+    "seconds": 0.5,
+    "not_met": {
+     "gap_top": 0.1021643908112452,
+     "gap_bottom": 0.11053567560925473,
+     "magnet": 1.6002413433425515
+    },
+    "limits": {
+     "gap_top": -0.002164390811245198,
+     "gap_bottom": -0.010535675609254724,
+     "fatigue": 0.8907464779887381,
+     "yield": 0.3417986175506525,
+     "bearing": 0.18781147902298148,
+     "magnet": 4.954227950056461,
+     "edge_inside": 0.04263576980980854
+    },
+    "forces": {
+     "roller1": 34.39032727339109,
+     "roller1m": 36.81104988850437,
+     "roller2": 6.695689458295501,
+     "bearing_load": 18.405524944252186,
+     "carriage_top": 74.73950817850559,
+     "carriage_bottom": 226.77302149129443,
+     "edge_hold_line": 0.22294025775254075
+    }
+   },
+   {
+    "n": 36,
+    "stage": "rough",
+    "x": {
+     "pull": 390.0,
+     "r2_dx": 6.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.5
+    },
+    "cost": 38.84270238305729,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.1020633806321655,
+     "gap_bottom": 0.10522302978517076,
+     "magnet": 1.6030743909423875
+    },
+    "limits": {
+     "gap_top": -0.00206338063216549,
+     "gap_bottom": -0.005223029785170752,
+     "fatigue": 0.8608141958429738,
+     "yield": 0.33119771723496305,
+     "bearing": 0.18461549773783367,
+     "magnet": 4.96828341415788,
+     "edge_inside": 0.04274106793534713
+    },
+    "forces": {
+     "roller1": 36.1846375566154,
+     "roller1m": 34.958397451983764,
+     "roller2": 20.27896765814582,
+     "bearing_load": 18.0923187783077,
+     "carriage_top": 72.09229017843396,
+     "carriage_bottom": 172.99479563406445,
+     "edge_hold_line": 0.22357275363710458
+    }
+   },
+   {
+    "n": 37,
+    "stage": "rough",
+    "x": {
+     "pull": 390.0,
+     "r2_dx": 6.0,
+     "r2_dz": -1.5,
+     "r1_bottom": 0.5
+    },
+    "cost": 38.64084295768147,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10227588290534442,
+     "gap_bottom": 0.11157432861174357,
+     "magnet": 1.546036777027228
+    },
+    "limits": {
+     "gap_top": -0.0022758829053444174,
+     "gap_bottom": -0.011574328611743567,
+     "fatigue": 0.8725413060582219,
+     "yield": 0.33663457028716937,
+     "bearing": 0.1834358077744677,
+     "magnet": 4.692834528746006,
+     "edge_inside": 0.04488061226443452
+    },
+    "forces": {
+     "roller1": 32.35559690834776,
+     "roller1m": 35.95341832379567,
+     "roller2": 0.0,
+     "bearing_load": 17.976709161897833,
+     "carriage_top": 77.70568952414277,
+     "carriage_bottom": 248.26104837792533,
+     "edge_hold_line": 0.21117755379357023
+    }
+   },
+   {
+    "n": 38,
+    "stage": "rough",
+    "x": {
+     "pull": 390.0,
+     "r2_dx": 6.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.375
+    },
+    "cost": 41.957878768053796,
+    "seconds": 0.5,
+    "not_met": {
+     "gap_top": 0.10006754120577313,
+     "gap_bottom": 0.11241234501636513,
+     "fatigue": 0.05123404130946674,
+     "magnet": 1.6961035673143863
+    },
+    "limits": {
+     "gap_top": -6.754120577312506e-05,
+     "gap_bottom": -0.012412345016365123,
+     "fatigue": 1.0512340413094667,
+     "yield": 0.4106838494203193,
+     "bearing": 0.26388865145509616,
+     "magnet": 5.452660023521772,
+     "edge_inside": 0.02122187831358449
+    },
+    "forces": {
+     "roller1": 44.559313656700056,
+     "roller1m": 51.72217568519885,
+     "roller2": 0.0,
+     "bearing_load": 25.861087842599424,
+     "carriage_top": 1.0136144177015944,
+     "carriage_bottom": 248.75040755018554,
+     "edge_hold_line": 0.24536970105847974
+    }
+   },
+   {
+    "n": 39,
+    "stage": "rough",
+    "x": {
+     "pull": 430.0,
+     "r2_dx": 6.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.5
+    },
+    "cost": 37.9146134661519,
+    "seconds": 0.6,
+    "not_met": {
+     "gap_top": 0.10251820509262047,
+     "gap_bottom": 0.11233201051456235,
+     "magnet": 1.4943177953408926
+    },
+    "limits": {
+     "gap_top": -0.0025182050926204624,
+     "gap_bottom": -0.012332010514562342,
+     "fatigue": 0.8980369137775914,
+     "yield": 0.3447104969694128,
+     "bearing": 0.1907493049677817,
+     "magnet": 4.456295410133755,
+     "edge_inside": 0.045844414637366666
+    },
+    "forces": {
+     "roller1": 34.72113203447701,
+     "roller1m": 37.386863773685214,
+     "roller2": 0.0,
+     "bearing_load": 18.693431886842607,
+     "carriage_top": 85.13539137789519,
+     "carriage_bottom": 268.91500284436535,
+     "edge_hold_line": 0.20053329345601897
+    },
+    "best": true
+   },
+   {
+    "n": 40,
+    "stage": "rough",
+    "x": {
+     "pull": 430.0,
+     "r2_dx": 4.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.5
+    },
+    "cost": 38.40151831220275,
+    "seconds": 0.6,
+    "not_met": {
+     "gap_top": 0.10240594611170764,
+     "gap_bottom": 0.11134266273354002,
+     "magnet": 1.5312210261530101
+    },
+    "limits": {
+     "gap_top": -0.0024059461117076353,
+     "gap_bottom": -0.01134266273354001,
+     "fatigue": 0.9165405103306147,
+     "yield": 0.34977009711131735,
+     "bearing": 0.19509577527399508,
+     "magnet": 4.6238191810117915,
+     "edge_inside": 0.043743294213545
+    },
+    "forces": {
+     "roller1": 36.764429920785005,
+     "roller1m": 38.238771953703036,
+     "roller2": 6.643427529303628,
+     "bearing_load": 19.119385976851518,
+     "carriage_top": 82.55998723213031,
+     "carriage_bottom": 248.1429964642291,
+     "edge_hold_line": 0.2080718631455306
+    }
+   },
+   {
+    "n": 41,
+    "stage": "rough",
+    "x": {
+     "pull": 430.0,
+     "r2_dx": 6.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.5
+    },
+    "cost": 37.831810190051606,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.1022630844079643,
+     "gap_bottom": 0.10592454149327182,
+     "magnet": 1.53684400057277
+    },
+    "limits": {
+     "gap_top": -0.0022630844079642998,
+     "gap_bottom": -0.005924541493271818,
+     "fatigue": 0.8854925724309801,
+     "yield": 0.33891655253452857,
+     "bearing": 0.1964550764036607,
+     "magnet": 4.64989203278025,
+     "edge_inside": 0.04356761532319262
+    },
+    "forces": {
+     "roller1": 38.5051949751175,
+     "roller1m": 36.312960497351234,
+     "roller2": 20.50735458869825,
+     "bearing_load": 19.25259748755875,
+     "carriage_top": 80.25536358756743,
+     "carriage_bottom": 193.21689482921548,
+     "edge_hold_line": 0.20924514147511122
+    },
+    "best": true
+   },
+   {
+    "n": 42,
+    "stage": "rough",
+    "x": {
+     "pull": 430.0,
+     "r2_dx": 6.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.375
+    },
+    "cost": 41.31516735804836,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.09920204046718908,
+     "gap_bottom": 0.10613265177992162,
+     "fatigue": 0.06272770023221153,
+     "magnet": 1.6925467079133785
+    },
+    "limits": {
+     "gap_top": 0.0007979595328109212,
+     "gap_bottom": -0.006132651779921616,
+     "fatigue": 1.0627277002322115,
+     "yield": 0.4127541225687161,
+     "bearing": 0.26560946907925537,
+     "magnet": 5.433300129078451,
+     "edge_inside": 0.019470865183248323
+    },
+    "forces": {
+     "roller1": 51.70673214554253,
+     "roller1m": 52.05945593953405,
+     "roller2": 23.06091055741146,
+     "bearing_load": 26.029727969767023,
+     "carriage_top": 0.0,
+     "carriage_bottom": 183.73758811150967,
+     "edge_hold_line": 0.2444985058085303
+    }
+   },
+   {
+    "n": 43,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 6.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.5
+    },
+    "cost": 37.02179849998188,
+    "seconds": 0.6,
+    "not_met": {
+     "gap_top": 0.10249749431612401,
+     "gap_bottom": 0.10660988760542126,
+     "magnet": 1.4802604440173155
+    },
+    "limits": {
+     "gap_top": -0.002497494316124005,
+     "gap_bottom": -0.00660988760542125,
+     "fatigue": 0.9089206196558861,
+     "yield": 0.3462630003754562,
+     "bearing": 0.20712896199276484,
+     "magnet": 4.3940899463418175,
+     "edge_inside": 0.04331909761257345
+    },
+    "forces": {
+     "roller1": 40.59727655058191,
+     "roller1m": 37.621250231447426,
+     "roller2": 20.79838905623418,
+     "bearing_load": 20.298638275290955,
+     "carriage_top": 89.56244329285622,
+     "carriage_bottom": 213.1688586283335,
+     "edge_hold_line": 0.19773404758538177
+    },
+    "best": true
+   },
+   {
+    "n": 44,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 4.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.5
+    },
+    "cost": 42.1450881362429,
+    "seconds": 0.7,
+    "not_met": {
+     "gap_top": 0.10174116161701932,
+     "gap_bottom": 0.10233150323292364,
+     "fatigue": 0.20546369711064805,
+     "magnet": 1.6130067667244548
+    },
+    "limits": {
+     "gap_top": -0.0017411616170193156,
+     "gap_bottom": -0.0023315032329236374,
+     "fatigue": 1.205463697110648,
+     "yield": 0.408211209622197,
+     "bearing": 0.32187036382490714,
+     "magnet": 5.017876151167542,
+     "edge_inside": 0.033035604043861744
+    },
+    "forces": {
+     "roller1": 54.65917503615367,
+     "roller1m": 32.76200259180311,
+     "roller2": 63.08659130968179,
+     "bearing_load": 31.543295654840897,
+     "carriage_top": 70.51622819139467,
+     "carriage_bottom": 66.71929168031274,
+     "edge_hold_line": 0.22580442680253937
+    }
+   },
+   {
+    "n": 45,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 6.0,
+     "r2_dz": 0.0,
+     "r1_bottom": 0.5
+    },
+    "cost": 43.55341688270544,
+    "seconds": 0.7,
+    "not_met": {
+     "gap_top": 0.1030801583933311,
+     "gap_bottom": 0.10028100126968412,
+     "fatigue": 0.3206583306615367,
+     "magnet": 1.5934046497705179
+    },
+    "limits": {
+     "gap_top": -0.0030801583933310894,
+     "gap_bottom": -0.0002810012696841113,
+     "fatigue": 1.3206583306615367,
+     "yield": 0.45471558140478857,
+     "bearing": 0.40902705585859167,
+     "magnet": 4.920472929518657,
+     "edge_inside": 0.03199458498505594
+    },
+    "forces": {
+     "roller1": 56.270170971110716,
+     "roller1m": 26.826871380218485,
+     "roller2": 80.16930294828397,
+     "bearing_load": 40.084651474141985,
+     "carriage_top": 78.1429839531324,
+     "carriage_bottom": 1.4477185414125435,
+     "edge_hold_line": 0.22142128182833953
+    }
+   },
+   {
+    "n": 46,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 6.0,
+     "r2_dz": -1.0,
+     "r1_bottom": 0.5
+    },
+    "cost": 37.31258971839651,
+    "seconds": 0.5,
+    "not_met": {
+     "gap_top": 0.10276166763818254,
+     "gap_bottom": 0.11302408325972949,
+     "magnet": 1.4477766363828437
+    },
+    "limits": {
+     "gap_top": -0.00276166763818253,
+     "gap_bottom": -0.01302408325972948,
+     "fatigue": 0.9231962837814204,
+     "yield": 0.3525927483293787,
+     "bearing": 0.19801011481914205,
+     "magnet": 4.253646590679708,
+     "edge_inside": 0.04561527618768014
+    },
+    "forces": {
+     "roller1": 36.79964820510299,
+     "roller1m": 38.80998250455184,
+     "roller2": 0.0,
+     "bearing_load": 19.40499125227592,
+     "carriage_top": 94.33516036217924,
+     "carriage_bottom": 289.99802543404655,
+     "edge_hold_line": 0.19141409658058683
+    }
+   },
+   {
+    "n": 47,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 6.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.375
+    },
+    "cost": 40.97812418891361,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10021109984913892,
+     "gap_bottom": 0.10685525494171913,
+     "fatigue": 0.0947774659731806,
+     "magnet": 1.6297619885978705
+    },
+    "limits": {
+     "gap_top": -0.00021109984913891822,
+     "gap_bottom": -0.006855254941719124,
+     "fatigue": 1.0947774659731806,
+     "yield": 0.4229572823192663,
+     "bearing": 0.2801778686614627,
+     "magnet": 5.102660082712995,
+     "edge_inside": 0.021143770190447702
+    },
+    "forces": {
+     "roller1": 54.91486225764669,
+     "roller1m": 54.17942112137872,
+     "roller2": 23.39431461390638,
+     "bearing_load": 27.457431128823345,
+     "carriage_top": 3.078916375556827,
+     "carriage_bottom": 203.50409692583972,
+     "edge_hold_line": 0.22961970372208476
+    }
+   },
+   {
+    "n": 48,
+    "stage": "rough",
+    "x": {
+     "pull": 450.0,
+     "r2_dx": 6.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.5
+    },
+    "cost": 37.42329259430623,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10237972533155784,
+     "gap_bottom": 0.10627048201768333,
+     "magnet": 1.5083708544369425
+    },
+    "limits": {
+     "gap_top": -0.002379725331557836,
+     "gap_bottom": -0.006270482017683321,
+     "fatigue": 0.8972788025895602,
+     "yield": 0.3426185323175843,
+     "bearing": 0.2018234115968373,
+     "magnet": 4.519362094897302,
+     "edge_inside": 0.0434789554242585
+    },
+    "forces": {
+     "roller1": 39.55738867298011,
+     "roller1m": 36.97000175985047,
+     "roller2": 20.646063760593087,
+     "bearing_load": 19.778694336490055,
+     "carriage_top": 84.87904736896765,
+     "carriage_bottom": 203.2257473296049,
+     "edge_hold_line": 0.20337129427037856
+    }
+   },
+   {
+    "n": 49,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.5
+    },
+    "cost": 37.37382661547099,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.10216606451816404,
+     "gap_bottom": 0.10326002878779264,
+     "magnet": 1.5444272267899177
+    },
+    "limits": {
+     "gap_top": -0.0021660645181640348,
+     "gap_bottom": -0.003260028787792635,
+     "fatigue": 0.9875548456401533,
+     "yield": 0.33954570677738505,
+     "bearing": 0.23390768312384833,
+     "magnet": 4.685287251307066,
+     "edge_inside": 0.03897957525701062
+    },
+    "forces": {
+     "roller1": 45.845905892274274,
+     "roller1m": 36.213805258511975,
+     "roller2": 43.53581312494842,
+     "bearing_load": 22.922952946137137,
+     "carriage_top": 82.83873010873461,
+     "carriage_bottom": 131.4465229342309,
+     "edge_hold_line": 0.21083792630881792
+    }
+   },
+   {
+    "n": 50,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 6.0,
+     "r2_dz": -0.25,
+     "r1_bottom": 0.5
+    },
+    "cost": 38.700567807540516,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.10194388368276322,
+     "gap_bottom": 0.10248645487030786,
+     "fatigue": 0.08136638689556341,
+     "magnet": 1.550072249025073
+    },
+    "limits": {
+     "gap_top": -0.0019438836827632144,
+     "gap_bottom": -0.0024864548703078526,
+     "fatigue": 1.0813663868955634,
+     "yield": 0.3633732754244454,
+     "bearing": 0.27342624217806255,
+     "magnet": 4.711810594015143,
+     "edge_inside": 0.03693219455934946
+    },
+    "forces": {
+     "roller1": 48.67521739169456,
+     "roller1m": 33.6951688709555,
+     "roller2": 53.591543466900255,
+     "bearing_load": 26.795771733450128,
+     "carriage_top": 78.34169891902239,
+     "carriage_bottom": 92.63450866980824,
+     "edge_hold_line": 0.21203147673068143
+    }
+   },
+   {
+    "n": 51,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 6.0,
+     "r2_dz": -0.75,
+     "r1_bottom": 0.5
+    },
+    "cost": 37.312589762878,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10276166763598696,
+     "gap_bottom": 0.11302408329014782,
+     "magnet": 1.4477766384324606
+    },
+    "limits": {
+     "gap_top": -0.002761667635986953,
+     "gap_bottom": -0.013024083290147814,
+     "fatigue": 0.9231962837814204,
+     "yield": 0.3525927482753543,
+     "bearing": 0.1980101147308915,
+     "magnet": 4.253646599398054,
+     "edge_inside": 0.045615276339514184
+    },
+    "forces": {
+     "roller1": 36.799648167003824,
+     "roller1m": 38.809982487254736,
+     "roller2": 0.0,
+     "bearing_load": 19.404991243627368,
+     "carriage_top": 94.3351604917334,
+     "carriage_bottom": 289.9980256057866,
+     "edge_hold_line": 0.1914140969729124
+    }
+   },
+   {
+    "n": 52,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 6.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.4375
+    },
+    "cost": 37.59557890946481,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10148814040490209,
+     "gap_bottom": 0.10676221006091283,
+     "fatigue": 0.013122027731622188,
+     "magnet": 1.5231756854470733
+    },
+    "limits": {
+     "gap_top": -0.001488140404902083,
+     "gap_bottom": -0.006762210060912821,
+     "fatigue": 1.0131220277316222,
+     "yield": 0.3902006507227758,
+     "bearing": 0.25128922569486545,
+     "magnet": 4.58676822397545,
+     "edge_inside": 0.03365018258903956
+    },
+    "forces": {
+     "roller1": 49.25268823619363,
+     "roller1m": 46.890205281066834,
+     "roller2": 22.139627083013565,
+     "bearing_load": 24.626344118096814,
+     "carriage_top": 37.47935248316189,
+     "carriage_bottom": 207.8534886048118,
+     "edge_hold_line": 0.20640457007889523
+    }
+   },
+   {
+    "n": 53,
+    "stage": "rough",
+    "x": {
+     "pull": 460.0,
+     "r2_dx": 6.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.5
+    },
+    "cost": 37.223125774583046,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10243845576615343,
+     "gap_bottom": 0.10644102880326614,
+     "magnet": 1.4943419687768709
+    },
+    "limits": {
+     "gap_top": -0.0024384557661534245,
+     "gap_bottom": -0.006441028803266136,
+     "fatigue": 0.9031766904525118,
+     "yield": 0.34444716011894505,
+     "bearing": 0.20448142287619164,
+     "magnet": 4.456403135407593,
+     "edge_inside": 0.043398242479689854
+    },
+    "forces": {
+     "roller1": 40.078358883733564,
+     "roller1m": 37.29621875233407,
+     "roller2": 20.720648565007096,
+     "bearing_load": 20.039179441866782,
+     "carriage_top": 87.21643998761121,
+     "carriage_bottom": 208.2050884904931,
+     "edge_hold_line": 0.20053814109334164
+    }
+   },
+   {
+    "n": 54,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.5,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.5
+    },
+    "cost": 37.045281733403094,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.10225133429613323,
+     "gap_bottom": 0.10325728801777814,
+     "magnet": 1.5125280907048206
+    },
+    "limits": {
+     "gap_top": -0.0022513342961332228,
+     "gap_bottom": -0.003257288017778137,
+     "fatigue": 0.9381501735128187,
+     "yield": 0.3390772271874457,
+     "bearing": 0.22279010009267475,
+     "magnet": 4.53818925827388,
+     "edge_inside": 0.040853279723878845
+    },
+    "forces": {
+     "roller1": 43.66685961816425,
+     "roller1m": 36.28795319910303,
+     "roller2": 34.936172349307455,
+     "bearing_load": 21.833429809082126,
+     "carriage_top": 85.32462192647175,
+     "carriage_bottom": 160.85111536710608,
+     "edge_hold_line": 0.20421851662232457
+    }
+   },
+   {
+    "n": 55,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 6.0,
+     "r2_dz": -0.375,
+     "r1_bottom": 0.5
+    },
+    "cost": 37.085040164267106,
+    "seconds": 0.1,
+    "not_met": {
+     "gap_top": 0.10222394788542602,
+     "gap_bottom": 0.10293963975695988,
+     "magnet": 1.5179400664144587
+    },
+    "limits": {
+     "gap_top": -0.002223947885426014,
+     "gap_bottom": -0.0029396397569598776,
+     "fatigue": 0.9513242059163858,
+     "yield": 0.3381341159741509,
+     "bearing": 0.2255197650072146,
+     "magnet": 4.562816408966395,
+     "edge_inside": 0.04040661730636718
+    },
+    "forces": {
+     "roller1": 44.201873941414064,
+     "roller1m": 36.11617557911281,
+     "roller2": 36.54579555411592,
+     "bearing_load": 22.100936970707032,
+     "carriage_top": 84.5321001165659,
+     "carriage_bottom": 155.21263169573427,
+     "edge_hold_line": 0.20532673840348775
+    }
+   },
+   {
+    "n": 56,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 6.0,
+     "r2_dz": -0.625,
+     "r1_bottom": 0.5
+    },
+    "cost": 37.19052995483519,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.10268328121859441,
+     "gap_bottom": 0.1105658826164401,
+     "magnet": 1.458320259421744
+    },
+    "limits": {
+     "gap_top": -0.002683281218594402,
+     "gap_bottom": -0.010565882616440092,
+     "fatigue": 0.9203213580872207,
+     "yield": 0.35089595418533287,
+     "bearing": 0.19637729954718616,
+     "magnet": 4.298732704690813,
+     "edge_inside": 0.04508832927167601
+    },
+    "forces": {
+     "roller1": 37.97931318950898,
+     "roller1m": 38.48995071124849,
+     "roller2": 7.198720779833835,
+     "bearing_load": 19.244975355624245,
+     "carriage_top": 92.93901122295321,
+     "carriage_bottom": 263.33740779229055,
+     "edge_hold_line": 0.19344297171108657
+    }
+   },
+   {
+    "n": 57,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 6.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.4688
+    },
+    "cost": 36.87543036097899,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.10194835723575438,
+     "gap_bottom": 0.10667768396179014,
+     "magnet": 1.487377706776274
+    },
+    "limits": {
+     "gap_top": -0.0019483572357543721,
+     "gap_bottom": -0.006677683961790137,
+     "fatigue": 0.962083611602868,
+     "yield": 0.36897457019837027,
+     "bearing": 0.23065771487914677,
+     "magnet": 4.425475395835016,
+     "edge_inside": 0.039469969926230766
+    },
+    "forces": {
+     "roller1": 45.20891211631277,
+     "roller1m": 42.32145119914599,
+     "roller2": 21.46162705195855,
+     "bearing_load": 22.604456058156384,
+     "carriage_top": 61.992596617741896,
+     "carriage_bottom": 210.47717204460628,
+     "edge_hold_line": 0.1991463928125757
+    },
+    "best": true
+   },
+   {
+    "n": 58,
+    "stage": "rough",
+    "x": {
+     "pull": 460.0,
+     "r2_dx": 6.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.4688
+    },
+    "cost": 37.1541065686707,
+    "seconds": 0.2,
+    "not_met": {
+     "gap_top": 0.10190662994853597,
+     "gap_bottom": 0.10651122120887493,
+     "magnet": 1.5050672940505545
+    },
+    "limits": {
+     "gap_top": -0.001906629948535965,
+     "gap_bottom": -0.006511221208874929,
+     "fatigue": 0.9558730024161757,
+     "yield": 0.36703502526698706,
+     "bearing": 0.22748664261814058,
+     "magnet": 4.50445674322932,
+     "edge_inside": 0.03917857041543671
+    },
+    "forces": {
+     "roller1": 44.58738195315556,
+     "roller1m": 41.960622910799586,
+     "roller2": 21.384268627000488,
+     "bearing_load": 22.29369097657778,
+     "carriage_top": 60.173594700902186,
+     "carriage_bottom": 205.51810748842283,
+     "edge_hold_line": 0.2027005534453194
+    }
+   },
+   {
+    "n": 59,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.5,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.4688
+    },
+    "cost": 36.67704825297619,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10179608889572336,
+     "gap_bottom": 0.10327142286488425,
+     "magnet": 1.509297559151249
+    },
+    "limits": {
+     "gap_top": -0.0017960888957233578,
+     "gap_bottom": -0.0032714228648842436,
+     "fatigue": 0.9834952403377174,
+     "yield": 0.3617491426847309,
+     "bearing": 0.2476425026539909,
+     "magnet": 4.523552150228452,
+     "edge_inside": 0.03806951668602239
+    },
+    "forces": {
+     "roller1": 48.537930520182215,
+     "roller1m": 40.92545479795502,
+     "roller2": 35.77024955653304,
+     "bearing_load": 24.268965260091107,
+     "carriage_top": 56.72284460956013,
+     "carriage_bottom": 157.4875885989478,
+     "edge_hold_line": 0.20355984676028036
+    },
+    "best": true
+   },
+   {
+    "n": 60,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.5,
+     "r2_dz": -0.375,
+     "r1_bottom": 0.4688
+    },
+    "cost": 37.660244239895036,
+    "seconds": 0.5,
+    "not_met": {
+     "gap_top": 0.10154477903099349,
+     "gap_bottom": 0.10251402338864182,
+     "fatigue": 0.07794741001508743,
+     "magnet": 1.5169356043111721
+    },
+    "limits": {
+     "gap_top": -0.0015447790309934817,
+     "gap_bottom": -0.0025140233886418173,
+     "fatigue": 1.0779474100150874,
+     "yield": 0.3626027856153939,
+     "bearing": 0.2737076091542051,
+     "magnet": 4.558235533842219,
+     "edge_inside": 0.037105080634701165
+    },
+    "forces": {
+     "roller1": 53.646691394224206,
+     "roller1m": 38.471177331230145,
+     "roller2": 53.286610311710845,
+     "bearing_load": 26.823345697112103,
+     "carriage_top": 47.779253611509695,
+     "carriage_bottom": 92.99077597078376,
+     "edge_hold_line": 0.20512059902289984
+    }
+   },
+   {
+    "n": 61,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.5,
+     "r2_dz": -0.625,
+     "r1_bottom": 0.4688
+    },
+    "cost": 36.84276775794882,
+    "seconds": 0.6,
+    "not_met": {
+     "gap_top": 0.10196740861872514,
+     "gap_bottom": 0.10723498655774791,
+     "magnet": 1.4814637584919088
+    },
+    "limits": {
+     "gap_top": -0.0019674086187251305,
+     "gap_bottom": -0.007234986557747902,
+     "fatigue": 0.9634080977499966,
+     "yield": 0.36965949074690685,
+     "bearing": 0.2281392003482564,
+     "magnet": 4.399380600899129,
+     "edge_inside": 0.039760061505440446
+    },
+    "forces": {
+     "roller1": 44.715283268258254,
+     "roller1m": 42.45365471254335,
+     "roller2": 19.529823062180906,
+     "bearing_load": 22.357641634129127,
+     "carriage_top": 62.71526009940942,
+     "carriage_bottom": 217.41528832388303,
+     "edge_hold_line": 0.1979721270404608
+    }
+   },
+   {
+    "n": 62,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.5,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.4375
+    },
+    "cost": 37.623686497342625,
+    "seconds": 0.2,
+    "not_met": {
+     "gap_top": 0.10133816660693498,
+     "gap_bottom": 0.10331694066329647,
+     "fatigue": 0.02379522006007595,
+     "magnet": 1.5459129761868533
+    },
+    "limits": {
+     "gap_top": -0.0013381666069349762,
+     "gap_bottom": -0.0033169406632964638,
+     "fatigue": 1.023795220060076,
+     "yield": 0.38269434962727467,
+     "bearing": 0.2680670064181243,
+     "magnet": 4.692253587848835,
+     "edge_inside": 0.0322376590979544
+    },
+    "forces": {
+     "roller1": 52.54113325795237,
+     "roller1m": 45.38946836403903,
+     "roller2": 36.634769032695345,
+     "bearing_load": 26.270566628976184,
+     "carriage_top": 32.656322798124215,
+     "carriage_bottom": 154.17901926000476,
+     "edge_hold_line": 0.2111514114531976
+    }
+   },
+   {
+    "n": 63,
+    "stage": "rough",
+    "x": {
+     "pull": 460.0,
+     "r2_dx": 5.5,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.4688
+    },
+    "cost": 36.9648870853145,
+    "seconds": 0.2,
+    "not_met": {
+     "gap_top": 0.10175581915678436,
+     "gap_bottom": 0.10311751695787877,
+     "magnet": 1.5271989302630826
+    },
+    "limits": {
+     "gap_top": -0.001755819156784355,
+     "gap_bottom": -0.003117516957878763,
+     "fatigue": 0.9777243737868565,
+     "yield": 0.35988680167384735,
+     "bearing": 0.2443599374427141,
+     "magnet": 4.605259087147641,
+     "edge_inside": 0.03774547875409438
+    },
+    "forces": {
+     "roller1": 47.89454773877196,
+     "roller1m": 40.5838863239035,
+     "roller2": 35.575884896184434,
+     "bearing_load": 23.94727386938598,
+     "carriage_top": 54.939000821932304,
+     "carriage_bottom": 152.96918120975477,
+     "edge_hold_line": 0.20723665892164386
+    }
+   },
+   {
+    "n": 64,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.0,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.4688
+    },
+    "cost": 37.57730400579943,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.1017129248872223,
+     "gap_bottom": 0.10324545432792434,
+     "fatigue": 0.0330286849455701,
+     "magnet": 1.537191987759576
+    },
+    "limits": {
+     "gap_top": -0.0017129248872223002,
+     "gap_bottom": -0.0032454543279243353,
+     "fatigue": 1.03302868494557,
+     "yield": 0.36234284063268307,
+     "bearing": 0.25943755311625927,
+     "magnet": 4.651510417199878,
+     "edge_inside": 0.036631751382683556
+    },
+    "forces": {
+     "roller1": 50.849760410786814,
+     "roller1m": 40.87029044507362,
+     "roller2": 44.424207591493186,
+     "bearing_load": 25.424880205393407,
+     "carriage_top": 53.58499480771559,
+     "carriage_bottom": 127.8435466200162,
+     "edge_hold_line": 0.20931796877399453
+    }
+   },
+   {
+    "n": 65,
+    "stage": "rough",
+    "x": {
+     "pull": 465.0,
+     "r2_dx": 5.5,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.4688
+    },
+    "cost": 36.821271756257296,
+    "seconds": 0.5,
+    "not_met": {
+     "gap_top": 0.1017759270512272,
+     "gap_bottom": 0.10319464232030953,
+     "magnet": 1.5182632581377367
+    },
+    "limits": {
+     "gap_top": -0.0017759270512271996,
+     "gap_bottom": -0.0031946423203095264,
+     "fatigue": 0.9805073063137583,
+     "yield": 0.3608195123748306,
+     "bearing": 0.24600244064121007,
+     "magnet": 4.564291311789964,
+     "edge_inside": 0.0379076996777902
+    },
+    "forces": {
+     "roller1": 48.216478365677176,
+     "roller1m": 40.75480174717914,
+     "roller2": 35.67272945015234,
+     "bearing_load": 24.108239182838588,
+     "carriage_top": 55.82969509856646,
+     "carriage_bottom": 155.22958144449527,
+     "edge_hold_line": 0.2053931090305484
+    }
+   },
+   {
+    "n": 66,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.75,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.4688
+    },
+    "cost": 36.80075871711102,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.10187124734569011,
+     "gap_bottom": 0.10477106520477833,
+     "magnet": 1.5007493063245725
+    },
+    "limits": {
+     "gap_top": -0.001871247345690108,
+     "gap_bottom": -0.004771065204778324,
+     "fatigue": 0.9516937248535328,
+     "yield": 0.365364952751851,
+     "bearing": 0.23953068828354818,
+     "magnet": 4.485048486762042,
+     "edge_inside": 0.038700750276085445
+    },
+    "forces": {
+     "roller1": 46.94801490357544,
+     "roller1m": 41.62195426739916,
+     "roller2": 29.146240320428582,
+     "bearing_load": 23.47400745178772,
+     "carriage_top": 59.29772626804285,
+     "carriage_bottom": 182.0418388646222,
+     "edge_hold_line": 0.20182718190429189
+    }
+   },
+   {
+    "n": 67,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.25,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.4688
+    },
+    "cost": 36.74152196632085,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.10173164281884653,
+     "gap_bottom": 0.10283410492317416,
+     "fatigue": 0.0095630361711736,
+     "magnet": 1.513985318465026
+    },
+    "limits": {
+     "gap_top": -0.0017316428188465238,
+     "gap_bottom": -0.002834104923174152,
+     "fatigue": 1.0095630361711736,
+     "yield": 0.35856162795873864,
+     "bearing": 0.254291585619701,
+     "magnet": 4.544807254434847,
+     "edge_inside": 0.03762959768163443
+    },
+    "forces": {
+     "roller1": 49.841150781461394,
+     "roller1m": 40.31495032022969,
+     "roller2": 41.02965273361386,
+     "bearing_load": 24.920575390730697,
+     "carriage_top": 54.550608368911035,
+     "carriage_bottom": 137.94422494476328,
+     "edge_hold_line": 0.2045163264495681
+    }
+   },
+   {
+    "n": 68,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.5,
+     "r2_dz": -0.4375,
+     "r1_bottom": 0.4688
+    },
+    "cost": 37.09251139227104,
+    "seconds": 0.2,
+    "not_met": {
+     "gap_top": 0.10167929188519623,
+     "gap_bottom": 0.10276833460457482,
+     "fatigue": 0.030451319935613785,
+     "magnet": 1.5179565765618448
+    },
+    "limits": {
+     "gap_top": -0.0016792918851962213,
+     "gap_bottom": -0.002768334604574818,
+     "fatigue": 1.0304513199356138,
+     "yield": 0.3562021973929184,
+     "bearing": 0.2597351161099254,
+     "magnet": 4.5628917423596835,
+     "edge_inside": 0.03724703347513788
+    },
+    "forces": {
+     "roller1": 50.90808275754537,
+     "roller1m": 39.866628286846044,
+     "roller2": 44.63044653346316,
+     "bearing_load": 25.454041378772686,
+     "carriage_top": 52.73844883283049,
+     "carriage_bottom": 124.828132808822,
+     "edge_hold_line": 0.20533012840618575
+    }
+   },
+   {
+    "n": 69,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.5,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4688
+    },
+    "cost": 36.79848527357872,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.101891721389363,
+     "gap_bottom": 0.10520984794045632,
+     "magnet": 1.496756105400586
+    },
+    "limits": {
+     "gap_top": -0.0018917213893629992,
+     "gap_bottom": -0.005209847940456314,
+     "fatigue": 0.9537028275238687,
+     "yield": 0.36619866192641326,
+     "bearing": 0.23711430000418157,
+     "magnet": 4.467174497965897,
+     "edge_inside": 0.038948443227355786
+    },
+    "forces": {
+     "roller1": 46.47440280081959,
+     "roller1m": 41.78240743597245,
+     "roller2": 27.394409072293968,
+     "bearing_load": 23.237201400409795,
+     "carriage_top": 60.040310604677614,
+     "carriage_bottom": 188.38143729196614,
+     "edge_hold_line": 0.20102285240846535
+    }
+   },
+   {
+    "n": 70,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.5,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.4888
+    },
+    "cost": 36.57283555100312,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10209165033447079,
+     "gap_bottom": 0.10324230175191787,
+     "magnet": 1.4950767424277531
+    },
+    "limits": {
+     "gap_top": -0.002091650334470785,
+     "gap_bottom": -0.0032423017519178643,
+     "fatigue": 0.95571804953726,
+     "yield": 0.347541918234661,
+     "bearing": 0.2333026967564878,
+     "magnet": 4.459678786292804,
+     "edge_inside": 0.04129213905313856
+    },
+    "forces": {
+     "roller1": 45.72732856427161,
+     "roller1m": 37.99231715592255,
+     "roller2": 35.218055517791264,
+     "bearing_load": 22.863664282135804,
+     "carriage_top": 73.47416731567529,
+     "carriage_bottom": 159.6577290807045,
+     "edge_hold_line": 0.20068554538317615
+    },
+    "best": true
+   },
+   {
+    "n": 71,
+    "stage": "rough",
+    "x": {
+     "pull": 465.0,
+     "r2_dx": 5.5,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.4888
+    },
+    "cost": 36.684049559134635,
+    "seconds": 0.2,
+    "not_met": {
+     "gap_top": 0.10207082751958155,
+     "gap_bottom": 0.10316423526054166,
+     "magnet": 1.5024825910250066
+    },
+    "limits": {
+     "gap_top": -0.0020708275195815418,
+     "gap_bottom": -0.003164235260541659,
+     "fatigue": 0.95305842418327,
+     "yield": 0.3466547606558167,
+     "bearing": 0.23185755908876973,
+     "magnet": 4.492829093740445,
+     "edge_inside": 0.041308579916957036
+    },
+    "forces": {
+     "roller1": 45.44408158139887,
+     "roller1m": 37.83338100394989,
+     "roller2": 35.119907070619405,
+     "bearing_load": 22.722040790699435,
+     "carriage_top": 72.38432056985987,
+     "carriage_bottom": 157.399571824467,
+     "edge_hold_line": 0.20217730921832003
+    }
+   },
+   {
+    "n": 72,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.75,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.4888
+    },
+    "cost": 36.61117718802088,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10217054701600717,
+     "gap_bottom": 0.1047248668402915,
+     "magnet": 1.4825188503875115
+    },
+    "limits": {
+     "gap_top": -0.0021705470160071627,
+     "gap_bottom": -0.004724866840291497,
+     "fatigue": 0.9205338196454125,
+     "yield": 0.35114828171441864,
+     "bearing": 0.2255995126439907,
+     "magnet": 4.404024801315086,
+     "edge_inside": 0.042349859877177855
+    },
+    "forces": {
+     "roller1": 44.217504478222175,
+     "roller1m": 38.6696104250569,
+     "roller2": 28.64527148261196,
+     "bearing_load": 22.108752239111087,
+     "carriage_top": 75.72058856773597,
+     "carriage_bottom": 184.00865048233308,
+     "edge_hold_line": 0.19818111605917885
+    }
+   },
+   {
+    "n": 73,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.25,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.4888
+    },
+    "cost": 36.56079508218156,
+    "seconds": 0.5,
+    "not_met": {
+     "gap_top": 0.10202302077784822,
+     "gap_bottom": 0.10284476471429685,
+     "magnet": 1.505171563099659
+    },
+    "limits": {
+     "gap_top": -0.0020230207778482168,
+     "gap_bottom": -0.0028447647142968435,
+     "fatigue": 0.9814876011077388,
+     "yield": 0.34433235897690084,
+     "bearing": 0.23937555501476632,
+     "magnet": 4.504926443137824,
+     "edge_inside": 0.04031052095769754
+    },
+    "forces": {
+     "roller1": 46.9176087828942,
+     "roller1m": 37.39347337180973,
+     "roller2": 40.44348126048509,
+     "bearing_load": 23.4588043914471,
+     "carriage_top": 71.80397639799577,
+     "carriage_bottom": 140.25927913507593,
+     "edge_hold_line": 0.2027216899412021
+    },
+    "best": true
+   },
+   {
+    "n": 74,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.25,
+     "r2_dz": -0.4375,
+     "r1_bottom": 0.4888
+    },
+    "cost": 37.09461395611123,
+    "seconds": 0.5,
+    "not_met": {
+     "gap_top": 0.1018813386815495,
+     "gap_bottom": 0.10263233034489475,
+     "fatigue": 0.027241862248634563,
+     "magnet": 1.5225947930764696
+    },
+    "limits": {
+     "gap_top": -0.0018813386815494937,
+     "gap_bottom": -0.00263233034489474,
+     "fatigue": 1.0272418622486346,
+     "yield": 0.34692501913107404,
+     "bearing": 0.25252852860742864,
+     "magnet": 4.58410457902883,
+     "edge_inside": 0.03844258625690719
+    },
+    "forces": {
+     "roller1": 49.22169921774271,
+     "roller1m": 36.19162391965647,
+     "roller2": 49.495591607056014,
+     "bearing_load": 24.747795803528007,
+     "carriage_top": 68.5698237163246,
+     "carriage_bottom": 106.93807033095857,
+     "edge_hold_line": 0.20628470605629737
+    }
+   },
+   {
+    "n": 75,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.25,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 36.555348529279954,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10213802085491466,
+     "gap_bottom": 0.10403771003492893,
+     "magnet": 1.4865297061939493
+    },
+    "limits": {
+     "gap_top": -0.0021380208549146573,
+     "gap_bottom": -0.004037710034928921,
+     "fatigue": 0.9343278967822586,
+     "yield": 0.34948922172650587,
+     "bearing": 0.22870293766295643,
+     "magnet": 4.421724180863318,
+     "edge_inside": 0.04200967824206674
+    },
+    "forces": {
+     "roller1": 44.82577578193946,
+     "roller1m": 38.35631662188306,
+     "roller2": 31.7112581656787,
+     "bearing_load": 22.41288789096973,
+     "carriage_top": 74.80050784332835,
+     "carriage_bottom": 172.4531771507851,
+     "edge_hold_line": 0.1989775881388493
+    },
+    "best": true
+   },
+   {
+    "n": 76,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.25,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.5
+    },
+    "cost": 37.02445294915552,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10231968894125601,
+     "gap_bottom": 0.1040495367729534,
+     "magnet": 1.5038438908625429
+    },
+    "limits": {
+     "gap_top": -0.002319688941256004,
+     "gap_bottom": -0.004049536772953388,
+     "fatigue": 0.9168593403798138,
+     "yield": 0.34101720419523135,
+     "bearing": 0.21829986502488705,
+     "magnet": 4.498949346059938,
+     "edge_inside": 0.04157979839976824
+    },
+    "forces": {
+     "roller1": 42.78677354487786,
+     "roller1m": 36.64507005912353,
+     "roller2": 31.438682875998218,
+     "bearing_load": 21.39338677243893,
+     "carriage_top": 86.57762082463884,
+     "carriage_bottom": 173.6114544349191,
+     "edge_hold_line": 0.2024527205726972
+    }
+   },
+   {
+    "n": 77,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.25,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4688
+    },
+    "cost": 36.71657757959285,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10184017330883535,
+     "gap_bottom": 0.10407532977413184,
+     "magnet": 1.503452929974046
+    },
+    "limits": {
+     "gap_top": -0.0018401733088353467,
+     "gap_bottom": -0.004075329774131831,
+     "fatigue": 0.9620658413398151,
+     "yield": 0.363690102770775,
+     "bearing": 0.2427733198870165,
+     "magnet": 4.497190776614636,
+     "edge_inside": 0.038499827940187914
+    },
+    "forces": {
+     "roller1": 47.58357069785524,
+     "roller1m": 41.297778742789724,
+     "roller2": 32.24150177061094,
+     "bearing_load": 23.79178534892762,
+     "carriage_top": 58.27409526791351,
+     "carriage_bottom": 170.36946458864375,
+     "edge_hold_line": 0.2023735849476586
+    }
+   },
+   {
+    "n": 78,
+    "stage": "rough",
+    "x": {
+     "pull": 465.0,
+     "r2_dx": 5.25,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 36.67327790000048,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.10211692639415162,
+     "gap_bottom": 0.10395954217619732,
+     "magnet": 1.4942818809918375
+    },
+    "limits": {
+     "gap_top": -0.002116926394151619,
+     "gap_bottom": -0.003959542176197317,
+     "fatigue": 0.9316663783533222,
+     "yield": 0.34858785617639565,
+     "bearing": 0.22723498433241535,
+     "magnet": 4.456135368058824,
+     "edge_inside": 0.04199270617591136
+    },
+    "forces": {
+     "roller1": 44.538056929153406,
+     "roller1m": 38.19421621098726,
+     "roller2": 31.62588464548182,
+     "bearing_load": 22.269028464576703,
+     "carriage_top": 73.74026407911015,
+     "carriage_bottom": 170.14732836332382,
+     "edge_hold_line": 0.20052609156264706
+    }
+   },
+   {
+    "n": 79,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.5,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 36.608927475437646,
+    "seconds": 0.2,
+    "not_met": {
+     "gap_top": 0.10219164982330256,
+     "gap_bottom": 0.1051615431566674,
+     "magnet": 1.4785486654513431
+    },
+    "limits": {
+     "gap_top": -0.002191649823302555,
+     "gap_bottom": -0.005161543156667392,
+     "fatigue": 0.9204903015827188,
+     "yield": 0.3519734421316383,
+     "bearing": 0.22320536017529877,
+     "magnet": 4.386574671433064,
+     "edge_inside": 0.04259713187449301
+    },
+    "forces": {
+     "roller1": 43.74825059435856,
+     "roller1m": 38.824524761317996,
+     "roller2": 26.905473394366467,
+     "bearing_load": 21.87412529717928,
+     "carriage_top": 76.46231212363128,
+     "carriage_bottom": 190.30618253997707,
+     "edge_hold_line": 0.19739586021448788
+    }
+   },
+   {
+    "n": 80,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.0,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 36.95128630796842,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.10212762854454241,
+     "gap_bottom": 0.1041080914594005,
+     "magnet": 1.51020228709684
+    },
+    "limits": {
+     "gap_top": -0.0021276285445424037,
+     "gap_bottom": -0.004108091459400498,
+     "fatigue": 0.9574030742225255,
+     "yield": 0.3536697700878297,
+     "bearing": 0.2335192694708841,
+     "magnet": 4.5276465861681245,
+     "edge_inside": 0.04112060815000833
+    },
+    "forces": {
+     "roller1": 45.76977681629329,
+     "roller1m": 38.980851628215966,
+     "roller2": 34.47003150974541,
+     "bearing_load": 22.884888408146644,
+     "carriage_top": 73.98398803826882,
+     "carriage_bottom": 164.91670160991916,
+     "edge_hold_line": 0.2037440963775656
+    }
+   },
+   {
+    "n": 81,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.25,
+     "r2_dz": -0.625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 36.61601521218383,
+    "seconds": 0.8,
+    "not_met": {
+     "gap_top": 0.10222876532588146,
+     "gap_bottom": 0.10603808714302546,
+     "magnet": 1.4712936544788702
+    },
+    "limits": {
+     "gap_top": -0.0022287653258814544,
+     "gap_bottom": -0.00603808714302545,
+     "fatigue": 0.9246648723143818,
+     "yield": 0.35351277379734664,
+     "bearing": 0.21897399264725137,
+     "magnet": 4.354865189466126,
+     "edge_inside": 0.04301294687767936
+    },
+    "forces": {
+     "roller1": 42.91890255886127,
+     "roller1m": 39.11486957365257,
+     "roller2": 23.48306816583538,
+     "bearing_load": 21.459451279430635,
+     "carriage_top": 77.74872669587086,
+     "carriage_bottom": 202.83438136223336,
+     "edge_hold_line": 0.19596893352597564
+    }
+   },
+   {
+    "n": 82,
+    "stage": "rough",
+    "x": {
+     "pull": 467.5,
+     "r2_dx": 5.25,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 36.61060878547665,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.102127521061702,
+     "gap_bottom": 0.10399845127022048,
+     "magnet": 1.4902270459262068
+    },
+    "limits": {
+     "gap_top": -0.002127521061701998,
+     "gap_bottom": -0.003998451270220471,
+     "fatigue": 0.9330726213814039,
+     "yield": 0.3490408367208506,
+     "bearing": 0.22798379617177378,
+     "magnet": 4.4381030578399105,
+     "edge_inside": 0.04201993344484971
+    },
+    "forces": {
+     "roller1": 44.68482404966766,
+     "roller1m": 38.275635844435605,
+     "roller2": 31.66831834630777,
+     "bearing_load": 22.34241202483383,
+     "carriage_top": 74.25557149708968,
+     "carriage_bottom": 171.30089091713978,
+     "edge_hold_line": 0.19971463760279595
+    }
+   },
+   {
+    "n": 83,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.375,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 36.56947476326126,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.10216361270067723,
+     "gap_bottom": 0.10455059188503527,
+     "magnet": 1.482308081386899
+    },
+    "limits": {
+     "gap_top": -0.00216361270067722,
+     "gap_bottom": -0.00455059188503526,
+     "fatigue": 0.9225324635942775,
+     "yield": 0.3506810595540451,
+     "bearing": 0.22618972880557162,
+     "magnet": 4.403096667223424,
+     "edge_inside": 0.04235341000018442
+    },
+    "forces": {
+     "roller1": 44.33318684589204,
+     "roller1m": 38.58060910083054,
+     "roller2": 29.47709484534724,
+     "bearing_load": 22.16659342294602,
+     "carriage_top": 75.52617999240438,
+     "carriage_bottom": 180.75775150794163,
+     "edge_hold_line": 0.19813935002505406
+    }
+   },
+   {
+    "n": 84,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.125,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 36.54502317534204,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.10211604413306077,
+     "gap_bottom": 0.1036198362848765,
+     "magnet": 1.4901224117058014
+    },
+    "limits": {
+     "gap_top": -0.0021160441330607682,
+     "gap_bottom": -0.0036198362848764987,
+     "fatigue": 0.9436301178095835,
+     "yield": 0.34845053681529864,
+     "bearing": 0.2307761436914749,
+     "magnet": 4.437638704680414,
+     "edge_inside": 0.04169214120512394
+    },
+    "forces": {
+     "roller1": 45.23212416352908,
+     "roller1m": 38.16122283086645,
+     "roller2": 33.58049742408739,
+     "bearing_load": 22.61606208176454,
+     "carriage_top": 74.21639898819045,
+     "carriage_bottom": 165.49171992938903,
+     "edge_hold_line": 0.19969374171061863
+    },
+    "best": true
+   },
+   {
+    "n": 85,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.125,
+     "r2_dz": -0.5312,
+     "r1_bottom": 0.4888
+    },
+    "cost": 36.54596920954898,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.10205885356266578,
+     "gap_bottom": 0.10288674930013855,
+     "magnet": 1.4995585382954997
+    },
+    "limits": {
+     "gap_top": -0.0020588535626657745,
+     "gap_bottom": -0.002886749300138547,
+     "fatigue": 0.9674357798547597,
+     "yield": 0.3458859413402577,
+     "bearing": 0.23611016017246192,
+     "magnet": 4.479711012892464,
+     "edge_inside": 0.04084027599452138
+    },
+    "forces": {
+     "roller1": 46.27759139380254,
+     "roller1m": 37.6821209304708,
+     "roller2": 37.982548080179406,
+     "bearing_load": 23.13879569690127,
+     "carriage_top": 72.7223222128835,
+     "carriage_bottom": 149.25530040816093,
+     "edge_hold_line": 0.20158699558016088
+    }
+   },
+   {
+    "n": 86,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.125,
+     "r2_dz": -0.5938,
+     "r1_bottom": 0.4888
+    },
+    "cost": 36.550815425775255,
+    "seconds": 0.4,
+    "not_met": {
+     "gap_top": 0.1021672699501778,
+     "gap_bottom": 0.10460645784433922,
+     "magnet": 1.4810121277517845
+    },
+    "limits": {
+     "gap_top": -0.002167269950177797,
+     "gap_bottom": -0.004606457844339218,
+     "fatigue": 0.9198619582772772,
+     "yield": 0.3507356599863499,
+     "bearing": 0.22569532242176568,
+     "magnet": 4.397394153986267,
+     "edge_inside": 0.04243250652580902
+    },
+    "forces": {
+     "roller1": 44.23628319466607,
+     "roller1m": 38.5902304895355,
+     "roller2": 29.307200075903552,
+     "bearing_load": 22.118141597333036,
+     "carriage_top": 75.67641127347635,
+     "carriage_bottom": 181.26388796926992,
+     "edge_hold_line": 0.197882736929382
+    }
+   },
+   {
+    "n": 87,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.125,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.5
+    },
+    "cost": 37.01688757719087,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.10228603908030323,
+     "gap_bottom": 0.10363377690011646,
+     "magnet": 1.507554540736816
+    },
+    "limits": {
+     "gap_top": -0.002286039080303226,
+     "gap_bottom": -0.003633776900116459,
+     "fatigue": 0.926361035825038,
+     "yield": 0.33998363140056814,
+     "bearing": 0.22031580083726962,
+     "magnet": 4.515674383073027,
+     "edge_inside": 0.041256139184731866
+    },
+    "forces": {
+     "roller1": 43.181896964104844,
+     "roller1m": 36.45385271464274,
+     "roller2": 33.30148496645327,
+     "bearing_load": 21.590948482052422,
+     "carriage_top": 86.03280249524059,
+     "carriage_bottom": 166.67566170564794,
+     "edge_hold_line": 0.20320534723828623
+    }
+   },
+   {
+    "n": 88,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.125,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4688
+    },
+    "cost": 36.67496175771691,
+    "seconds": 0.2,
+    "not_met": {
+     "gap_top": 0.10181935251525545,
+     "gap_bottom": 0.10365202349495065,
+     "magnet": 1.5055676855235183
+    },
+    "limits": {
+     "gap_top": -0.0018193525152554457,
+     "gap_bottom": -0.0036520234949506403,
+     "fatigue": 0.9713630828495581,
+     "yield": 0.36265146824792366,
+     "bearing": 0.24498873142844435,
+     "magnet": 4.506711299007166,
+     "edge_inside": 0.03833832840621085
+    },
+    "forces": {
+     "roller1": 48.01779135997509,
+     "roller1m": 41.09766106612875,
+     "roller2": 34.12522207665458,
+     "bearing_load": 24.008895679987546,
+     "carriage_top": 57.57011188759492,
+     "carriage_bottom": 163.3490676738026,
+     "edge_hold_line": 0.20280200845532245
+    }
+   },
+   {
+    "n": 89,
+    "stage": "rough",
+    "x": {
+     "pull": 467.5,
+     "r2_dx": 5.125,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 36.60047892251214,
+    "seconds": 0.3,
+    "not_met": {
+     "gap_top": 0.10210560625463075,
+     "gap_bottom": 0.10358099997829698,
+     "magnet": 1.4938207317905048
+    },
+    "limits": {
+     "gap_top": -0.002105606254630743,
+     "gap_bottom": -0.0035809999782969726,
+     "fatigue": 0.9424246183142128,
+     "yield": 0.3480045771270296,
+     "bearing": 0.23005344938751734,
+     "magnet": 4.454080898537711,
+     "edge_inside": 0.04170174835361534
+    },
+    "forces": {
+     "roller1": 45.0904760799534,
+     "roller1m": 38.081149862091316,
+     "roller2": 33.53323050366597,
+     "bearing_load": 22.5452380399767,
+     "carriage_top": 73.67226839634021,
+     "carriage_bottom": 164.35560286925718,
+     "edge_hold_line": 0.200433640434197
+    }
+   },
+   {
+    "n": 90,
+    "stage": "rough",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.12,
+     "r2_dz": -0.56,
+     "r1_bottom": 0.49
+    },
+    "cost": 36.59258611594529,
+    "seconds": 0.2,
+    "not_met": {
+     "gap_top": 0.10212803681944252,
+     "gap_bottom": 0.10352884910785179,
+     "magnet": 1.4927551653158693
+    },
+    "limits": {
+     "gap_top": -0.0021280368194425137,
+     "gap_bottom": -0.0035288491078517836,
+     "fatigue": 0.9443080211323993,
+     "yield": 0.3473190048717117,
+     "bearing": 0.23016070106064548,
+     "magnet": 4.4493373070118,
+     "edge_inside": 0.041570808826889266
+    },
+    "forces": {
+     "roller1": 45.11149740788652,
+     "roller1m": 37.93521538095348,
+     "roller2": 33.96417128594276,
+     "bearing_load": 22.55574870394326,
+     "carriage_top": 75.32899676198214,
+     "carriage_bottom": 164.08944224015517,
+     "edge_hold_line": 0.20022017881553097
+    }
+   },
+   {
+    "n": 91,
+    "stage": "full",
+    "x": {
+     "pull": 270.0,
+     "r2_dx": 0.0,
+     "r2_dz": 0.0,
+     "r1_bottom": 0.0
+    },
+    "cost": 92.41488474574548,
+    "seconds": 600.3,
+    "not_met": {
+     "gap_top": 0.100197182290826,
+     "fatigue": 0.28204745021209243,
+     "magnet": 3.3947383328805913,
+     "edge_inside": 0.8049367654502374
+    },
+    "limits": {
+     "gap_top": -0.00019718229082599237,
+     "gap_bottom": 1.0300135779239383,
+     "fatigue": 1.2820474502120924,
+     "yield": 0.4202522361352024,
+     "bearing": 0.40182905875707525,
+     "magnet": 29.806852981058007,
+     "edge_inside": -0.008049367654502374
+    },
+    "forces": {
+     "roller1": 63.957844693073184,
+     "roller1m": 63.040982508057084,
+     "roller2": 78.75849551638674,
+     "bearing_load": 39.37924775819337,
+     "carriage_top": 37.46610703134642,
+     "carriage_bottom": 0.0,
+     "edge_hold_line": 1.3413083841476103
+    },
+    "best": true
+   },
+   {
+    "n": 92,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.125,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 43.93250786602118,
+    "seconds": 20.8,
+    "not_met": {
+     "gap_top": 0.10472422024277109,
+     "gap_bottom": 0.10718144776710972,
+     "magnet": 1.8621965822283786
+    },
+    "limits": {
+     "gap_top": -0.004724220242771082,
+     "gap_bottom": -0.0071814477671097166,
+     "fatigue": 0.8578890600167929,
+     "yield": 0.2923904714984713,
+     "bearing": 0.233213717301386,
+     "magnet": 6.437862545994016,
+     "edge_inside": 0.01430860142922228
+    },
+    "forces": {
+     "roller1": 42.91826933083322,
+     "roller1m": 45.70988859107165,
+     "roller2": 36.11097140944175,
+     "bearing_load": 22.854944295535827,
+     "carriage_top": 67.9908917252705,
+     "carriage_bottom": 153.73402267019088,
+     "edge_hold_line": 0.2897038145697307
+    },
+    "best": true
+   },
+   {
+    "n": 93,
+    "stage": "full",
+    "x": {
+     "pull": 460.0,
+     "r2_dx": 5.125,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 44.08228339700695,
+    "seconds": 2.9,
+    "not_met": {
+     "gap_top": 0.1046280090347679,
+     "gap_bottom": 0.10681315545401873,
+     "magnet": 1.8733115518511276
+    },
+    "limits": {
+     "gap_top": -0.004628009034767899,
+     "gap_bottom": -0.006813155454018727,
+     "fatigue": 0.8537650767476596,
+     "yield": 0.29083700350211084,
+     "bearing": 0.2313520317087858,
+     "magnet": 6.509818345090024,
+     "edge_inside": 0.014077452075058929
+    },
+    "forces": {
+     "roller1": 42.33854290365256,
+     "roller1m": 45.344998214922015,
+     "roller2": 35.88307953326668,
+     "bearing_load": 22.672499107461007,
+     "carriage_top": 66.1151697930237,
+     "carriage_bottom": 149.47253405696367,
+     "edge_hold_line": 0.29294182552905107
+    }
+   },
+   {
+    "n": 94,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 5.625,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 44.066084744016244,
+    "seconds": 7.2,
+    "not_met": {
+     "gap_top": 0.10490267857966842,
+     "gap_bottom": 0.11174030263884874,
+     "magnet": 1.8456097048487041
+    },
+    "limits": {
+     "gap_top": -0.004902678579668418,
+     "gap_bottom": -0.011740302638848732,
+     "fatigue": 0.8031114958174203,
+     "yield": 0.2837187721360392,
+     "bearing": 0.24074022884259472,
+     "magnet": 6.33195923997036,
+     "edge_inside": 0.015694297229710896
+    },
+    "forces": {
+     "roller1": 39.74505028402326,
+     "roller1m": 47.18508485314857,
+     "roller2": 26.671185015934732,
+     "bearing_load": 23.592542426574283,
+     "carriage_top": 71.51747072906718,
+     "carriage_bottom": 186.51160865385495,
+     "edge_hold_line": 0.2849381657986662
+    }
+   },
+   {
+    "n": 95,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 4.625,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 43.77816479072,
+    "seconds": 5.8,
+    "not_met": {
+     "gap_top": 0.10450574280792183,
+     "gap_bottom": 0.1060810354799088,
+     "magnet": 1.8784307320174058
+    },
+    "limits": {
+     "gap_top": -0.00450574280792182,
+     "gap_bottom": -0.006081035479908792,
+     "fatigue": 0.9189596261346737,
+     "yield": 0.30421682882909384,
+     "bearing": 0.2468621884937034,
+     "magnet": 6.543228721954902,
+     "edge_inside": 0.012953405752255093
+    },
+    "forces": {
+     "roller1": 46.65199092630584,
+     "roller1m": 44.378698390518906,
+     "roller2": 48.384988944765865,
+     "bearing_load": 24.192494472382933,
+     "carriage_top": 63.708134286090576,
+     "carriage_bottom": 111.3871053260666,
+     "edge_hold_line": 0.2944452924879706
+    },
+    "best": true
+   },
+   {
+    "n": 96,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 4.625,
+     "r2_dz": -0.4375,
+     "r1_bottom": 0.4888
+    },
+    "cost": 44.43260463249696,
+    "seconds": 6.4,
+    "not_met": {
+     "gap_top": 0.10389044067323852,
+     "gap_bottom": 0.10442354807762513,
+     "fatigue": 0.06558271302822138,
+     "magnet": 1.8767011033621293
+    },
+    "limits": {
+     "gap_top": -0.0038904406732385155,
+     "gap_bottom": -0.004423548077625128,
+     "fatigue": 1.0655827130282214,
+     "yield": 0.35574490925724545,
+     "bearing": 0.32593763801475695,
+     "magnet": 6.531921147830486,
+     "edge_inside": 0.012387052951582656
+    },
+    "forces": {
+     "roller1": 52.59276550625773,
+     "roller1m": 40.824764913744936,
+     "roller2": 63.88377705089236,
+     "bearing_load": 31.94188852544618,
+     "carriage_top": 53.7867663150316,
+     "carriage_bottom": 55.68432285076036,
+     "edge_hold_line": 0.29393645165237187
+    }
+   },
+   {
+    "n": 97,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 4.625,
+     "r2_dz": -0.6875,
+     "r1_bottom": 0.4888
+    },
+    "cost": 44.40145231014764,
+    "seconds": 7.5,
+    "not_met": {
+     "gap_top": 0.104921239570443,
+     "gap_bottom": 0.10841584028022169,
+     "magnet": 1.8718136031114045
+    },
+    "limits": {
+     "gap_top": -0.004921239570442992,
+     "gap_bottom": -0.008415840280221687,
+     "fatigue": 0.8277774929505256,
+     "yield": 0.2898149635324474,
+     "bearing": 0.2399661284783342,
+     "magnet": 6.500074270788102,
+     "edge_inside": 0.014204567926763847
+    },
+    "forces": {
+     "roller1": 41.52088837698992,
+     "roller1m": 47.033361181753506,
+     "roller2": 31.17181437904244,
+     "bearing_load": 23.516680590876753,
+     "carriage_top": 71.71157030827304,
+     "carriage_bottom": 174.13568193451897,
+     "edge_hold_line": 0.2925033421854646
+    }
+   },
+   {
+    "n": 98,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 4.625,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.5
+    },
+    "cost": 44.002993367565054,
+    "seconds": 5.8,
+    "not_met": {
+     "gap_top": 0.10489035540828553,
+     "gap_bottom": 0.10605601035862691,
+     "magnet": 1.8829792588298628
+    },
+    "limits": {
+     "gap_top": -0.004890355408285529,
+     "gap_bottom": -0.0060560103586269065,
+     "fatigue": 0.9123343815143272,
+     "yield": 0.29755036691389797,
+     "bearing": 0.24508179665560095,
+     "magnet": 6.573058562722672,
+     "edge_inside": 0.013722479045203408
+    },
+    "forces": {
+     "roller1": 44.4825116584857,
+     "roller1m": 41.81031787102728,
+     "roller2": 48.03603214449779,
+     "bearing_load": 24.018016072248894,
+     "carriage_top": 76.22321320010838,
+     "carriage_bottom": 111.71669469728609,
+     "edge_hold_line": 0.2957876353225202
+    }
+   },
+   {
+    "n": 99,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 4.625,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4576
+    },
+    "cost": 43.8241239016193,
+    "seconds": 5.2,
+    "not_met": {
+     "gap_top": 0.10339033543214385,
+     "gap_bottom": 0.10611645519262539,
+     "magnet": 1.895654298021208
+    },
+    "limits": {
+     "gap_top": -0.003390335432143843,
+     "gap_bottom": -0.006116455192625381,
+     "fatigue": 0.9458006718924972,
+     "yield": 0.32038670993708296,
+     "bearing": 0.2614163947924657,
+     "magnet": 6.656902578198251,
+     "edge_inside": 0.008859199754167083
+    },
+    "forces": {
+     "roller1": 51.23761337932328,
+     "roller1m": 50.83873827862332,
+     "roller2": 49.42130643068948,
+     "bearing_load": 25.61880668966164,
+     "carriage_top": 36.121531981311875,
+     "carriage_bottom": 109.82704140941676,
+     "edge_hold_line": 0.29956061601892126
+    }
+   },
+   {
+    "n": 100,
+    "stage": "full",
+    "x": {
+     "pull": 460.0,
+     "r2_dx": 4.625,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 43.96045549663436,
+    "seconds": 6.6,
+    "not_met": {
+     "gap_top": 0.10441341248586014,
+     "gap_bottom": 0.10597518811974141,
+     "magnet": 1.8905670697365313
+    },
+    "limits": {
+     "gap_top": -0.004413412485860135,
+     "gap_bottom": -0.005975188119741404,
+     "fatigue": 0.9144865646146773,
+     "yield": 0.30262025994541114,
+     "bearing": 0.24483533935171722,
+     "magnet": 6.6231233891871035,
+     "edge_inside": 0.012695362463142684
+    },
+    "forces": {
+     "roller1": 46.025094051333554,
+     "roller1m": 44.050994940896146,
+     "roller2": 47.987726512936575,
+     "bearing_load": 23.993863256468288,
+     "carriage_top": 61.906335999094296,
+     "carriage_bottom": 107.74433904490442,
+     "edge_hold_line": 0.29804055251341965
+    }
+   },
+   {
+    "n": 101,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 4.125,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 44.62686661717167,
+    "seconds": 5.4,
+    "not_met": {
+     "gap_top": 0.10413041727529163,
+     "gap_bottom": 0.10515672322154615,
+     "fatigue": 0.05201966682243908,
+     "magnet": 1.8881159978186368
+    },
+    "limits": {
+     "gap_top": -0.00413041727529162,
+     "gap_bottom": -0.0051567232215461445,
+     "fatigue": 1.052019666822439,
+     "yield": 0.35088702532964644,
+     "bearing": 0.29901299412627996,
+     "magnet": 6.606909516240858,
+     "edge_inside": 0.011946135033504238
+    },
+    "forces": {
+     "roller1": 50.9924999090306,
+     "roller1m": 42.16502049431486,
+     "roller2": 58.606546848750874,
+     "bearing_load": 29.303273424375437,
+     "carriage_top": 57.509791662364655,
+     "carriage_bottom": 76.4299603663473,
+     "edge_hold_line": 0.2973109282308386
+    }
+   },
+   {
+    "n": 102,
+    "stage": "full",
+    "x": {
+     "pull": 465.0,
+     "r2_dx": 4.625,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 43.868896045223856,
+    "seconds": 6.6,
+    "not_met": {
+     "gap_top": 0.104459562205966,
+     "gap_bottom": 0.10602812753323435,
+     "magnet": 1.8844776885449617
+    },
+    "limits": {
+     "gap_top": -0.0044595622059659945,
+     "gap_bottom": -0.00602812753323434,
+     "fatigue": 0.9167456999129807,
+     "yield": 0.3034194014032832,
+     "bearing": 0.24584765899385472,
+     "magnet": 6.582915211895893,
+     "edge_inside": 0.012824724675116594
+    },
+    "forces": {
+     "roller1": 46.33870218819562,
+     "roller1m": 44.214685355840984,
+     "roller2": 48.18614116279552,
+     "bearing_load": 24.09307058139776,
+     "carriage_top": 62.80701796629297,
+     "carriage_bottom": 109.56706408838369,
+     "edge_hold_line": 0.29623118453531516
+    }
+   },
+   {
+    "n": 103,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 4.875,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 43.87482176159152,
+    "seconds": 5.3,
+    "not_met": {
+     "gap_top": 0.10465594947675641,
+     "gap_bottom": 0.10642053874416604,
+     "magnet": 1.8730718887292321
+    },
+    "limits": {
+     "gap_top": -0.004655949476756405,
+     "gap_bottom": -0.006420538744166038,
+     "fatigue": 0.8968143783986986,
+     "yield": 0.2980401357724916,
+     "bearing": 0.23148711157614382,
+     "magnet": 6.508258368644348,
+     "edge_inside": 0.013550739861127998
+    },
+    "forces": {
+     "roller1": 44.55010349668482,
+     "roller1m": 45.37147386892419,
+     "roller2": 43.13659714192061,
+     "bearing_load": 22.685736934462096,
+     "carriage_top": 66.61957983661891,
+     "carriage_bottom": 129.41713126461013,
+     "edge_hold_line": 0.2928716265889956
+    }
+   },
+   {
+    "n": 104,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 4.375,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 43.74476489803819,
+    "seconds": 6.5,
+    "not_met": {
+     "gap_top": 0.1043398338274443,
+     "gap_bottom": 0.10574007524525655,
+     "magnet": 1.8850427348705294
+    },
+    "limits": {
+     "gap_top": -0.004339833827444295,
+     "gap_bottom": -0.0057400752452565484,
+     "fatigue": 0.9992876079301688,
+     "yield": 0.3301234422038038,
+     "bearing": 0.26987464812683165,
+     "magnet": 6.586635915033722,
+     "edge_inside": 0.012310711118461166
+    },
+    "forces": {
+     "roller1": 48.86259440406401,
+     "roller1m": 43.34927001655434,
+     "roller2": 52.89543103285901,
+     "bearing_load": 26.447715516429504,
+     "carriage_top": 60.69260317170475,
+     "carriage_bottom": 96.55113393297029,
+     "edge_hold_line": 0.29639861617651747
+    },
+    "best": true
+   },
+   {
+    "n": 105,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 4.375,
+     "r2_dz": -0.5,
+     "r1_bottom": 0.4888
+    },
+    "cost": 44.92935634570962,
+    "seconds": 5.5,
+    "not_met": {
+     "gap_top": 0.10402808989823456,
+     "gap_bottom": 0.10489262846624428,
+     "fatigue": 0.07401898388915162,
+     "magnet": 1.8858380666687475
+    },
+    "limits": {
+     "gap_top": -0.004028089898234555,
+     "gap_bottom": -0.004892628466244275,
+     "fatigue": 1.0740189838891516,
+     "yield": 0.3598009901335467,
+     "bearing": 0.31004924400970574,
+     "magnet": 6.591876559769686,
+     "edge_inside": 0.011906078237795171
+    },
+    "forces": {
+     "roller1": 51.80528625654495,
+     "roller1m": 41.575577556006024,
+     "roller2": 60.76965182590233,
+     "bearing_load": 30.384825912951165,
+     "carriage_top": 56.01814026690545,
+     "carriage_bottom": 68.35703205832964,
+     "edge_hold_line": 0.29663444518963583
+    }
+   },
+   {
+    "n": 106,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 4.375,
+     "r2_dz": -0.625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 44.03063910203067,
+    "seconds": 6.3,
+    "not_met": {
+     "gap_top": 0.10458818290599795,
+     "gap_bottom": 0.10632961168776803,
+     "magnet": 1.882649401987114
+    },
+    "limits": {
+     "gap_top": -0.0045881829059979395,
+     "gap_bottom": -0.006329611687768022,
+     "fatigue": 0.9193099333797355,
+     "yield": 0.30297683712985596,
+     "bearing": 0.234670428208831,
+     "magnet": 6.570890751931237,
+     "edge_inside": 0.012858641639397376
+    },
+    "forces": {
+     "roller1": 45.99540392893088,
+     "roller1m": 44.820569894006404,
+     "roller2": 44.382979300691495,
+     "bearing_load": 22.99770196446544,
+     "carriage_top": 65.29310525212118,
+     "carriage_bottom": 127.1693689683023,
+     "edge_hold_line": 0.29569008383690565
+    }
+   },
+   {
+    "n": 107,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 4.375,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.5
+    },
+    "cost": 44.02832603555223,
+    "seconds": 5.9,
+    "not_met": {
+     "gap_top": 0.10471604663027137,
+     "gap_bottom": 0.10571130934158504,
+     "magnet": 1.892114001466382
+    },
+    "limits": {
+     "gap_top": -0.004716046630271364,
+     "gap_bottom": -0.005711309341585036,
+     "fatigue": 0.9923305039077428,
+     "yield": 0.3292243811111193,
+     "bearing": 0.26808012259749897,
+     "magnet": 6.633376837556157,
+     "edge_inside": 0.012797335365398307
+    },
+    "forces": {
+     "roller1": 46.4594638268843,
+     "roller1m": 40.791525124196056,
+     "roller2": 52.5437040291098,
+     "bearing_load": 26.2718520145549,
+     "carriage_top": 74.10731751925026,
+     "carriage_bottom": 96.8345588997464,
+     "edge_hold_line": 0.2985019576900271
+    }
+   },
+   {
+    "n": 108,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 4.375,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4688
+    },
+    "cost": 43.94116722630873,
+    "seconds": 4.7,
+    "not_met": {
+     "gap_top": 0.10362178983412065,
+     "gap_bottom": 0.10575517954141703,
+     "fatigue": 0.009844736337675242,
+     "magnet": 1.8950581347845394
+    },
+    "limits": {
+     "gap_top": -0.003621789834120648,
+     "gap_bottom": -0.0057551795414170215,
+     "fatigue": 1.0098447363376752,
+     "yield": 0.33163661040586145,
+     "bearing": 0.27345759475510867,
+     "magnet": 6.652935160342885,
+     "edge_inside": 0.009748269163133736
+    },
+    "forces": {
+     "roller1": 51.867224316512505,
+     "roller1m": 47.46367477759667,
+     "roller2": 53.5976885720013,
+     "bearing_load": 26.79884428600065,
+     "carriage_top": 42.79318277942037,
+     "carriage_bottom": 95.41809938043656,
+     "edge_hold_line": 0.29938208221542983
+    }
+   },
+   {
+    "n": 109,
+    "stage": "full",
+    "x": {
+     "pull": 465.0,
+     "r2_dx": 4.375,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 43.82550175348204,
+    "seconds": 5.3,
+    "not_met": {
+     "gap_top": 0.10429529478690683,
+     "gap_bottom": 0.10569020687425593,
+     "magnet": 1.8906162878431638
+    },
+    "limits": {
+     "gap_top": -0.0042952947869068225,
+     "gap_bottom": -0.005690206874255921,
+     "fatigue": 0.9971795782565199,
+     "yield": 0.32944312357296474,
+     "bearing": 0.26876557741102636,
+     "magnet": 6.623449374802443,
+     "edge_inside": 0.01222297801006057
+    },
+    "forces": {
+     "roller1": 48.57358846175089,
+     "roller1m": 43.19299909407914,
+     "roller2": 52.678053172561164,
+     "bearing_load": 26.339026586280582,
+     "carriage_top": 59.670003329593186,
+     "carriage_bottom": 94.80003526885503,
+     "edge_hold_line": 0.29805522186610994
+    }
+   },
+   {
+    "n": 110,
+    "stage": "full",
+    "x": {
+     "pull": 467.5,
+     "r2_dx": 4.375,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 43.78285252704219,
+    "seconds": 2.7,
+    "not_met": {
+     "gap_top": 0.10431773640544009,
+     "gap_bottom": 0.10571534987516742,
+     "magnet": 1.8877253143746464
+    },
+    "limits": {
+     "gap_top": -0.004317736405440087,
+     "gap_bottom": -0.005715349875167419,
+     "fatigue": 0.9982083560085901,
+     "yield": 0.32978374369678554,
+     "bearing": 0.2693173874297182,
+     "magnet": 6.604328810229301,
+     "edge_inside": 0.012275234902989733
+    },
+    "forces": {
+     "roller1": 48.72371769753048,
+     "roller1m": 43.27172756465251,
+     "roller2": 52.78620793622477,
+     "bearing_load": 26.393103968112385,
+     "carriage_top": 60.157581792421766,
+     "carriage_bottom": 95.67913085831766,
+     "edge_hold_line": 0.29719479646031854
+    }
+   },
+   {
+    "n": 111,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 4.5,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 43.78035814364364,
+    "seconds": 4.1,
+    "not_met": {
+     "gap_top": 0.1044280524893452,
+     "gap_bottom": 0.10592977206681412,
+     "magnet": 1.882290985656157
+    },
+    "limits": {
+     "gap_top": -0.004428052489345191,
+     "gap_bottom": -0.00592977206681411,
+     "fatigue": 0.9609488921293169,
+     "yield": 0.31356352853407427,
+     "bearing": 0.257470556746391,
+     "magnet": 6.568536059382149,
+     "edge_inside": 0.012609000370485372
+    },
+    "forces": {
+     "roller1": 47.77930538622526,
+     "roller1m": 43.87344601165499,
+     "roller2": 50.464229122292636,
+     "bearing_load": 25.232114561146318,
+     "carriage_top": 62.22251354373698,
+     "carriage_bottom": 104.7686247213549,
+     "edge_hold_line": 0.2955841226721967
+    }
+   },
+   {
+    "n": 112,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 4.25,
+     "r2_dz": -0.5625,
+     "r1_bottom": 0.4888
+    },
+    "cost": 44.218567789116264,
+    "seconds": 4.8,
+    "not_met": {
+     "gap_top": 0.10423380053063483,
+     "gap_bottom": 0.10548598332284201,
+     "fatigue": 0.02727527395027396,
+     "magnet": 1.8869519800007029
+    },
+    "limits": {
+     "gap_top": -0.004233800530634824,
+     "gap_bottom": -0.005485983322842003,
+     "fatigue": 1.027275273950274,
+     "yield": 0.342447079483689,
+     "bearing": 0.28457950972135565,
+     "magnet": 6.599223430080943,
+     "edge_inside": 0.01205891325424767
+    },
+    "forces": {
+     "roller1": 49.92436676375289,
+     "roller1m": 42.76793522943315,
+     "roller2": 55.77758390538571,
+     "bearing_load": 27.888791952692856,
+     "carriage_top": 59.12773592984644,
+     "carriage_bottom": 86.37701640073718,
+     "edge_hold_line": 0.2969650543536424
+    }
+   },
+   {
+    "n": 113,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 4.375,
+     "r2_dz": -0.5312,
+     "r1_bottom": 0.4888
+    },
+    "cost": 44.377330388744646,
+    "seconds": 4.0,
+    "not_met": {
+     "gap_top": 0.10418672500045148,
+     "gap_bottom": 0.10535403231808829,
+     "fatigue": 0.03856747592344778,
+     "magnet": 1.8862460856620316
+    },
+    "limits": {
+     "gap_top": -0.0041867250004514744,
+     "gap_bottom": -0.0053540323180882865,
+     "fatigue": 1.0385674759234478,
+     "yield": 0.34576094187786766,
+     "bearing": 0.2912652147261005,
+     "magnet": 6.594566719388244,
+     "edge_inside": 0.012046423720377713
+    },
+    "forces": {
+     "roller1": 50.32522003482728,
+     "roller1m": 42.50614748986827,
+     "roller2": 57.0879820863157,
+     "bearing_load": 28.54399104315785,
+     "carriage_top": 58.40479865650236,
+     "carriage_bottom": 81.49308093731344,
+     "edge_hold_line": 0.29675550237247095
+    }
+   },
+   {
+    "n": 114,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 4.375,
+     "r2_dz": -0.5938,
+     "r1_bottom": 0.4888
+    },
+    "cost": 43.88847454788078,
+    "seconds": 7.3,
+    "not_met": {
+     "gap_top": 0.10446938283175058,
+     "gap_bottom": 0.10605259435226913,
+     "magnet": 1.8838969463486925
+    },
+    "limits": {
+     "gap_top": -0.004469382831750579,
+     "gap_bottom": -0.006052594352269125,
+     "fatigue": 0.9588113203887264,
+     "yield": 0.313884002878756,
+     "bearing": 0.24765857311175546,
+     "magnet": 6.579093345124948,
+     "edge_inside": 0.012592516512283238
+    },
+    "forces": {
+     "roller1": 47.4071351357565,
+     "roller1m": 44.10367842182776,
+     "roller2": 48.54108032990407,
+     "bearing_load": 24.270540164952035,
+     "carriage_top": 63.0198654865266,
+     "carriage_bottom": 112.22388492495165,
+     "edge_hold_line": 0.2960592005306226
+    }
+   },
+   {
+    "n": 115,
+    "stage": "full",
+    "x": {
+     "pull": 470.0,
+     "r2_dx": 4.38,
+     "r2_dz": -0.56,
+     "r1_bottom": 0.49
+    },
+    "cost": 43.77574709457942,
+    "seconds": 5.1,
+    "not_met": {
+     "gap_top": 0.10437367649647059,
+     "gap_bottom": 0.10572006317543128,
+     "fatigue": 0.0006290200298368909,
+     "magnet": 1.8856793731825707
+    },
+    "limits": {
+     "gap_top": -0.00437367649647058,
+     "gap_bottom": -0.005720063175431278,
+     "fatigue": 1.000629020029837,
+     "yield": 0.3307657441493917,
+     "bearing": 0.27088519642414993,
+     "magnet": 6.590830554897244,
+     "edge_inside": 0.012362553487091754
+    },
+    "forces": {
+     "roller1": 48.692389683230765,
+     "roller1m": 43.03677292127165,
+     "roller2": 53.09349849913338,
+     "bearing_load": 26.54674924956669,
+     "carriage_top": 61.955072009981066,
+     "carriage_bottom": 95.72685203692707,
+     "edge_hold_line": 0.29658737497037596
+    }
+   }
+  ],
+  "start": {
+   "gap_top": -0.00019718229082599237,
+   "gap_top_at": [
+    75.0006336752985,
+    126.57222735474298
+   ],
+   "gap_bottom": 1.0300135779239383,
+   "gap_bottom_at": [
+    58.25449808098887,
+    175.71812103352096
+   ],
+   "roller1_force": 63.957844693073184,
+   "roller2_force": 78.75849551638674,
+   "roller1m_force": 63.040982508057084,
+   "bearing_load": 39.37924775819337,
+   "roller1m_vec": [
+    -12.052244668692182,
+    63.040982508057084
+   ],
+   "roller1_vec": [
+    -9.95967322443974,
+    63.957844693073184
+   ],
+   "roller2_vec": [
+    17.068642439006716,
+    -78.75849551638674
+   ],
+   "carriage_top_vec": [
+    -0.0,
+    9.366526757836604
+   ],
+   "carriage_bottom_vec": [
+    -0.0,
+    -0.0
+   ],
+   "carriage_top_force": 37.46610703134642,
+   "carriage_bottom_force": 0.0,
+   "end_draw_in": 2.001891524894315,
+   "edge_hold": true,
+   "edge_hold_line": 1.3413083841476103,
+   "edge_hold_at": 0.0,
+   "edge_hold_force": 23.908341929258235,
+   "magnet_line_estimate": 0.045,
+   "magnet_use": 29.806852981058007,
+   "edge_lift": 0.006062135852699253,
+   "edge_gap_inside": -0.008049367654502374,
+   "edge_gap_inside_at": 6.0,
+   "bump_roller1": -0.021781387319812495,
+   "bump_roller1_max": 0.13238001900587903,
+   "bump_roller2": -0.34637879013175166,
+   "wiper_line_x": 2.5999999999999996,
+   "wiper_line_low": 1.0195353923433927,
+   "wiper_line_edge": 0.0037820816221980635,
+   "stress_peak_at": [
+    47.6872440538348,
+    168.42990154249995
+   ],
+   "stress_sleeve_end": 769.8073749149511,
+   "stress_elsewhere": 829.9981663670247,
+   "roller_edge_r": 0.5,
+   "stress_peak": 829.9981663670247,
+   "yield_use": 0.4202522361352024,
+   "fatigue_amp": 903.2607035585196,
+   "fatigue_limit": 775.0,
+   "fatigue_use": 1.165497682010993,
+   "fatigue_life": 522613.7474458649,
+   "fatigue_at_y": 168.42990154249995,
+   "fatigue_extrapolated": false,
+   "radius_min": 29.381920280668137
+  }
+ }
+}

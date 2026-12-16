@@ -24,7 +24,7 @@ import strip3d
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[4]
 CAD_PARAMS = ROOT / "modules/compact-stage/cad/params/default.csv"
-VERSION = "1.4"
+VERSION = "1.6"
 BEARINGS_PER_SLEEVE = 2      # each roller sleeve turns on two bearings (decision 2026-10-28)
 
 
@@ -161,7 +161,7 @@ def strip_cfg(p, case=None, grid_edge=None):
         "roller1_axis_z": g["base_top_z"] + p["r1_bottom"] + r,
         "roller2_x": S["geometry"]["roller2_x"] + dx2,
         "roller2_axis_z": S["geometry"]["roller2_axis_z"] + (S["geometry"]["roller_r"] - r) + p["r2_dz"],
-        "top_under_z": g["base_top_z"] + p["top_room"],
+        "top_under_z": g["base_top_z"] + top_room(p),
         "ceiling_z": p["ceiling_z"],
         "bottom_flat_z": p["bottom_flat_z"],
         "slope_deg": p["slope_deg"],
@@ -169,10 +169,16 @@ def strip_cfg(p, case=None, grid_edge=None):
         # whose length in the CAD is the roller 2 place (case.toml, top_slope_end_x)
         "bottom_pocket_x": [x + dx2 for x in g["bottom_pocket_x"]],
         "roller_pocket_x": [x + p["r1_x"] - S["geometry"]["roller1_x"] for x in g["roller_pocket_x"]],
-        # the optional middle sleeve of rollers 1 and 4: same sleeve, centred on the width
+        # the strip edge is held on the magnet strips in front of the carriage only (decision
+        # 2026-12-15_magnet-contact-only-outside-the-carriage); under the carriage the magnets pull
+        # with magnet_pull (N/cm2 -> MPa)
         "edge_hold": bool(p["edge_hold"]),
-        "edge_hold_to": p["r1_x"] - r,              # the front of the sleeves of rollers 1
+        "edge_hold_to": 0.0,                        # the carriage end face
+        "magnet_pull": p["magnet_pull"] / 100.0,
+        # the optional middle sleeve of rollers 1 and 4, and of rollers 2 and 3: same sleeve,
+        # centred on the width
         "roller_mid": bool(p["r1_middle"]),
+        "roller2_mid": bool(p["r2_middle"]),
         "roller_mid_len": p["roller_len"],
         "roller_mid_pocket_y": [g["y_mid"] - p["roller_len"] / 2 - g["roller_mid_pocket_margin"],
                                 g["y_mid"] + p["roller_len"] / 2 + g["roller_mid_pocket_margin"]],
@@ -213,9 +219,11 @@ def strip_metrics(p, cfg, r):
                                              in_pocket_y[None, :]) & strip3d.face_there(g, "top", xd, Y[None, :])
     gap_top = np.where(in_top, zt - ztop, np.inf)
     zb, _ = strip3d.bottom_surface(g, xd)
+    in_bpocket_y = (Y > g["bottom_pocket_y"][0]) & (Y < g["bottom_pocket_y"][1])
+    if g.get("roller2_mid"):
+        in_bpocket_y |= (Y > g["roller_mid_pocket_y"][0]) & (Y < g["roller_mid_pocket_y"][1])
     in_bot = (xd >= g["carriage_bottom_x0"]) & (Y[None, :] <= g["bottom_y_max"]) & \
-        ~((xd > g["bottom_pocket_x"][0]) & (xd < g["bottom_pocket_x"][1]) &
-          (Y[None, :] > g["bottom_pocket_y"][0]) & (Y[None, :] < g["bottom_pocket_y"][1])) & \
+        ~((xd > g["bottom_pocket_x"][0]) & (xd < g["bottom_pocket_x"][1]) & in_bpocket_y[None, :]) & \
         strip3d.face_there(g, "bottom", xd, Y[None, :])
     gap_bot = np.where(in_bot, (ztop - t) - zb, np.inf)
     for name, gp in (("top", gap_top), ("bottom", gap_bot)):
@@ -224,14 +232,17 @@ def strip_metrics(p, cfg, r):
         out[f"gap_{name}_at"] = [float(xd[i, j]), float(Y[j])]
     f = r["forces"]
     # the model is a quarter of the strip: one sleeve of roller 1 and one of roller 2, and
-    # half of the middle sleeve of roller 1 when there is one
+    # half of the middle sleeve of roller 1 or 2 when there is one
     out["roller1_force"] = abs(f.get("ROLL1", 0.0))
     out["roller2_force"] = abs(f.get("ROLL2", 0.0))
     out["roller1m_force"] = 2 * abs(f.get("ROLL1M", 0.0))
-    out["bearing_load"] = max(out["roller1_force"], out["roller2_force"], out["roller1m_force"]) / BEARINGS_PER_SLEEVE
+    out["roller2m_force"] = 2 * abs(f.get("ROLL2M", 0.0))
+    out["bearing_load"] = max(out["roller1_force"], out["roller2_force"], out["roller1m_force"],
+                              out["roller2m_force"]) / BEARINGS_PER_SLEEVE
     fv = r.get("fvec", {})
-    v = fv.get("ROLL1M", [0.0, 0.0])                              # the whole middle sleeve
-    out["roller1m_vec"] = [-2 * v[0], -2 * v[1]]
+    for name, key in (("ROLL1M", "roller1m_vec"), ("ROLL2M", "roller2m_vec")):
+        v = fv.get(name, [0.0, 0.0])                              # the whole middle sleeve
+        out[key] = [-2 * v[0], -2 * v[1]]
     # force of the strip on each body (x along the travel into the carriage, z up), per
     # sleeve for the rollers and per quarter of the strip for the carriage halves
     for name, key in (("ROLL1", "roller1_vec"), ("ROLL2", "roller2_vec"), ("CTOP", "carriage_top_vec"),
@@ -245,8 +256,7 @@ def strip_metrics(p, cfg, r):
     # give, per mm of strip length (the sum across the magnet band of the pulling part)
     hold = np.clip(r["hold"], 0.0, None)
     line = hold @ strip3d._trib(ys)                               # N per mm along the travel, one edge
-    # the largest value in front of the carriage end face. The peak at the end of the hold, near
-    # rollers 1, depends on the grid (1.2 N per mm coarse, 4.5 fine): it counts in the total only
+    # the largest value in front of the carriage end face, where the hold ends since 2026-12-15
     outside = np.where(xs <= 0.0, line, 0.0)
     i = int(np.argmax(outside))
     out["edge_hold"] = bool(g.get("edge_hold"))
@@ -254,10 +264,20 @@ def strip_metrics(p, cfg, r):
     out["edge_hold_at"] = float(xs[i])                            # place on the flat strip, from the carriage end face
     out["edge_hold_force"] = float(strip3d._trib(xs) @ line)      # N, one edge at one carriage end
     mw = g["magnet_y"][1] - g["magnet_y"][0]
-    out["magnet_line_estimate"] = float(g.get("magnet_pull", 0.0) * mw)   # N per mm, not confirmed
-    held = Y >= g["slot_y"] - 1e-9
+    # what one magnet strip gives, N per mm of strip length (magnet_pull, Niels Bosmans 2026-12-15)
+    out["magnet_line_estimate"] = float(g.get("magnet_pull", 0.0) * mw)
+    out["magnet_use"] = out["edge_hold_line"] / out["magnet_line_estimate"] if out["magnet_line_estimate"] > 0 else math.inf
+    held = Y >= g["slot_y"] - 1e-9                               # the strip edge over the base ledge
     front = xs <= g["edge_hold_to"] + 1e-9
-    out["edge_lift"] = float(w[np.ix_(front, held)].max())        # mm above the base, in front of rollers 1
+    out["edge_lift"] = float(w[np.ix_(front, held)].max())        # mm above the base, in front of the carriage
+    # under the carriage the strip edge must not touch the base (the magnets touch it only in
+    # front of the carriage): the smallest lift of the edge over the base ledge (w = 0: on the
+    # base; below 0: the contact spring is pressed in, so the edge touches)
+    inside = xs > 1e-9
+    wi = np.where(inside[:, None] & held[None, :], w, np.inf)
+    k = int(np.argmin(wi.min(axis=1)))
+    out["edge_gap_inside"] = float(wi.min())
+    out["edge_gap_inside_at"] = float(xs[k])
     # for the page: where the hold is (the 3D view draws the magnet strips) and the pull along it
     hold_page = {"held": out["edge_hold"], "magnet_y": [m - g["y_mid"] for m in g["magnet_y"]],
                  "x_from": float(xs[0]), "x_to": float(g["edge_hold_to"]),
@@ -291,7 +311,8 @@ def strip_metrics(p, cfg, r):
     i, j = np.unravel_index(int(np.argmax(vmf)), vmf.shape)
     out["stress_peak_at"] = [float(xd[i, j]), float(Y[j])]
     # the same, split: within 1 mm of a sleeve end (across), and everywhere else
-    sleeve_ends = list(g["roller_y"]) + ([g["y_mid"] + 0.5 * g["roller_mid_len"]] if g.get("roller_mid") else [])
+    sleeve_ends = list(g["roller_y"]) + ([g["y_mid"] + 0.5 * g["roller_mid_len"]]
+                                         if g.get("roller_mid") or g.get("roller2_mid") else [])
     near_end = np.min(np.abs(Y[:, None] - np.array(sleeve_ends)[None, :]), axis=1) <= 1.0 + 1e-9
     out["stress_sleeve_end"] = float(vmf[:, near_end].max()) if near_end.any() else 0.0
     out["stress_elsewhere"] = float(vmf[:, ~near_end].max()) if (~near_end).any() else 0.0
@@ -363,7 +384,7 @@ def solve_strip(p, log=None, case=None, warm=True, grid_edge=None, tick=None, me
     s = strip3d.Strip(cfg, h=float(mesh or p["mesh"]))
     s.tick = tick
     key = (round(float(mesh or p["mesh"]), 3), round(float(cfg["options"]["edge_h"]), 4), round(float(s.xs[0]), 3),
-           round(float(s.ys[-1]), 3), p["carriage"], bool(p["r1_middle"]))
+           round(float(s.ys[-1]), 3), p["carriage"], bool(p["r1_middle"]), bool(p["r2_middle"]))
     last = _LAST.get(key) if warm else None
     start = _onto(*last, s.xs, s.ys) if last else None
     r = s.solve(log=log, start=start)
@@ -438,6 +459,27 @@ def evaluate(inputs=None, log=None, parts=("strip", "screw", "wiper"), work=None
 BEARING_C0R = 98.0     # N, static load rating of the NSK F692ZZ (stoq nsk table; legacy thickness.mjs)
 
 
+EDGE_LIFT_MAX = 0.01   # mm: an edge that lifts less counts as on the base (as checks.hold)
+
+
+def magnet_checks(p, m):
+    """The two magnet limits (Niels Bosmans, 2026-12-15). In front of the carriage the magnet
+    strips hold the strip edge in full contact: the pull this needs must not be more than the
+    magnet strip gives (assessed in front of the carriage only). Under the carriage the strip
+    edge must not touch the base: there the magnets only pull."""
+    cap = m.get("magnet_line_estimate", 0.0)
+    if m.get("edge_hold"):
+        out = [{"key": "magnet", "label": f"Pull the magnets must give in front of the carriage / what the magnet strip gives "
+                                          f"({p['magnet_pull']:g} N/cm² on 3 mm: {cap:.3f} N per mm)",
+                "value": m["magnet_use"], "max": 1.0, "unit": ""}]
+    else:
+        out = [{"key": "magnet", "label": "Strip edge lifts off the magnet strips in front of the carriage (edge not held)",
+                "value": m["edge_lift"], "max": EDGE_LIFT_MAX, "unit": "mm"}]
+    out.append({"key": "edge_inside", "label": "Strip edge under the carriage: lift above the base (it must not touch the magnet strips there)",
+                "value": m["edge_gap_inside"], "min": 0.0, "unit": "mm"})
+    return out
+
+
 def verdicts(p, res):
     """Pass or fail of each design limit. A limit without a confirmed source says so."""
     m = res["strip"]
@@ -449,7 +491,7 @@ def verdicts(p, res):
          "value": m["fatigue_use"] * 1.1, "max": 1.0, "unit": ""},
         {"key": "bearing", "label": "Load per roller bearing / static rating (NSK F692ZZ, 98 N)",
          "value": m["bearing_load"] / BEARING_C0R, "max": 1.0, "unit": ""},
-    ]
+    ] + magnet_checks(p, m)
     s3 = res.get("screw3d")
     if s3 and "permanent" in s3:
         out.append({"key": "screw3d", "label": "Preload bolt slot in 3D: largest permanent strain / 0.2 % (the measure of the proof strength)",
@@ -465,6 +507,15 @@ def verdicts(p, res):
     return out
 
 
+def top_room(p):
+    """Height of the underside of carriage-top above the base top, from the carriage end face to
+    rollers 1. With top_follows_r1 (on by default) it rises with rollers 1 and 4, so the room
+    above the roller bottom stays top_room (Niels Bosmans, 2026-12-16: carriage-top there may
+    move when rollers 1 and 4 go up). Without it, rollers 1 and 4 higher than top_room push the
+    strip against carriage-top."""
+    return p["top_room"] + (max(0.0, p["r1_bottom"]) if p.get("top_follows_r1", True) else 0.0)
+
+
 def cad_design(p_new, res=None):
     """The design file for the CAD: which parameter or feature changes, from what to what."""
     base = defaults()
@@ -472,10 +523,12 @@ def cad_design(p_new, res=None):
     rows = []
     for q in plist:
         k = q["key"]
-        if q["group"] == "model" or k in ("gap_min",):
+        if q["group"] in ("model", "magnet") or k in ("gap_min", "top_follows_r1"):
             continue
         cur = base["_cad"].get(q["cad"], base[k]) if q.get("cad") else base[k]   # a formula in the CAD list: the default
         new = p_new[k]
+        if k == "top_room":                       # the underside of carriage-top that the CAD needs
+            cur, new = top_room(base), top_room(p_new)
         rows.append({"input": k, "label": q["label"], "unit": q["unit"], "cad_parameter": q.get("cad"),
                      "feature": q.get("feature"), "cad_now": cur, "design": new,
                      "change": (new != cur)})

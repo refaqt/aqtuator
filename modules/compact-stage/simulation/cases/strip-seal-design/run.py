@@ -51,8 +51,10 @@ def summary(res, chk, opt, seconds):
     p, m = res["inputs"], res["strip"]
     L = ["# Seal strip design: result", "",
          f"Design: strip {p['t']} mm ({p['material']}), pull {p['pull']:.0f} N, rollers 2/3 moved "
-         f"{p['r2_dx']:+.2f} mm along the travel and {p['r2_dz']:+.2f} mm in height. "
+         f"{p['r2_dx']:+.2f} mm along the travel and {p['r2_dz']:+.2f} mm in height, rollers 1/4 "
+         f"{p['r1_bottom']:.2f} mm above the base top. "
          + ("Rollers 1 and 4 have a third roller in the middle of the width. " if p.get("r1_middle") else "")
+         + ("Rollers 2 and 3 have a third roller in the middle of the width. " if p.get("r2_middle") else "")
          + f"Room wanted to the carriage: {p['gap_min']:g} mm. "
          + ("This is the result of the optimization." if opt else "") , "",
          "## Limits", "", "| Limit | Value | Allowed | Result |", "| --- | --- | --- | --- |"]
@@ -70,13 +72,16 @@ def summary(res, chk, opt, seconds):
           f"{m['gap_bottom_at'][0]:.0f} mm and {abs(m['gap_bottom_at'][1] - 105):.0f} mm.",
           f"- Force per roller sleeve: {m['roller1_force']:.0f} N (rollers 1, 4), {m['roller2_force']:.0f} N (rollers 2, 3). "
           + (f"{m['roller1m_force']:.0f} N (middle roller of rollers 1, 4). " if p.get("r1_middle") else "")
+          + (f"{m['roller2m_force']:.0f} N (middle roller of rollers 2, 3). " if p.get("r2_middle") else "")
           + f"Per bearing: {m['bearing_load']:.0f} N.",
-          (f"- The strip edge is held on the magnet strips from the end clamp to the front of rollers 1. For this the "
-           f"magnets must pull with up to {m['edge_hold_line']:.2f} N per mm of strip length in front of the carriage, "
-           f"and {m['edge_hold_force']:.0f} N in total for one edge at one "
-           f"carriage end (with the peak near rollers 1). The estimate of the magnet "
-           f"strip is {m['magnet_line_estimate']:.3f} N per mm (not confirmed)." if m["edge_hold"] else
-           f"- The strip edge is not held: it lifts up to {m['edge_lift']:.2f} mm off the base in front of rollers 1."),
+          (f"- The strip edge is held on the magnet strips from the end clamp to the carriage end face. For this the "
+           f"magnets must pull with up to {m['edge_hold_line']:.3f} N per mm of strip length in front of the carriage, "
+           f"{m['magnet_use']:.1f} times what the magnet strip gives ({m['magnet_line_estimate']:.3f} N per mm: "
+           f"{p['magnet_pull']:g} N/cm² on 3 mm), and {m['edge_hold_force']:.0f} N in total for one edge at one "
+           f"carriage end." if m["edge_hold"] else
+           f"- The strip edge is not held: it lifts up to {m['edge_lift']:.3f} mm off the base in front of the carriage."),
+          f"- Under the carriage the strip edge is {m['edge_gap_inside']:.3f} mm above the base at the lowest place, "
+          f"{m['edge_gap_inside_at']:.1f} mm from the carriage end face (0 or less: it touches the magnet strips).",
           f"- Direction of the force of the strip on a sleeve: roller 1 {_deg(m['roller1_vec'])}, roller 2 {_deg(m['roller2_vec'])} "
           "from vertical (+: towards the carriage middle).",
           f"- Highest stress {m['stress_peak']:.0f} MPa, {m['stress_peak_at'][0]:.1f} mm from the carriage end face and "
@@ -134,7 +139,8 @@ def summary(res, chk, opt, seconds):
               f"- {opt['evaluations']} model runs, {opt['evaluations_full']} of them with the full model (the others: "
               f"the rough search on a coarse grid). Search range: pull {opt['bounds']['pull'][0]:.0f} to {opt['bounds']['pull'][1]:.0f} N, "
               f"rollers 2/3 along the travel {opt['bounds']['r2_dx'][0]:+.1f} to {opt['bounds']['r2_dx'][1]:+.1f} mm, "
-              f"in height {opt['bounds']['r2_dz'][0]:+.1f} to {opt['bounds']['r2_dz'][1]:+.1f} mm.",
+              f"in height {opt['bounds']['r2_dz'][0]:+.1f} to {opt['bounds']['r2_dz'][1]:+.1f} mm, rollers 1/4 "
+              f"{opt['bounds']['r1_bottom'][0]:.2f} to {opt['bounds']['r1_bottom'][1]:.2f} mm above the base top.",
               "- The CAD geometry is not checked: check pockets and walls after the change.",
               ("- Limits still not met: " + ", ".join(opt["limits_not_met"]) + "."
                if opt["limits_not_met"] else "- All limits of the search are met.")]
@@ -155,8 +161,10 @@ def summary(res, chk, opt, seconds):
     L += ["", "## Not confirmed", "",
           "- The fatigue limit and the strengths are the values of the Alleima 11R51 data as used by the old fatigue tool. "
           "The plastic strain at the tensile strength (1 %) is an assumption.",
-          "- The magnet pull under the strip edges (0.005 N/mm²) is an estimate. The model holds the strip edge on "
-          "the magnet strips in front of rollers 1; whether the real magnets give the pull named above is not confirmed.",
+          f"- The magnet pull under the strip edges ({p['magnet_pull']:g} N/cm² on a 3 mm magnet strip) is the value of "
+          "Niels Bosmans (2026-12-15); no data sheet of the magnet strip is in the repository. The model holds the strip "
+          "edge on the magnet strips in front of the carriage; under the carriage the magnets pull with this value, "
+          "fading to nothing at 1 mm lift (an assumption).",
           "- The steel strip itself is not measured yet. Only the paper test confirms the shape across the width.",
           "- Wiper: felt stiffness, the HEMW lip shape and the friction values are not confirmed (see the README).",
           "- The round edge at the ends of the roller sleeves (input roller_edge_r): the CAD sleeve is a plain cut tube. "
@@ -171,9 +179,10 @@ def summary(res, chk, opt, seconds):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="a design input (see params.json)")
-    ap.add_argument("--optimize", action="store_true", help="search pull and the position of rollers 2/3")
+    ap.add_argument("--optimize", action="store_true",
+                    help="search pull, the position of rollers 2/3 and the height of rollers 1/4")
     ap.add_argument("--range", action="append", default=[], metavar="KEY=LOW,HIGH",
-                    help="search range around the current design, for pull, r2_dx or r2_dz")
+                    help="search range around the current design, for pull, r2_dx, r2_dz or r1_bottom")
     ap.add_argument("--no-rough", action="store_true",
                     help="with --optimize: the full model for every run, without the rough search on a coarse grid")
     ap.add_argument("--preset", help="start from a stored design (presets.json); --set changes it")
@@ -201,7 +210,8 @@ def main(argv=None):
 
     values = {f"{c['key']}_value": float(c["value"]) for c in res["checks"]}
     values.update({"bump_roller1_mm": res["strip"]["bump_roller1"], "bump_roller2_mm": res["strip"]["bump_roller2"],
-                   "roller1m_force_n": res["strip"]["roller1m_force"]})
+                   "roller1m_force_n": res["strip"]["roller1m_force"], "roller2m_force_n": res["strip"]["roller2m_force"],
+                   "edge_hold_line_n_mm": res["strip"]["edge_hold_line"], "edge_gap_inside_mm": res["strip"]["edge_gap_inside"]})
     for c in chk.values():
         values.update({k: float(v) for k, v in c.items() if k not in ("ok", "line")})
     values = {k: round(v, 4) for k, v in values.items()}
