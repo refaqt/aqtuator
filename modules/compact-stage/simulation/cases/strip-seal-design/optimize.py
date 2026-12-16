@@ -9,9 +9,9 @@ the carriage the magnet strips hold the strip edge with no more pull than they g
 the carriage the strip edge does not touch the base (design.magnet_checks).
 
 The search only knows the bounds of the four inputs, given as a range around the
-current design. The height of rollers 1 and 4 (r1_bottom) goes from 0 to 0.5 mm above the
-base top (Niels Bosmans, 2026-12-15). It does not check the CAD geometry (pockets, walls): do
-that after.
+current design. The height of rollers 1 and 4 (r1_bottom) goes from 0 to 1 mm above the
+base top (Niels Bosmans, 2026-12-15 and 2026-12-16). It does not check the CAD geometry
+(pockets, walls): do that after.
 
 Method: a pattern search (try a step up and down in each input, keep the best, halve the
 steps when nothing improves). A limit that is not met adds a large penalty, so the
@@ -39,9 +39,10 @@ import design
 VARS = ("pull", "r2_dx", "r2_dz", "r1_bottom")
 # pull: a change from the default 270 N, so 80 to 470 N. The low end was 150 N until the middle
 # roller (log 2026-12-12): the preload hole carries less at a low pull.
-# r1_bottom: from the default 0, so 0 to 0.5 mm (Niels Bosmans, 2026-12-15).
-DEFAULT_RANGE = {"pull": (-190.0, 200.0), "r2_dx": (-4.0, 6.0), "r2_dz": (-2.0, 1.0), "r1_bottom": (0.0, 0.5)}
-STEP0 = {"pull": 40.0, "r2_dx": 2.0, "r2_dz": 0.5, "r1_bottom": 0.125}
+# r1_bottom: from the default 0, so 0 to 1 mm (Niels Bosmans: 0.5 mm on 2026-12-15, 1 mm on
+# 2026-12-16). Carriage-top in front of rollers 1 moves up with it (design.top_room).
+DEFAULT_RANGE = {"pull": (-190.0, 200.0), "r2_dx": (-4.0, 6.0), "r2_dz": (-2.0, 1.0), "r1_bottom": (0.0, 1.0)}
+STEP0 = {"pull": 40.0, "r2_dx": 2.0, "r2_dz": 0.5, "r1_bottom": 0.25}
 STEP_MIN = {"pull": 2.5, "r2_dx": 0.125, "r2_dz": 0.03, "r1_bottom": 0.02}
 ROUND = {"pull": 0, "r2_dx": 2, "r2_dz": 2, "r1_bottom": 2}
 EDGE_CONTACT = 0.01    # mm: scale of the penalty for an edge that touches the base under the carriage
@@ -107,6 +108,7 @@ def _run_record(n, stage, q, c, m, v, seconds):
                      "magnet": m["magnet_use"] if m.get("edge_hold") else m["edge_lift"],
                      "edge_inside": m["edge_gap_inside"]}
     rec["forces"] = {"roller1": m["roller1_force"], "roller1m": m["roller1m_force"], "roller2": m["roller2_force"],
+                     "roller2m": m.get("roller2m_force", 0.0),
                      "bearing_load": m["bearing_load"], "carriage_top": m["carriage_top_force"],
                      "carriage_bottom": m["carriage_bottom_force"], "edge_hold_line": m.get("edge_hold_line")}
     return rec

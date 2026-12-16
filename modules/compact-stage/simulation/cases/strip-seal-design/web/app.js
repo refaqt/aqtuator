@@ -163,7 +163,7 @@
       { name: "base top", colour: COL[3], thin: true, pts: [[-half, 0], [half, 0]] },
     ], { xlabel: "across the strip, from the middle (mm)", ylabel: "strip top above the base top (mm)",
       label: "Strip height above the base top, across the width, on three lines", bands: [[-p.roller_y - p.roller_len, -p.roller_y], [p.roller_y, p.roller_y + p.roller_len]]
-        .concat(p.r1_middle ? [[-p.roller_len / 2, p.roller_len / 2]] : []), ymin: -0.2, ymax: 0.2 });
+        .concat(p.r1_middle || p.r2_middle ? [[-p.roller_len / 2, p.roller_len / 2]] : []), ymin: -0.2, ymax: 0.2 });
   }
 
   function drawAlong(res) {
@@ -315,6 +315,8 @@
       `Each roller line has two sleeves, one at each strip edge: the force is for one sleeve, and each sleeve turns on two bearings. ` +
       (p.r1_middle ? `Rollers 1 and 4 also have a middle sleeve, behind roller 1 in this view: the strip presses on it with ${fmt(m.roller1m_force, 0)} N` +
         (m.roller1m_vec ? `, ${fmt(Math.atan2(Math.abs(m.roller1m_vec[0]), Math.abs(m.roller1m_vec[1])) * 180 / Math.PI, 0)}° from the vertical. ` : ". ") : "") +
+      (p.r2_middle ? `Rollers 2 and 3 also have a middle sleeve, behind roller 2 in this view: the strip presses on it with ${fmt(m.roller2m_force, 0)} N` +
+        (m.roller2m_vec ? `, ${fmt(Math.atan2(Math.abs(m.roller2m_vec[0]), Math.abs(m.roller2m_vec[1])) * 180 / Math.PI, 0)}° from the vertical. ` : ". ") : "") +
       (fs[0].est ? "Simplified model: the force size comes from the grid of runs; its direction is half-way between the strip directions on both sides of the roller (an estimate). " : "") +
       `The strip presses on carriage-top with ${fmt(m.carriage_top_force, 0)} N and on carriage-bottom with ${fmt(m.carriage_bottom_force, 0)} N (whole carriage).`;
   }
@@ -378,6 +380,7 @@
     tile(fmt(res.inputs.pull, 0) + " N", "pull in the strip");
     tile(fmt(m.roller1_force, 0) + " / " + fmt(m.roller2_force, 0) + " N", "force on one roller 1 / roller 2");
     if (res.inputs.r1_middle) tile(fmt(m.roller1m_force, 0) + " N", "force on the middle roller of rollers 1 and 4");
+    if (res.inputs.r2_middle && m.roller2m_force != null) tile(fmt(m.roller2m_force, 0) + " N", "force on the middle roller of rollers 2 and 3");
     tile(fmt(m.bearing_load, 0) + " N", "load per roller bearing");
     tile(fmt(m.bump_roller1, 2) + " mm", "middle above the rollers, on the line of rollers 1");
     if (res.inputs.r1_middle && m.bump_roller1_max != null) tile(fmt(m.bump_roller1_max, 2) + " mm", "highest point between the middle and an edge roller, on the line of rollers 1");
@@ -659,7 +662,7 @@
       row(names[k], (r) => [fmt(r.limits[k], k.startsWith("gap") || k === "edge_inside" ? 3 : 2), r.limits[k]], (lim[0] === "min" ? "at least " : "at most ") + lim[1],
         (v) => (lim[0] === "min" ? v >= lim[1] - 1e-9 : v <= lim[1] + 1e-9));
     }
-    row("Force on one roller 1 / middle roller / roller 2 (N)", (r) => [`${fmt(r.forces.roller1, 0)} / ${fmt(r.forces.roller1m, 0)} / ${fmt(r.forces.roller2, 0)}`, 0]);
+    row("Force on one roller 1 / middle roller 1 / roller 2 / middle roller 2 (N)", (r) => [`${fmt(r.forces.roller1, 0)} / ${fmt(r.forces.roller1m, 0)} / ${fmt(r.forces.roller2, 0)} / ${fmt(r.forces.roller2m || 0, 0)}`, 0]);
     row("Load per roller bearing (N)", (r) => [fmt(r.forces.bearing_load, 1), 0]);
     row("Strip presses on carriage-top / carriage-bottom (N)", (r) => [`${fmt(r.forces.carriage_top, 0)} / ${fmt(r.forces.carriage_bottom, 0)}`, 0]);
     if ((best || last).forces && (best || last).forces.edge_hold_line != null) row("Pull to hold the strip edge on the magnets (N per mm)", (r) => [fmt(r.forces.edge_hold_line, 3), 0]);

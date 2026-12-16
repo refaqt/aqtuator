@@ -115,8 +115,12 @@ python modules/compact-stage/simulation/cases/strip-seal-design/run.py --optimiz
 
 - `--set key=value` sets a design input. The keys, units and limits are in `params.json`.
 - `--optimize` searches the pull, the place of rollers 2 and 3 and, since 2026-12-15, the height
-  of rollers 1 and 4 (`pull`, `r2_dx`, `r2_dz`, `r1_bottom`; the height from 0 to 0.5 mm above
-  the base top).
+  of rollers 1 and 4 (`pull`, `r2_dx`, `r2_dz`, `r1_bottom`; the height from 0 to 1 mm above
+  the base top, since 2026-12-16; before, 0 to 0.5 mm).
+  Carriage-top in front of rollers 1 moves up with rollers 1 and 4 (input `top_follows_r1`, on
+  by default): the room above the roller bottom stays `top_room`. Without it, carriage-top there
+  stops the strip above 0.5 mm. `design.json` gives the new height of that underside in the row
+  `top_room`.
   It first searches with the 3D model on a coarse grid (seconds per run), then refines with the
   full model around the best design. Every number in the result is from the full model.
   `--no-rough` uses the full model for every run, as before 2026-12-15.
@@ -152,6 +156,31 @@ With the old carriage: `middle-roller-t0.25/`, `middle-roller-t0.20/` (pull from
 `middle-roller-t0.15/` (pull from 50 N: add `--range pull=-220,200`). For the 0.15 mm strip every
 limit of the strip passes except the room to carriage-top
 ([log of 2026-12-13](../../../../../docs/log/2026-12-13_middle-roller-strip-optimization-t0.15.md)).
+
+### A third roller in the middle at rollers 2 and 3
+
+The input `r2_middle` (rollers group, since 2026-12-15) adds a third sleeve on
+the line of rollers 2 and 3, centred on the width, the same as `r1_middle` does at rollers 1 and
+4. It rises into place with rollers 2. Carriage-bottom gets a pocket for it, with the same margin
+of 3.8 mm on each side, and as long as the edge pockets of rollers 2. The results give the force
+on the whole sleeve (`roller2m_force`).
+
+**It touches the strip.** Without it, the strip middle sags between the two edge sleeves of
+rollers 2: 0.35 mm below the roller line (full grid, default design; the paper test shows the
+same). The middle sleeve takes 54 N and lifts the middle back to the roller line (0.005 mm below
+it). The edge sleeves of rollers 2 then carry 49 N instead of 79 N
+([log](../../../../../docs/log/2026-12-15_strip-seal-magnet-limits.md)).
+
+It is an option only, off by default (Niels Bosmans, 2026-12-16). The default design has no
+middle roller at rollers 2 and 3.
+
+**Not checked:** the room for the pocket, the axle and its screws in carriage-bottom (the cooling
+pocket and the linear motor sit below). The simplified model of the web page has no middle
+roller at rollers 2 and 3: use the page on the PC.
+
+```bash
+python modules/compact-stage/simulation/cases/strip-seal-design/run.py --optimize --set r2_middle=true --set gap_min=0.1 --range pull=-220,200
+```
 
 ## The models
 
@@ -326,8 +355,9 @@ The new input `roller_edge_r` (rollers group) sets the edge radius of the sleeve
 
 **Out of date since 2026-12-14:** the grid of the web page was built with the old carriage faces
 (the slope of carriage-bottom 3 mm higher, no pockets), and since 2026-12-15 also without the
-hold of the strip edge on the magnet strips. It has no axis for the height of rollers 1 and 4,
-so the web search keeps that height as it is. Until it is built again, the web page gives results
+hold of the strip edge on the magnet strips. It has no axis for the height of rollers 1 and 4
+and no middle roller at rollers 2 and 3, so the web search keeps the height of rollers 1 and 4
+as it is. Until it is built again, the web page gives results
 for the old carriage and a strip edge that may lift, and says so. Use the page on the PC.
 
 After a change to a model or to the geometry in `case.toml`:

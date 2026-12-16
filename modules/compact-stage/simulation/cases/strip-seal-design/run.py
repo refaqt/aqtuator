@@ -54,6 +54,7 @@ def summary(res, chk, opt, seconds):
          f"{p['r2_dx']:+.2f} mm along the travel and {p['r2_dz']:+.2f} mm in height, rollers 1/4 "
          f"{p['r1_bottom']:.2f} mm above the base top. "
          + ("Rollers 1 and 4 have a third roller in the middle of the width. " if p.get("r1_middle") else "")
+         + ("Rollers 2 and 3 have a third roller in the middle of the width. " if p.get("r2_middle") else "")
          + f"Room wanted to the carriage: {p['gap_min']:g} mm. "
          + ("This is the result of the optimization." if opt else "") , "",
          "## Limits", "", "| Limit | Value | Allowed | Result |", "| --- | --- | --- | --- |"]
@@ -71,6 +72,7 @@ def summary(res, chk, opt, seconds):
           f"{m['gap_bottom_at'][0]:.0f} mm and {abs(m['gap_bottom_at'][1] - 105):.0f} mm.",
           f"- Force per roller sleeve: {m['roller1_force']:.0f} N (rollers 1, 4), {m['roller2_force']:.0f} N (rollers 2, 3). "
           + (f"{m['roller1m_force']:.0f} N (middle roller of rollers 1, 4). " if p.get("r1_middle") else "")
+          + (f"{m['roller2m_force']:.0f} N (middle roller of rollers 2, 3). " if p.get("r2_middle") else "")
           + f"Per bearing: {m['bearing_load']:.0f} N.",
           (f"- The strip edge is held on the magnet strips from the end clamp to the carriage end face. For this the "
            f"magnets must pull with up to {m['edge_hold_line']:.3f} N per mm of strip length in front of the carriage, "
@@ -208,7 +210,7 @@ def main(argv=None):
 
     values = {f"{c['key']}_value": float(c["value"]) for c in res["checks"]}
     values.update({"bump_roller1_mm": res["strip"]["bump_roller1"], "bump_roller2_mm": res["strip"]["bump_roller2"],
-                   "roller1m_force_n": res["strip"]["roller1m_force"],
+                   "roller1m_force_n": res["strip"]["roller1m_force"], "roller2m_force_n": res["strip"]["roller2m_force"],
                    "edge_hold_line_n_mm": res["strip"]["edge_hold_line"], "edge_gap_inside_mm": res["strip"]["edge_gap_inside"]})
     for c in chk.values():
         values.update({k: float(v) for k, v in c.items() if k not in ("ok", "line")})

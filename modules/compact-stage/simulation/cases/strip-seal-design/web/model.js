@@ -158,12 +158,12 @@
   }
 
   // ---- optimiser: the same pattern search as optimize.py --------------------------------
-  // r1_bottom: 0 to 0.5 mm (2026-12-15). The grid of runs has no axis for it, so the simplified
+  // r1_bottom: 0 to 1 mm (2026-12-16). The grid of runs has no axis for it, so the simplified
   // model keeps it fixed; the full model on the PC searches it.
   const VARS = ["pull", "r2_dx", "r2_dz", "r1_bottom"];
-  const STEP0 = { pull: 40, r2_dx: 2, r2_dz: 0.5, r1_bottom: 0.125 }, STEP_MIN = { pull: 2.5, r2_dx: 0.125, r2_dz: 0.03, r1_bottom: 0.02 };
+  const STEP0 = { pull: 40, r2_dx: 2, r2_dz: 0.5, r1_bottom: 0.25 }, STEP_MIN = { pull: 2.5, r2_dx: 0.125, r2_dz: 0.03, r1_bottom: 0.02 };
   const ROUND = { pull: 0, r2_dx: 2, r2_dz: 2, r1_bottom: 2 };
-  const DEFAULT_RANGE = { pull: [-190, 200], r2_dx: [-4, 6], r2_dz: [-2, 1], r1_bottom: [0, 0.5] };
+  const DEFAULT_RANGE = { pull: [-190, 200], r2_dx: [-4, 6], r2_dz: [-2, 1], r1_bottom: [0, 1] };
 
   function cost(p, m) {
     const lim = D().limits, viol = {

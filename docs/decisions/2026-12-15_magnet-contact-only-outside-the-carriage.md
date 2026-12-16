@@ -52,6 +52,8 @@ On 2026-12-15 Niels Bosmans gave the pull of the magnet strip and two rules for 
 - With rollers 1 and 4 on the base top (0 mm), the strip edge touches the base under the
   carriage, just behind the carriage end face. Raising rollers 1 and 4 lifts it clear. So the
   optimization now also searches the height of rollers 1 and 4, from 0 to 0.5 mm.
+  On 2026-12-16 Niels Bosmans widened this to 0 to 1 mm. Carriage-top in front of rollers 1
+  then moves up with rollers 1 and 4 (input `top_follows_r1`).
 - The 1.5 N per cm² comes from Niels Bosmans. No data sheet of the magnet strip is in the
   repository. Check it with the data sheet or a pull test.
 - The grid of the web page knows neither limit. The web page gives no magnet results; the page

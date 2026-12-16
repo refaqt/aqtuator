@@ -147,7 +147,7 @@
    "max": 2,
    "step": 0.1,
    "cad": null,
-   "feature": "roller 1/4 axis height in carriage-top (axis z 45). The optimisation searches 0 to 0.5 mm (Niels Bosmans, 2026-12-15)",
+   "feature": "roller 1/4 axis height in carriage-top (axis z 45). The optimisation searches 0 to 1 mm (Niels Bosmans, 2026-12-15; to 1 mm since 2026-12-16)",
    "optimise": true
   },
   {
@@ -177,6 +177,15 @@
    "optimise": true
   },
   {
+   "key": "r2_middle",
+   "group": "rollers",
+   "label": "Rollers 2 and 3: a third roller in the middle of the width",
+   "unit": "",
+   "default": false,
+   "cad": null,
+   "feature": "carriage-bottom: a third roller pocket, axle slot and axle screws in the middle of the width at rollers 2 and 3. Same sleeve as the edge rollers. The room in carriage-bottom (cooling pocket, linear motor) is not checked"
+  },
+  {
    "key": "top_room",
    "group": "carriage",
    "label": "Room under carriage-top, from the carriage end to rollers 1",
@@ -188,6 +197,15 @@
    "cad": null,
    "feature": "carriage-top: height of the underside above the strip, between the end face and the pocket of rollers 1 (0.5 mm now)",
    "optimise": false
+  },
+  {
+   "key": "top_follows_r1",
+   "group": "carriage",
+   "label": "Carriage-top in front of rollers 1 moves up with rollers 1 and 4",
+   "unit": "",
+   "default": true,
+   "cad": null,
+   "feature": "carriage-top: the underside between the end face and the pocket of rollers 1 is raised by the height of rollers 1 and 4 (r1_bottom), so the room above the roller bottom stays top_room. Off: the underside stays at top_room above the base top, and blocks the strip when rollers 1 and 4 are higher than top_room (Niels Bosmans, 2026-12-16)"
   },
   {
    "key": "ceiling_z",

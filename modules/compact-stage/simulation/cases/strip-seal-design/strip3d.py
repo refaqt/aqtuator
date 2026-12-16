@@ -13,7 +13,8 @@ clamp in front; both cuts are symmetry planes):
 - rollers 1 and 2 as rigid cylinders that touch the strip only over their sleeve length
   (rollers 4 and 3 are their mirror images);
 - optional: a third sleeve on the line of roller 1, in the middle of the width (geometry
-  "roller_mid"). The model holds half of it, because the middle of the stage is a cut;
+  "roller_mid"), and the same on the line of roller 2 (geometry "roller2_mid", with a pocket in
+  carriage-bottom). The model holds half of each, because the middle of the stage is a cut;
 - optional: carriage-top and carriage-bottom faces, the base ledge and magnet strip under
   the strip edge, gravity;
 - optional (geometry "edge_hold"): from the end clamp to edge_hold_to (the carriage end face since
@@ -140,7 +141,7 @@ def default_grid(g, front, h=1.0, edge_h=None):
     spec += [[b2, xb, h], [xb, g["x_mid"], 2.5 * h]]
     xs = segments([sp_ for sp_ in spec if sp_[1] > sp_[0] + 1e-9])
     ends = [g["roller_y"][0] - g["y_mid"], g["roller_y"][1] - g["y_mid"]]
-    if g.get("roller_mid"):                # the end of the middle sleeve of roller 1
+    if g.get("roller_mid") or g.get("roller2_mid"):   # the end of a middle sleeve (roller 1 or 2)
         ends.append(0.5 * g["roller_mid_len"])
     he = min(1.2 * h, edge_h or 1.2 * h)
 
@@ -449,17 +450,21 @@ class Strip:
             nv = np.stack([dx / d, np.zeros_like(d), dz / d], 1)
             add(name, d - R, nv, on_roller, ka)
         mid = bool(g.get("roller_mid"))
-        if mid:
-            # the middle sleeve of roller 1: from the middle of the stage (the cut) to half its
-            # length; a round edge only at that outer end
+        mid2 = bool(g.get("roller2_mid"))
+        # the middle sleeve of roller 1 or 2: from the middle of the stage (the cut) to half its
+        # length; a round edge only at that outer end. The one of roller 2 rises with roller 2.
+        for name, on, xc, zc in (("ROLL1M", mid, g["roller1_x"], g["roller1_axis_z"]),
+                                 ("ROLL2M", mid2, g["roller2_x"], g["roller2_axis_z"] - down)):
+            if not on:
+                continue
             hm = 0.5 * g["roller_mid_len"]
             on_mid = np.abs(self.S) <= hm + 1e-9
             em = hm - np.abs(self.S)
             fm = np.where(em < re, re - np.sqrt(np.maximum(re * re - (re - np.maximum(em, 0.0)) ** 2, 0.0)), 0.0) if re > 0 else 0.0
-            dx, dz = x - g["roller1_x"], z - g["roller1_axis_z"]
+            dx, dz = x - xc, z - zc
             d = np.hypot(dx, dz)
             nv = np.stack([dx / d, np.zeros_like(d), dz / d], 1)
-            add("ROLL1M", d - (g["roller_r"] + t / 2 - fm), nv, on_mid, ka)
+            add(name, d - (g["roller_r"] + t / 2 - fm), nv, on_mid, ka)
         if o["carriage"]:
             tan = math.tan(math.radians(g["slope_deg"]))
             cosa = 1 / math.hypot(1, tan)
@@ -477,7 +482,8 @@ class Strip:
             c = np.where(sl, cosa, 1.0)
             nv = np.stack([-np.where(sl, tan, 0.0) * c, np.zeros(self.N), c], 1)
             bp = (x > g["bottom_pocket_x"][0]) & (x < g["bottom_pocket_x"][1]) & \
-                 (Y0 > g["bottom_pocket_y"][0]) & (Y0 < g["bottom_pocket_y"][1])
+                 (((Y0 > g["bottom_pocket_y"][0]) & (Y0 < g["bottom_pocket_y"][1])) |
+                  (mid2 & (Y0 > g["roller_mid_pocket_y"][0]) & (Y0 < g["roller_mid_pocket_y"][1])))
             add("CBOT", ((z - t / 2) - zb) * c, nv, (x >= g["carriage_bottom_x0"]) & (Y0 <= g["bottom_y_max"]) & ~bp &
                 face_there(g, "bottom", x, Y0), ka)
         if o["base"]:
