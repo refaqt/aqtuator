@@ -77,14 +77,38 @@
       form.appendChild(box);
     }
     const R = $("ranges"); R.textContent = "";
+    const head = el("div", { class: "range head" });
+    for (const t of ["", "down by", "up by", ""]) head.appendChild(el("span", null, t));
+    R.appendChild(head);
     for (const k of StripModel.VARS) {
       const q = P.params.find((x) => x.key === k), r = StripModel.DEFAULT_RANGE[k];
       const row = el("div", { class: "range" });
       row.appendChild(el("span", null, q.label));
-      row.appendChild(el("input", { type: "number", id: "lo-" + k, value: r[0], max: 0, step: q.step, "aria-label": q.label + ": lowest change" }));
-      row.appendChild(el("input", { type: "number", id: "hi-" + k, value: r[1], min: 0, step: q.step, "aria-label": q.label + ": highest change" }));
+      row.appendChild(el("input", { type: "number", id: "lo-" + k, value: r[0], max: 0, step: q.step, "aria-label": q.label + ": down by, from the default" }));
+      row.appendChild(el("input", { type: "number", id: "hi-" + k, value: r[1], min: 0, step: q.step, "aria-label": q.label + ": up by, from the default" }));
       row.appendChild(el("span", { class: "unit" }, q.unit));
       R.appendChild(row);
+      R.appendChild(el("div", { class: "range-abs", id: "abs-" + k }));
+    }
+    R.addEventListener("input", showRanges);
+    showRanges();
+  }
+
+  // Under each range row: the values the search uses (default + change, inside the limits of the
+  // input, as optimize.search_bounds). A low change above 0 or a high change below 0 is read as 0.
+  function showRanges() {
+    const d = StripModel.defaults(), fmt = (v, q) => +v.toFixed(Math.max(0, -Math.floor(Math.log10(q.step || 1))));
+    for (const k of StripModel.VARS) {
+      const q = window.STRIP_PARAMS.params.find((x) => x.key === k), box = $("abs-" + k);
+      const lo = parseFloat($("lo-" + k).value) || 0, hi = parseFloat($("hi-" + k).value) || 0;
+      const a = Math.max(d[k] + Math.min(0, lo), q.min), b = Math.min(d[k] + Math.max(0, hi), q.max);
+      let t = `Search range: ${fmt(a, q)} to ${fmt(b, q)} ${q.unit} (default ${fmt(d[k], q)} ${q.unit}).`;
+      const bad = [];
+      if (lo > 0) bad.push(`"down by" ${lo} is read as 0`);
+      if (hi < 0) bad.push(`"up by" ${hi} is read as 0`);
+      if (bad.length) t += " " + bad.join(", ") + ": type a change from the default, not a value.";
+      box.textContent = t;
+      box.classList.toggle("err", bad.length > 0);
     }
   }
 
@@ -683,6 +707,7 @@
   }
   function setRanges(r) {
     for (const k of StripModel.VARS) { const v = (r && r[k]) || StripModel.DEFAULT_RANGE[k]; $("lo-" + k).value = v[0]; $("hi-" + k).value = v[1]; }
+    showRanges();
   }
   function usePreset() {
     const v = $("presets").value, d = StripModel.defaults();

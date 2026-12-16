@@ -71,6 +71,9 @@ summary { cursor: pointer; font-weight: 600; min-height: 28px; padding: 2px 0; }
 .field .unit { color: var(--soft); font-size: 13px; }
 .field.changed label::after { content: " (changed)"; color: var(--accent); }
 .range { display: grid; grid-template-columns: 1fr 70px 70px 34px; gap: 6px; align-items: center; margin: 6px 0; font-size: 13.5px; }
+.range.head { margin-bottom: 0; color: var(--soft); font-size: 12.5px; }
+.range-abs { color: var(--soft); font-size: 12.5px; margin: -2px 0 8px; }
+.range-abs.err { color: var(--bad); }
 .range input { width: 100%; min-height: 30px; font: inherit; padding: 2px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink); }
 .note { color: var(--soft); font-size: 13px; margin: 4px 0; }
 .status { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); }
@@ -124,7 +127,7 @@ pre.log { max-height: 140px; overflow: auto; background: var(--bg); border: 1px 
     <form id="inputs" onsubmit="return false"></form>
     <details id="opt-box" open>
       <summary>Optimization range</summary>
-      <p class="note">The optimiser changes the pull and the place of rollers 2 and 3 inside this range around the default design. On the PC it first searches with a coarse grid (seconds per run) and then refines with the full model. It does not check the CAD geometry.</p>
+      <p class="note">The optimiser changes the pull, the place of rollers 2 and 3 and the height of rollers 1 and 4. Type how far each may go <b>down</b> and <b>up from the default design</b>, not the values themselves: for the pull, −190 and 200 around the default 270 N means 80 to 470 N. The line under each input shows the range the search uses. The other inputs on this page stay as you set them. On the PC it first searches with a coarse grid (seconds per run) and then refines with the full model. It does not check the CAD geometry.</p>
       <div id="ranges"></div>
     </details>
   </aside>
