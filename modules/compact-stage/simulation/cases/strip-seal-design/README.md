@@ -20,6 +20,8 @@ It answers these questions for a strip thickness, a pull and a place of the roll
   sets the pull. Does its head deform the slot for good? The page shows the strip end in 3D,
   under load and after unloading. The web page shows one stored 3D run of the default design
   and says so; the PC page runs it for your inputs.
+- **Bolt travel.** How far must each preload bolt move its strip end to take the pull from 0 N to
+  the set pull? See "Draw-in and bolt travel" below.
 - **Forces.** A side drawing shows the rollers, carriage-top, carriage-bottom and the strip, with
   an arrow and a size for the force on each roller.
 - **Magnets.** In front of the carriage the magnet strips must hold the strip edge with no more
@@ -28,6 +30,27 @@ It answers these questions for a strip thickness, a pull and a place of the roll
 
 The default design is the current CAD design, but with a 0.25 mm strip (the CAD has 0.15 mm) and
 a third roller in the middle at rollers 1 and 4 (on by default since 2026-12-15).
+
+### Draw-in and bolt travel (since 2026-12-17)
+
+Two numbers on the page describe how far a strip end moves. They are very different in size.
+
+- **Draw-in** (about 2 mm): how far each strip end moves towards the carriage, from the flat strip
+  to the set pull. The rollers push the strip into an S-shaped path, which is longer than a
+  straight line. This happens almost all when the strip is laid in, at nearly no force: at 10 N
+  the default design is already drawn in 2.070 mm. The number tells where the slot must be in
+  the flat strip. The bolt does not give this travel.
+- **Bolt travel** (about 0.07 mm): how far each bolt must move its strip end to take the pull
+  from 0 N to the set pull. The strip already lies in its path; it only wraps a little tighter and
+  stretches a little. The full model solves the strip again at 0 N, from the solved state, and
+  takes the difference of the two draw-ins (`design.bolt_travel`, about 15 to 40 s; it runs with
+  the preload bolt, not in the optimization). Default design, 2026-12-17: 2.073 mm at 0 N and
+  2.002 mm at 270 N, so 0.071 mm at each end and 0.142 mm for both. One bolt gives 0.8 mm.
+- The web page has no full model. It takes the draw-in along the pull axis of the stored runs and
+  goes on in a straight line below 70 N. Those runs are of an older design without the edge hold,
+  and give 0.041 mm for the default design. Treat that as rough.
+- Left out: friction of the strip on the base and the magnets, which can hold different pulls
+  in different parts of the strip.
 
 ### Presets: stored designs
 

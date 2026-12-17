@@ -110,6 +110,21 @@
     return out;
   }
 
+  // Bolt travel from 0 N to the set pull, at one strip end: the draw-in along the pull axis of
+  // the grid. The grid starts at 70 N; below that the draw-in goes on in a straight line through
+  // the first two grid pulls. The full model is nearly straight there (default design,
+  // 2026-12-17: 2.073 mm at 0 N, 2.070 mm at 10 N, 2.046 mm at 100 N).
+  function boltTravel(p) {
+    const ax = D().axes.pull, at = (pull) => scalar("end_draw_in", corners(Object.assign({}, p, { pull })));
+    const a = at(ax[0]), b = at(ax[1]);
+    if (a == null || b == null) return null;
+    const draw = (pull) => pull < ax[0] ? a + (a - b) * (ax[0] - pull) / (ax[1] - ax[0]) : at(pull);
+    const here = draw(+p.pull);
+    if (here == null) return null;
+    const travel = draw(0) - here, stroke = 2 * p.head_e;
+    return { from_n: 0, pull: +p.pull, travel, travel_both: 2 * travel, stroke, share: travel / stroke, method: "simplified" };
+  }
+
   function checks(p, res) {
     const m = res.strip, lim = D().limits, out = [
       { key: "gap_top", label: "Room to carriage-top", value: m.gap_top, min: p.gap_min, unit: "mm" },
@@ -140,7 +155,7 @@
     // inputs the grid of runs does not cover: changed by the user, or not as the grid was built
     const ignored = P().params.filter((q) => !d.order.includes(q.key) && !["gap_min", "mesh", "wiper_run", "wiper_press"].concat(BOLT_KEYS).includes(q.key)
       && p[q.key] !== (q.key in d.defaults ? d.defaults[q.key] : q.default !== null && q.default !== undefined ? q.default : false)).map((q) => q.label);
-    const res = { inputs: p, strip, field, screw: screw(p),
+    const res = { inputs: p, strip, field, bolt_travel: boltTravel(p), screw: screw(p),
       model: { name: "simplified", level: "simplified", clamped: cs.clamped, ignored } };
     if (B()) {
       const d0 = B().inputs_3d;

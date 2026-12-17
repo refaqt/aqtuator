@@ -90,7 +90,16 @@ def summary(res, chk, opt, seconds):
           f"{p['roller_edge_r']:g} mm (not confirmed).",
           f"- Fatigue amplitude {m['fatigue_amp']:.0f} MPa against a limit of "
           f"{m['fatigue_limit']:.0f} MPa, worst at y = {m['fatigue_at_y']:.0f} mm.",
-          f"- On the wiper line the strip middle is {m['wiper_line_low']:.2f} mm below the base top."]
+          f"- On the wiper line the strip middle is {m['wiper_line_low']:.2f} mm below the base top.",
+          f"- Each strip end is drawn in {m['end_draw_in']:.2f} mm from the flat strip, mostly when the strip is laid "
+          "into the carriage."]
+    bt = res.get("bolt_travel")
+    if bt and bt.get("error"):
+        L += [f"- Bolt travel from 0 N to the set pull: not calculated: {bt['error']}"]
+    elif bt:
+        L += [f"- Bolt travel from 0 N to {bt['pull']:.0f} N: {bt['travel']:.3f} mm at each strip end, "
+              f"{bt['travel_both']:.3f} mm for both ends. One bolt gives {bt['stroke']:.2f} mm, so this is "
+              f"{100 * bt['share']:.0f} % of its stroke. Left out: friction of the strip on the base and the magnets."]
     s3 = res.get("screw3d")
     if s3 and s3.get("error"):
         L += ["", "## Preload bolt slot in 3D (eccentric bolt)", "", f"- Not calculated: {s3['error']}"]

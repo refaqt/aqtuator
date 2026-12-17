@@ -392,23 +392,56 @@ def solve_strip(p, log=None, case=None, warm=True, grid_edge=None, tick=None, me
     return cfg, s, r
 
 
+def bolt_travel(p, s, check=None):
+    """How far each preload bolt must move its strip end to take the pull from 0 N to the set
+    pull (mm, one end): the draw-in at 0 N minus the draw-in at the set pull. In both states the
+    strip already lies in the carriage path, so the draw-in of laying it in is not part of it.
+    A copy of the solved strip s is solved again at 0 N (Newton from the solved state, about 15
+    to 40 s); s itself does not change. check: called at each Newton iteration (the Stop button).
+
+    Checked on 2026-12-17 with the default design: 2.073 mm at 0 N, 2.070 mm at 10 N (the same
+    as a solve from the flat strip), 2.002 mm at 270 N, so 0.071 mm of travel."""
+    z = strip3d.Strip(s.cfg, xs=s.xs, ys=s.ys)
+    z.tick = (lambda lam: check()) if check else None
+    # straight to 0 N first; when Newton does not find it, come down in steps
+    for steps in ((0.0,), (0.5, 0.2, 0.05, 0.0)):
+        z.q = s.q.copy()
+        ok = True
+        for share in steps:
+            z.T = share * s.T
+            if not z.equilibrium(1.0, max_it=80):
+                ok = False
+                break
+        if ok:
+            break
+    else:
+        raise RuntimeError("the strip at 0 N found no balance")
+    travel = float(z.q[0] - s.q[0])
+    stroke = 2 * float(p["head_e"])                 # a quarter turn either way from mid-stroke
+    return {"from_n": 0.0, "pull": float(s.T), "draw_in_zero": float(z.q[0]), "draw_in_pull": float(s.q[0]),
+            "travel": travel, "travel_both": 2 * travel, "stroke": stroke, "share": travel / stroke,
+            "method": "full"}
+
+
 def evaluate(inputs=None, log=None, parts=("strip", "screw", "wiper"), work=None, warm=True, grid_edge=None,
              progress=None, grid="full"):
     """All results for one set of design inputs.
 
     parts: which models run. "strip": the 3D strip (always). "screw": the strip end at the
-    eccentric preload bolt, as a sheet in 2D and as a solid in 3D (CalculiX, cached); a part
+    eccentric preload bolt, as a sheet in 2D and as a solid in 3D (CalculiX, cached), and the
+    bolt travel from 0 N to the set pull (bolt_travel); a part
     that cannot be calculated gives {"error": why}. "wiper": the wiper against
     the strip (CalculiX section model, cached). progress: a progress.Progress (percent
     for the page, and the Stop button). grid "coarse": the strip on the coarse grid COARSE,
     for the rough search of the optimiser (a first estimate only). Returns {"inputs", "strip",
-    "field", "screw", "screw3d", "wiper", "checks", "model"}."""
+    "field", "bolt_travel", "screw", "screw3d", "wiper", "checks",
+    "model"}."""
     import progress as prog
     p = fill(inputs)
     case = load_case()
     say = log or (lambda m: None)
     pr = progress or prog.Null()
-    for k in ("strip",) + (("screw", "screw3d") if "screw" in parts else ()) + \
+    for k in ("strip",) + (("bolt_travel", "screw", "screw3d") if "screw" in parts else ()) + \
             (("wiper",) if "wiper" in parts and p["wiper_run"] != "none" else ()):
         pr.stages.setdefault(k, {"w": prog.WEIGHT[k], "f": 0.0, "done": False, "text": ""})
     say("strip: 3D model")
@@ -442,6 +475,17 @@ def evaluate(inputs=None, log=None, parts=("strip", "screw", "wiper"), work=None
             res[key] = {"error": str(e)}
         pr.finish(key)
     if "screw" in parts:
+        n_bt = [0]
+
+        def bt_tick():
+            pr.check()
+            n_bt[0] += 1
+            pr.set(min(0.95, n_bt[0] / 30), key="bolt_travel")
+
+        def bt():
+            pr.start("bolt_travel", "the strip again at 0 N")
+            return bolt_travel(p, s, bt_tick)
+        part("bolt_travel", "preload bolt travel: the strip again at 0 N (about half a minute)", bt)
         import screw_fe
         import screw3d
         part("screw", "preload bolt: sheet model (about a minute the first time, then stored)",
