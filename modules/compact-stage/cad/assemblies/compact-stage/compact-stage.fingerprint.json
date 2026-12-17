@@ -31,7 +31,7 @@
       "volume": 7010.7
     },
     "Assembly": {
-      "area": 371032.0,
+      "area": 304072.0,
       "bbox": [
         0.2,
         0.0,
@@ -42,21 +42,21 @@
       ],
       "closed": true,
       "com": [
-        218.238,
-        100.757,
-        41.3947
+        221.393,
+        103.508,
+        45.603
       ],
       "counts": {
-        "edges": 5239,
-        "faces": 2285,
-        "shells": 162,
-        "solids": 158,
-        "verts": 3366
+        "edges": 4411,
+        "faces": 1962,
+        "shells": 149,
+        "solids": 145,
+        "verts": 2828
       },
       "label": "compact-stage",
       "type": "Assembly::AssemblyObject",
       "valid": true,
-      "volume": 1242470.0
+      "volume": 941266.0
     },
     "EGR15U418H": {
       "area": 25750.3,
@@ -479,7 +479,7 @@
       "volume": 1341100.0
     },
     "carriage_bottom001": {
-      "area": 116431.0,
+      "area": 116426.0,
       "bbox": [
         128.672,
         1.0,
@@ -490,9 +490,9 @@
       ],
       "closed": true,
       "com": [
-        224.025,
-        98.7279,
-        39.3746
+        224.029,
+        98.7226,
+        39.3744
       ],
       "counts": {
         "edges": 1179,
@@ -504,10 +504,10 @@
       "label": "carriage_bottom",
       "type": "App::Link",
       "valid": true,
-      "volume": 469745.0
+      "volume": 469719.0
     },
     "carriage_top": {
-      "area": 112415.0,
+      "area": 112408.0,
       "bbox": [
         113.672,
         1.0,
@@ -518,21 +518,21 @@
       ],
       "closed": true,
       "com": [
-        219.077,
-        105.112,
-        54.1423
+        219.073,
+        105.099,
+        54.1408
       ],
       "counts": {
-        "edges": 788,
+        "edges": 786,
         "faces": 281,
         "shells": 1,
         "solids": 1,
-        "verts": 516
+        "verts": 514
       },
       "label": "carriage-top",
       "type": "App::Link",
       "valid": true,
-      "volume": 400809.0
+      "volume": 400890.0
     },
     "clamp_end": {
       "area": 4188.16,
@@ -1117,7 +1117,7 @@
         "solids": 1,
         "verts": 20
       },
-      "label": "M3x10-Screw074",
+      "label": "M3x10-Screw096",
       "type": "Part::FeaturePython",
       "valid": true,
       "volume": 86.9811
@@ -1145,7 +1145,7 @@
         "solids": 1,
         "verts": 20
       },
-      "label": "M3x10-Screw075",
+      "label": "M3x10-Screw097",
       "type": "Part::FeaturePython",
       "valid": true,
       "volume": 86.9811
@@ -1173,7 +1173,7 @@
         "solids": 1,
         "verts": 20
       },
-      "label": "M3x10-Screw076",
+      "label": "M3x10-Screw098",
       "type": "Part::FeaturePython",
       "valid": true,
       "volume": 86.9811
@@ -1201,7 +1201,7 @@
         "solids": 1,
         "verts": 20
       },
-      "label": "M3x10-Screw077",
+      "label": "M3x10-Screw099",
       "type": "Part::FeaturePython",
       "valid": true,
       "volume": 86.9811
@@ -1229,7 +1229,7 @@
         "solids": 1,
         "verts": 20
       },
-      "label": "M3x10-Screw078",
+      "label": "M3x10-Screw100",
       "type": "Part::FeaturePython",
       "valid": true,
       "volume": 86.9811
@@ -1257,7 +1257,7 @@
         "solids": 1,
         "verts": 20
       },
-      "label": "M3x10-Screw079",
+      "label": "M3x10-Screw101",
       "type": "Part::FeaturePython",
       "valid": true,
       "volume": 86.9811
@@ -1285,7 +1285,7 @@
         "solids": 1,
         "verts": 20
       },
-      "label": "M3x10-Screw080",
+      "label": "M3x10-Screw102",
       "type": "Part::FeaturePython",
       "valid": true,
       "volume": 86.9811
@@ -1313,7 +1313,7 @@
         "solids": 1,
         "verts": 20
       },
-      "label": "M3x10-Screw081",
+      "label": "M3x10-Screw103",
       "type": "Part::FeaturePython",
       "valid": true,
       "volume": 86.9811
@@ -1341,7 +1341,7 @@
         "solids": 1,
         "verts": 20
       },
-      "label": "M3x10-Screw082",
+      "label": "M3x10-Screw104",
       "type": "Part::FeaturePython",
       "valid": true,
       "volume": 86.9811
@@ -1369,7 +1369,7 @@
         "solids": 1,
         "verts": 20
       },
-      "label": "M3x10-Screw083",
+      "label": "M3x10-Screw105",
       "type": "Part::FeaturePython",
       "valid": true,
       "volume": 86.9811
@@ -1397,7 +1397,7 @@
         "solids": 1,
         "verts": 20
       },
-      "label": "M3x10-Screw084",
+      "label": "M3x10-Screw106",
       "type": "Part::FeaturePython",
       "valid": true,
       "volume": 86.9811
@@ -3147,7 +3147,7 @@
   "saved": true,
   "schema": 1,
   "sources": {
-    "compact-stage.FCStd": "ebd5d86fc49480abf70176480c14218aea48138877a891d00eecdf4f6753625f",
+    "compact-stage.FCStd": "1c0dc81ceebd1646fb1f2e180c8c1ba2d19226c6571a1a93d52d4650514126ad",
     "compact-stage.step": "e4ec09d4fefc6202c25830135b02cd7741f967ffbf5867a9e26e8ab1fb6cca31"
   }
 }

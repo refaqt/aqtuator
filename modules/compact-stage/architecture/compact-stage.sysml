@@ -223,13 +223,14 @@ package CompactStage {
          * Strips: each side strip is 146 mm long. A through notch at each
          * strip end cuts the strip and the slope beside it; the notch has
          * an R 6 mm round into the slope (R 6.1 mm on +Y). On +Y at the -X
-         * end the round reaches past the inner end of the 45 deg face, so
-         * the carriage-top block behind that face keeps 0.1 mm to the slope.
+         * end one R 4 mm round runs from the notch wall into the 45 deg
+         * face, so the notch has no sharp corner there. The tip of the
+         * carriage-top block behind the 45 deg face has an R 0.5 mm round,
+         * so it keeps 0.1 mm to the slope that this R 4 mm round leaves.
          *
          * Corners: the inside corners of the pockets in carriage-top have
-         * relief cuts of R 4 mm (8 mm end mill), so the sharp strip corners
-         * fit. The corner where the -Y strip touches in X and in Y has
-         * R 4.5 mm. Between the 45 deg face and the end flat there is no
+         * relief cuts of R 3.5 mm, so the sharp strip corners fit. Each
+         * circle passes through its sharp pocket corner. Between the 45 deg face and the end flat there is no
          * relief: carriage-top has the R 4 mm round the end mill leaves, and
          * the strip corner has an R 4 mm round, so the two clear.
          *
@@ -243,7 +244,11 @@ package CompactStage {
          * keeps 2.39 mm to the outer vertical hole. Later the same day:
          * strips 146 mm (was 160), 2 mm end flat, R 4 mm rounds at the end
          * of the 45 deg face, rounds in the notches instead of slots,
-         * vertical hole pitch 58 mm.
+         * vertical hole pitch 58 mm; one R 4 mm round from the +Y notch wall
+         * into the 45 deg face, and an R 0.5 mm round on the carriage-top
+         * wedge tip (45 deg contact 9.7 mm long). Then all corner reliefs
+         * R 3.5 mm (were R 4 mm and R 4.5 mm), for more Y contact on the
+         * -Y wall.
          *
          * In the CAD, the frame IF_carriage_joint sits on the contact
          * plane, at the centre of the carriage, in both parts. Z points
@@ -261,8 +266,9 @@ package CompactStage {
         attribute jointEndFlat : LengthValue = 2 [mm];        // outer flat beside the 45 deg face
         attribute pullThreadPlusY : LengthValue = 6 [mm];     // from the 45 deg face
         attribute pullThreadMinusY : LengthValue = 8 [mm];    // from the -X strip end
-        attribute cornerReliefRadius : LengthValue = 4 [mm];  // carriage-top pocket corners
-        attribute contactCornerReliefRadius : LengthValue = 4.5 [mm]; // -Y strip, -X end
+        attribute cornerReliefRadius : LengthValue = 3.5 [mm]; // carriage-top pocket corners
+        attribute jointRoundRadius : LengthValue = 4 [mm];    // milled rounds at the 45 deg face
+        attribute wedgeTipRadius : LengthValue = 0.5 [mm];   // carriage-top, inner end of the 45 deg face
         attribute stripLength : LengthValue = 146 [mm];       // each side strip of carriage-bottom
     }
 
