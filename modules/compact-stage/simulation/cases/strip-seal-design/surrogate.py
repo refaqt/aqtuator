@@ -18,6 +18,7 @@ compares the interpolation with the full model there and writes the errors into 
 file, so the page can show how far to trust it (mistake note 2026-12-01: check a reduced
 model on cases of every kind you will ask it about).
 """
+import hashlib
 import itertools
 import json
 import math
@@ -32,16 +33,21 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import design   # noqa: E402
 
-# one folder per model version, so a new model never reuses runs of the old one
-WORK = HERE.parent.parent / "results" / HERE.name / "work" / f"surrogate-{design.VERSION}"
+# one folder per model version and default design, so a new model or a new default never reuses
+# runs of the old one (a grid point only names its five axis values)
+_DEFAULTS = {k: v for k, v in design.defaults().items() if not k.startswith("_")}
+WORK = (HERE.parent.parent / "results" / HERE.name / "work"
+        / f"surrogate-{design.VERSION}-{hashlib.sha1(json.dumps(_DEFAULTS, sort_keys=True).encode()).hexdigest()[:8]}")
 # grid across the strip at the sleeve ends: 0.6 mm instead of the default (a third of the
 # edge radius). The edge study (checks.py --edge, 2026-12-11) gives a peak stress 1.6 % lower
 # with 0.6 mm at a 0.5 mm edge, and the runs take much less time.
 GRID_EDGE = 0.6
+# Built round the default design of 2026-12-17 (0.15 mm, 170 N, rollers 2/3 at +6 mm, rollers 1/4
+# at 0.6 mm, which is not an axis). The default is a grid point.
 AXES = {
     "t": [0.15, 0.20, 0.25, 0.30],
-    "pull": [70.0, 110.0, 190.0, 270.0, 350.0, 430.0],    # 70: the search goes down to 80 N (2026-12-12)
-    "r2_dx": [-2.0, 0.0, 2.0, 4.0],
+    "pull": [70.0, 110.0, 170.0, 230.0, 300.0, 430.0],    # 70: the search goes down to 80 N (2026-12-12)
+    "r2_dx": [0.0, 2.0, 4.0, 6.0],                        # the search: -4 to +6 mm
     "r2_dz": [-0.5, -0.25, 0.0, 0.25, 0.5],
     "r1_middle": [0, 1],                                   # 1: a third roller in the middle at rollers 1 and 4
 }
@@ -52,14 +58,15 @@ AXES = {
 TESTS = [{"t": t, "pull": pull, "r2_dx": dx, "r2_dz": dz, "r1_middle": mid}
          for mid, t, (pull, dx, dz) in itertools.product(
              [0, 1], [0.15, 0.20, 0.25, 0.30, 0.225],
-             [(150.0, 1.0, -0.125), (310.0, -1.0, 0.375), (230.0, 3.0, -0.375), (390.0, 1.0, 0.125),
-              (290.0, 0.5, 0.1)])]
-TESTS += [{"t": t, "pull": 90.0, "r2_dx": 1.0, "r2_dz": 0.1, "r1_middle": mid} for mid in (0, 1) for t in (0.2, 0.25)]
+             [(140.0, 3.0, -0.125), (265.0, 1.0, 0.375), (200.0, 5.0, -0.375), (365.0, 3.0, 0.125),
+              (250.0, 2.5, 0.1)])]
+TESTS += [{"t": t, "pull": 90.0, "r2_dx": 5.0, "r2_dz": 0.1, "r1_middle": mid} for mid in (0, 1) for t in (0.15, 0.2)]
 SCREW_AXES = {"t": AXES["t"], "pull": AXES["pull"]}
 N_X, N_Y = 48, 16
 SCALARS = ["gap_top", "gap_bottom", "roller1_force", "roller2_force", "roller1m_force", "bearing_load", "carriage_top_force",
            "carriage_bottom_force", "end_draw_in", "bump_roller1", "bump_roller1_max", "bump_roller2", "wiper_line_low",
-           "wiper_line_edge", "stress_peak", "yield_use", "fatigue_amp", "fatigue_limit", "fatigue_use", "radius_min"]
+           "wiper_line_edge", "stress_peak", "yield_use", "fatigue_amp", "fatigue_limit", "fatigue_use", "radius_min",
+           "bolt_travel"]
 WIPER = ["push_max", "force_per_wiper", "friction_per_wiper", "gap_brass_min", "gap_brass_max"]
 SCREW = ["pressure_peak", "plastic_strain_peak", "permanent_um", "hole_growth_loaded_um", "hertz_pressure",
          "hertz_half_width", "bearing_stress", "collapse", "load_reached"]
@@ -70,8 +77,11 @@ def _file(pt):
 
 
 def run_line(points):
-    """Points that differ only in the pull, in one process: each starts from the last one."""
+    """Points that differ only in the pull, in one process: each starts from the last one.
+    bolt_travel: the draw-in at 0 N minus the draw-in at the pull of the point (design.bolt_travel).
+    The strip at 0 N is the same for every pull of the line, so it is solved once."""
     out = []
+    zero = None
     for pt in points:
         f = _file(pt)
         if f.exists():
@@ -81,6 +91,9 @@ def run_line(points):
             r = design.evaluate(dict(pt, mesh=2.0), parts=("strip", "wiper"), grid_edge=GRID_EDGE)
             g = design.strip_cfg(design.fill(dict(pt)))["geometry"]
             cfg, s, raw = design.solve_strip(design.fill(dict(pt, mesh=2.0)), grid_edge=GRID_EDGE)
+            if zero is None:
+                zero = design.bolt_travel(design.fill(dict(pt)), s)["draw_in_zero"]
+            r["strip"]["bolt_travel"] = zero - float(s.q[0])
             _, aux = design.strip_metrics(design.fill(dict(pt)), cfg, raw)
             fld = design.field_for_page(aux, g, N_X, N_Y)
             rec = {"point": pt, "strip": r["strip"], "wiper": {k: r.get("wiper", {}).get(k) for k in WIPER},

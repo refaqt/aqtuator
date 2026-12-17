@@ -28,8 +28,13 @@ It answers these questions for a strip thickness, a pull and a place of the roll
   pull than they give. Under the carriage the strip edge must not touch them (since 2026-12-15,
   see below).
 
-The default design is the current CAD design, but with a 0.25 mm strip (the CAD has 0.15 mm) and
-a third roller in the middle at rollers 1 and 4 (on by default since 2026-12-15).
+Since 2026-12-17 the default design is the preset "0.15 mm - 170N - third roller 1/4 - R2/3 move
+up 0 mm" (Niels Bosmans): a 0.15 mm strip at 170 N, rollers 1 and 4 0.6 mm higher with a third
+roller in the middle, rollers 2 and 3 6 mm further in at their present height, no third roller at
+rollers 2 and 3. The CAD does not have all of it yet (270 N, rollers in their old places); see
+[the log](../../../../../docs/log/2026-12-17_strip-seal-design-t0.15-and-carriage-bottom-groove.md).
+The search ranges of the optimization are changes from this default; they cover the same values as
+before.
 
 ### Draw-in and bolt travel (since 2026-12-17)
 
@@ -46,9 +51,9 @@ Two numbers on the page describe how far a strip end moves. They are very differ
   takes the difference of the two draw-ins (`design.bolt_travel`, about 15 to 40 s; it runs with
   the preload bolt, not in the optimization). Default design, 2026-12-17: 2.073 mm at 0 N and
   2.002 mm at 270 N, so 0.071 mm at each end and 0.142 mm for both. One bolt gives 0.8 mm.
-- The web page has no full model. It takes the draw-in along the pull axis of the stored runs and
-  goes on in a straight line below 70 N. Those runs are of an older design without the edge hold,
-  and give 0.041 mm for the default design. Treat that as rough.
+- The web page has no full model. Since 2026-12-17 each stored run holds the bolt travel of the
+  full model (`surrogate.py`: the strip at 0 N is solved once for each line of pulls). The page
+  interpolates it, and below the lowest pull of the grid (70 N) goes in a straight line to 0.
 - Left out: friction of the strip on the base and the magnets, which can hold different pulls
   in different parts of the strip.
 
