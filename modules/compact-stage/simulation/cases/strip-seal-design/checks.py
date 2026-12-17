@@ -113,9 +113,12 @@ def edge(out_dir=None):
 def hold():
     """The strip edge held on the magnet strips (coarse grid, about 20 s): held, it stays on
     the base in front of the carriage; not held, it lifts. And the two figures of the page that
-    show the wiper line have the same lowest point (one zero: the base top)."""
-    a = design.evaluate({}, parts=("strip",), warm=False, grid="coarse")
-    b = design.evaluate({"edge_hold": False}, parts=("strip",), warm=False, grid="coarse")["strip"]
+    show the wiper line have the same lowest point (one zero: the base top).
+    On the default design until 2026-12-17 (0.25 mm, 270 N), where a free edge lifts. The default
+    since then (0.15 mm, 170 N) hardly lifts its edge without the hold, so it cannot show the hold."""
+    old = {"t": 0.25, "pull": 270.0, "r1_bottom": 0.0, "r2_dx": 0.0}
+    a = design.evaluate(old, parts=("strip",), warm=False, grid="coarse")
+    b = design.evaluate(dict(old, edge_hold=False), parts=("strip",), warm=False, grid="coarse")["strip"]
     m, ac = a["strip"], a["field"]["across"]
     g = design.load_case()["settings"]["geometry"]
     low = g["base_top_z"] - min(z for y, z in zip(ac["y"], ac["wiper"]) if y <= g["slot_y"] - g["y_mid"])
@@ -125,7 +128,7 @@ def hold():
     ok = m["edge_lift"] < 0.01 and b["edge_lift"] > 0.05 and abs(low - m["wiper_line_low"]) < 0.02 and page_ok
     return {"edge_lift_held_mm": m["edge_lift"], "edge_lift_free_mm": b["edge_lift"], "edge_hold_line_n_mm": m["edge_hold_line"],
             "wiper_low_figure_mm": low, "wiper_low_number_mm": m["wiper_line_low"], "ok": bool(ok),
-            "line": f"Strip edge in front of the carriage (coarse grid): held, it lifts {m['edge_lift']:.3f} mm and the magnets must pull "
+            "line": f"Strip edge in front of the carriage (coarse grid, 0.25 mm at 270 N): held, it lifts {m['edge_lift']:.3f} mm and the magnets must pull "
                     f"up to {m['edge_hold_line']:.2f} N per mm in front of the carriage; not held, it lifts {b['edge_lift']:.2f} mm. Lowest point under the wiper: "
                     f"{low:.3f} mm in the figure across the width, {m['wiper_line_low']:.3f} mm as key number: "
                     f"{'agrees' if ok else 'DOES NOT AGREE'}. "

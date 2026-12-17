@@ -112,7 +112,7 @@
 
   // Bolt travel from 0 N to the set pull, at one strip end: each stored run holds it (surrogate.py,
   // from the full model). Below the lowest pull of the grid it goes in a straight line to 0 at 0 N;
-  // the full model is nearly straight there (2026-12-17: 2.073 mm at 0 N, 2.070 at 10 N, 2.046 at 100 N).
+  // the full model is nearly straight there (0.25 mm strip, 2026-12-17: 2.073 mm at 0 N, 2.070 at 10 N, 2.046 at 100 N).
   function boltTravel(p) {
     if (!D().scalars.bolt_travel) return null;
     const lo = D().axes.pull[0], pull = +p.pull;

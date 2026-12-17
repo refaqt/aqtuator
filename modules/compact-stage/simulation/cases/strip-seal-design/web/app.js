@@ -395,7 +395,7 @@
         " Switch the hold off under Model to see how far the edge lifts without it.";
     } else if (full && m.edge_lift != null) note += ` The strip edge is not held: it lifts up to ${fmt(m.edge_lift, 3)} mm off the base in front of the carriage.`;
     if (full && m.edge_gap_inside != null) note += ` Under the carriage the strip edge is ${fmt(m.edge_gap_inside, 3)} mm above the base at the lowest place, ${fmt(m.edge_gap_inside_at, 1)} mm from the carriage end face (0 or less: it touches the magnet strips).`;
-    else if (!full && res.inputs.edge_hold) note += " The simplified model has no edge hold: it does not hold the strip edge on the magnet strips and does not give the pull the magnets must give. The full model does (Calculate on the PC).";
+    else if (!full && res.inputs.edge_hold) note += " The stored runs of the simplified model hold the strip edge on the magnet strips, but it does not give the pull the magnets must give. The full model does (Calculate on the PC).";
     if (res.optimised) note = "Optimised design (the inputs on the left are still the start design; press \"Use the optimised design\" to load them). " + note;
     $("model-note").textContent = note;
     // tiles
