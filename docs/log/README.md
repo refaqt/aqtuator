@@ -287,3 +287,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-16 | [Compact stage: carriage-top is located at one end, with two pull screws](2026-12-16_carriage-top-located-at-one-end.md) | engineering, cad | 1 |
 | 2026-12-17 | [Seal strip: the 0.15 mm design with rollers 2/3 at 0 mm, and a groove in carriage-bottom for room](2026-12-17_strip-seal-design-t0.15-and-carriage-bottom-groove.md) | engineering, simulation, cad | 0 |
 | 2026-12-17 | [Seal strip tool: each preload bolt needs about 0.07 mm of travel for 270 N](2026-12-17_strip-seal-bolt-travel.md) | engineering, simulation, software | 0 |
+| 2026-12-17 | [Seal strip tool: the 0.15 mm, 170 N design is the default, and the web page is rebuilt for it](2026-12-17_strip-seal-default-0.15-and-web-runs.md) | engineering, simulation, software | 0 |

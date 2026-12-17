@@ -395,8 +395,7 @@
         " Switch the hold off under Model to see how far the edge lifts without it.";
     } else if (full && m.edge_lift != null) note += ` The strip edge is not held: it lifts up to ${fmt(m.edge_lift, 3)} mm off the base in front of the carriage.`;
     if (full && m.edge_gap_inside != null) note += ` Under the carriage the strip edge is ${fmt(m.edge_gap_inside, 3)} mm above the base at the lowest place, ${fmt(m.edge_gap_inside_at, 1)} mm from the carriage end face (0 or less: it touches the magnet strips).`;
-    else if (!full && res.inputs.edge_hold) note += " The simplified model has no edge hold: it does not hold the strip edge on the magnet strips and does not give the pull the magnets must give. The full model does (Calculate on the PC).";
-    if (!full && res.bolt_travel) note += " The bolt travel is rough here: the stored runs are of an older design without the edge hold, and give less than the full model (default design on 2026-12-17: 0.041 mm here, 0.071 mm in the full model).";
+    else if (!full && res.inputs.edge_hold) note += " The stored runs of the simplified model hold the strip edge on the magnet strips, but it does not give the pull the magnets must give. The full model does (Calculate on the PC).";
     if (res.optimised) note = "Optimised design (the inputs on the left are still the start design; press \"Use the optimised design\" to load them). " + note;
     $("model-note").textContent = note;
     // tiles
@@ -418,7 +417,7 @@
     tile(fmt(m.end_draw_in, 2) + " mm", "each strip end drawn in by the carriage path, from the flat strip (mostly when it is laid in)");
     const bt = res.bolt_travel;
     if (bt && !bt.error) {
-      tile(fmt(bt.travel, 3) + " mm" + (bt.method === "simplified" ? " (rough)" : ""),
+      tile(fmt(bt.travel, 3) + " mm",
         `bolt travel at each strip end, 0 to ${fmt(bt.pull, 0)} N (both ends ${fmt(bt.travel_both, 3)} mm; one bolt gives ${fmt(bt.stroke, 2)} mm)`);
     } else if (bt && bt.error) tile("not calculated", "bolt travel from 0 N to the set pull: " + bt.error);
     else if (res.optimised) tile("after Calculate", "bolt travel from 0 N to the set pull (the optimization runs the strip only)");
