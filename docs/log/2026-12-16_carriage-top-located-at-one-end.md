@@ -54,6 +54,10 @@ do not overlap. carriage-top is still at z 40.5 to 60 mm.
   corners later. The corner check was left out on purpose until then.
 - The six vertical joint screws (M4 x 12) have no BOM row. Check whether they are missing.
 
+Update of 2026-12-17: the load question and the pocket corners are settled in
+[2026-12-17_carriage-joint-45-face-and-corner-reliefs.md](2026-12-17_carriage-joint-45-face-and-corner-reliefs.md).
+Only the 45° face touches at the +Y strip, the end flat has a gap, and the corners have reliefs.
+
 ## Next Steps
 
 - Niels draws the pocket corners. Then adjust the model so all checks pass.

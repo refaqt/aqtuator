@@ -165,7 +165,7 @@ package CompactStage {
     // Interfaces between the parts of the stage
     // ---------------------------------------------------------------------
 
-    port def CarriageJointInterface_v2 {
+    port def CarriageJointInterface_v3 {
         doc /*
          * carriage-bottom and carriage-top screw together, and move as one
          * body. carriage-bottom is screwed onto the guide blocks. It has no
@@ -184,7 +184,7 @@ package CompactStage {
          * carriage-top stay 0.5 mm above the base.
          *
          * Six M4 screws go down through carriage-top into carriage-bottom:
-         * three in the middle of each side strip, 66 mm apart along the
+         * three in the middle of each side strip, 58 mm apart along the
          * travel, the middle one at the centre of the carriage. Each hole
          * in carriage-top has a counterbore for the screw head. In
          * carriage-bottom the holes are threaded and blind, 9 mm deep,
@@ -198,14 +198,20 @@ package CompactStage {
          * Position along the travel (X) and sideways (Y) is set at the -X
          * end only (Niels Bosmans, 2026-12-16):
          * - Two M4 x 25 pull screws (ISO 4762) go along X through the -X
-         *   end wall of carriage-top, in 8 mm deep counterbores, 5 mm from
-         *   each side face. Each screws 8 mm into the -X end face of one
-         *   strip and pulls the strip against the pocket end wall. That
-         *   end wall is the X reference. At the +X end each strip has a
-         *   0.1 mm gap to the end wall.
-         * - The +Y strip has a 45 deg face (4 mm leg, full strip height) at
-         *   its -X inner corner. carriage-top has the matching face. The
-         *   pull of the +Y screw on this face pulls carriage-top to -Y.
+         *   end wall of carriage-top, 5 mm from each side face.
+         * - -Y screw: 15 mm deep counterbore. It screws 8 mm into the -X end
+         *   face of the -Y strip and pulls that strip against the pocket
+         *   end wall. That end wall is the X reference.
+         * - +Y screw: 16 mm deep counterbore. The -X end of the +Y strip is
+         *   one 45 deg face over the full strip height, with a 2 mm flat at
+         *   the outer side. carriage-top has the matching face. This 45 deg
+         *   face is the only contact at the +Y / -X corner (Niels Bosmans,
+         *   2026-12-17): the 2 mm flat has a 0.1 mm gap to the end wall,
+         *   and the inner face a 0.1 mm gap to the pocket wall. The screw
+         *   enters the strip through the 45 deg face and has 6 mm of thread
+         *   from that face. Its pull on the 45 deg face pulls carriage-top
+         *   to -X and -Y.
+         * - At the +X end each strip has a 0.1 mm gap to the end wall.
          * - So the -Y pocket wall of carriage-top presses on the inner
          *   face of the -Y strip: that is the Y reference. Over its +X half
          *   the -Y wall is set back 0.1 mm (relief), so it touches at the
@@ -214,9 +220,30 @@ package CompactStage {
          * The inner faces exist only above the slopes at the two ends. In
          * the middle both parts are flat at the contact plane.
          *
+         * Strips: each side strip is 146 mm long. A through notch at each
+         * strip end cuts the strip and the slope beside it; the notch has
+         * an R 6 mm round into the slope (R 6.1 mm on +Y). On +Y at the -X
+         * end the round reaches past the inner end of the 45 deg face, so
+         * the carriage-top block behind that face keeps 0.1 mm to the slope.
+         *
+         * Corners: the inside corners of the pockets in carriage-top have
+         * relief cuts of R 4 mm (8 mm end mill), so the sharp strip corners
+         * fit. The corner where the -Y strip touches in X and in Y has
+         * R 4.5 mm. Between the 45 deg face and the end flat there is no
+         * relief: carriage-top has the R 4 mm round the end mill leaves, and
+         * the strip corner has an R 4 mm round, so the two clear.
+         *
          * v2 (2026-12-16): the X and Y location above, the pull screws, and
          * the vertical hole pitch 66 mm (was 74.1 mm), so that the pull
          * screw threads stay 2.35 mm clear of the outer vertical holes.
+         * v3 (2026-12-17): a wider 45 deg face with a 1 mm flat, the only
+         * contact at the +Y / -X corner; +Y pull thread 6 mm from that
+         * face; corner reliefs in carriage-top and slope reliefs in
+         * carriage-bottom; vertical hole pitch 64 mm, so the +Y pull thread
+         * keeps 2.39 mm to the outer vertical hole. Later the same day:
+         * strips 146 mm (was 160), 2 mm end flat, R 4 mm rounds at the end
+         * of the 45 deg face, rounds in the notches instead of slots,
+         * vertical hole pitch 58 mm.
          *
          * In the CAD, the frame IF_carriage_joint sits on the contact
          * plane, at the centre of the carriage, in both parts. Z points
@@ -224,12 +251,19 @@ package CompactStage {
          * travel, towards the start of the carriage. The two frames are
          * the same place, so the joint needs no offset.
          */
-        attribute holePitch : LengthValue = 66 [mm];        // along the travel
+        attribute holePitch : LengthValue = 58 [mm];        // along the travel
         attribute screwCount : Natural = 6;
         attribute pullScrewCount : Natural = 2;               // along X, at the -X end
         attribute pullScrewInset : LengthValue = 5 [mm];      // from each side face
         attribute endGap : LengthValue = 0.1 [mm];            // at the +X strip ends
         attribute sideGap : LengthValue = 0.1 [mm];           // on +Y, and the -Y relief
+        attribute jointFaceAngle : Real = 45.0;               // deg, +Y strip, -X end
+        attribute jointEndFlat : LengthValue = 2 [mm];        // outer flat beside the 45 deg face
+        attribute pullThreadPlusY : LengthValue = 6 [mm];     // from the 45 deg face
+        attribute pullThreadMinusY : LengthValue = 8 [mm];    // from the -X strip end
+        attribute cornerReliefRadius : LengthValue = 4 [mm];  // carriage-top pocket corners
+        attribute contactCornerReliefRadius : LengthValue = 4.5 [mm]; // -Y strip, -X end
+        attribute stripLength : LengthValue = 146 [mm];       // each side strip of carriage-bottom
     }
 
     port def BlockMountInterface_v4 {
@@ -1033,7 +1067,7 @@ package CompactStage {
     part def CarriageBottom {
         doc /* The moving part inside the base. CAD: cad/parts/carriage-bottom/. */
         attribute material : String = "EN AW-7075 aluminium"; // Niels Bosmans 2026-12-14, chosen for its strength
-        port carriageJoint : CarriageJointInterface_v2;
+        port carriageJoint : CarriageJointInterface_v3;
         port blockAStartMount : BlockMountInterface_v4;
         port blockAEndMount : BlockMountInterface_v4;
         port blockBStartMount : BlockMountInterface_v4;
@@ -1107,7 +1141,7 @@ package CompactStage {
          */
         attribute material : String = "EN AW-7075 aluminium"; // Niels Bosmans 2026-12-14, chosen for its strength
         port loadMount : CarriageMountInterface_v2;
-        port carriageJoint : ~CarriageJointInterface_v2;
+        port carriageJoint : ~CarriageJointInterface_v3;
         port rollerAStart : RollerMountInterface_v1;
         port rollerBStart : RollerMountInterface_v1;
         port rollerAEnd : RollerMountInterface_v1;
