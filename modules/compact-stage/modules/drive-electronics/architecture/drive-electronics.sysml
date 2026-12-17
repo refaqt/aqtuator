@@ -54,8 +54,9 @@ package DriveElectronics {
 
     port def MainsInterface_v2 {
         doc /*
-         * IEC 60320 C20 inlet with a 2-pole switch and a fuse, 16 A
-         * 250 VAC, on the side wall of the cabinet. 230 VAC single phase,
+         * IEC 60320 C20 inlet with a 2-pole switch, 16 A 250 VAC, on the
+         * side wall of the cabinet. No fuse in the inlet: each branch
+         * inside has its own. 230 VAC single phase,
          * TN system only (User Guide p. 94). Replaces v1 (a mains plug on
          * a fixed cord) from 2026-12-14. Three drives at rated output draw
          * 23.7 A (p. 1395), more than this inlet: see the open points.
@@ -64,9 +65,9 @@ package DriveElectronics {
 
     port def CommissioningInterface_v1 {
         doc /*
-         * One USB-C socket (feed-through X3) in the left side wall of the
-         * cabinet, with a cap. Inside, a USB hub with its own 24 V supply
-         * reaches CN5 of every drive. Shielded USB-C cable with a ferrite
+         * One USB-C socket (feed-through X3, USB-A inside) in the left side
+         * wall of the cabinet, with a cap. Inside, a USB hub with its own
+         * 24 V supply reaches CN5 of every drive. Shielded USB-C cable with a ferrite
          * ring, at most 3 m (User Guide p. 125). For InoDriverShop on a
          * Windows laptop.
          */
@@ -113,7 +114,7 @@ package DriveElectronics {
     part def DriveSupplyBranch {
         doc /*
          * One drive place in the cabinet: 2-pole fuse holder with 12 A
-         * fuses (F1n), EMC filter FN2090-8-06 (Z1n) and contactor LC1D09
+         * fuses (F1n), EMC filter FN2090-10-06 (Z1n) and contactor LC1D09
          * with a 24 V DC coil (K1n). Control power L1C, L2C comes from the
          * filter, before the contactor (manufacturing/cabinet/cabinet.yml).
          */
@@ -125,7 +126,8 @@ package DriveElectronics {
          * relay K2. K2 switches STO1 and STO2 of every drive and the
          * contactor coils; the contactor mirror contacts are in its reset
          * loop. Performance level not calculated yet. One STO port per
-         * drive place, to CN6 of that drive.
+         * drive place, to CN6 of that drive. The STO input current must be
+         * above the minimum contact load of K2: asked of Inovance.
          */
         port sto : StoInterface_v1[3];
     }
@@ -133,7 +135,8 @@ package DriveElectronics {
     part def Cabinet {
         doc /*
          * Steel enclosure with DIN rail, room for three drives. IEC inlet
-         * X0, distribution X1, 24 V supply G1, one supply branch per
+         * X0 (switch, no fuse), distribution X1, 24 V supply G1 behind its
+         * own fuse F2, one supply branch per
          * drive, the safety stop, a USB-C feed-through X3 with a USB hub
          * A2, PE bar, shield clamp rail and a split cable entry frame in
          * the bottom face. Decision:

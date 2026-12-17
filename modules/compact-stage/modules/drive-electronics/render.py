@@ -45,7 +45,8 @@ def rel(path: Path) -> str:
 
 
 def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # CRLF to LF first: git gives Windows checkouts CRLF, so the raw bytes differ by computer.
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def wire_colours(cable: dict) -> list[str]:

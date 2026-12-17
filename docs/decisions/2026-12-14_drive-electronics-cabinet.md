@@ -22,7 +22,10 @@ and each part goes into the parts library refaqt/stoq before it goes into the 3D
   this is the usual practice for drive cabinets, it needs the fewest parts, and the encoder signal
   passes no extra plug. Unused grommets stay closed until drives 2 and 3 come.
 - **Mains enters through an IEC appliance inlet with a switch and a fuse** on a side wall. Its
-  rating must carry the sum of the drives (see Consequences).
+  rating must carry the sum of the drives (see Consequences). *Changed the same day:* no inlet
+  with switch and fuse was found at the shops, so the inlet has a 2-pole switch only, and the
+  24 V supply gets its own fuse F2 (see the
+  [supplier check](../log/2026-12-14_drive-electronics-supplier-check.md)).
 - **The emergency stop goes into a safety relay.** One button with two NC contacts feeds two
   channels of the relay. The relay's safety contacts switch STO1 and STO2 of every drive and the
   coils of the main contactors. A blue reset button restarts it. The contactors' mirror contacts
