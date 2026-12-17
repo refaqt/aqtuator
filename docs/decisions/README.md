@@ -60,3 +60,4 @@ Template: [`.agents/templates/adr.md`](../../.agents/templates/adr.md).
 | 2026-12-14 | [One DIN-rail cabinet for up to three drives, with a split cable entry, an IEC inlet and a safety relay](2026-12-14_drive-electronics-cabinet.md) |
 | 2026-12-15 | [The seal strip model holds the strip edge on the magnet strips, up to the front of rollers 1](2026-12-15_strip-edge-held-on-the-magnet-strips.md) |
 | 2026-12-15 | [The seal strip touches the magnet strips only in front of the carriage, and the magnet pull is a limit](2026-12-15_magnet-contact-only-outside-the-carriage.md) |
+| 2026-12-17 | [A shallow groove in carriage-bottom gives the seal strip its room, not higher rollers 2 and 3](2026-12-17_groove-in-carriage-bottom-for-strip-room.md) |

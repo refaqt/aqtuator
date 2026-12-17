@@ -1,0 +1,404 @@
+{
+ "schema": "strip-seal-design-v1",
+ "tool_version": "1.6",
+ "how_to_use": "For each row with change true: set cad_parameter in modules/compact-stage/cad/params/default.csv to 'design'. A row without cad_parameter names the CAD feature to move instead. Then run the normal parameter sync in FreeCAD (never edit a .FCStd file directly) and ./doqs.sh pre-pr. The optimiser does not check the CAD geometry: check the pockets and walls after the change.",
+ "parameters": [
+  {
+   "input": "t",
+   "label": "Strip thickness",
+   "unit": "mm",
+   "cad_parameter": "strip_t",
+   "feature": null,
+   "cad_now": 0.15,
+   "design": 0.15,
+   "change": false
+  },
+  {
+   "input": "pull",
+   "label": "Pull in the strip",
+   "unit": "N",
+   "cad_parameter": "strip_pull",
+   "feature": null,
+   "cad_now": 270.0,
+   "design": 170.0,
+   "change": true
+  },
+  {
+   "input": "width",
+   "label": "Strip width",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "strip_pocket_w - 2 * strip_edge_gap",
+   "cad_now": 185.6,
+   "design": 185.6,
+   "change": false
+  },
+  {
+   "input": "front",
+   "label": "Free strip from the carriage end to the end clamp",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "strip length 427 mm between the preload screws, carriage 210 mm, mid travel",
+   "cad_now": 108.5,
+   "design": 108.5,
+   "change": false
+  },
+  {
+   "input": "material",
+   "label": "Strip steel",
+   "unit": "",
+   "cad_parameter": null,
+   "feature": null,
+   "cad_now": "301",
+   "design": "301",
+   "change": false
+  },
+  {
+   "input": "roller_d",
+   "label": "Roller diameter",
+   "unit": "mm",
+   "cad_parameter": "roller_d",
+   "feature": null,
+   "cad_now": 10.0,
+   "design": 10.0,
+   "change": false
+  },
+  {
+   "input": "roller_len",
+   "label": "Roller sleeve length",
+   "unit": "mm",
+   "cad_parameter": "sleeve_l",
+   "feature": null,
+   "cad_now": 18.4,
+   "design": 18.4,
+   "change": false
+  },
+  {
+   "input": "roller_y",
+   "label": "Inner end of each roller, from the middle of the stage",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "roller pockets across the width (sleeve y 166.3 to 184.7)",
+   "cad_now": 61.3,
+   "design": 61.3,
+   "change": false
+  },
+  {
+   "input": "roller_edge_r",
+   "label": "Round edge at each end of a roller sleeve",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "roller-sleeve ends: the CAD has a plain cut tube with sharp ends. 0.5 mm is not confirmed: set the edge on the sleeve drawing",
+   "cad_now": 0.5,
+   "design": 0.5,
+   "change": false
+  },
+  {
+   "input": "r1_middle",
+   "label": "Rollers 1 and 4: a third roller in the middle of the width",
+   "unit": "",
+   "cad_parameter": null,
+   "feature": "carriage-top: a third roller pocket, axle slot and axle screws in the middle of the width at rollers 1 and 4, and the two middle M5 holes 7 mm deep (log 2026-12-12_middle-roller-at-rollers-1-and-4). Same sleeve as the edge rollers",
+   "cad_now": true,
+   "design": true,
+   "change": false
+  },
+  {
+   "input": "r1_x",
+   "label": "Rollers 1 and 4: axis, from the carriage end face",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "roller 1/4 pocket in carriage-top",
+   "cad_now": 12.17,
+   "design": 12.17,
+   "change": false
+  },
+  {
+   "input": "r1_bottom",
+   "label": "Rollers 1 and 4: lowest point above the base top",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "roller 1/4 axis height in carriage-top (axis z 45). The optimisation searches 0 to 1 mm (Niels Bosmans, 2026-12-15; to 1 mm since 2026-12-16)",
+   "cad_now": 0.0,
+   "design": 0.6,
+   "change": true
+  },
+  {
+   "input": "r2_dx",
+   "label": "Rollers 2 and 3: move towards the carriage middle",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "roller 2/3 pocket in carriage-bottom, along the travel (today: axis 49.0 mm from the carriage end face)",
+   "cad_now": 0.0,
+   "design": 6.0,
+   "change": true
+  },
+  {
+   "input": "r2_dz",
+   "label": "Rollers 2 and 3: move up",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "roller 2/3 pocket in carriage-bottom, height (today: axis z 46.5, top z 51.5)",
+   "cad_now": 0.0,
+   "design": 0.0,
+   "change": false
+  },
+  {
+   "input": "r2_middle",
+   "label": "Rollers 2 and 3: a third roller in the middle of the width",
+   "unit": "",
+   "cad_parameter": null,
+   "feature": "carriage-bottom: a third roller pocket, axle slot and axle screws in the middle of the width at rollers 2 and 3. Same sleeve as the edge rollers. The room in carriage-bottom (cooling pocket, linear motor) is not checked",
+   "cad_now": false,
+   "design": false,
+   "change": false
+  },
+  {
+   "input": "top_room",
+   "label": "Room under carriage-top, from the carriage end to rollers 1",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "carriage-top: height of the underside above the strip, between the end face and the pocket of rollers 1 (0.5 mm now)",
+   "cad_now": 0.5,
+   "design": 1.1,
+   "change": true
+  },
+  {
+   "input": "ceiling_z",
+   "label": "Ceiling of carriage-top (z)",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "carriage-top ceiling",
+   "cad_now": 53.5,
+   "design": 53.5,
+   "change": false
+  },
+  {
+   "input": "bottom_flat_z",
+   "label": "Top face of carriage-bottom (z)",
+   "unit": "mm",
+   "cad_parameter": null,
+   "feature": "carriage-bottom top face",
+   "cad_now": 51.5,
+   "design": 51.5,
+   "change": false
+  },
+  {
+   "input": "slope_deg",
+   "label": "Slope of both carriage halves",
+   "unit": "deg",
+   "cad_parameter": null,
+   "feature": "slopes of carriage-top and carriage-bottom",
+   "cad_now": 19.44,
+   "design": 19.44,
+   "change": false
+  },
+  {
+   "input": "wiper_run",
+   "label": "Wiper",
+   "unit": "",
+   "cad_parameter": null,
+   "feature": null,
+   "cad_now": "felt-firm",
+   "design": "felt-firm",
+   "change": false
+  },
+  {
+   "input": "wiper_press",
+   "label": "Wiper reach below the strip top",
+   "unit": "mm",
+   "cad_parameter": "felt_press",
+   "feature": null,
+   "cad_now": 0.5,
+   "design": 0.5,
+   "change": false
+  },
+  {
+   "input": "bolt_turn",
+   "label": "Turn of the bolt from mid-stroke (0: offset across the strip, 90: end of the stroke)",
+   "unit": "deg",
+   "cad_parameter": null,
+   "feature": "not a CAD size: where the bolt stands when the pull is set. At 90 deg the head meets the middle of the straight slot side, the worst case",
+   "cad_now": 90.0,
+   "design": 90.0,
+   "change": false
+  },
+  {
+   "input": "head_d",
+   "label": "Head diameter of the eccentric bolt",
+   "unit": "mm",
+   "cad_parameter": "preload_head_d",
+   "feature": null,
+   "cad_now": 7.0,
+   "design": 7.0,
+   "change": false
+  },
+  {
+   "input": "head_e",
+   "label": "Offset of the head from the screw axis",
+   "unit": "mm",
+   "cad_parameter": "preload_head_e",
+   "feature": null,
+   "cad_now": 0.4,
+   "design": 0.4,
+   "change": false
+  },
+  {
+   "input": "slot_gap",
+   "label": "Room between the head and the slot, each side along the strip",
+   "unit": "mm",
+   "cad_parameter": "strip_preload_slot_gap",
+   "feature": null,
+   "cad_now": 0.2,
+   "design": 0.2,
+   "change": false
+  }
+ ],
+ "results": {
+  "strip": {
+   "gap_top": 0.32442762279494985,
+   "gap_top_at": [
+    85.00011324071129,
+    105.0
+   ],
+   "gap_bottom": 0.11763324452536494,
+   "gap_bottom_at": [
+    57.860378842255386,
+    105.0
+   ],
+   "roller1_force": 20.008846869820317,
+   "roller2_force": 26.096340402496175,
+   "roller1m_force": 13.675613890289494,
+   "roller2m_force": 0.0,
+   "bearing_load": 13.048170201248087,
+   "roller1m_vec": [
+    -2.4216948794115414,
+    13.675613890289494
+   ],
+   "roller2m_vec": [
+    -0.0,
+    -0.0
+   ],
+   "roller1_vec": [
+    -3.5751776003784554,
+    20.008846869820317
+   ],
+   "roller2_vec": [
+    3.6037929896588214,
+    -26.096340402496175
+   ],
+   "carriage_top_vec": [
+    -0.0,
+    -0.0
+   ],
+   "carriage_bottom_vec": [
+    -0.0,
+    -0.0
+   ],
+   "carriage_top_force": 0.0,
+   "carriage_bottom_force": 0.0,
+   "end_draw_in": 1.486984741631664,
+   "edge_hold": true,
+   "edge_hold_line": 0.039745322170586614,
+   "edge_hold_at": 0.0,
+   "edge_hold_force": 0.9930017366530801,
+   "magnet_line_estimate": 0.045,
+   "magnet_use": 0.8832293815685914,
+   "edge_lift": 0.00011962900021605442,
+   "edge_gap_inside": 0.0192462206208439,
+   "edge_gap_inside_at": 2.0,
+   "bump_roller1": -0.0017507925984077133,
+   "bump_roller1_max": 0.12904526100660263,
+   "bump_roller2": -0.37047681424620293,
+   "wiper_line_x": 2.5999999999999996,
+   "wiper_line_low": 0.15197532169052863,
+   "wiper_line_edge": -0.014474636378686512,
+   "stress_peak_at": [
+    54.33138279609396,
+    167.80994569932662
+   ],
+   "stress_sleeve_end": 602.7887568223862,
+   "stress_elsewhere": 638.0310003837704,
+   "roller_edge_r": 0.5,
+   "stress_peak": 638.0310003837704,
+   "yield_use": 0.3230536710803901,
+   "fatigue_amp": 649.9481354701519,
+   "fatigue_limit": 902.8892425035184,
+   "fatigue_use": 0.7198536707204363,
+   "fatigue_life": null,
+   "fatigue_at_y": 167.80994569932662,
+   "fatigue_extrapolated": true,
+   "radius_min": 24.40500897021976
+  },
+  "checks": [
+   {
+    "key": "gap_top",
+    "label": "Room to carriage-top",
+    "value": 0.32442762279494985,
+    "min": 0.2,
+    "unit": "mm",
+    "ok": true
+   },
+   {
+    "key": "gap_bottom",
+    "label": "Room to carriage-bottom",
+    "value": 0.11763324452536494,
+    "min": 0.2,
+    "unit": "mm",
+    "ok": false
+   },
+   {
+    "key": "yield",
+    "label": "Highest stress / yield strength",
+    "value": 0.3230536710803901,
+    "max": 1.0,
+    "unit": "",
+    "ok": true
+   },
+   {
+    "key": "fatigue",
+    "label": "Fatigue: Goodman amplitude / limit, with a margin of 1.1",
+    "value": 0.79183903779248,
+    "max": 1.0,
+    "unit": "",
+    "ok": true
+   },
+   {
+    "key": "bearing",
+    "label": "Load per roller bearing / static rating (NSK F692ZZ, 98 N)",
+    "value": 0.1331445938902866,
+    "max": 1.0,
+    "unit": "",
+    "ok": true
+   },
+   {
+    "key": "magnet",
+    "label": "Pull the magnets must give in front of the carriage / what the magnet strip gives (1.5 N/cm\u00b2 on 3 mm: 0.045 N per mm)",
+    "value": 0.8832293815685914,
+    "max": 1.0,
+    "unit": "",
+    "ok": true
+   },
+   {
+    "key": "edge_inside",
+    "label": "Strip edge under the carriage: lift above the base (it must not touch the magnet strips there)",
+    "value": 0.0192462206208439,
+    "min": 0.0,
+    "unit": "mm",
+    "ok": true
+   }
+  ],
+  "model": {
+   "name": "strip3d",
+   "version": "1.6",
+   "level": "full",
+   "grid": [
+    84,
+    67
+   ],
+   "warm_start": false,
+   "residual_n": 8.571147405410373e-05
+  }
+ },
+ "preset": "0.15 mm - 170N - third roller 1/4 - R2/3 move up 0 mm"
+}
