@@ -99,6 +99,120 @@
      1.0
     ]
    }
+  },
+  {
+   "name": "0.15 mm - 170N - third roller 1/4",
+   "date": "2026-12-17",
+   "note": "",
+   "inputs": {
+    "t": 0.15,
+    "pull": 170.0,
+    "width": 185.6,
+    "front": 108.5,
+    "material": "301",
+    "roller_d": 10.0,
+    "roller_len": 18.4,
+    "roller_y": 61.3,
+    "roller_edge_r": 0.5,
+    "r1_middle": true,
+    "r1_x": 12.17,
+    "r1_bottom": 0.6,
+    "r2_dx": 6.0,
+    "r2_dz": 0.08,
+    "r2_middle": false,
+    "top_room": 0.5,
+    "top_follows_r1": true,
+    "ceiling_z": 53.5,
+    "bottom_flat_z": 51.5,
+    "slope_deg": 19.44,
+    "gap_min": 0.2,
+    "wiper_run": "felt-firm",
+    "wiper_press": 0.5,
+    "bolt_turn": 90.0,
+    "head_d": 7.0,
+    "head_e": 0.4,
+    "slot_gap": 0.2,
+    "magnet_pull": 1.5,
+    "gravity": true,
+    "carriage": true,
+    "edge_hold": true,
+    "mesh": 2.0
+   },
+   "ranges": {
+    "pull": [
+     -100.0,
+     100.0
+    ],
+    "r2_dx": [
+     -4.0,
+     6.0
+    ],
+    "r2_dz": [
+     -4.0,
+     4.0
+    ],
+    "r1_bottom": [
+     0.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "0.15 mm - 170N - third roller 1/4 - R2/3 move up 0 mm",
+   "date": "2026-12-17",
+   "note": "",
+   "inputs": {
+    "t": 0.15,
+    "pull": 170.0,
+    "width": 185.6,
+    "front": 108.5,
+    "material": "301",
+    "roller_d": 10.0,
+    "roller_len": 18.4,
+    "roller_y": 61.3,
+    "roller_edge_r": 0.5,
+    "r1_middle": true,
+    "r1_x": 12.17,
+    "r1_bottom": 0.6,
+    "r2_dx": 6.0,
+    "r2_dz": 0.0,
+    "r2_middle": false,
+    "top_room": 0.5,
+    "top_follows_r1": true,
+    "ceiling_z": 53.5,
+    "bottom_flat_z": 51.5,
+    "slope_deg": 19.44,
+    "gap_min": 0.2,
+    "wiper_run": "felt-firm",
+    "wiper_press": 0.5,
+    "bolt_turn": 90.0,
+    "head_d": 7.0,
+    "head_e": 0.4,
+    "slot_gap": 0.2,
+    "magnet_pull": 1.5,
+    "gravity": true,
+    "carriage": true,
+    "edge_hold": true,
+    "mesh": 2.0
+   },
+   "ranges": {
+    "pull": [
+     -100.0,
+     100.0
+    ],
+    "r2_dx": [
+     -4.0,
+     6.0
+    ],
+    "r2_dz": [
+     -4.0,
+     4.0
+    ],
+    "r1_bottom": [
+     0.0,
+     1.0
+    ]
+   }
   }
  ]
 }
