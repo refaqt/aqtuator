@@ -286,3 +286,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-16 | [Seal strip tool: rollers 1/4 may go up to 1 mm, but the search keeps them at about 0.5 mm; the magnet strips of both sides were already counted](2026-12-16_strip-seal-rollers-higher-and-magnet-strips.md) | engineering, simulation, software | 0 |
 | 2026-12-16 | [Compact stage: carriage-top is located at one end, with two pull screws](2026-12-16_carriage-top-located-at-one-end.md) | engineering, cad | 1 |
 | 2026-12-17 | [Compact stage: carriage joint with a wider 45° face, shorter strips and corner reliefs](2026-12-17_carriage-joint-45-face-and-corner-reliefs.md) | engineering, cad | 2 |
+| 2026-12-18 | [Compact stage: carriage-top is preloaded by three pull screws](2026-12-18_carriage-top-preloaded-by-three-pull-screws.md) | engineering, cad | 0 |
