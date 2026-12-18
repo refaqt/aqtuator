@@ -54,6 +54,10 @@ do not overlap. carriage-top is still at z 40.5 to 60 mm.
   corners later. The corner check was left out on purpose until then.
 - The six vertical joint screws (M4 x 12) have no BOM row. Check whether they are missing.
 
+Update of 2026-12-17: the load question and the pocket corners are settled in
+[2026-12-17_carriage-joint-45-face-and-corner-reliefs.md](2026-12-17_carriage-joint-45-face-and-corner-reliefs.md).
+Only the 45° face touches at the +Y strip, the end flat has a gap, and the corners have reliefs.
+
 ## Next Steps
 
 - Niels draws the pocket corners. Then adjust the model so all checks pass.
@@ -64,9 +68,12 @@ do not overlap. carriage-top is still at z 40.5 to 60 mm.
 
 - `doqs check` passes. The fingerprints of carriage-bottom, carriage-top and the compact-stage
   assembly were written again from the saved files.
-- `validate_assembly.py`: the compact-stage assembly returns solve() −1. The unchanged main
-  checkout at commit 961e6cc returns the same −1, so this was there before this change. The roller
-  assembly solves.
+- `validate_assembly.py`: the compact-stage assembly solves. All 111 joints resolve, solve()
+  returns 0, and the FreeCAD window marks no joint as redundant or conflicting. The roller assembly
+  solves too. Correction of 2026-12-17: this entry first said that solve() returned −1, here and
+  at commit 961e6cc. A new check on 2026-12-17 with FreeCAD 26.3 gave 0 every time: five runs on
+  this change, one on 961e6cc, and one with a window. The −1 could not be repeated, and its cause
+  is not known.
 - Three cooling-block screw joints pointed at hole edges of carriage-bottom by number. After the new
   features they broke. They now point at the edges with the same centre and radius (Edge992,
   Edge994, Edge727).
