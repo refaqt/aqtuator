@@ -2,105 +2,6 @@
  "note": "Stored designs of the strip seal tool (the menu Presets). Saved by the page on the PC (app.py) or by design.save_preset(). web/presets.js is made from this file. Commit both.",
  "presets": [
   {
-   "name": "Three rollers, 198 N, rollers 2 and 3 moved",
-   "date": "2026-12-14",
-   "note": "Best design of the optimization of 2026-12-14 (carriage with the lower motor, 0.25 mm strip, room wanted 0.1 mm). Found before the strip edge was held on the magnet strips.",
-   "inputs": {
-    "t": 0.25,
-    "pull": 198.0,
-    "width": 185.6,
-    "front": 108.5,
-    "material": "301",
-    "roller_d": 10.0,
-    "roller_len": 18.4,
-    "roller_y": 61.3,
-    "roller_edge_r": 0.5,
-    "r1_middle": true,
-    "r1_x": 12.17,
-    "r1_bottom": 0.0,
-    "r2_dx": 3.88,
-    "r2_dz": -0.5,
-    "top_room": 0.5,
-    "ceiling_z": 53.5,
-    "bottom_flat_z": 51.5,
-    "slope_deg": 19.44,
-    "gap_min": 0.1,
-    "wiper_run": "felt-firm",
-    "wiper_press": 0.5,
-    "bolt_turn": 90.0,
-    "head_d": 7.0,
-    "head_e": 0.4,
-    "slot_gap": 0.2,
-    "gravity": true,
-    "carriage": true,
-    "edge_hold": true,
-    "mesh": 2.0
-   },
-   "ranges": {
-    "pull": [
-     -120.0,
-     300.0
-    ]
-   }
-  },
-  {
-   "name": "0.2 mm - 270 mm",
-   "date": "2026-12-16",
-   "note": "",
-   "inputs": {
-    "t": 0.2,
-    "pull": 270.0,
-    "width": 185.6,
-    "front": 108.5,
-    "material": "301",
-    "roller_d": 10.0,
-    "roller_len": 18.4,
-    "roller_y": 61.3,
-    "roller_edge_r": 0.5,
-    "r1_middle": true,
-    "r1_x": 12.17,
-    "r1_bottom": 0.5312,
-    "r2_dx": 6.0,
-    "r2_dz": -0.2188,
-    "r2_middle": false,
-    "top_room": 1.0,
-    "top_follows_r1": true,
-    "ceiling_z": 53.5,
-    "bottom_flat_z": 51.5,
-    "slope_deg": 19.44,
-    "gap_min": 0.2,
-    "wiper_run": "felt-firm",
-    "wiper_press": 0.5,
-    "bolt_turn": 90.0,
-    "head_d": 7.0,
-    "head_e": 0.4,
-    "slot_gap": 0.2,
-    "magnet_pull": 1.5,
-    "gravity": true,
-    "carriage": true,
-    "edge_hold": true,
-    "mesh": 2.0
-   },
-   "ranges": {
-    "pull": [
-     0.0,
-     100.0
-    ],
-    "r2_dx": [
-     -10.0,
-     0.0
-    ],
-    "r2_dz": [
-     -4.0,
-     4.0
-    ],
-    "r1_bottom": [
-     -0.6,
-     0.4
-    ]
-   }
-  },
-  {
    "name": "0.15 mm - 170N - third roller 1/4",
    "date": "2026-12-17",
    "note": "",
@@ -182,6 +83,63 @@
     "ceiling_z": 53.5,
     "bottom_flat_z": 51.5,
     "slope_deg": 19.44,
+    "gap_min": 0.2,
+    "wiper_run": "felt-firm",
+    "wiper_press": 0.5,
+    "bolt_turn": 90.0,
+    "head_d": 7.0,
+    "head_e": 0.4,
+    "slot_gap": 0.2,
+    "magnet_pull": 1.5,
+    "gravity": true,
+    "carriage": true,
+    "edge_hold": true,
+    "mesh": 2.0
+   },
+   "ranges": {
+    "pull": [
+     0.0,
+     200.0
+    ],
+    "r2_dx": [
+     -10.0,
+     0.0
+    ],
+    "r2_dz": [
+     -4.0,
+     4.0
+    ],
+    "r1_bottom": [
+     -0.6,
+     0.4
+    ]
+   }
+  },
+  {
+   "name": "0.15 mm - slope 19°",
+   "date": "2026-12-18",
+   "note": "Carriage slopes at 19° instead of 19.44°, for more room to carriage-bottom (Niels Bosmans, 2026-12-18). The default design since 2026-12-18.",
+   "inputs": {
+    "t": 0.15,
+    "pull": 170.0,
+    "width": 185.6,
+    "front": 108.5,
+    "material": "301",
+    "roller_d": 10.0,
+    "roller_len": 18.4,
+    "roller_y": 61.3,
+    "roller_edge_r": 0.5,
+    "r1_middle": true,
+    "r1_x": 12.17,
+    "r1_bottom": 0.6,
+    "r2_dx": 6.0,
+    "r2_dz": 0.0,
+    "r2_middle": false,
+    "top_room": 0.5,
+    "top_follows_r1": true,
+    "ceiling_z": 53.5,
+    "bottom_flat_z": 51.5,
+    "slope_deg": 19.0,
     "gap_min": 0.2,
     "wiper_run": "felt-firm",
     "wiper_press": 0.5,

@@ -28,10 +28,14 @@ It answers these questions for a strip thickness, a pull and a place of the roll
   pull than they give. Under the carriage the strip edge must not touch them (since 2026-12-15,
   see below).
 
-Since 2026-12-17 the default design is the preset "0.15 mm - 170N - third roller 1/4 - R2/3 move
-up 0 mm" (Niels Bosmans): a 0.15 mm strip at 170 N, rollers 1 and 4 0.6 mm higher with a third
-roller in the middle, rollers 2 and 3 6 mm further in at their present height, no third roller at
-rollers 2 and 3. The CAD does not have all of it yet (270 N, rollers in their old places); see
+Since 2026-12-18 the default design is the preset "0.15 mm - slope 19°" (Niels Bosmans): a 0.15 mm
+strip at 170 N, rollers 1 and 4 0.6 mm higher with a third roller in the middle, rollers 2 and 3
+6 mm further in at their present height, no third roller at rollers 2 and 3, and the slopes of
+carriage-top and carriage-bottom at 19° instead of 19.44°, so the strip keeps more room to
+carriage-bottom. The model keeps the lower end of the carriage-bottom slope (z 36.852 at x 16) and
+the start of the carriage-top slope (at the roller 1 axis) where they are. The CAD does not have
+this design yet (270 N, rollers in their old places, 19.44°): `design.json` (see "For the CAD"
+below) lists each change. Before, from 2026-12-17, the default was the same design at 19.44°; see
 [the log](../../../../../docs/log/2026-12-17_strip-seal-design-t0.15-and-carriage-bottom-groove.md).
 The search ranges of the optimization are changes from this default; they cover the same values as
 before.
@@ -222,6 +226,33 @@ roller at rollers 2 and 3: use the page on the PC.
 ```bash
 python modules/compact-stage/simulation/cases/strip-seal-design/run.py --optimize --set r2_middle=true --set gap_min=0.1 --range pull=-220,200
 ```
+
+## For the CAD
+
+An agent or a person who changes the compact-stage CAD to the design of this tool starts here.
+
+- **The design file of the default design** is
+  [`results/strip-seal-design/design.json`](../../results/strip-seal-design/design.json). The
+  stored default run (`python run.py`, or `doqs sim run modules/compact-stage/strip-seal-design`)
+  writes it. A preset gives its own file: `python run.py --preset "NAME" --out design.json`.
+- Each row of `parameters` is one design input: `cad_parameter` (the alias in
+  `modules/compact-stage/cad/params/default.csv`) or, when there is none, `feature` (the CAD
+  feature to move), then `cad_now` (the value in the CAD), `design` (the value of the design) and
+  `change`. Only the rows with `change: true` need work.
+- `cad_now` comes from the CAD parameter, or for an input without one from `cad_now` in
+  `params.json` (rollers 1/4 height and rollers 2/3 place: 0 in the CAD). Update that value in
+  `params.json` when the CAD changes, or the design file shows a change that is already made.
+- `results` holds the checks of the full model for this design, so you can see what the CAD
+  change is for.
+- The slope (`strip_slope_deg`): the model turns the carriage-bottom slope about its lower end at
+  x 16 mm from the carriage end face (z 36.852 in the model frame), and starts the carriage-top
+  slope at the roller 1 axis. The CAD keeps `strip_slope_end_z` at the end face of carriage-bottom,
+  1 mm further out: at 19° that puts the slope about 0.01 mm lower than in the model. Check in the
+  CAD that the carriage-top slope also starts at the roller 1 axis, and that the slope still meets
+  the top face of carriage-bottom before the roller 2 pocket.
+- After the CAD change: run the parameter sync in FreeCAD (never edit a `.FCStd` file directly),
+  make the face map again (`freecadcmd cad_faces.py`), set `cad_now` in `params.json` back to the
+  new CAD values, and run this tool again.
 
 ## The models
 

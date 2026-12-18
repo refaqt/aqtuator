@@ -291,3 +291,4 @@ To add an entry, see [`.agents/skills/log/SKILL.md`](../../.agents/skills/log/SK
 | 2026-12-17 | [Seal strip tool: the 0.15 mm, 170 N design is the default, and the web page is rebuilt for it](2026-12-17_strip-seal-default-0.15-and-web-runs.md) | engineering, simulation, software | 0 |
 | 2026-12-18 | [Compact stage: carriage-top is preloaded by three pull screws](2026-12-18_carriage-top-preloaded-by-three-pull-screws.md) | engineering, cad | 0 |
 | 2026-12-18 | [Compact stage: carriage-top follows the shorter strips; M4 x 30 pull screws](2026-12-18_carriage-joint-follows-shorter-strips.md) | engineering, cad | 0 |
+| 2026-12-18 | [Seal strip tool: carriage slopes at 19° are the default design, and the CAD gets a hand-off file](2026-12-18_strip-seal-slope-19deg-default.md) | engineering, simulation, software | 0 |
