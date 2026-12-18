@@ -19,9 +19,9 @@ import time
 
 import tools
 
-WEIGHT = {"strip": 200.0, "screw": 160.0, "screw3d": 300.0, "wiper": 300.0}
-LABEL = {"strip": "strip in 3D", "screw": "preload bolt, sheet model", "screw3d": "preload bolt in 3D",
-         "wiper": "wiper"}
+WEIGHT = {"strip": 200.0, "bolt_travel": 30.0, "screw": 160.0, "screw3d": 300.0, "wiper": 300.0}
+LABEL = {"strip": "strip in 3D", "bolt_travel": "preload bolt travel", "screw": "preload bolt, sheet model",
+         "screw3d": "preload bolt in 3D", "wiper": "wiper"}
 
 
 class Progress:

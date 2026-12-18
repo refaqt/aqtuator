@@ -62,6 +62,13 @@ const des = M.cadDesign(opt.inputs, M.evaluate(opt.inputs));
 const row = des.parameters.find((r) => r.input === "t");
 check("design file: strip thickness row points at strip_t", row && row.cad_parameter === "strip_t" && row.change === (row.design !== row.cad_now));
 
+// 5b. the bolt travel from 0 N to the set pull: positive, inside the bolt stroke, larger at a higher pull
+const bt = base.bolt_travel, btHigh = M.evaluate({ pull: 350 }).bolt_travel, btLow = M.evaluate({ pull: 40 }).bolt_travel;
+check("bolt travel: default design, positive and inside the bolt stroke", bt && bt.travel > 0 && bt.travel < bt.stroke,
+  bt && `${bt.travel.toFixed(3)} mm of ${bt.stroke.toFixed(2)} mm`);
+check("bolt travel: grows with the pull, also below the grid (40 N)", btLow.travel > 0 && btLow.travel < bt.travel && bt.travel < btHigh.travel,
+  `${btLow.travel.toFixed(3)} / ${bt.travel.toFixed(3)} / ${btHigh.travel.toFixed(3)} mm at 40 / ${bt.pull} / 350 N`);
+
 // 6. every published accuracy number exists
 check("accuracy table present", D.accuracy && D.accuracy.n_tests >= 20, String(D.accuracy && D.accuracy.n_tests));
 

@@ -99,6 +99,19 @@ class Cabinet(unittest.TestCase):
             self.assertIn((f"F1{n}", "2", f"Z1{n}", "L"), self.links)
             self.assertIn((f"F1{n}", "4", f"Z1{n}", "N"), self.links)
 
+    def test_the_24_v_supply_has_its_own_fuse(self):
+        # The inlet has a switch but no fuse (decision of 2026-12-14), so G1 needs its own.
+        for link in [("X1", "L", "F2", "1"), ("X1", "N", "F2", "3"),
+                     ("F2", "2", "G1", "L"), ("F2", "4", "G1", "N")]:
+            self.assertIn(link, self.links)
+
+    def test_every_branch_from_the_distribution_terminals_is_fused(self):
+        # Both poles: a Schuko plug can go in either way round, so N can be live.
+        targets = {(b, bp) for a, ap, b, bp in self.links if a == "X1"}
+        expected = {("F2", "1"), ("F2", "3")} | {
+            (f"F1{n}", p) for n in self.DRIVES for p in ("1", "3")}
+        self.assertEqual(targets, expected)
+
     def test_sto_inputs_get_24_v_only_from_the_safety_relay(self):
         # CN6, User Guide p. 126: 1 COM-, 2 internal 24 V, 3 STO1, 4 STO2.
         for n in self.DRIVES:

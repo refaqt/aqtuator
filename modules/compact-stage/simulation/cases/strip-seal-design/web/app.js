@@ -395,7 +395,7 @@
         " Switch the hold off under Model to see how far the edge lifts without it.";
     } else if (full && m.edge_lift != null) note += ` The strip edge is not held: it lifts up to ${fmt(m.edge_lift, 3)} mm off the base in front of the carriage.`;
     if (full && m.edge_gap_inside != null) note += ` Under the carriage the strip edge is ${fmt(m.edge_gap_inside, 3)} mm above the base at the lowest place, ${fmt(m.edge_gap_inside_at, 1)} mm from the carriage end face (0 or less: it touches the magnet strips).`;
-    else if (!full && res.inputs.edge_hold) note += " The simplified model has no edge hold: it does not hold the strip edge on the magnet strips and does not give the pull the magnets must give. The full model does (Calculate on the PC).";
+    else if (!full && res.inputs.edge_hold) note += " The stored runs of the simplified model hold the strip edge on the magnet strips, but it does not give the pull the magnets must give. The full model does (Calculate on the PC).";
     if (res.optimised) note = "Optimised design (the inputs on the left are still the start design; press \"Use the optimised design\" to load them). " + note;
     $("model-note").textContent = note;
     // tiles
@@ -414,7 +414,13 @@
     tile(fmt(m.stress_peak, 0) + " MPa", "highest stress" + (m.stress_peak_at ? `, ${fmt(m.stress_peak_at[0], 1)} mm from the carriage end face, ${fmt(m.stress_peak_at[1] - 105 - res.inputs.roller_y, 1)} mm from the inner sleeve end` : ""));
     if (m.stress_sleeve_end != null) tile(fmt(m.stress_sleeve_end, 0) + " / " + fmt(m.stress_elsewhere, 0) + " MPa", "highest stress within 1 mm of a sleeve end / elsewhere");
     tile(fmt(m.fatigue_amp, 0) + " / " + fmt(m.fatigue_limit, 0) + " MPa", "fatigue amplitude / limit");
-    tile(fmt(m.end_draw_in, 2) + " mm", "strip end drawn in by the carriage path");
+    tile(fmt(m.end_draw_in, 2) + " mm", "each strip end drawn in by the carriage path, from the flat strip (mostly when it is laid in)");
+    const bt = res.bolt_travel;
+    if (bt && !bt.error) {
+      tile(fmt(bt.travel, 3) + " mm",
+        `bolt travel at each strip end, 0 to ${fmt(bt.pull, 0)} N (both ends ${fmt(bt.travel_both, 3)} mm; one bolt gives ${fmt(bt.stroke, 2)} mm)`);
+    } else if (bt && bt.error) tile("not calculated", "bolt travel from 0 N to the set pull: " + bt.error);
+    else if (res.optimised) tile("after Calculate", "bolt travel from 0 N to the set pull (the optimization runs the strip only)");
     if (m.edge_hold) {
       tile(fmt(m.edge_hold_line, 3) + " N per mm", `pull the magnets must give to hold the strip edge, at the worst place in front of the carriage (the magnet strip gives ${fmt(m.magnet_line_estimate, 3)} N per mm)`);
       tile(fmt(m.edge_hold_force, 0) + " N", "pull the magnets must give in total, one strip edge at one carriage end");

@@ -123,11 +123,11 @@ pre.log { max-height: 140px; overflow: auto; background: var(--bg); border: 1px 
 <main>
   <aside aria-label="Design inputs">
     <h2>Design inputs</h2>
-    <p class="note">Default design: the current CAD design, with a 0.25 mm strip and a third roller in the middle at rollers 1 and 4. The menu Presets holds stored designs.</p>
+    <p class="note">Default design (since 2026-12-17): 0.15 mm strip at 170 N, rollers 1 and 4 0.6 mm higher with a third roller in the middle, rollers 2 and 3 6 mm further in at their present height. The CAD does not have all of it yet. The menu Presets holds stored designs.</p>
     <form id="inputs" onsubmit="return false"></form>
     <details id="opt-box" open>
       <summary>Optimization range</summary>
-      <p class="note">The optimiser changes the pull, the place of rollers 2 and 3 and the height of rollers 1 and 4. Type how far each may go <b>down</b> and <b>up from the default design</b>, not the values themselves: for the pull, −190 and 200 around the default 270 N means 80 to 470 N. The line under each input shows the range the search uses. The other inputs on this page stay as you set them. On the PC it first searches with a coarse grid (seconds per run) and then refines with the full model. It does not check the CAD geometry.</p>
+      <p class="note">The optimiser changes the pull, the place of rollers 2 and 3 and the height of rollers 1 and 4. Type how far each may go <b>down</b> and <b>up from the default design</b>, not the values themselves: for the pull, −90 and 300 around the default 170 N means 80 to 470 N. The line under each input shows the range the search uses. The other inputs on this page stay as you set them. On the PC it first searches with a coarse grid (seconds per run) and then refines with the full model. It does not check the CAD geometry.</p>
       <div id="ranges"></div>
     </details>
   </aside>

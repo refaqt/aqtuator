@@ -110,6 +110,19 @@
     return out;
   }
 
+  // Bolt travel from 0 N to the set pull, at one strip end: each stored run holds it (surrogate.py,
+  // from the full model). Below the lowest pull of the grid it goes in a straight line to 0 at 0 N;
+  // the full model is nearly straight there (0.25 mm strip, 2026-12-17: 2.073 mm at 0 N, 2.070 at 10 N, 2.046 at 100 N).
+  function boltTravel(p) {
+    if (!D().scalars.bolt_travel) return null;
+    const lo = D().axes.pull[0], pull = +p.pull;
+    const at = (q) => scalar("bolt_travel", corners(Object.assign({}, p, { pull: q })));
+    const travel = pull < lo ? at(lo) * Math.max(pull, 0) / lo : at(pull);
+    if (travel == null) return null;
+    const stroke = 2 * p.head_e;
+    return { from_n: 0, pull, travel, travel_both: 2 * travel, stroke, share: travel / stroke, method: "simplified" };
+  }
+
   function checks(p, res) {
     const m = res.strip, lim = D().limits, out = [
       { key: "gap_top", label: "Room to carriage-top", value: m.gap_top, min: p.gap_min, unit: "mm" },
@@ -140,7 +153,7 @@
     // inputs the grid of runs does not cover: changed by the user, or not as the grid was built
     const ignored = P().params.filter((q) => !d.order.includes(q.key) && !["gap_min", "mesh", "wiper_run", "wiper_press"].concat(BOLT_KEYS).includes(q.key)
       && p[q.key] !== (q.key in d.defaults ? d.defaults[q.key] : q.default !== null && q.default !== undefined ? q.default : false)).map((q) => q.label);
-    const res = { inputs: p, strip, field, screw: screw(p),
+    const res = { inputs: p, strip, field, bolt_travel: boltTravel(p), screw: screw(p),
       model: { name: "simplified", level: "simplified", clamped: cs.clamped, ignored } };
     if (B()) {
       const d0 = B().inputs_3d;
@@ -163,7 +176,7 @@
   const VARS = ["pull", "r2_dx", "r2_dz", "r1_bottom"];
   const STEP0 = { pull: 40, r2_dx: 2, r2_dz: 0.5, r1_bottom: 0.25 }, STEP_MIN = { pull: 2.5, r2_dx: 0.125, r2_dz: 0.03, r1_bottom: 0.02 };
   const ROUND = { pull: 0, r2_dx: 2, r2_dz: 2, r1_bottom: 2 };
-  const DEFAULT_RANGE = { pull: [-190, 200], r2_dx: [-4, 6], r2_dz: [-2, 1], r1_bottom: [0, 1] };
+  const DEFAULT_RANGE = { pull: [-90, 300], r2_dx: [-10, 0], r2_dz: [-2, 1], r1_bottom: [-0.6, 0.4] };   // as optimize.py
   const SCAN = 3, N_STARTS = 4;   // as optimize.py
 
   function cost(p, m) {

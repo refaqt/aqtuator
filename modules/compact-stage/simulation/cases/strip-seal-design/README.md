@@ -20,14 +20,44 @@ It answers these questions for a strip thickness, a pull and a place of the roll
   sets the pull. Does its head deform the slot for good? The page shows the strip end in 3D,
   under load and after unloading. The web page shows one stored 3D run of the default design
   and says so; the PC page runs it for your inputs.
+- **Bolt travel.** How far must each preload bolt move its strip end to take the pull from 0 N to
+  the set pull? See "Draw-in and bolt travel" below.
 - **Forces.** A side drawing shows the rollers, carriage-top, carriage-bottom and the strip, with
   an arrow and a size for the force on each roller.
 - **Magnets.** In front of the carriage the magnet strips must hold the strip edge with no more
   pull than they give. Under the carriage the strip edge must not touch them (since 2026-12-15,
   see below).
 
-The default design is the current CAD design, but with a 0.25 mm strip (the CAD has 0.15 mm) and
-a third roller in the middle at rollers 1 and 4 (on by default since 2026-12-15).
+Since 2026-12-17 the default design is the preset "0.15 mm - 170N - third roller 1/4 - R2/3 move
+up 0 mm" (Niels Bosmans): a 0.15 mm strip at 170 N, rollers 1 and 4 0.6 mm higher with a third
+roller in the middle, rollers 2 and 3 6 mm further in at their present height, no third roller at
+rollers 2 and 3. The CAD does not have all of it yet (270 N, rollers in their old places); see
+[the log](../../../../../docs/log/2026-12-17_strip-seal-design-t0.15-and-carriage-bottom-groove.md).
+The search ranges of the optimization are changes from this default; they cover the same values as
+before.
+
+### Draw-in and bolt travel (since 2026-12-17)
+
+Two numbers on the page describe how far a strip end moves. They are very different in size.
+
+- **Draw-in** (1.5 to 2 mm): how far each strip end moves towards the carriage, from the flat strip
+  to the set pull. The rollers push the strip into an S-shaped path, which is longer than a
+  straight line. This happens almost all when the strip is laid in, at nearly no force: at 10 N
+  the 0.25 mm design at 270 N is already drawn in 2.070 mm. The number tells where the slot must be in
+  the flat strip. The bolt does not give this travel.
+- **Bolt travel** (about 0.1 mm): how far each bolt must move its strip end to take the pull
+  from 0 N to the set pull. The strip already lies in its path; it only wraps a little tighter and
+  stretches a little. The full model solves the strip again at 0 N, from the solved state, and
+  takes the difference of the two draw-ins (`design.bolt_travel`, about 15 to 40 s; it runs with
+  the preload bolt, not in the optimization). The 0.25 mm design at 270 N: 2.073 mm at 0 N and
+  2.002 mm at 270 N, so 0.071 mm at each end. The default design since 2026-12-17 (0.15 mm,
+  170 N): drawn in 1.487 mm, bolt travel 0.116 mm at each end, 0.232 mm for both. One bolt gives
+  0.8 mm.
+- The web page has no full model. Since 2026-12-17 each stored run holds the bolt travel of the
+  full model (`surrogate.py`: the strip at 0 N is solved once for each line of pulls). The page
+  interpolates it, and below the lowest pull of the grid (70 N) goes in a straight line to 0.
+- Left out: friction of the strip on the base and the magnets, which can hold different pulls
+  in different parts of the strip.
 
 ### Presets: stored designs
 
@@ -79,9 +109,11 @@ GitHub Pages only sends files. It cannot run a solver. So the web page uses a **
 model**: it interpolates between runs of the full model on a grid of strip thickness, pull,
 the place of rollers 2 and 3, and the middle roller at rollers 1 and 4 (off or on). The page shows how far the simplified model is from the full model
 on test points that were kept apart. Outside the grid, and for inputs the grid does not cover,
-the page says "first estimate". With the middle roller on, the simplified model is less exact:
-on the test points the fatigue value is 4.3 % off on average and 11 % at worst (1.1 % and 2.6 %
-without it). Check a design with the middle roller on the PC.
+the page says "first estimate". The grid was built again on 2026-12-17 round the new default
+design (strip 0.15 to 0.30 mm, pull 70 to 430 N, rollers 2/3 0 to +6 mm along and −0.5 to +0.5 mm
+up; rollers 1/4 stay at 0.6 mm). On the 54 test points the fatigue value is 3.5 % off on average
+and 6.8 % at worst with the middle roller on (1.6 % and 4.0 % without it). The bolt travel is
+5 % off on average and 16 % (0.016 mm) at worst. Check a design you choose on the PC.
 
 A Calculate run on the PC shows how far it is in percent, with the stage and an estimate of the
 time left. An Optimization run shows no percent, because nobody knows how many runs a search
