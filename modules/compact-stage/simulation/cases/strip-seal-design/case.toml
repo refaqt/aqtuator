@@ -21,9 +21,10 @@ command = ["python3", "run.py"]
 [inputs]
 # The design inputs and their defaults are in params.json. An input with default null takes
 # its value from one of these CAD parameters. strip_t and sleeve_l are listed because the
-# design file compares the design with them. The parameters from preload_screw_x on place
+# design file compares the design with them, as strip_slope_deg (the slope of the carriage halves,
+# since 2026-12-18 19° in the design and 19.44° in the CAD). The parameters from preload_screw_x on place
 # the bolt, the slot and the base under the strip end ([settings.screw3d]).
-params = ["strip_pull", "strip_t", "roller_d", "sleeve_l", "scraper_gap", "felt_press",
+params = ["strip_pull", "strip_t", "strip_slope_deg", "roller_d", "sleeve_l", "scraper_gap", "felt_press",
           "preload_head_d", "preload_head_e", "strip_preload_slot_gap",
           "preload_screw_x", "preload_head_h", "preload_cbore_gap", "strip_end_gap", "ramp_r", "ramp_x",
           "preload_bulge_t", "preload_bulge_flat", "preload_bulge_r"]
@@ -208,7 +209,7 @@ magnet_y          = [193.0, 196.0]   # magnet strip under the strip edge (y 14 t
 # touch the base. The design input edge_hold switches the hold; off: the edge may lift.
 edge_hold         = true
 x_mid             = 105.0    # middle of the carriage (210 mm long): the model is cut here
-slope_deg         = 19.44    # slopes of both carriage halves
+slope_deg         = 19.44    # slopes of both carriage halves in the CAD; the design input slope_deg (params.json) replaces it
 top_under_z       = 40.5     # underside of carriage-top from the end face to roller 1
 ceiling_z         = 53.5     # flat ceiling of carriage-top
 # The carriage-top slope ends here with a vertical step up to the ceiling (measured 40.50 to 40.51

@@ -33,6 +33,11 @@ repository root. Python tests: set `PYTHONPATH` to the root, then
 - **When you add or connect a part, add the interface in the same change:** a versioned `port def`
   in `architecture/<module>.sysml`, and in `okh.toml` when it is on the outside of the module. Do
   not invent dimensions. Example: `modules/compact-stage/architecture/compact-stage.sysml`.
+- **Compact-stage CAD follows the seal strip design.** Before you change carriage-top,
+  carriage-bottom, the rollers or the strip, read
+  `modules/compact-stage/simulation/results/strip-seal-design/design.json`: each row with
+  `change: true` is a CAD parameter or feature to change. How to use it: "For the CAD" in
+  `modules/compact-stage/simulation/cases/strip-seal-design/README.md`.
 - **Save a model only in FreeCAD with a window.** A headless save went wrong twice. After a
   scripted edit, check that each Body shows only its Tip, each joint is in `Joints`, and each
   `IF_` frame is inside the Part. Then open only the assembly in a fresh window: every joint

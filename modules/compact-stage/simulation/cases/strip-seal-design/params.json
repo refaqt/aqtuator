@@ -1,5 +1,5 @@
 {
- "note": "The design inputs of the strip seal tool. One list for the Python engine and the web page (web/params.js is made from it by export_web.py). default null: the value comes from the CAD parameter 'cad' in cad/params/default.csv. 'cad' null: no CAD parameter holds this size yet; design.json then names the feature to change.",
+ "note": "The design inputs of the strip seal tool. One list for the Python engine and the web page (web/params.js is made from it by export_web.py). default null: the value comes from the CAD parameter 'cad' in cad/params/default.csv. 'cad' null: no CAD parameter holds this size yet; design.json then names the feature to change. 'cad_now': the value the CAD has now, for an input without a CAD parameter whose default differs from the CAD (design.json compares with it).",
  "groups": {
   "strip": "Strip",
   "rollers": "Rollers",
@@ -150,7 +150,8 @@
    "cad": null,
    "feature": "roller 1/4 axis height in carriage-top (axis z 45). The optimisation searches 0 to 1 mm (Niels Bosmans, 2026-12-15; to 1 mm since 2026-12-16)",
    "optimise": true,
-   "source": "User, 2026-12-17: the preset \"0.15 mm - 170N - third roller 1/4 - R2/3 move up 0 mm\" is the default design"
+   "source": "User, 2026-12-17: the preset \"0.15 mm - 170N - third roller 1/4 - R2/3 move up 0 mm\" is the default design",
+   "cad_now": 0.0
   },
   {
    "key": "r2_dx",
@@ -164,7 +165,8 @@
    "cad": null,
    "feature": "roller 2/3 pocket in carriage-bottom, along the travel (today: axis 49.0 mm from the carriage end face)",
    "optimise": true,
-   "source": "User, 2026-12-17: the preset \"0.15 mm - 170N - third roller 1/4 - R2/3 move up 0 mm\" is the default design"
+   "source": "User, 2026-12-17: the preset \"0.15 mm - 170N - third roller 1/4 - R2/3 move up 0 mm\" is the default design",
+   "cad_now": 0.0
   },
   {
    "key": "r2_dz",
@@ -239,12 +241,13 @@
    "group": "carriage",
    "label": "Slope of both carriage halves",
    "unit": "deg",
-   "default": 19.44,
+   "default": 19.0,
    "min": 10,
    "max": 45,
    "step": 0.5,
-   "cad": null,
-   "feature": "slopes of carriage-top and carriage-bottom"
+   "cad": "strip_slope_deg",
+   "feature": "slopes of carriage-top and carriage-bottom (one angle for both). The model keeps the lower end of the carriage-bottom slope (z 36.852 at x 16) and the start of the carriage-top slope (at the roller 1 axis) where they are",
+   "source": "User, 2026-12-18: the preset \"0.15 mm - slope 19°\" is the default design. The CAD has 19.44° (strip_slope_deg)"
   },
   {
    "key": "gap_min",

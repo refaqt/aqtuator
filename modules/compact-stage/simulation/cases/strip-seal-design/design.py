@@ -564,15 +564,23 @@ def cad_design(p_new, res=None):
     """The design file for the CAD: which parameter or feature changes, from what to what."""
     base = defaults()
     plist = load_params()["params"]
+    # the design as the CAD has it now: the CAD parameter, else 'cad_now' of params.json, else the
+    # default (since 2026-12-17 the default is not the CAD design, so the default alone hid changes)
+    cad_p = dict(base)
+    for q in plist:
+        if q.get("cad"):
+            cad_p[q["key"]] = base["_cad"].get(q["cad"], base[q["key"]])   # a formula in the CAD list: the default
+        elif "cad_now" in q:
+            cad_p[q["key"]] = q["cad_now"]
     rows = []
     for q in plist:
         k = q["key"]
         if q["group"] in ("model", "magnet") or k in ("gap_min", "top_follows_r1"):
             continue
-        cur = base["_cad"].get(q["cad"], base[k]) if q.get("cad") else base[k]   # a formula in the CAD list: the default
+        cur = cad_p[k]
         new = p_new[k]
         if k == "top_room":                       # the underside of carriage-top that the CAD needs
-            cur, new = top_room(base), top_room(p_new)
+            cur, new = top_room(cad_p), top_room(p_new)
         rows.append({"input": k, "label": q["label"], "unit": q["unit"], "cad_parameter": q.get("cad"),
                      "feature": q.get("feature"), "cad_now": cur, "design": new,
                      "change": (new != cur)})
