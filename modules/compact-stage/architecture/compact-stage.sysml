@@ -183,7 +183,7 @@ package CompactStage {
          * carriage-top stay 0.5 mm above the base.
          *
          * Six M4 screws go down through carriage-top into carriage-bottom:
-         * three in the middle of each side strip, 56 mm apart along the
+         * three in the middle of each side strip, 62 mm apart along the
          * travel, the middle one at the centre of the carriage. Each hole
          * in carriage-top has a counterbore for the screw head. In
          * carriage-bottom the holes are threaded and blind, 9 mm deep,
@@ -219,9 +219,9 @@ package CompactStage {
          * and vertical hole pitch 68 mm. Later the same day: strips 0.1 mm
          * narrower and about 149.3 mm long (an R4 round now joins the slope
          * and the strip), carriage-top follows with 0.1 mm gaps, vertical
-         * hole pitch 56 mm and M4 x 30 pull screws: each screw engages
-         * 5.7 mm (Niels accepts this) and each tap drill keeps 8 mm to the
-         * outer vertical holes. v4 never reached main, so it changed in place.
+         * hole pitch 62 mm and M4 x 30 pull screws: each screw engages
+         * 5.7 mm (Niels accepts this) and each tap drill keeps 2.05 mm to
+         * the outer vertical holes. v4 never reached main, so it changed in place.
          * The v2 and v3
          * joints (pull screws at the -X end only, one 45 deg face, 146 mm
          * strips) are no longer used.
@@ -232,7 +232,7 @@ package CompactStage {
          * travel, towards the start of the carriage. The two frames are
          * the same place, so the joint needs no offset.
          */
-        attribute holePitch : LengthValue = 56 [mm];        // along the travel
+        attribute holePitch : LengthValue = 62 [mm];        // along the travel
         attribute screwCount : Natural = 6;
         attribute pullScrewCount : Natural = 3;             // along X: two at -X, one at +X (-Y strip)
         attribute pullScrewInset : LengthValue = 5 [mm];    // from the side face
@@ -626,8 +626,8 @@ package CompactStage {
          * on its side. Its position is turned 180 degrees about the
          * vertical axis through the centre of carriage-bottom. Numbers
          * below are in the frame of carriage-bottom (x across, y along
-         * the travel). The pocket now lies at x = 171 to 191 mm and
-         * y = 81 to 119 mm, open to the step face at x = 191 mm.
+         * the travel). The pocket now lies at x = 170.7 to 191.1 mm and
+         * y = 81 to 119 mm, open to the step face at x = 191.1 mm.
          *
          * Version 3: the same carriage takes two heads. Both have two M3
          * holes 26 mm apart, 1 mm off-centre along the head and 3 mm from

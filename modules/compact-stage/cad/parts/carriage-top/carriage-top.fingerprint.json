@@ -575,7 +575,7 @@
       "closed": true,
       "com": [
         0.730077,
-        4.25931e-08,
+        4.2593e-08,
         13.5762
       ],
       "counts": {
@@ -1209,10 +1209,10 @@
     "Sketch004": {
       "area": 0.0,
       "bbox": [
-        -58.0,
+        -64.0,
         -100.535,
         19.5,
-        58.0,
+        64.0,
         100.535,
         19.5
       ],
@@ -1693,6 +1693,6 @@
   "saved": true,
   "schema": 1,
   "sources": {
-    "carriage-top.FCStd": "75a17196bb38a8157e6ba8de4b94888d46e4cc798ac4918f91e15086477e60b5"
+    "carriage-top.FCStd": "bb626e5e4b999e4bdc3c3965119b890820caff413195633371d55cec2ede6c9b"
   }
 }
