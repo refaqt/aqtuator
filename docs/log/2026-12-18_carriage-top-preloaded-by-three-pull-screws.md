@@ -54,6 +54,8 @@ Checked:
 
 ## Open Questions
 
+The first two questions are answered later the same day, in [carriage-top follows the shorter strips](2026-12-18_carriage-joint-follows-shorter-strips.md).
+
 - With the 4.4 mm counterbore, the head of an M4 x 25 seats 20.6 mm from the strip end. So only
   about 4.4 mm of the screw goes into the 6 mm thread. A deeper counterbore (about 6 mm) would use
   the whole thread. An M4 x 30 is too long for a 6 mm thread.

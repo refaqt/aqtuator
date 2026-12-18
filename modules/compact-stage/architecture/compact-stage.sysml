@@ -176,14 +176,14 @@ package CompactStage {
          * half, so the strip has no interface with them. Only the rollers
          * in the carriage touch the strip.
          *
-         * The two side strips of carriage-bottom (11 mm wide) sit in the
-         * two side pockets under carriage-top. The top of each strip
+         * The two side strips of carriage-bottom (10.9 mm wide) sit in the
+         * two side pockets (11 mm wide) under carriage-top. The top of each strip
          * touches the ceiling of its pocket. Over the middle of
          * carriage-bottom, carriage-top stays 2 mm higher. The ends of
          * carriage-top stay 0.5 mm above the base.
          *
          * Six M4 screws go down through carriage-top into carriage-bottom:
-         * three in the middle of each side strip, 68 mm apart along the
+         * three in the middle of each side strip, 56 mm apart along the
          * travel, the middle one at the centre of the carriage. Each hole
          * in carriage-top has a counterbore for the screw head. In
          * carriage-bottom the holes are threaded and blind, 9 mm deep,
@@ -200,22 +200,29 @@ package CompactStage {
          *   carriage-top has a matching face. Three of these four faces
          *   touch: -X/+Y, -X/-Y and +X/-Y. The +X/+Y face of carriage-top
          *   is set back 0.2 mm, so it does not touch.
-         * - The flat strip ends keep 0.1 mm to the pocket end walls.
-         * - Three M4 x 25 pull screws (ISO 4762) go along X through the end
+         * - The flat strip ends keep 0.1 mm to the pocket end walls. The
+         *   inner faces of the strips keep 0.1 mm to the pocket walls
+         *   beside the 45 deg faces. No other face touches in X or Y.
+         * - Three M4 x 30 pull screws (ISO 4762) go along X through the end
          *   walls of carriage-top, 5 mm from the side face and 5 mm above
          *   the carriage-top underside: two at the -X end (one per strip),
          *   one at the +X end in the -Y strip. Each hole in carriage-top
-         *   has a counterbore 8 mm wide and 4.4 mm deep. Each screw goes
-         *   into an M4 thread 6 mm long in the strip end (tap drill 7 mm),
-         *   about 4.4 mm deep.
+         *   has a counterbore 8 mm wide and 6 mm deep. Each screw goes
+         *   into an M4 thread 7 mm long in the strip end (tap drill 8 mm),
+         *   5.7 mm deep.
          * - The pull screws press carriage-top onto the three 45 deg faces.
          *   Tighten them gently, in small steps, one after the other.
          *
          * v4 (2026-12-18): back to the joint of 961e6cc (four 45 deg faces
          * at the strip ends, 160 mm strips, vertical hole pitch 74.1 mm),
          * then: +X/+Y face set back 0.2 mm, the three pull screws above,
-         * and vertical hole pitch 68 mm, so that the tap drill of each pull
-         * screw keeps 2.39 mm to the outer vertical holes. The v2 and v3
+         * and vertical hole pitch 68 mm. Later the same day: strips 0.1 mm
+         * narrower and about 149.3 mm long (an R4 round now joins the slope
+         * and the strip), carriage-top follows with 0.1 mm gaps, vertical
+         * hole pitch 56 mm and M4 x 30 pull screws: each screw engages
+         * 5.7 mm (Niels accepts this) and each tap drill keeps 8 mm to the
+         * outer vertical holes. v4 never reached main, so it changed in place.
+         * The v2 and v3
          * joints (pull screws at the -X end only, one 45 deg face, 146 mm
          * strips) are no longer used.
          *
@@ -225,16 +232,19 @@ package CompactStage {
          * travel, towards the start of the carriage. The two frames are
          * the same place, so the joint needs no offset.
          */
-        attribute holePitch : LengthValue = 68 [mm];        // along the travel
+        attribute holePitch : LengthValue = 56 [mm];        // along the travel
         attribute screwCount : Natural = 6;
         attribute pullScrewCount : Natural = 3;             // along X: two at -X, one at +X (-Y strip)
         attribute pullScrewInset : LengthValue = 5 [mm];    // from the side face
         attribute pullScrewHeight : LengthValue = 5 [mm];   // above the carriage-top underside
-        attribute pullThread : LengthValue = 6 [mm];        // in each strip end of carriage-bottom
+        attribute pullThread : LengthValue = 7 [mm];        // in each strip end of carriage-bottom
         attribute contactFaceCount : Natural = 3;           // 45 deg faces that touch
         attribute faceSetBack : LengthValue = 0.2 [mm];     // the +X/+Y 45 deg face of carriage-top
         attribute endGap : LengthValue = 0.1 [mm];          // flat strip ends to the pocket end walls
-        attribute stripLength : LengthValue = 160 [mm];     // each side strip of carriage-bottom
+        attribute sideGap : LengthValue = 0.1 [mm];         // strip inner faces to the pocket walls
+        attribute pullScrewLength : LengthValue = 30 [mm];  // ISO 4762 M4 x 30
+        attribute pullEngagement : LengthValue = 5.7 [mm];  // screw length in the thread
+        attribute stripLength : LengthValue = 149.33 [mm];  // each side strip of carriage-bottom
     }
 
     port def BlockMountInterface_v4 {
@@ -633,9 +643,12 @@ package CompactStage {
          *   reaches 0.5 mm below the underside of the carriage.
          *
          * The two holes in the carriage are 26 mm apart, at y = 88 and
-         * y = 114 mm. Their axes are 3.1 mm from the step face of the
-         * carriage at x = 191 mm
-         * (Params.readhead_hole_inset): halfway between the 3.0 mm the RSF
+         * y = 114 mm. Their axes are 3.1 mm from the read head reference
+         * plane at x = 191 mm (Params.readhead_face_from_edge,
+         * Params.readhead_hole_inset). Since 2026-12-18 the lower body step
+         * face is at x = 191.1 mm; the holes and the inner pocket walls
+         * stay measured from x = 191 mm, so they keep their place to the
+         * scale: halfway between the 3.0 mm the RSF
          * head needs and the 3.2 mm the Lamotion head needs. The holes are
          * 3.6 mm (Params.readhead_hole_d, ISO 273 coarse), so the head can
          * move 0.3 mm each way across the gap. The gap you can set:
